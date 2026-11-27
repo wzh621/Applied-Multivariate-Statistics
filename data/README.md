@@ -8,3 +8,7 @@ R 从 chapter01.rda 读取 students 和 regions 两张表。Python 从同源的 
 | regions.csv | 教材配套工作簿 CH1.xls 的 D2_0，31 条记录。原稿标注来源为《中国统计年鉴2011》 | 地区 region、每百户家用电脑台数 computers、城镇人均消费支出 consumption（元）、人均地区生产总值 gdp（元） |
 
 工作簿中的地区名称空白已清理，其余数值沿用案例底稿。四分位数采用 R 的 type = 2。
+
+## 第二章配套数据
+
+chapter02.rda 包含 income、agriculture 和 matrix_data，Python 读取对应的 chapter02_*.csv。收入表为第二章手稿例 2.1 的 20 条地区记录。农业表为配套工作簿 CH2.xls 的 D2_0，共 31 个地区，原稿标注来源为《中国统计年鉴2011》。数值矩阵取自同一工作簿的 D1_0，对应原稿例 2-2。各列的用法见第二章代码讲义。

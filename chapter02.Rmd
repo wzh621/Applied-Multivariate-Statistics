@@ -1,0 +1,427 @@
+# 多元数据的矩阵分析 {#multivariate-matrices}
+
+本章从录入和转换矩阵开始，用一组小数据逐步计算样本协方差与相关矩阵，再用地区收入和农业生产指标练习谱分解。R 与 Python 的两套实验可以独立运行。从项目根目录打开相应环境，按各自的代码顺序执行。
+
+## 计算口径 {#ch02-formulas}
+
+标量用细斜体，观测向量用粗斜体小写，随机向量和矩阵用粗斜体大写。转置标记与运算名称用直立体。
+
+将第 $i$ 个观测写成列向量 $\mathbfit{x}_i=(x_{i1},\ldots,x_{ip})^{\mathsf T}$，并将 $\mathbfit{x}_i^{\mathsf T}$ 作为观测矩阵 $\mathbfit{X}$ 的第 $i$ 行。$\mathbfit{X}$ 的每一列对应一个数值变量。设 $\mathbf{1}_n$ 为 $n$ 维全 1 列向量，则
+
+$$
+\bar{\mathbfit{x}}=\frac{1}{n}\mathbfit{X}^{\mathsf T}\mathbf{1}_n,
+\qquad
+\mathbfit{X}_c=\mathbfit{X}-\mathbf{1}_n\bar{\mathbfit{x}}^{\mathsf T},
+\qquad
+\mathbfit{S}=\frac{\mathbfit{X}_c^{\mathsf T}\mathbfit{X}_c}{n-1}.
+$$
+
+$\mathbfit{S}$ 是样本协方差矩阵。总体协方差矩阵记作 $\mathbfit{\Sigma}=\operatorname{Cov}(\mathbfit{X})$，其中 $\mathbfit{X}$ 为 $p$ 维总体随机向量。它与 $n\times p$ 观测矩阵使用同一字母，按语境和维数区分。设 $s_j=\sqrt{s_{jj}}$ 为第 $j$ 列的样本标准差。各 $s_j>0$ 时，令 $\mathbfit{D}_s=\operatorname{diag}(s_1,\ldots,s_p)$，则
+
+$$
+\mathbfit{R}=\mathbfit{D}_s^{-1}\mathbfit{S}\mathbfit{D}_s^{-1},
+\qquad
+r_{jk}=\frac{s_{jk}}{s_j s_k}.
+$$
+
+实对称矩阵可作谱分解。对于样本相关矩阵，令 $\mathbfit{Q}$ 的第 $j$ 列为单位特征向量 $\mathbfit{q}_j$，$\mathbfit{\Lambda}=\operatorname{diag}(\lambda_1,\ldots,\lambda_p)$，则
+
+$$
+\mathbfit{R}\mathbfit{q}_j=\lambda_j\mathbfit{q}_j,
+\qquad
+\mathbfit{Q}^{\mathsf T}\mathbfit{Q}=\mathbfit{I}_p,
+\qquad
+\mathbfit{R}=\mathbfit{Q}\mathbfit{\Lambda}\mathbfit{Q}^{\mathsf T}.
+$$
+
+奇异值分解也适用于矩形矩阵。经济型分解 $\mathbfit{A}=\mathbfit{U}\mathbfit{D}\mathbfit{V}^{\mathsf T}$ 保留 $k=\min(m,n)$ 个奇异值和对应的向量，用于重建 $m\times n$ 矩阵。若实对称矩阵半正定，其奇异值等于按同一顺序排列的特征值。
+
+## R 实验 {#ch02-r}
+
+### 创建矩阵与基本运算 {#ch02-r-basic}
+
+R 的 `matrix()` 默认按列填充。逐行输入讲义上的数字时，用 `byrow = TRUE`。矩阵对象中元素的类型要一致，从数据框转矩阵前先确认要计算的列是数值列。
+
+```{r ch02-r-create}
+# 按三行、两列录入小例子。
+A <- matrix(c(2, 5, 9, 4, 3, 1), nrow = 3, byrow = TRUE)
+A
+t(A)
+
+# 从原始工作簿 D1_0 整理的数据。保留原列名 X1、X2、X3、Y。
+load("data/chapter02.rda")
+X_demo <- as.matrix(matrix_data)
+dim(X_demo)
+head(X_demo, 3)
+```
+
+函数文档 [matrix()][ch02-r-matrix] · [as.matrix()][ch02-r-asmatrix]
+
+```{r ch02-r-operations}
+# 这里沿用讲义的默认按列填充。
+A <- matrix(1:4, nrow = 2)
+B <- matrix(5:8, nrow = 2)
+A + B
+A - B
+2 * A
+A * B        # 同位置元素相乘
+A %*% B      # 左矩阵行与右矩阵列的内积
+
+# 取对角元素、构造对角矩阵，以及求迹。
+diag(3)
+diag(diag(A))
+sum(diag(A))
+
+# solve(A) 求逆。solve(A, b) 直接求解方程组。
+det(A)
+solve(A)
+A %*% solve(A)
+
+C <- matrix(c(2, 1, -1, -3, -1, 2, -2, 1, 2), nrow = 3, byrow = TRUE)
+b <- c(8, -11, -3)
+solution <- solve(C, b)
+solution
+drop(C %*% solution)
+```
+
+方程组解为 $(2,3,-1)^{\mathsf T}$。最后一行将解代回并核对是否得到原来的 $\mathbfit{b}$。`drop()` 将单列乘积转为普通向量。函数文档 [矩阵乘法][ch02-r-product] · [diag()][ch02-r-diag] · [solve()][ch02-r-solve]
+
+### 由观测矩阵得到统计矩阵 {#ch02-r-moments}
+
+以下用讲义例 2-9 的 $6\times4$ 数值矩阵练习。先用 `sweep()` 从每一列减去这一列的均值，再用 `crossprod(X_c)` 计算 $\mathbfit{X}_c^{\mathsf T}\mathbfit{X}_c$。计算写成本章内可见的小函数，后面两个案例可重复使用。
+
+```{r ch02-r-moment-function}
+sample_matrices <- function(X) {
+  n <- nrow(X)
+  xbar <- colMeans(X)
+  X_c <- sweep(X, 2, xbar, FUN = "-")
+
+  # 协方差分母是 n - 1。outer(s, s) 的第 (j, k) 项为 s_j * s_k。
+  S <- crossprod(X_c) / (n - 1)
+  s <- sqrt(diag(S))
+  R <- S / outer(s, s)
+  list(xbar = xbar, X_c = X_c, S = S, R = R)
+}
+
+X_small <- matrix(c(
+  42, 43, 31, 25, 32, 30, 34, 28, 63, 45, 74, 63,
+  54, 46, 60, 52, 47, 51, 52, 43, 48, 54, 57, 43
+), ncol = 4, byrow = TRUE)
+
+small <- sample_matrices(X_small)
+round(small$xbar, 4)
+round(colMeans(small$X_c), 12)  # 每列中心化以后均值应接近 0
+round(small$S, 4)
+round(small$R, 4)
+
+# 用内置函数复核两个矩阵，允许机器舍入误差。
+isTRUE(all.equal(small$S, cov(X_small)))
+isTRUE(all.equal(small$R, cor(X_small)))
+```
+
+本章采用分母 $n-1$ 的样本协方差。因此这个小例子的 $s_{11}$ 约为 110.6667。若改用分母 $n$，则得到讲义原例所列的 92.2222。两种分母口径下，相关系数中的共同缩放因子相消。函数文档 [sweep()][ch02-r-sweep] · [crossprod()][ch02-r-crossprod] · [outer()][ch02-r-outer] · [cov() 与 cor()][ch02-r-cor]
+
+### 可逆矩阵与奇异的相关矩阵 {#ch02-r-rank}
+
+以下 $3\times 3$ 矩阵是讲义中的可逆矩阵，行列式为 156。把它的三行视为观测后，中心化使三行之和为零，因此中心化矩阵和对应相关矩阵的秩至多为 2。一般地，$\operatorname{rank}(\mathbfit{X}_c)\leq\min(n-1,p)$。只要变量数不少于观测数，样本协方差矩阵就必然奇异。
+
+```{r ch02-r-rank}
+A_rank <- matrix(c(4, 3, 1, 3, 6, 3, 1, 3, 12), nrow = 3, byrow = TRUE)
+R_rank <- cor(A_rank)
+det(A_rank)
+qr(R_rank)$rank
+round(eigen(R_rank, symmetric = TRUE)$values, 8)
+```
+
+最小特征值打印为 0。求秩和判断零特征值时要考虑浮点计算的容差。函数文档 [qr()][ch02-r-qr]
+
+### 地区收入例题 {#ch02-r-income}
+
+讲义例 2.1 有 20 个地区和 3 项指标。用地区名称标识每行，取人均 GDP、城市居民收入、农村居民收入构成数值矩阵。
+
+```{r ch02-r-income}
+income_cols <- c("gdp", "urban_income", "rural_income")
+X_income <- as.matrix(income[income_cols])
+rownames(X_income) <- income$region
+head(X_income, 3)
+
+income_stats <- sample_matrices(X_income)
+round(income_stats$xbar, 2)
+round(income_stats$S, 2)
+diag(diag(income_stats$S))  # 方差对角矩阵 D_s^2
+round(income_stats$R, 4)
+```
+
+`eigen(..., symmetric = TRUE)` 处理实对称矩阵，按降序给出特征值。`vectors` 的每一列对应同位置的特征值。特征向量整体乘以 $-1$ 后仍对应同一个特征值。下面把每列绝对值最大的分量调整为正，便于核对这两例的输出。
+
+```{r ch02-r-spectral}
+spectral <- function(A) {
+  eig <- eigen(A, symmetric = TRUE)
+  lambda <- eig$values
+  Q <- eig$vectors
+  for (j in seq_along(lambda)) {
+    i <- which.max(abs(Q[, j]))
+    if (Q[i, j] < 0) Q[, j] <- -Q[, j]
+  }
+  rebuilt <- Q %*% diag(lambda, nrow = length(lambda)) %*% t(Q)
+  list(lambda = lambda, Q = Q, rebuilt = rebuilt)
+}
+
+R_income <- income_stats$R
+income_eig <- spectral(R_income)
+round(income_eig$lambda, 6)
+round(income_eig$Q, 6)
+max(abs(R_income - income_eig$rebuilt))
+```
+
+三个特征值约为 2.524887、0.397082、0.078031。重建后矩阵与原矩阵的最大元素差用于检验计算，通常只有机器舍入量级。本例特征值均为正。函数文档 [eigen()][ch02-r-eigen]
+
+讲义同时要求奇异值分解。下面分别对相关矩阵和 $3\times2$ 矩形例子计算奇异值。R 的 `svd()` 返回右奇异向量矩阵 `v`，相乘前须转置。
+
+```{r ch02-r-svd}
+income_svd <- svd(R_income)
+round(income_svd$d, 6)
+max(abs(income_svd$d - income_eig$lambda))
+
+A_rect <- matrix(1:6, nrow = 3)
+parts <- svd(A_rect)
+round(parts$d, 6)
+rebuilt <- parts$u %*% diag(parts$d) %*% t(parts$v)
+max(abs(A_rect - rebuilt))
+```
+
+函数文档 [svd()][ch02-r-svd-doc]
+
+### 地区农业生产指标案例 {#ch02-r-agriculture}
+
+农业案例取 31 个地区，变量顺序如下。地区列提供行标签。实际计算只使用四列定量指标。
+
+| 变量 | 数据列名 | 指标与单位 |
+|:--|:--|:--|
+| $X_1$ | `grain_sales` | 农村居民人均粮食出售量（公斤/人） |
+| $X_2$ | `small_tractors` | 每百户小型和手扶拖拉机拥有量（台/百户） |
+| $X_3$ | `fixed_assets` | 户均农业生产性固定资产原值（元/户） |
+| $X_4$ | `grain_yield` | 谷物单产（公斤/公顷） |
+
+```{r ch02-r-agriculture}
+agriculture_cols <- c("grain_sales", "small_tractors", "fixed_assets", "grain_yield")
+X_agri <- as.matrix(agriculture[agriculture_cols])
+rownames(X_agri) <- agriculture$region
+colnames(X_agri) <- paste0("X", 1:4)
+dim(X_agri)
+
+agri_stats <- sample_matrices(X_agri)
+round(agri_stats$xbar, 4)
+round(agri_stats$S, 2)
+round(agri_stats$R, 6)
+```
+
+```{r ch02-r-agriculture-eigen}
+R_agri <- agri_stats$R
+agri_eig <- spectral(R_agri)
+round(agri_eig$lambda, 6)
+round(agri_eig$Q, 6)
+round(agri_eig$rebuilt, 6)
+
+# 核对 Q 的列正交归一、谱分解重建及特征值之和。
+max(abs(crossprod(agri_eig$Q) - diag(ncol(R_agri))))
+max(abs(R_agri - agri_eig$rebuilt))
+c(trace = sum(diag(R_agri)), sum_lambda = sum(agri_eig$lambda))
+```
+
+四个特征值约为 2.068623、1.160707、0.527445 和 0.243225，其和等于 $\operatorname{tr}(\mathbfit{R})=4$。相关矩阵中 $X_2$ 与 $X_3$ 的线性相关系数约为 0.692，含义限于该数据的地区层面关联。
+
+## Python 实验 {#ch02-python}
+
+### 创建矩阵与基本运算 {#ch02-py-basic}
+
+NumPy 的二维数组用内层列表表示各行。`.T` 是转置，`*` 按元素乘，`@` 作矩阵乘法。地区名称单独存放在 pandas 数据框中。从表格中选出数值列后，再用 `.to_numpy()` 转为数组。
+
+```{python ch02-py-create}
+import numpy as np
+import pandas as pd
+
+A = np.array([[2, 5], [9, 4], [3, 1]])
+print(A)
+print(A.T)
+
+matrix_data = pd.read_csv("data/chapter02_matrix.csv")
+X_demo = matrix_data[["X1", "X2", "X3", "Y"]].to_numpy()
+print(X_demo.shape)
+print(X_demo[:3])
+```
+
+函数文档 [NumPy 数组][ch02-py-array] · [pandas 转 NumPy][ch02-py-to-numpy]
+
+```{python ch02-py-operations}
+# 直接按行写出与 R 例子相同的两个矩阵。
+A = np.array([[1, 3], [2, 4]])
+B = np.array([[5, 7], [6, 8]])
+print(A + B)
+print(A - B)
+print(2 * A)
+print(A * B)
+print(A @ B)
+
+print(np.eye(3))                   # 单位矩阵
+print(np.diag(np.diag(A)))          # 先提取对角元素，再构造对角矩阵
+print(np.trace(A))
+print(np.linalg.det(A))
+print(np.linalg.inv(A))
+
+C = np.array([[2, 1, -1], [-3, -1, 2], [-2, 1, 2]])
+b = np.array([8, -11, -3])
+solution = np.linalg.solve(C, b)
+print(solution)
+print(C @ solution)               # 将解代回原方程组
+```
+
+函数文档 [矩阵乘法][ch02-py-matmul] · [对角元素和对角矩阵][ch02-py-diag] · [矩阵求逆][ch02-py-inv] · [线性方程组][ch02-py-solve]
+
+### 由观测矩阵得到统计矩阵 {#ch02-py-moments}
+
+`axis=0` 表示沿行求均值，给每一列一个均值。用 `X - xbar` 使每行减去同一个均值向量。NumPy 会将长度为 $p$ 的均值向量沿各观测行重复应用，称为广播。
+
+```{python ch02-py-moment-function}
+def sample_matrices(X):
+    n = X.shape[0]                 # 总行数
+    xbar = X.mean(axis=0)
+    X_c = X - xbar
+    S = X_c.T @ X_c / (n - 1)
+    s = np.sqrt(np.diag(S))
+    R = S / np.outer(s, s)
+    return xbar, X_c, S, R
+
+X_small = np.array([
+    [42, 43, 31, 25], [32, 30, 34, 28], [63, 45, 74, 63],
+    [54, 46, 60, 52], [47, 51, 52, 43], [48, 54, 57, 43],
+])
+xbar, X_c, S, R = sample_matrices(X_small)
+print(xbar.round(4))
+print(X_c.mean(axis=0).round(12))
+print(S.round(4))
+print(R.round(4))
+
+# rowvar=False 指定变量位于列上，ddof=1 使分母为 n-1。
+print(np.allclose(S, np.cov(X_small, rowvar=False, ddof=1)))
+print(np.allclose(R, np.corrcoef(X_small, rowvar=False)))
+```
+
+函数文档 [广播规则][ch02-py-broadcast] · [向量外积][ch02-py-outer] · [样本协方差][ch02-py-cov] · [相关矩阵][ch02-py-cor]
+
+### 可逆矩阵与奇异的相关矩阵 {#ch02-py-rank}
+
+```{python ch02-py-rank}
+A_rank = np.array([[4, 3, 1], [3, 6, 3], [1, 3, 12]])
+R_rank = np.corrcoef(A_rank, rowvar=False)
+print(round(np.linalg.det(A_rank), 8))
+print(np.linalg.matrix_rank(R_rank))
+print(np.linalg.eigvalsh(R_rank)[::-1].round(8))
+```
+
+`eigvalsh()` 只计算实对称矩阵的特征值。函数文档 [矩阵秩][ch02-py-rank-doc] · [eigvalsh()][ch02-py-eigvalsh]
+
+### 地区收入例题 {#ch02-py-income}
+
+```{python ch02-py-income}
+income = pd.read_csv("data/chapter02_income.csv")
+income_cols = ["gdp", "urban_income", "rural_income"]
+X_income = income[income_cols].to_numpy()
+xbar, X_c, S_income, R_income = sample_matrices(X_income)
+
+print(pd.Series(xbar, index=income_cols).round(2))
+print(pd.DataFrame(S_income, index=income_cols, columns=income_cols).round(2))
+print(np.diag(np.diag(S_income)).round(2))
+print(pd.DataFrame(R_income, index=income_cols, columns=income_cols).round(4))
+```
+
+`np.linalg.eigh()` 计算实对称矩阵的特征值，默认从小到大排列。用反向切片将特征值和特征向量的列顺序一起调换，再使用与 R 相同的正负号约定。
+
+```{python ch02-py-spectral}
+def spectral(A):
+    values, Q = np.linalg.eigh(A)
+    values = values[::-1]
+    Q = Q[:, ::-1]
+    for j in range(len(values)):
+        i = np.argmax(np.abs(Q[:, j]))
+        if Q[i, j] < 0:
+            Q[:, j] = -Q[:, j]
+    rebuilt = Q @ np.diag(values) @ Q.T
+    return values, Q, rebuilt
+
+income_values, income_vectors, income_rebuilt = spectral(R_income)
+print(income_values.round(6))
+print(income_vectors.round(6))
+print(np.abs(R_income - income_rebuilt).max())
+```
+
+函数文档 [eigh()][ch02-py-eigh] · [argmax()][ch02-py-argmax]
+
+`np.linalg.svd()` 返回的第三项已经是右奇异向量矩阵的转置。对矩形矩阵使用 `full_matrices=False` 取经济型分解。
+
+```{python ch02-py-svd}
+U, d, Vt = np.linalg.svd(R_income, full_matrices=False)
+print(d.round(6))
+print(np.abs(d - income_values).max())
+
+A_rect = np.array([[1, 4], [2, 5], [3, 6]])
+U, d, Vt = np.linalg.svd(A_rect, full_matrices=False)
+print(d.round(6))
+print(np.abs(A_rect - U @ np.diag(d) @ Vt).max())
+```
+
+函数文档 [svd()][ch02-py-svd-doc]
+
+### 地区农业生产指标案例 {#ch02-py-agriculture}
+
+```{python ch02-py-agriculture}
+agriculture = pd.read_csv("data/chapter02_agriculture.csv")
+agriculture_cols = ["grain_sales", "small_tractors", "fixed_assets", "grain_yield"]
+X_agri = agriculture[agriculture_cols].to_numpy()
+labels = ["X1", "X2", "X3", "X4"]
+xbar, X_c, S_agri, R_agri = sample_matrices(X_agri)
+print(X_agri.shape)
+print(pd.Series(xbar, index=labels).round(4))
+print(pd.DataFrame(S_agri, index=labels, columns=labels).round(2))
+print(pd.DataFrame(R_agri, index=labels, columns=labels).round(6))
+
+agri_values, Q, rebuilt = spectral(R_agri)
+print(agri_values.round(6))
+print(Q.round(6))
+print(rebuilt.round(6))
+
+# 依次检验正交归一、重建和迹等式。
+print(np.allclose(Q.T @ Q, np.eye(4)))
+print(np.allclose(rebuilt, R_agri))
+print(np.trace(R_agri), agri_values.sum())
+```
+
+两种语言的特征值和重建结果在浮点误差范围内一致。检验分解时，以 $\mathbfit{Q}^{\mathsf T}\mathbfit{Q}$ 和 $\mathbfit{Q}\mathbfit{\Lambda}\mathbfit{Q}^{\mathsf T}$ 为准。若遇到重根，同一特征子空间也可以用不同的正交基表示。
+
+[ch02-r-matrix]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/matrix.html
+[ch02-r-asmatrix]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/matrix.html
+[ch02-r-product]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/matmult.html
+[ch02-r-diag]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/diag.html
+[ch02-r-solve]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/solve.html
+[ch02-r-sweep]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/sweep.html
+[ch02-r-crossprod]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/crossprod.html
+[ch02-r-outer]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/outer.html
+[ch02-r-cor]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/cor.html
+[ch02-r-eigen]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/eigen.html
+[ch02-r-svd-doc]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/svd.html
+[ch02-py-array]: https://numpy.org/doc/stable/reference/generated/numpy.array.html
+[ch02-py-to-numpy]: https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.to_numpy.html
+[ch02-py-matmul]: https://numpy.org/doc/stable/reference/generated/numpy.matmul.html
+[ch02-py-diag]: https://numpy.org/doc/stable/reference/generated/numpy.diag.html
+[ch02-py-inv]: https://numpy.org/doc/stable/reference/generated/numpy.linalg.inv.html
+[ch02-py-solve]: https://numpy.org/doc/stable/reference/generated/numpy.linalg.solve.html
+[ch02-py-broadcast]: https://numpy.org/doc/stable/user/basics.broadcasting.html
+[ch02-py-outer]: https://numpy.org/doc/stable/reference/generated/numpy.outer.html
+[ch02-py-cov]: https://numpy.org/doc/stable/reference/generated/numpy.cov.html
+[ch02-py-cor]: https://numpy.org/doc/stable/reference/generated/numpy.corrcoef.html
+[ch02-py-eigh]: https://numpy.org/doc/stable/reference/generated/numpy.linalg.eigh.html
+[ch02-py-argmax]: https://numpy.org/doc/stable/reference/generated/numpy.argmax.html
+[ch02-py-svd-doc]: https://numpy.org/doc/stable/reference/generated/numpy.linalg.svd.html
+[ch02-r-qr]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/qr.html
+[ch02-py-rank-doc]: https://numpy.org/doc/stable/reference/generated/numpy.linalg.matrix_rank.html
+[ch02-py-eigvalsh]: https://numpy.org/doc/stable/reference/generated/numpy.linalg.eigvalsh.html

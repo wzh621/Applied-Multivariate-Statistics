@@ -26,3 +26,17 @@ python-实验
 变量变换与异常筛查
 分组比较与相关
 各地区家庭电脑拥有量-1
+multivariate-matrices
+ch02-formulas
+ch02-r
+ch02-r-basic
+ch02-r-moments
+ch02-r-rank
+ch02-r-income
+ch02-r-agriculture
+ch02-python
+ch02-py-basic
+ch02-py-moments
+ch02-py-rank
+ch02-py-income
+ch02-py-agriculture
