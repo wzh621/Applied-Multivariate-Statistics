@@ -1,0 +1,9 @@
+book_filename: multivariate-labs
+rmd_files:
+  - index.Rmd
+  - chapter01.Rmd
+output_dir: _book
+language:
+  label:
+    fig: '图 '
+    tab: '表 '

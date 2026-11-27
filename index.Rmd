@@ -1,0 +1,16 @@
+---
+title: "实用多元统计分析案例"
+subtitle: "R 与 Python 配套实验"
+author: "王建军、王芝皓、刘茜"
+lang: zh-CN
+site: bookdown::bookdown_site
+description: "《实用多元统计分析案例》的 R 与 Python 代码讲义。"
+---
+
+# 使用说明 {-}
+
+按书稿章序查阅本教材。每章的 R 实验生成统计图和主要数值结果，Python 实验用同一份数据重算相应统计量。
+
+第一章使用学生身高与体重、各地区城镇居民家庭电脑拥有量两组数据。R 读取项目内的 `data/chapter01.rda`，Python 读取对应的 UTF-8 CSV。配套数据的字段和来源见项目中的数据说明。
+
+在项目根目录运行 `Rscript build.R` 可重新生成本书，默认从 `_book/index.html` 进入。数据与代码采用项目相对路径。

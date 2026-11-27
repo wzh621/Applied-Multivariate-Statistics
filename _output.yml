@@ -1,0 +1,21 @@
+bookdown::gitbook:
+  css: styles.css
+  split_by: chapter
+  toc_depth: 3
+  mathjax: null
+  pandoc_args: ["--mathml"]
+  code_folding: show
+  highlight: tango
+  df_print: paged
+  config:
+    toc:
+      collapse: section
+      before: |
+        <li class="course-brand"><a href="./">实用多元统计分析案例</a></li>
+      after: |
+        <li class="course-meta">王建军、王芝皓、刘茜</li>
+    toolbar:
+      position: fixed
+    search: true
+    sharing: null
+    download: null

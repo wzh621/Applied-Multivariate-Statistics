@@ -1,0 +1,17 @@
+fig:ch01-student-hist
+fig:ch01-student-qq
+fig:ch01-student-box-all
+fig:ch01-student-scatter
+fig:ch01-student-box
+fig:ch01-region-hist
+fig:ch01-region-expense
+fig:ch01-region-gdp
+multivariate-overview
+计算口径
+r-实验
+读取数据
+学生身高与体重
+各地区家庭电脑拥有量
+python-复算
+学生身高与体重-1
+各地区家庭电脑拥有量-1

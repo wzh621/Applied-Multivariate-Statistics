@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xml:lang="zh-CN">
+<head>
+
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>1 多元统计概述 | 实用多元统计分析案例</title>
+  <meta name="description" content="《实用多元统计分析案例》的 R 与 Python 代码讲义。" />
+  <meta name="generator" content="bookdown 0.47 and GitBook 2.6.7" />
+
+  <meta property="og:title" content="1 多元统计概述 | 实用多元统计分析案例" />
+  <meta property="og:type" content="book" />
+  
+  <meta property="og:description" content="《实用多元统计分析案例》的 R 与 Python 代码讲义。" />
+  
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="1 多元统计概述 | 实用多元统计分析案例" />
+  
+  <meta name="twitter:description" content="《实用多元统计分析案例》的 R 与 Python 代码讲义。" />
+  
+
+<meta name="author" content="王建军、王芝皓、刘茜" />
+
+
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  
+  
+<link rel="prev" href="index.html"/>
+
+<script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fuse.js@6.4.6/dist/fuse.min.js"></script>
+<link href="libs/gitbook-2.6.7/css/style.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-table.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-bookdown.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-highlight.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-search.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-fontsettings.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-clipboard.css" rel="stylesheet" />
+
+
+
+
+
+
+
+
+<link href="libs/codefolding-lua-1.1/codefolding-lua.css" rel="stylesheet" />
+<link href="libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet" />
+<script src="libs/pagedtable-1.1/js/pagedtable.js"></script>
+<link href="libs/anchor-sections-1.1.0/anchor-sections.css" rel="stylesheet" />
+<link href="libs/anchor-sections-1.1.0/anchor-sections-hash.css" rel="stylesheet" />
+<script src="libs/anchor-sections-1.1.0/anchor-sections.js"></script>
+
+
+<style type="text/css">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  background-color: #f8f8f8; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ef2929; } /* Alert */
+code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #c4a000; } /* Attribute */
+code span.bn { color: #0000cf; } /* BaseN */
+code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4e9a06; } /* Char */
+code span.cn { color: #000000; } /* Constant */
+code span.co { color: #8f5902; font-style: italic; } /* Comment */
+code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+code span.dt { color: #204a87; } /* DataType */
+code span.dv { color: #0000cf; } /* DecVal */
+code span.er { color: #a40000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #0000cf; } /* Float */
+code span.fu { color: #000000; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+code span.ot { color: #8f5902; } /* Other */
+code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+code span.sc { color: #000000; } /* SpecialChar */
+code span.ss { color: #4e9a06; } /* SpecialString */
+code span.st { color: #4e9a06; } /* String */
+code span.va { color: #000000; } /* Variable */
+code span.vs { color: #4e9a06; } /* VerbatimString */
+code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */
+</style>
+
+<style type="text/css">
+  
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+</style>
+
+<link rel="stylesheet" href="styles.css" type="text/css" />
+</head>
+
+<body>
+
+
+
+  <div class="book without-animation with-summary font-size-2 font-family-1" data-basepath=".">
+
+    <div class="book-summary">
+      <nav role="navigation">
+
+<ul class="summary">
+<li class="course-brand"><a href="./">实用多元统计分析案例</a></li>
+
+<li class="divider"></li>
+<li class="chapter" data-level="" data-path="index.html"><a href="index.html"><i class="fa fa-check"></i>使用说明</a></li>
+<li class="chapter" data-level="1" data-path="multivariate-overview.html"><a href="multivariate-overview.html"><i class="fa fa-check"></i><b>1</b> 多元统计概述</a>
+<ul>
+<li class="chapter" data-level="1.1" data-path="multivariate-overview.html"><a href="multivariate-overview.html#计算口径"><i class="fa fa-check"></i><b>1.1</b> 计算口径</a></li>
+<li class="chapter" data-level="1.2" data-path="multivariate-overview.html"><a href="multivariate-overview.html#r-实验"><i class="fa fa-check"></i><b>1.2</b> R 实验</a>
+<ul>
+<li class="chapter" data-level="1.2.1" data-path="multivariate-overview.html"><a href="multivariate-overview.html#读取数据"><i class="fa fa-check"></i><b>1.2.1</b> 读取数据</a></li>
+<li class="chapter" data-level="1.2.2" data-path="multivariate-overview.html"><a href="multivariate-overview.html#学生身高与体重"><i class="fa fa-check"></i><b>1.2.2</b> 学生身高与体重</a></li>
+<li class="chapter" data-level="1.2.3" data-path="multivariate-overview.html"><a href="multivariate-overview.html#各地区家庭电脑拥有量"><i class="fa fa-check"></i><b>1.2.3</b> 各地区家庭电脑拥有量</a></li>
+</ul></li>
+<li class="chapter" data-level="1.3" data-path="multivariate-overview.html"><a href="multivariate-overview.html#python-复算"><i class="fa fa-check"></i><b>1.3</b> Python 复算</a>
+<ul>
+<li class="chapter" data-level="1.3.1" data-path="multivariate-overview.html"><a href="multivariate-overview.html#学生身高与体重-1"><i class="fa fa-check"></i><b>1.3.1</b> 学生身高与体重</a></li>
+<li class="chapter" data-level="1.3.2" data-path="multivariate-overview.html"><a href="multivariate-overview.html#各地区家庭电脑拥有量-1"><i class="fa fa-check"></i><b>1.3.2</b> 各地区家庭电脑拥有量</a></li>
+</ul></li>
+</ul></li>
+<li class="divider"></li>
+<li class="course-meta">王建军、王芝皓、刘茜</li>
+
+</ul>
+
+      </nav>
+    </div>
+
+    <div class="book-body">
+      <div class="body-inner">
+        <div class="book-header" role="navigation">
+          <h1>
+            <i class="fa fa-circle-o-notch fa-spin"></i><a href="./">实用多元统计分析案例</a>
+          </h1>
+        </div>
+
+        <div class="page-wrapper" tabindex="-1" role="main">
+          <div class="page-inner">
+
+            <section class="normal" id="section-">
+<div id="multivariate-overview" class="section level1 hasAnchor" number="1">
+<h1><span class="header-section-number">1</span> 多元统计概述<a href="multivariate-overview.html#multivariate-overview" class="anchor-section" aria-label="Anchor link to header"></a></h1>
+<p>本章以 30 名学生的身高与体重和 31 个地区的家庭电脑拥有量为例，练习计算描述统计量、检查分布、构造新变量，以及用散点图和相关系数描述变量间的关系。</p>
+<div id="计算口径" class="section level2 hasAnchor" number="1.1">
+<h2><span class="header-section-number">1.1</span> 计算口径<a href="multivariate-overview.html#计算口径" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>对大小为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 的一列观测，样本均值、样本标准差和标准分数为</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>s</mi><mi>x</mi></msub><mo>=</mo><msqrt><mrow><mfrac><mn>1</mn><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></msqrt><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>z</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover></mrow><msub><mi>s</mi><mi>x</mi></msub></mfrac><mspace width="1.0em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>s</mi><mi>x</mi></msub><mo>&gt;</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\bar{x} = \frac{1}{n}\sum_{i=1}^n x_i,\qquad
+s_x = \sqrt{\frac{1}{n-1}\sum_{i=1}^n (x_i-\bar{x})^2},\qquad
+z_i = \frac{x_i-\bar{x}}{s_x}\quad (s_x&gt;0).
+</annotation></semantics></math></p>
+<p>当均值为正且比例比较有实际意义时，用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="normal"><mi>C</mi><mi>V</mi></mstyle><mo>=</mo><mn>100</mn><mi>%</mi><mspace width="0.167em"></mspace><msub><mi>s</mi><mi>x</mi></msub><mi>/</mi><mover><mi>x</mi><mo accent="true">‾</mo></mover></mrow><annotation encoding="application/x-tex">\mathrm{CV}=100\%\,s_x/\bar{x}</annotation></semantics></math> 表示相对离散程度。四分位距 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="normal"><mi>I</mi><mi>Q</mi><mi>R</mi></mstyle><mo>=</mo><msub><mi>Q</mi><mn>3</mn></msub><mo>−</mo><msub><mi>Q</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">\mathrm{IQR}=Q_3-Q_1</annotation></semantics></math> 描述中间一半观测的分散程度。两种语言都采用 R 中 <code>quantile(..., type = 2)</code> 的四分位数约定。</p>
+<p>对成对数值变量，样本协方差及 Pearson 相关系数为</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>r</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub><mo>=</mo><mfrac><msub><mi>s</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub><mrow><msub><mi>s</mi><mi>x</mi></msub><msub><mi>s</mi><mi>y</mi></msub></mrow></mfrac><mspace width="1.0em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>s</mi><mi>x</mi></msub><mo>,</mo><msub><mi>s</mi><mi>y</mi></msub><mo>&gt;</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+s_{xy}=\frac{1}{n-1}\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y),
+\qquad r_{xy}=\frac{s_{xy}}{s_x s_y}\quad(s_x,s_y&gt;0).
+</annotation></semantics></math></p>
+<p>表中均值的 95% <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> 区间按 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo>±</mo><msub><mi>t</mi><mrow><mn>0.975</mn><mo>,</mo><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub><msub><mi>s</mi><mi>x</mi></msub><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow><annotation encoding="application/x-tex">\bar x\pm t_{0.975,n-1}s_x/\sqrt n</annotation></semantics></math> 计算。要作总体推断，需有适用的抽样或模型假设。Shapiro–Wilk 检验用于考察一列变量的正态性，可结合直方图和正态 Q–Q 图解读。</p>
+</div>
+<div id="r-实验" class="section level2 hasAnchor" number="1.2">
+<h2><span class="header-section-number">1.2</span> R 实验<a href="multivariate-overview.html#r-实验" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="读取数据" class="section level3 hasAnchor" number="1.2.1">
+<h3><span class="header-section-number">1.2.1</span> 读取数据<a href="multivariate-overview.html#读取数据" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="multivariate-overview.html#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;R/chapter01.R&quot;</span>)</span>
+<span id="cb1-2"><a href="multivariate-overview.html#cb1-2" aria-hidden="true" tabindex="-1"></a>students <span class="ot">&lt;-</span> <span class="fu">read_students</span>()</span>
+<span id="cb1-3"><a href="multivariate-overview.html#cb1-3" aria-hidden="true" tabindex="-1"></a>regions <span class="ot">&lt;-</span> <span class="fu">read_regions</span>()</span>
+<span id="cb1-4"><a href="multivariate-overview.html#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(students, <span class="dv">3</span>)</span></code></pre></div>
+</details>
+<div data-pagedtable="false">
+<script data-pagedtable-source type="application/json">
+{"columns":[{"label":[""],"name":["_rn_"],"type":[""],"align":["left"]},{"label":["id"],"name":[1],"type":["chr"],"align":["left"]},{"label":["height"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["weight"],"name":[3],"type":["dbl"],"align":["right"]},{"label":["sex"],"name":[4],"type":["dbl"],"align":["right"]}],"data":[{"1":"D001","2":"171","3":"53","4":"2","_rn_":"1"},{"1":"D002","2":"167","3":"56","4":"2","_rn_":"2"},{"1":"D003","2":"177","3":"64","4":"1","_rn_":"3"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="multivariate-overview.html#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(regions, <span class="dv">3</span>)</span></code></pre></div>
+</details>
+<div data-pagedtable="false">
+<script data-pagedtable-source type="application/json">
+{"columns":[{"label":[""],"name":["_rn_"],"type":[""],"align":["left"]},{"label":["region"],"name":[1],"type":["chr"],"align":["left"]},{"label":["computers"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["consumption"],"name":[3],"type":["dbl"],"align":["right"]},{"label":["gdp"],"name":[4],"type":["dbl"],"align":["right"]}],"data":[{"1":"北京","2":"103.93","3":"19934.48","4":"75943","_rn_":"1"},{"1":"天津","2":"90.68","3":"16561.77","4":"72994","_rn_":"2"},{"1":"河北","2":"61.32","3":"10318.32","4":"28668","_rn_":"3"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+<p>学生表中，<code>height</code> 和 <code>weight</code> 分别以厘米和千克计。地区表中，<code>computers</code> 是每百户城镇居民家庭的家用电脑数，<code>consumption</code> 和 <code>gdp</code> 分别为城镇人均消费性支出和人均 GDP，单位为元。</p>
+</div>
+<div id="学生身高与体重" class="section level3 hasAnchor" number="1.2.2">
+<h3><span class="header-section-number">1.2.2</span> 学生身高与体重<a href="multivariate-overview.html#学生身高与体重" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>先计算身高与体重的中心位置、离散程度和均值区间。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="multivariate-overview.html#cb3-1" aria-hidden="true" tabindex="-1"></a>summary_hw <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
+<span id="cb3-2"><a href="multivariate-overview.html#cb3-2" aria-hidden="true" tabindex="-1"></a>  身高 <span class="ot">=</span> <span class="fu">describe</span>(students<span class="sc">$</span>height),</span>
+<span id="cb3-3"><a href="multivariate-overview.html#cb3-3" aria-hidden="true" tabindex="-1"></a>  体重 <span class="ot">=</span> <span class="fu">describe</span>(students<span class="sc">$</span>weight)</span>
+<span id="cb3-4"><a href="multivariate-overview.html#cb3-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-5"><a href="multivariate-overview.html#cb3-5" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(summary_hw[<span class="fu">c</span>(<span class="st">&quot;n&quot;</span>, <span class="st">&quot;mean&quot;</span>, <span class="st">&quot;median&quot;</span>, <span class="st">&quot;lcl&quot;</span>, <span class="st">&quot;ucl&quot;</span>)], <span class="at">digits =</span> <span class="dv">2</span>)</span></code></pre></div>
+</details>
+<table>
+<thead>
+<tr class="header">
+<th align="right">n</th>
+<th align="right">mean</th>
+<th align="right">median</th>
+<th align="right">lcl</th>
+<th align="right">ucl</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">30</td>
+<td align="right">167.83</td>
+<td align="right">168.5</td>
+<td align="right">164.22</td>
+<td align="right">171.45</td>
+</tr>
+<tr class="even">
+<td align="right">30</td>
+<td align="right">55.57</td>
+<td align="right">55.0</td>
+<td align="right">51.93</td>
+<td align="right">59.20</td>
+</tr>
+</tbody>
+</table>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="multivariate-overview.html#cb4-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(summary_hw[<span class="fu">c</span>(<span class="st">&quot;sd&quot;</span>, <span class="st">&quot;cv&quot;</span>, <span class="st">&quot;min&quot;</span>, <span class="st">&quot;q1&quot;</span>, <span class="st">&quot;q3&quot;</span>, <span class="st">&quot;max&quot;</span>)], <span class="at">digits =</span> <span class="dv">2</span>)</span></code></pre></div>
+</details>
+<table>
+<thead>
+<tr class="header">
+<th align="right">sd</th>
+<th align="right">cv</th>
+<th align="right">min</th>
+<th align="right">q1</th>
+<th align="right">q3</th>
+<th align="right">max</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">9.68</td>
+<td align="right">5.77</td>
+<td align="right">150</td>
+<td align="right">160</td>
+<td align="right">176</td>
+<td align="right">184</td>
+</tr>
+<tr class="even">
+<td align="right">9.74</td>
+<td align="right">17.52</td>
+<td align="right">41</td>
+<td align="right">47</td>
+<td align="right">64</td>
+<td align="right">75</td>
+</tr>
+</tbody>
+</table>
+<p>画直方图和正态 Q–Q 图。直方图以密度为纵轴，叠加用样本均值和标准差拟合的正态密度，便于比较分布形状。Q–Q 图比较理论分位数和有序样本值。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="multivariate-overview.html#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">student_hist</span>(students)</span></code></pre></div>
+</details>
+<div class="figure"><span style="display:block;" id="fig:ch01-student-hist"></span>
+<img src="multivariate-labs_files/figure-html/ch01-student-hist-1.png" alt="学生身高的直方图与拟合正态密度" width="884" />
+<p class="caption">
+图 1.1: 学生身高的直方图与拟合正态密度
+</p>
+</div>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="multivariate-overview.html#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">student_qq</span>(students)</span></code></pre></div>
+</details>
+<div class="figure"><span style="display:block;" id="fig:ch01-student-qq"></span>
+<img src="multivariate-labs_files/figure-html/ch01-student-qq-1.png" alt="学生身高的正态 Q–Q 图" width="884" />
+<p class="caption">
+图 1.2: 学生身高的正态 Q–Q 图
+</p>
+</div>
+<p>茎叶表的茎是身高除以 10 所得的整数，叶为个位数。同一茎可按个位数 0–4 和 5–9 分成两行。截尾均值去掉两端各两个观测后再求均值。<code>mad</code> 是未乘校正系数的中位数绝对偏差。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="multivariate-overview.html#cb7-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">height_stem</span>(students), <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+</details>
+<table>
+<thead>
+<tr class="header">
+<th align="right">stem</th>
+<th align="left">leaves</th>
+<th align="right">n</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">18</td>
+<td align="left">1 1 4</td>
+<td align="right">3</td>
+</tr>
+<tr class="even">
+<td align="right">17</td>
+<td align="left">5 5 6 7 8 8 9</td>
+<td align="right">7</td>
+</tr>
+<tr class="odd">
+<td align="right">17</td>
+<td align="left">1 2 2 3</td>
+<td align="right">4</td>
+</tr>
+<tr class="even">
+<td align="right">16</td>
+<td align="left">5 7 8 9</td>
+<td align="right">4</td>
+</tr>
+<tr class="odd">
+<td align="right">16</td>
+<td align="left">0 0 1 3 3 4</td>
+<td align="right">6</td>
+</tr>
+<tr class="even">
+<td align="right">15</td>
+<td align="left">5 8</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="right">15</td>
+<td align="left">0 2 4 4</td>
+<td align="right">4</td>
+</tr>
+</tbody>
+</table>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="multivariate-overview.html#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">height_robust</span>(students), <span class="dv">4</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;    trim_n trim_mean       iqr       mad shapiro_w shapiro_p 
+#&gt;    2.0000  168.0000   16.0000    8.0000    0.9602    0.3126</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="multivariate-overview.html#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">student_box_all</span>(students)</span></code></pre></div>
+</details>
+<div class="figure"><span style="display:block;" id="fig:ch01-student-box-all"></span>
+<img src="multivariate-labs_files/figure-html/ch01-student-box-all-1.png" alt="全体学生的身高箱线图" width="884" />
+<p class="caption">
+图 1.3: 全体学生的身高箱线图
+</p>
+</div>
+<p>用自然对数变换身高与体重，以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="normal"><mi>B</mi><mi>M</mi><mi>I</mi></mstyle><mo>=</mo><mi>W</mi><mi>/</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>H</mi><mi>/</mi><mn>100</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\mathrm{BMI}=W/(H/100)^2</annotation></semantics></math> 计算 BMI，并计算两列数据的标准分数。按书稿双栏表的逐行顺序展示部分结果。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="multivariate-overview.html#cb11-1" aria-hidden="true" tabindex="-1"></a>transformed <span class="ot">&lt;-</span> <span class="fu">transform_students</span>(students)</span>
+<span id="cb11-2"><a href="multivariate-overview.html#cb11-2" aria-hidden="true" tabindex="-1"></a>book_order <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">rbind</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">15</span>, <span class="dv">16</span><span class="sc">:</span><span class="dv">30</span>))</span>
+<span id="cb11-3"><a href="multivariate-overview.html#cb11-3" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(transformed[book_order[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>], <span class="dv">1</span><span class="sc">:</span><span class="dv">7</span>], <span class="at">digits =</span> <span class="dv">4</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+</details>
+<table>
+<thead>
+<tr class="header">
+<th align="left">id</th>
+<th align="right">height</th>
+<th align="right">weight</th>
+<th align="right">sex</th>
+<th align="right">log_height</th>
+<th align="right">log_weight</th>
+<th align="right">bmi</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">D001</td>
+<td align="right">171</td>
+<td align="right">53</td>
+<td align="right">2</td>
+<td align="right">5.1417</td>
+<td align="right">3.9703</td>
+<td align="right">18.1252</td>
+</tr>
+<tr class="even">
+<td align="left">D016</td>
+<td align="right">181</td>
+<td align="right">70</td>
+<td align="right">1</td>
+<td align="right">5.1985</td>
+<td align="right">4.2485</td>
+<td align="right">21.3669</td>
+</tr>
+<tr class="odd">
+<td align="left">D002</td>
+<td align="right">167</td>
+<td align="right">56</td>
+<td align="right">2</td>
+<td align="right">5.1180</td>
+<td align="right">4.0254</td>
+<td align="right">20.0796</td>
+</tr>
+<tr class="even">
+<td align="left">D017</td>
+<td align="right">154</td>
+<td align="right">44</td>
+<td align="right">2</td>
+<td align="right">5.0370</td>
+<td align="right">3.7842</td>
+<td align="right">18.5529</td>
+</tr>
+<tr class="odd">
+<td align="left">D003</td>
+<td align="right">177</td>
+<td align="right">64</td>
+<td align="right">1</td>
+<td align="right">5.1761</td>
+<td align="right">4.1589</td>
+<td align="right">20.4284</td>
+</tr>
+</tbody>
+</table>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="multivariate-overview.html#cb12-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb12-2"><a href="multivariate-overview.html#cb12-2" aria-hidden="true" tabindex="-1"></a>  transformed[book_order[<span class="dv">11</span><span class="sc">:</span><span class="dv">20</span>], <span class="fu">c</span>(<span class="st">&quot;id&quot;</span>, <span class="st">&quot;z_height&quot;</span>, <span class="st">&quot;z_weight&quot;</span>, <span class="st">&quot;sex&quot;</span>)],</span>
+<span id="cb12-3"><a href="multivariate-overview.html#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">digits =</span> <span class="dv">4</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span></span>
+<span id="cb12-4"><a href="multivariate-overview.html#cb12-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+</details>
+<table>
+<thead>
+<tr class="header">
+<th align="left">id</th>
+<th align="right">z_height</th>
+<th align="right">z_weight</th>
+<th align="right">sex</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">D006</td>
+<td align="right">0.7402</td>
+<td align="right">1.0715</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">D021</td>
+<td align="right">1.6699</td>
+<td align="right">1.9959</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td align="left">D007</td>
+<td align="right">-0.4992</td>
+<td align="right">-0.3663</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">D022</td>
+<td align="right">-0.8091</td>
+<td align="right">-1.0852</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">D008</td>
+<td align="right">-1.6354</td>
+<td align="right">-0.8798</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">D023</td>
+<td align="right">-1.3256</td>
+<td align="right">-1.3933</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">D009</td>
+<td align="right">0.4304</td>
+<td align="right">0.2499</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">D024</td>
+<td align="right">-0.7058</td>
+<td align="right">-1.1879</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">D010</td>
+<td align="right">-0.8091</td>
+<td align="right">-0.5717</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">D025</td>
+<td align="right">1.0501</td>
+<td align="right">0.9688</td>
+<td align="right">1</td>
+</tr>
+</tbody>
+</table>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="multivariate-overview.html#cb13-1" aria-hidden="true" tabindex="-1"></a>transformed <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">filter</span>(<span class="fu">abs</span>(z_weight) <span class="sc">&gt;=</span> <span class="dv">3</span>)</span></code></pre></div>
+</details>
+<div data-pagedtable="false">
+<script data-pagedtable-source type="application/json">
+{"columns":[{"label":["id"],"name":[1],"type":["chr"],"align":["left"]},{"label":["height"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["weight"],"name":[3],"type":["dbl"],"align":["right"]},{"label":["sex"],"name":[4],"type":["dbl"],"align":["right"]},{"label":["log_height"],"name":[5],"type":["dbl"],"align":["right"]},{"label":["log_weight"],"name":[6],"type":["dbl"],"align":["right"]},{"label":["bmi"],"name":[7],"type":["dbl"],"align":["right"]},{"label":["z_height"],"name":[8],"type":["dbl"],"align":["right"]},{"label":["z_weight"],"name":[9],"type":["dbl"],"align":["right"]}],"data":[],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+<p>这批学生的体重标准分数绝对值均小于 3。继续按性别汇总，并计算身高与体重的样本协方差矩阵和相关矩阵。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="multivariate-overview.html#cb14-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">group_summary</span>(students), <span class="at">digits =</span> <span class="dv">2</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+</details>
+<table>
+<thead>
+<tr class="header">
+<th align="right">sex</th>
+<th align="right">n</th>
+<th align="right">mean_height</th>
+<th align="right">cv_height</th>
+<th align="right">mean_weight</th>
+<th align="right">cv_weight</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="right">14</td>
+<td align="right">175.07</td>
+<td align="right">3.81</td>
+<td align="right">63.71</td>
+<td align="right">10.93</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="right">16</td>
+<td align="right">161.50</td>
+<td align="right">4.42</td>
+<td align="right">48.44</td>
+<td align="right">10.34</td>
+</tr>
+</tbody>
+</table>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="multivariate-overview.html#cb15-1" aria-hidden="true" tabindex="-1"></a>measurements <span class="ot">&lt;-</span> students <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">select</span>(height, weight)</span>
+<span id="cb15-2"><a href="multivariate-overview.html#cb15-2" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">cov</span>(measurements), <span class="at">digits =</span> <span class="dv">2</span>)</span></code></pre></div>
+</details>
+<table>
+<thead>
+<tr class="header">
+<th align="left"></th>
+<th align="right">height</th>
+<th align="right">weight</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">height</td>
+<td align="right">93.73</td>
+<td align="right">88.51</td>
+</tr>
+<tr class="even">
+<td align="left">weight</td>
+<td align="right">88.51</td>
+<td align="right">94.81</td>
+</tr>
+</tbody>
+</table>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="multivariate-overview.html#cb16-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">cor</span>(measurements), <span class="at">digits =</span> <span class="dv">3</span>)</span></code></pre></div>
+</details>
+<table>
+<thead>
+<tr class="header">
+<th align="left"></th>
+<th align="right">height</th>
+<th align="right">weight</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">height</td>
+<td align="right">1.000</td>
+<td align="right">0.939</td>
+</tr>
+<tr class="even">
+<td align="left">weight</td>
+<td align="right">0.939</td>
+<td align="right">1.000</td>
+</tr>
+</tbody>
+</table>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="multivariate-overview.html#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">student_scatter</span>(students)</span></code></pre></div>
+</details>
+<div class="figure"><span style="display:block;" id="fig:ch01-student-scatter"></span>
+<img src="multivariate-labs_files/figure-html/ch01-student-scatter-1.png" alt="学生身高与体重的散点图" width="884" />
+<p class="caption">
+图 1.4: 学生身高与体重的散点图
+</p>
+</div>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="multivariate-overview.html#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">student_box</span>(students)</span></code></pre></div>
+</details>
+<div class="figure"><span style="display:block;" id="fig:ch01-student-box"></span>
+<img src="multivariate-labs_files/figure-html/ch01-student-box-1.png" alt="按性别分组的学生身高箱线图" width="884" />
+<p class="caption">
+图 1.5: 按性别分组的学生身高箱线图
+</p>
+</div>
+<p>本例身高与体重的相关系数约为 0.939。按性别分组的散点和箱线图提示，可以进一步考察组内与组间的差异。</p>
+</div>
+<div id="各地区家庭电脑拥有量" class="section level3 hasAnchor" number="1.2.3">
+<h3><span class="header-section-number">1.2.3</span> 各地区家庭电脑拥有量<a href="multivariate-overview.html#各地区家庭电脑拥有量" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="multivariate-overview.html#cb19-1" aria-hidden="true" tabindex="-1"></a>summary_y <span class="ot">&lt;-</span> <span class="fu">describe</span>(regions<span class="sc">$</span>computers)</span>
+<span id="cb19-2"><a href="multivariate-overview.html#cb19-2" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(summary_y[<span class="fu">c</span>(<span class="st">&quot;n&quot;</span>, <span class="st">&quot;mean&quot;</span>, <span class="st">&quot;median&quot;</span>, <span class="st">&quot;lcl&quot;</span>, <span class="st">&quot;ucl&quot;</span>)], <span class="at">digits =</span> <span class="dv">2</span>)</span></code></pre></div>
+</details>
+<table>
+<thead>
+<tr class="header">
+<th align="right">n</th>
+<th align="right">mean</th>
+<th align="right">median</th>
+<th align="right">lcl</th>
+<th align="right">ucl</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">31</td>
+<td align="right">66.05</td>
+<td align="right">59.91</td>
+<td align="right">58.38</td>
+<td align="right">73.72</td>
+</tr>
+</tbody>
+</table>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="multivariate-overview.html#cb20-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(summary_y[<span class="fu">c</span>(<span class="st">&quot;sd&quot;</span>, <span class="st">&quot;cv&quot;</span>, <span class="st">&quot;min&quot;</span>, <span class="st">&quot;q1&quot;</span>, <span class="st">&quot;q3&quot;</span>, <span class="st">&quot;max&quot;</span>)], <span class="at">digits =</span> <span class="dv">2</span>)</span></code></pre></div>
+</details>
+<table>
+<thead>
+<tr class="header">
+<th align="right">sd</th>
+<th align="right">cv</th>
+<th align="right">min</th>
+<th align="right">q1</th>
+<th align="right">q3</th>
+<th align="right">max</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">20.91</td>
+<td align="right">31.65</td>
+<td align="right">39.08</td>
+<td align="right">52.68</td>
+<td align="right">78.98</td>
+<td align="right">128.19</td>
+</tr>
+</tbody>
+</table>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="multivariate-overview.html#cb21-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(summary_y[<span class="fu">c</span>(<span class="st">&quot;shapiro_w&quot;</span>, <span class="st">&quot;shapiro_p&quot;</span>)], <span class="at">digits =</span> <span class="dv">4</span>)</span></code></pre></div>
+</details>
+<table>
+<thead>
+<tr class="header">
+<th align="right">shapiro_w</th>
+<th align="right">shapiro_p</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">0.9041</td>
+<td align="right">0.0091</td>
+</tr>
+</tbody>
+</table>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="multivariate-overview.html#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">region_hist</span>(regions)</span></code></pre></div>
+</details>
+<div class="figure"><span style="display:block;" id="fig:ch01-region-hist"></span>
+<img src="multivariate-labs_files/figure-html/ch01-region-hist-1.png" alt="各地区每百户电脑拥有量的直方图与拟合正态密度" width="884" />
+<p class="caption">
+图 1.6: 各地区每百户电脑拥有量的直方图与拟合正态密度
+</p>
+</div>
+<p>均值约为 66.05 台，中位数为 59.91 台。Shapiro–Wilk 检验 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≈</mo><mn>0.0091</mn></mrow><annotation encoding="application/x-tex">p\approx0.0091</annotation></semantics></math>，在 0.05 水平下拒绝正态性假设，直方图显示分布右尾较长。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="multivariate-overview.html#cb23-1" aria-hidden="true" tabindex="-1"></a>regions <span class="sc">|&gt;</span> <span class="fu">find_region_outliers</span>(<span class="at">threshold =</span> <span class="fl">2.5</span>) <span class="sc">|&gt;</span> knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">4</span>)</span></code></pre></div>
+</details>
+<table>
+<thead>
+<tr class="header">
+<th align="left">region</th>
+<th align="right">computers</th>
+<th align="right">consumption</th>
+<th align="right">gdp</th>
+<th align="right">z</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">上海</td>
+<td align="right">128.19</td>
+<td align="right">23200.4</td>
+<td align="right">76074.49</td>
+<td align="right">2.9722</td>
+</tr>
+</tbody>
+</table>
+<p>用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>z</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>&gt;</mo><mn>2.5</mn></mrow><annotation encoding="application/x-tex">|z|&gt;2.5</annotation></semantics></math> 筛查，上海的标准分数约为 2.97。保留其观测，并在两张散点图上标记它。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="multivariate-overview.html#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(</span>
+<span id="cb24-2"><a href="multivariate-overview.html#cb24-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">X1 =</span> <span class="fu">cor</span>(regions<span class="sc">$</span>computers, regions<span class="sc">$</span>consumption),</span>
+<span id="cb24-3"><a href="multivariate-overview.html#cb24-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">X2 =</span> <span class="fu">cor</span>(regions<span class="sc">$</span>computers, regions<span class="sc">$</span>gdp)</span>
+<span id="cb24-4"><a href="multivariate-overview.html#cb24-4" aria-hidden="true" tabindex="-1"></a>), <span class="dv">3</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;    X1    X2 
+#&gt; 0.909 0.797</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="multivariate-overview.html#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">region_scatter</span>(regions, <span class="st">&quot;consumption&quot;</span>)</span></code></pre></div>
+</details>
+<div class="figure"><span style="display:block;" id="fig:ch01-region-expense"></span>
+<img src="multivariate-labs_files/figure-html/ch01-region-expense-1.png" alt="每百户电脑拥有量与城镇人均消费性支出" width="884" />
+<p class="caption">
+图 1.7: 每百户电脑拥有量与城镇人均消费性支出
+</p>
+</div>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="multivariate-overview.html#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">region_scatter</span>(regions, <span class="st">&quot;gdp&quot;</span>)</span></code></pre></div>
+</details>
+<div class="figure"><span style="display:block;" id="fig:ch01-region-gdp"></span>
+<img src="multivariate-labs_files/figure-html/ch01-region-gdp-1.png" alt="每百户电脑拥有量与人均 GDP" width="884" />
+<p class="caption">
+图 1.8: 每百户电脑拥有量与人均 GDP
+</p>
+</div>
+<p>两项相关系数分别约为 0.909 和 0.797，反映的是地区层面的线性关联。因果解释需要另外的研究设计和证据。</p>
+</div>
+</div>
+<div id="python-复算" class="section level2 hasAnchor" number="1.3">
+<h2><span class="header-section-number">1.3</span> Python 复算<a href="multivariate-overview.html#python-复算" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>Python 使用相同的标准差和分位数定义，复核两个案例的数值结果。统计图由前面的 R 实验生成。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb28"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb28-1"><a href="multivariate-overview.html#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb28-2"><a href="multivariate-overview.html#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb28-3"><a href="multivariate-overview.html#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> Python.chapter01 <span class="im">import</span> describe, standardize</span>
+<span id="cb28-4"><a href="multivariate-overview.html#cb28-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-5"><a href="multivariate-overview.html#cb28-5" aria-hidden="true" tabindex="-1"></a>students <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/students.csv&quot;</span>)</span>
+<span id="cb28-6"><a href="multivariate-overview.html#cb28-6" aria-hidden="true" tabindex="-1"></a>regions <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/regions.csv&quot;</span>)</span></code></pre></div>
+</details>
+<div id="学生身高与体重-1" class="section level3 hasAnchor" number="1.3.1">
+<h3><span class="header-section-number">1.3.1</span> 学生身高与体重<a href="multivariate-overview.html#学生身高与体重-1" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb29"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb29-1"><a href="multivariate-overview.html#cb29-1" aria-hidden="true" tabindex="-1"></a>summaries <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb29-2"><a href="multivariate-overview.html#cb29-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;身高&quot;</span>: describe(students[<span class="st">&quot;height&quot;</span>]),</span>
+<span id="cb29-3"><a href="multivariate-overview.html#cb29-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;体重&quot;</span>: describe(students[<span class="st">&quot;weight&quot;</span>]),</span>
+<span id="cb29-4"><a href="multivariate-overview.html#cb29-4" aria-hidden="true" tabindex="-1"></a>}).T</span>
+<span id="cb29-5"><a href="multivariate-overview.html#cb29-5" aria-hidden="true" tabindex="-1"></a>summaries[[<span class="st">&quot;mean&quot;</span>, <span class="st">&quot;median&quot;</span>, <span class="st">&quot;sd&quot;</span>, <span class="st">&quot;shapiro_p&quot;</span>]].<span class="bu">round</span>(<span class="dv">4</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;         mean  median      sd  shapiro_p
+#&gt; 身高  167.8333   168.5  9.6814     0.3126
+#&gt; 体重   55.5667    55.0  9.7368     0.1385</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb31"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb31-1"><a href="multivariate-overview.html#cb31-1" aria-hidden="true" tabindex="-1"></a>h, w <span class="op">=</span> students[<span class="st">&quot;height&quot;</span>], students[<span class="st">&quot;weight&quot;</span>]</span>
+<span id="cb31-2"><a href="multivariate-overview.html#cb31-2" aria-hidden="true" tabindex="-1"></a>transformed <span class="op">=</span> students.assign(</span>
+<span id="cb31-3"><a href="multivariate-overview.html#cb31-3" aria-hidden="true" tabindex="-1"></a>    log_height<span class="op">=</span>np.log(h), log_weight<span class="op">=</span>np.log(w),</span>
+<span id="cb31-4"><a href="multivariate-overview.html#cb31-4" aria-hidden="true" tabindex="-1"></a>    bmi<span class="op">=</span>w <span class="op">/</span> (h <span class="op">/</span> <span class="dv">100</span>)<span class="op">**</span><span class="dv">2</span>, z_height<span class="op">=</span>standardize(h), z_weight<span class="op">=</span>standardize(w),</span>
+<span id="cb31-5"><a href="multivariate-overview.html#cb31-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb31-6"><a href="multivariate-overview.html#cb31-6" aria-hidden="true" tabindex="-1"></a>book_order <span class="op">=</span> [row <span class="cf">for</span> pair <span class="kw">in</span> <span class="bu">zip</span>(<span class="bu">range</span>(<span class="dv">15</span>), <span class="bu">range</span>(<span class="dv">15</span>, <span class="dv">30</span>)) <span class="cf">for</span> row <span class="kw">in</span> pair]</span>
+<span id="cb31-7"><a href="multivariate-overview.html#cb31-7" aria-hidden="true" tabindex="-1"></a>transformed.iloc[book_order[:<span class="dv">5</span>]][[<span class="st">&quot;id&quot;</span>, <span class="st">&quot;log_height&quot;</span>, <span class="st">&quot;log_weight&quot;</span>, <span class="st">&quot;bmi&quot;</span>]].<span class="bu">round</span>(<span class="dv">4</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;       id  log_height  log_weight      bmi
+#&gt; 0   D001      5.1417      3.9703  18.1252
+#&gt; 15  D016      5.1985      4.2485  21.3669
+#&gt; 1   D002      5.1180      4.0254  20.0796
+#&gt; 16  D017      5.0370      3.7842  18.5529
+#&gt; 2   D003      5.1761      4.1589  20.4284</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb33"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb33-1"><a href="multivariate-overview.html#cb33-1" aria-hidden="true" tabindex="-1"></a>students.groupby(<span class="st">&quot;sex&quot;</span>)[[<span class="st">&quot;height&quot;</span>, <span class="st">&quot;weight&quot;</span>]].mean().<span class="bu">round</span>(<span class="dv">2</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;      height  weight
+#&gt; sex                
+#&gt; 1    175.07   63.71
+#&gt; 2    161.50   48.44</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb35"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb35-1"><a href="multivariate-overview.html#cb35-1" aria-hidden="true" tabindex="-1"></a>students[[<span class="st">&quot;height&quot;</span>, <span class="st">&quot;weight&quot;</span>]].corr().<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;         height  weight
+#&gt; height   1.000   0.939
+#&gt; weight   0.939   1.000</code></pre>
+</div>
+<div id="各地区家庭电脑拥有量-1" class="section level3 hasAnchor" number="1.3.2">
+<h3><span class="header-section-number">1.3.2</span> 各地区家庭电脑拥有量<a href="multivariate-overview.html#各地区家庭电脑拥有量-1" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb37"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb37-1"><a href="multivariate-overview.html#cb37-1" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> regions[<span class="st">&quot;computers&quot;</span>]</span>
+<span id="cb37-2"><a href="multivariate-overview.html#cb37-2" aria-hidden="true" tabindex="-1"></a>pd.Series(describe(y)).<span class="bu">round</span>(<span class="dv">4</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt; n             31.0000
+#&gt; mean          66.0526
+#&gt; median        59.9100
+#&gt; sd            20.9063
+#&gt; cv            31.6509
+#&gt; min           39.0800
+#&gt; q1            52.6800
+#&gt; q3            78.9800
+#&gt; max          128.1900
+#&gt; lcl           58.3841
+#&gt; ucl           73.7211
+#&gt; shapiro_w      0.9041
+#&gt; shapiro_p      0.0091
+#&gt; dtype: float64</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb39"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb39-1"><a href="multivariate-overview.html#cb39-1" aria-hidden="true" tabindex="-1"></a>z <span class="op">=</span> standardize(y)</span>
+<span id="cb39-2"><a href="multivariate-overview.html#cb39-2" aria-hidden="true" tabindex="-1"></a>regions.assign(z<span class="op">=</span>z).loc[z.<span class="bu">abs</span>() <span class="op">&gt;</span> <span class="fl">2.5</span>].<span class="bu">round</span>(<span class="dv">4</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;   region  computers  consumption       gdp       z
+#&gt; 8     上海     128.19      23200.4  76074.49  2.9722</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb41"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb41-1"><a href="multivariate-overview.html#cb41-1" aria-hidden="true" tabindex="-1"></a>regions[[<span class="st">&quot;consumption&quot;</span>, <span class="st">&quot;gdp&quot;</span>]].corrwith(y).<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt; consumption    0.909
+#&gt; gdp            0.797
+#&gt; dtype: float64</code></pre>
+
+</div>
+</div>
+</div>
+            </section>
+
+          </div>
+        </div>
+      </div>
+<a href="index.html" class="navigation navigation-prev navigation-unique" aria-label="Previous page"><i class="fa fa-angle-left"></i></a>
+
+    </div>
+  </div>
+<script src="libs/gitbook-2.6.7/js/app.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/clipboard.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-search.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-sharing.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-fontsettings.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-bookdown.js"></script>
+<script src="libs/gitbook-2.6.7/js/jquery.highlight.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-clipboard.js"></script>
+<script>
+gitbook.require(["gitbook"], function(gitbook) {
+gitbook.start({
+  "sharing": null,
+  "fontsettings": {
+    "theme": "white",
+    "family": "sans",
+    "size": 2
+  },
+  "edit": {
+    "link": null,
+    "text": null
+  },
+  "history": {
+    "link": null,
+    "text": null
+  },
+  "view": {
+    "link": null,
+    "text": null
+  },
+  "download": null,
+  "search": {
+    "engine": "fuse",
+    "options": null
+  },
+  "toc": {
+    "collapse": "section"
+  },
+  "toolbar": {
+    "position": "fixed"
+  }
+});
+});
+</script>
+
+</body>
+
+</html>

@@ -1,2 +1,22 @@
 # Applied-Multivariate-Statistics
+
 实用多元统计分析案例教材
+
+R 与 Python 配套实验
+
+王建军、王芝皓、刘茜 编著
+
+[在线代码讲义](https://wzh621.github.io/Applied-Multivariate-Statistics/)
+
+目前提供第一章《多元统计概述》。每章的 R Markdown 文件包含统计公式、可运行的 R 实验和 Python 复算。图形由 R 的 ggplot2 生成。
+
+## 本地构建
+
+需要 R 4.1 或更新版本、Pandoc，以及 R 包 bookdown、rmarkdown、knitr、reticulate、dplyr 和 ggplot2（4.0.3 或更新版本）。Python 实验依赖 requirements.txt 中的软件包。
+
+在项目根目录运行以下命令。使用多套 Python 环境时，可用 RETICULATE_PYTHON 指定已安装依赖的解释器。
+
+    python -m pip install -r requirements.txt
+    Rscript build.R
+
+打开 _book/index.html 阅读。从项目根目录运行 Rscript build.R docs 可生成 GitHub Pages 使用的静态站点。配套数据及来源见 [数据说明](data/README.md)。
