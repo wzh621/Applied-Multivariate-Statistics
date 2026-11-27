@@ -6,6 +6,7 @@ fig:ch01-student-box
 fig:ch01-region-hist
 fig:ch01-region-expense
 fig:ch01-region-gdp
+fig:ch03-r-distance-heatmap
 multivariate-overview
 计算口径
 r-实验
@@ -40,3 +41,17 @@ ch02-py-moments
 ch02-py-rank
 ch02-py-income
 ch02-py-agriculture
+distance-and-correlation
+ch03-formulas
+ch03-r
+ch03-r-municipal
+ch03-r-countries
+ch03-r-correlation
+ch03-r-one
+ch03-r-two
+ch03-python
+ch03-py-municipal
+ch03-py-countries
+ch03-py-correlation
+ch03-py-one
+ch03-py-two

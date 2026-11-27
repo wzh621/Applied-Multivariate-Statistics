@@ -1,0 +1,482 @@
+# 多元统计的距离与相关 {#distance-and-correlation}
+
+本章先比较观测之间的距离和变量之间的相似性，再用相关检验和 Hotelling $T^2$ 检验回答两个不同的问题。R 和 Python 的实验可独立运行。从项目根目录开始，按各自小节的顺序执行。
+
+## 计算口径 {#ch03-formulas}
+
+观测矩阵 $\mathbfit{X}$ 的每行是一个样品，每列是一个变量。比较样品用行，比较变量用列。对两个 $p$ 维样品 $\mathbfit{x}$ 与 $\mathbfit{y}$，记 $\mathbfit{d}=\mathbfit{x}-\mathbfit{y}$。明可夫斯基距离在 $q=1,2$ 时分别为曼哈顿距离、欧氏距离，$q\to\infty$ 时为切比雪夫距离。
+
+$$
+d_q(\mathbfit{x},\mathbfit{y})=
+\left(\sum_{j=1}^{p}|d_j|^q\right)^{1/q},\qquad
+d_\infty(\mathbfit{x},\mathbfit{y})=\max_j |d_j|.
+$$
+
+兰氏距离（Canberra distance）的第 $j$ 项为 $|x_j-y_j|/(|x_j|+|y_j|)$，两者均为零时通常记该项为零。马氏距离的平方为
+
+$$
+d_{\mathrm M}^{2}(\mathbfit{x},\mathbfit{y})
+=\mathbfit{d}^{\mathsf T}\mathbfit{S}^{-1}\mathbfit{d},
+$$
+
+其中 $\mathbfit{S}$ 为可逆的样本协方差矩阵。计算马氏距离需再开平方。若 $\mathbfit{S}$ 为样本方差组成的对角矩阵，马氏距离等于标准化后的欧氏距离。变量单位相差较大时，可先使用样本标准差做 Z 分数标准化。
+
+两列非零向量 $\mathbfit{u}$ 和 $\mathbfit{v}$ 的夹角余弦为
+
+$$
+c(\mathbfit{u},\mathbfit{v})=
+\frac{\mathbfit{u}^{\mathsf T}\mathbfit{v}}
+{\lVert\mathbfit{u}\rVert_2\lVert\mathbfit{v}\rVert_2}.
+$$
+
+将各列中心化后，所得余弦等于 Pearson 相关系数。若控制变量 $z$，可分别对 $x$、$y$ 关于 $z$ 作带截距的线性回归，再计算两组残差的 Pearson 相关。等价的三变量公式为
+
+$$
+r_{xy\cdot z}=
+\frac{r_{xy}-r_{xz}r_{yz}}
+{\sqrt{(1-r_{xz}^2)(1-r_{yz}^2)}}.
+$$
+
+检验总体 Pearson 相关为零时，$t=r\sqrt{(n-2)/(1-r^2)}$，自由度为 $n-2$。检验控制一个变量后的总体偏相关为零时，代入 $r_{xy\cdot z}$ 并把自由度改为 $n-3$。这里的 $t$ 参照分布要求独立观测及相应的正态模型。
+
+应用 Hotelling $T^2$ 比较均值向量。单样本令 $\mathbfit{d}=\bar{\mathbfit{x}}-\mathbfit{\mu}_0$，则
+
+$$
+T^2=n\mathbfit{d}^{\mathsf T}\mathbfit{S}^{-1}\mathbfit{d},
+\qquad
+F=\frac{n-p}{p(n-1)}T^2.
+$$
+
+独立两样本令 $N=n_1+n_2$，$\mathbfit{d}=\bar{\mathbfit{x}}_1-\bar{\mathbfit{x}}_2$，以合并协方差 $\mathbfit{S}_{\mathrm p}=\{(n_1-1)\mathbfit{S}_1+(n_2-1)\mathbfit{S}_2\}/(N-2)$ 计算
+
+$$
+T^2=\frac{n_1n_2}{N}\,\mathbfit{d}^{\mathsf T}\mathbfit{S}_{\mathrm p}^{-1}\mathbfit{d},
+\qquad
+F=\frac{N-p-1}{p(N-2)}T^2.
+$$
+
+在零假设和相应模型条件下，单样本及两样本分别用 $F_{p,n-p}$ 和 $F_{p,N-p-1}$ 作参照。经典检验要求多元正态、相应协方差矩阵可逆，以及独立样本。合并协方差的两样本检验还假设两组总体协方差相等。本章的地区数据用于演示这些统计量的计算，解释 $p$ 值时还需考虑实际抽样过程。
+
+## R 实验 {#ch03-r}
+
+### 直辖市距离与产业相似性 {#ch03-r-municipal}
+
+先读入本章的数据。直辖市数据每行代表一个城市，三列为三个产业的产值。用城市名称标注矩阵行。下面的距离方法以完全的数值矩阵为输入。遇到缺失应先核对来源并确定处理规则，否则有的 R 距离方法会按可用坐标数补偿，而 Python 结果可能返回缺失值。
+
+```{r ch03-r-municipal-matrix}
+load("data/chapter03.rda")
+
+city_cols <- c("primary", "secondary", "tertiary")
+X_city <- as.matrix(municipal[city_cols])
+rownames(X_city) <- municipal$city
+stopifnot(all(is.finite(X_city)))
+
+# (3, 4) 到原点。dist() 比较行，返回下三角压缩对象。
+as.numeric(dist(rbind(c(0, 0), c(3, 4))))
+
+# 转为普通矩阵，查看两两距离。
+round(as.matrix(dist(X_city, method = "euclidean")), 3)
+as.matrix(dist(X_city, method = "manhattan"))
+as.matrix(dist(X_city, method = "maximum"))
+round(as.matrix(dist(X_city, method = "minkowski", p = 3)), 3)
+round(as.matrix(dist(X_city, method = "canberra")), 3)
+```
+
+本例各产业数值均为正，兰氏距离的每项分母都非零。若出现两个值同时为零，R 的 dist() 可能省略对应项并按有效坐标数补偿，SciPy 则记该项为零，跨软件比较时要先确认口径。
+
+例如北京与天津的欧氏距离约为 26649.031，曼哈顿距离为 27349。这里 `method = "maximum"` 就是切比雪夫距离，`p = 3` 指明可夫斯基距离的阶数。函数文档 [dist()][ch03-r-dist]
+
+比较产业时使用列的内积。下面用 `crossprod(X_city)` 一次求各列的内积，用 `outer()` 将各列模长两两相乘。对同一矩阵，`cov()` 和 `cor()` 默认也按列计算。
+
+```{r ch03-r-cosine}
+city_norms <- sqrt(colSums(X_city^2))
+city_cos <- crossprod(X_city) / outer(city_norms, city_norms)
+city_cov <- cov(X_city)
+city_cor <- cor(X_city)
+
+round(city_cos, 4)
+round(city_cov, 2)
+round(city_cor, 4)
+
+# 对各产业列中心化后，用余弦重算 Pearson 相关。
+X_city_c <- scale(X_city, center = TRUE, scale = FALSE)
+centered_norms <- sqrt(colSums(X_city_c^2))
+city_centered_cos <- crossprod(X_city_c) / outer(centered_norms, centered_norms)
+max(abs(city_centered_cos - city_cor))
+```
+
+四个城市形成四阶距离矩阵，三个产业形成三阶相似或相关矩阵。原讲义相关示例中的转置会改变比较对象，本节按产业列复算。函数文档 [crossprod()][ch03-r-crossprod] · [scale()][ch03-r-scale] · [cov() 与 cor()][ch03-r-cor]
+
+### 五国距离与标准化 {#ch03-r-countries}
+
+三项指标是预期寿命、成人识字率及人均国内生产总值。原始距离受数量级较大的人均 GDP 影响。下面分别用样本标准差与原始 MAD 缩放各列，比较欧氏距离和曼哈顿距离。
+
+```{r ch03-r-countries}
+country_cols <- c("life_expectancy", "literacy", "gdp_per_capita")
+X_country <- as.matrix(countries[country_cols])
+rownames(X_country) <- countries$country_en
+stopifnot(all(is.finite(X_country)))
+
+# scale 默认用样本标准差做 Z 分数标准化。
+X_z <- scale(X_country)
+D_z <- as.matrix(dist(X_z))
+round(D_z, 4)
+round(as.matrix(dist(X_z, method = "manhattan")), 4)
+
+# 这里的 MAD 是中位数绝对偏差，不乘正态校正常数。
+medians <- apply(X_country, 2, median)
+mads <- apply(X_country, 2, mad, constant = 1)
+X_mad <- scale(X_country, center = medians, scale = mads)
+round(as.matrix(dist(X_mad)), 4)
+round(as.matrix(dist(X_mad, method = "manhattan")), 4)
+```
+
+按工作簿和数据表中的中国人均 GDP 5896 重算，俄罗斯与巴西的两种标准化欧氏距离分别约为 1.0744 和 2.1414。原讲义旧程序用了 896，所得两项分别约为 1.0099 和 2.0878。函数文档 [mad()][ch03-r-mad]
+
+`mahalanobis()` 的名称未写平方，返回值实际为距离的平方。逐次以某个国家的指标向量为参照，计算所有国家到它的马氏距离。
+
+```{r ch03-r-mahalanobis}
+S_country <- cov(X_country)
+D_maha <- matrix(0, nrow = nrow(X_country), ncol = nrow(X_country),
+                 dimnames = dimnames(D_z))
+
+for (i in seq_len(nrow(X_country))) {
+  squared <- mahalanobis(X_country, center = X_country[i, ], cov = S_country)
+  D_maha[i, ] <- sqrt(squared)
+}
+round(D_maha, 4)
+```
+
+函数文档 [mahalanobis()][ch03-r-mahalanobis-doc]
+
+下面将样本标准差标准化后的欧氏距离矩阵画成热图。每个格子的行、列分别对应两个国家。
+
+```{r ch03-r-distance-heatmap, fig.cap="五国样本标准差标准化后的欧氏距离", fig.width=7.4, fig.height=5.0}
+library(ggplot2)
+
+distance_cells <- as.data.frame(as.table(D_z))
+names(distance_cells) <- c("row_country", "col_country", "distance")
+
+ggplot(distance_cells, aes(col_country, row_country, fill = distance)) +
+  geom_tile(colour = "white") +
+  geom_text(aes(label = sprintf("%.2f", distance)), colour = "#132E45") +
+  scale_fill_gradient(low = "#F6FAFC", high = "#72A8CB") +
+  scale_y_discrete(limits = rev(rownames(D_z))) +
+  coord_equal() +
+  labs(x = NULL, y = NULL, fill = "Distance") +
+  theme_minimal(base_size = 11) +
+  theme(panel.grid = element_blank(), axis.text.x = element_text(angle = 27, hjust = 1))
+```
+
+函数文档 [geom_tile()][ch03-r-tiles]
+
+### 相关与偏相关 {#ch03-r-correlation}
+
+用例 3-3 的五对观测计算普通相关与偏相关。普通相关、偏相关公式和残差法都使用同一批完整的三变量观测。这样核对时不会因计算不同相关系数时所用样本不同而产生差异。
+
+```{r ch03-r-correlation}
+keep <- complete.cases(partial_data[c("x", "y", "z")])
+Z <- partial_data[keep, c("x", "y", "z")]
+sum(!keep)  # 本例没有剔除记录
+
+R_partial <- cor(Z)
+r_xy <- R_partial["x", "y"]
+r_xz <- R_partial["x", "z"]
+r_yz <- R_partial["y", "z"]
+r_partial <- (r_xy - r_xz * r_yz) / sqrt((1 - r_xz^2) * (1 - r_yz^2))
+
+# 回归默认含截距，residuals() 取两列各自去除 z 的线性成分后的残差。
+resid_x <- residuals(lm(x ~ z, data = Z))
+resid_y <- residuals(lm(y ~ z, data = Z))
+round(c(r_xy = r_xy, partial_formula = r_partial,
+        partial_residual = cor(resid_x, resid_y)), 6)
+
+# 普通 Pearson 相关检验用 n - 2，控制一项后的偏相关检验用 n - 3。
+test_xy <- cor.test(Z$x, Z$y, method = "pearson")
+df_partial <- nrow(Z) - 3
+t_partial <- r_partial * sqrt(df_partial / (1 - r_partial^2))
+p_partial <- 2 * pt(-abs(t_partial), df = df_partial)
+round(c(p_pearson = test_xy$p.value, p_partial = p_partial), 6)
+
+# 秩相关也可用 cor()。这里报告系数。
+round(c(spearman = cor(Z$x, Z$y, method = "spearman"),
+        kendall = cor(Z$x, Z$y, method = "kendall")), 6)
+```
+
+Pearson 相关约为 $-0.7206$（$p\approx0.1697$），偏相关约为 $-0.7746$（$p\approx0.2254$）。控制变量后，样本相关的绝对值变大，检验的自由度同时减少。两项检验在 0.05 水平下均未拒绝各自的零假设。函数文档 [complete.cases()][ch03-r-complete] · [lm()][ch03-r-lm] · [cor.test()][ch03-r-cortest] · [t 分布][ch03-r-tdist]
+
+### 单样本均值向量检验 {#ch03-r-one}
+
+例 3-4 使用原讲义列出的 27 个地区，以耕地、山地和园地经营面积的均值向量和 $\mathbfit{\mu}_0=(2.26,0.34,0.10)^{\mathsf T}$ 比较。`solve(S, d)` 解 $\mathbfit{S}\mathbfit{v}=\mathbfit{d}$，用于直接构造二次型。
+
+```{r ch03-r-one-sample}
+land_cols <- c("cropland", "mountainland", "orchard")
+X_land <- as.matrix(land[land_cols])
+stopifnot(all(is.finite(X_land)))
+n <- nrow(X_land)
+p <- ncol(X_land)
+mu0 <- c(2.26, 0.34, 0.10)
+
+d <- colMeans(X_land) - mu0
+S_land <- cov(X_land)
+T2_land <- n * drop(crossprod(d, solve(S_land, d)))
+F_land <- (n - p) * T2_land / (p * (n - 1))
+p_land <- pf(F_land, df1 = p, df2 = n - p, lower.tail = FALSE)
+signif(c(n = n, T2 = T2_land, F = F_land, df1 = p, df2 = n - p, p = p_land), 8)
+```
+
+函数文档 [solve()][ch03-r-solve] · [F 分布][ch03-r-fdist]
+
+### 两个独立样本的均值向量检验 {#ch03-r-two}
+
+两个案例共用下面的小函数。先按组计算样本协方差，乘以各自的自由度并相加，再除以两组自由度之和。$F$ 分布的分母自由度随维数 $p$ 改变。
+
+```{r ch03-r-two-function}
+hotelling_two <- function(A, B) {
+  n1 <- nrow(A)
+  n2 <- nrow(B)
+  p <- ncol(A)
+  N <- n1 + n2
+  stopifnot(n1 > 1, n2 > 1, ncol(B) == p, N > p + 1,
+            all(is.finite(A)), all(is.finite(B)))
+
+  d <- colMeans(A) - colMeans(B)
+  S_pool <- ((n1 - 1) * cov(A) + (n2 - 1) * cov(B)) / (N - 2)
+  T2 <- n1 * n2 / N * drop(crossprod(d, solve(S_pool, d)))
+  df2 <- N - p - 1
+  F <- df2 * T2 / (p * (N - 2))
+  p_value <- pf(F, df1 = p, df2 = df2, lower.tail = FALSE)
+  c(n1 = n1, n2 = n2, T2 = T2, F = F, df1 = p, df2 = df2, p = p_value)
+}
+```
+
+东部与西部的例题中，三次产业占比之和按定义为 100%。表中舍入使合计略有偏离。保留人均 GDP、第一产业占比和第二产业占比作三维比较，第三产业占比由前两个比例决定。在这里 $n_1=7$，$n_2=5$，分母自由度为 $12-3-1=8$。
+
+```{r ch03-r-east-west}
+econ_cols <- c("gdp", "primary", "secondary")
+east <- as.matrix(east_west[east_west$region == "east", econ_cols])
+west <- as.matrix(east_west[east_west$region == "west", econ_cols])
+signif(hotelling_two(east, west), 8)
+```
+
+农村居民消费案例按原数据中的分组代码分别取样。十项指标为人均纯收入和九类食品消费量。联合检验的零假设是两组的十维均值向量相等。
+
+```{r ch03-r-food}
+food_cols <- paste0("x", 1:10)
+food_0 <- as.matrix(food[food$group == 0, food_cols])
+food_1 <- as.matrix(food[food$group == 1, food_cols])
+signif(hotelling_two(food_0, food_1), 8)
+```
+
+联合统计量反映多个指标共同构成的均值差异。要回答具体哪一项有差异，需要另行报告单项比较和不确定性，并处理多重比较。
+
+单样本土地案例的 $p\approx0.5403$，在 0.05 水平下未拒绝给定的均值向量。东部与西部的三维例题和消费案例分别得到 $p\approx0.0030$ 和 $p\approx0.0119$。这些结果按本节所列模型条件解释。
+
+## Python 实验 {#ch03-python}
+
+### 直辖市距离与产业相似性 {#ch03-py-municipal}
+
+`pdist()` 对二维数组的行计算距离，输出每个不重复行对的结果。`squareform()` 将这一维数组转为两两距离矩阵。还原为数据框时，把城市名称同时放在行索引和列名中。
+
+```{python ch03-py-municipal-matrix}
+import numpy as np
+import pandas as pd
+from scipy import stats
+from scipy.spatial.distance import pdist, squareform
+
+def distance_table(X, labels, metric="euclidean", **options):
+    # options 将 p=3、VI 等特定参数传给 pdist()。
+    D = squareform(pdist(X, metric=metric, **options))
+    return pd.DataFrame(D, index=labels, columns=labels)
+
+municipal = pd.read_csv("data/chapter03_municipal.csv")
+city_cols = ["primary", "secondary", "tertiary"]
+X_city = municipal[city_cols].to_numpy()
+city_names = municipal["city"]
+assert np.isfinite(X_city).all()
+
+print(pdist([[0, 0], [3, 4]], metric="euclidean"))
+print(distance_table(X_city, city_names).round(3))
+print(distance_table(X_city, city_names, "cityblock"))
+print(distance_table(X_city, city_names, "chebyshev"))
+print(distance_table(X_city, city_names, "minkowski", p=3).round(3))
+print(distance_table(X_city, city_names, "canberra").round(3))
+```
+
+函数文档 [pdist()][ch03-py-pdist] · [squareform()][ch03-py-squareform]
+
+产业为变量，`axis=0` 指沿行计算各列的统计量。`rowvar=False` 指每列为一个变量。矩阵乘法 `X.T @ X` 的结果是各列的内积。
+
+```{python ch03-py-cosine}
+def column_cosines(X):
+    norms = np.sqrt((X**2).sum(axis=0))
+    return (X.T @ X) / np.outer(norms, norms)
+
+city_cos = column_cosines(X_city)
+city_cov = np.cov(X_city, rowvar=False, ddof=1)
+city_cor = np.corrcoef(X_city, rowvar=False)
+
+print(city_cos.round(4))
+print(city_cov.round(2))
+print(city_cor.round(4))
+
+X_city_c = X_city - X_city.mean(axis=0)
+print(np.allclose(column_cosines(X_city_c), city_cor))
+```
+
+函数文档 [cov()][ch03-py-cov] · [corrcoef()][ch03-py-corrcoef]
+
+### 五国距离与标准化 {#ch03-py-countries}
+
+```{python ch03-py-countries}
+countries = pd.read_csv("data/chapter03_countries.csv")
+country_cols = ["life_expectancy", "literacy", "gdp_per_capita"]
+X_country = countries[country_cols].to_numpy()
+country_names = countries["country_en"]
+assert np.isfinite(X_country).all()
+
+# ddof=1 使标准差按样本口径计算。
+X_z = (X_country - X_country.mean(axis=0)) / X_country.std(axis=0, ddof=1)
+print(distance_table(X_z, country_names).round(4))
+print(distance_table(X_z, country_names, "cityblock").round(4))
+
+# 逐列取中位数和原始中位数绝对偏差。
+medians = np.median(X_country, axis=0)
+mads = np.median(np.abs(X_country - medians), axis=0)
+X_mad = (X_country - medians) / mads
+print(distance_table(X_mad, country_names).round(4))
+print(distance_table(X_mad, country_names, "cityblock").round(4))
+
+# VI 参数接收样本协方差矩阵的逆。pdist() 返回马氏距离。
+S_country = np.cov(X_country, rowvar=False, ddof=1)
+VI = np.linalg.solve(S_country, np.eye(S_country.shape[0]))
+print(distance_table(X_country, country_names, "mahalanobis", VI=VI).round(4))
+```
+
+样本标准差标准化后，欧氏距离最小的一对是巴西和中国，约为 0.7408。函数文档 [标准差][ch03-py-std] · [马氏距离][ch03-py-mahalanobis]
+
+### 相关与偏相关 {#ch03-py-correlation}
+
+```{python ch03-py-correlation}
+partial_data = pd.read_csv("data/chapter03_partial_data.csv")
+Z = partial_data[["x", "y", "z"]].dropna()
+print(len(partial_data) - len(Z))
+
+R_partial = Z.corr(method="pearson")
+r_xy = R_partial.loc["x", "y"]
+r_xz = R_partial.loc["x", "z"]
+r_yz = R_partial.loc["y", "z"]
+r_partial = (r_xy - r_xz * r_yz) / np.sqrt((1 - r_xz**2) * (1 - r_yz**2))
+
+# 每一次回归都把 z 放在第一个参数的位置，即把它当作自变量。
+fit_x = stats.linregress(Z["z"], Z["x"])
+fit_y = stats.linregress(Z["z"], Z["y"])
+resid_x = Z["x"] - (fit_x.intercept + fit_x.slope * Z["z"])
+resid_y = Z["y"] - (fit_y.intercept + fit_y.slope * Z["z"])
+print(round(r_partial, 6), round(resid_x.corr(resid_y), 6))
+
+test_xy = stats.pearsonr(Z["x"], Z["y"])
+df_partial = len(Z) - 3
+t_partial = r_partial * np.sqrt(df_partial / (1 - r_partial**2))
+# sf() 给右尾概率，用 abs() 后乘 2，得到双侧 p 值。
+p_partial = 2 * stats.t.sf(abs(t_partial), df=df_partial)
+print(round(test_xy.statistic, 6), round(test_xy.pvalue, 6))
+print(round(t_partial, 6), round(p_partial, 6))
+
+print(round(stats.spearmanr(Z["x"], Z["y"]).statistic, 6))
+print(round(stats.kendalltau(Z["x"], Z["y"], variant="b").statistic, 6))
+```
+
+函数文档 [dropna()][ch03-py-dropna] · [Pearson 相关检验][ch03-py-pearson] · [简单线性回归][ch03-py-linregress] · [t 分布][ch03-py-tdist] · [Spearman 相关][ch03-py-spearman] · [Kendall 相关][ch03-py-kendall]
+
+### 单样本均值向量检验 {#ch03-py-one}
+
+```{python ch03-py-one-sample}
+land = pd.read_csv("data/chapter03_land.csv")
+X_land = land[["cropland", "mountainland", "orchard"]].to_numpy()
+assert np.isfinite(X_land).all()
+n, p = X_land.shape
+mu0 = np.array([2.26, 0.34, 0.10])
+
+d = X_land.mean(axis=0) - mu0
+S_land = np.cov(X_land, rowvar=False, ddof=1)
+T2_land = n * (d @ np.linalg.solve(S_land, d))
+F_land = (n - p) * T2_land / (p * (n - 1))
+p_land = stats.f.sf(F_land, dfn=p, dfd=n - p)
+
+print(pd.Series({"n": n, "T2": T2_land, "F": F_land,
+                 "df1": p, "df2": n - p, "p": p_land}).round(8))
+```
+
+函数文档 [solve()][ch03-py-solve] · [F 分布][ch03-py-fdist]
+
+### 两个独立样本的均值向量检验 {#ch03-py-two}
+
+```{python ch03-py-two-function}
+def hotelling_two(A, B):
+    n1, p = A.shape
+    n2 = B.shape[0]
+    N = n1 + n2
+    assert B.shape[1] == p and n1 > 1 and n2 > 1 and N > p + 1
+    assert np.isfinite(A).all() and np.isfinite(B).all()
+
+    d = A.mean(axis=0) - B.mean(axis=0)
+    S1 = np.cov(A, rowvar=False, ddof=1)
+    S2 = np.cov(B, rowvar=False, ddof=1)
+    # 按两组各自的自由度计算合并协方差。
+    S_pool = ((n1 - 1) * S1 + (n2 - 1) * S2) / (N - 2)
+
+    T2 = n1 * n2 / N * (d @ np.linalg.solve(S_pool, d))
+    df2 = N - p - 1
+    F = df2 * T2 / (p * (N - 2))
+    p_value = stats.f.sf(F, dfn=p, dfd=df2)
+    return {"n1": n1, "n2": n2, "T2": T2, "F": F, "df1": p, "df2": df2, "p": p_value}
+```
+
+```{python ch03-py-east-west}
+east_west = pd.read_csv("data/chapter03_east_west.csv")
+econ_cols = ["gdp", "primary", "secondary"]
+east = east_west.loc[east_west["region"] == "east", econ_cols].to_numpy()
+west = east_west.loc[east_west["region"] == "west", econ_cols].to_numpy()
+econ_result = hotelling_two(east, west)
+print(pd.Series(econ_result).round(8))
+```
+
+```{python ch03-py-food}
+food = pd.read_csv("data/chapter03_food.csv")
+food_cols = [f"x{i}" for i in range(1, 11)]
+food_0 = food.loc[food["group"] == 0, food_cols].to_numpy()
+food_1 = food.loc[food["group"] == 1, food_cols].to_numpy()
+food_result = hotelling_two(food_0, food_1)
+print(pd.Series(food_result).round(8))
+```
+
+核对两种语言时，先确认选入的是同一批记录、相同的列和相同的协方差分母，再比较统计量。非常小的末位差异通常来自浮点计算。
+
+[ch03-r-dist]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/dist.html
+[ch03-r-crossprod]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/crossprod.html
+[ch03-r-scale]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/scale.html
+[ch03-r-cor]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/cor.html
+[ch03-r-mad]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/mad.html
+[ch03-r-mahalanobis-doc]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/mahalanobis.html
+[ch03-r-tiles]: https://ggplot2.tidyverse.org/reference/geom_tile.html
+[ch03-r-complete]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/complete.cases.html
+[ch03-r-lm]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/lm.html
+[ch03-r-cortest]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/cor.test.html
+[ch03-r-tdist]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/TDist.html
+[ch03-r-solve]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/solve.html
+[ch03-r-fdist]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/Fdist.html
+[ch03-py-pdist]: https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.pdist.html
+[ch03-py-squareform]: https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.squareform.html
+[ch03-py-cov]: https://numpy.org/doc/stable/reference/generated/numpy.cov.html
+[ch03-py-corrcoef]: https://numpy.org/doc/stable/reference/generated/numpy.corrcoef.html
+[ch03-py-std]: https://numpy.org/doc/stable/reference/generated/numpy.std.html
+[ch03-py-mahalanobis]: https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.mahalanobis.html
+[ch03-py-dropna]: https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.dropna.html
+[ch03-py-pearson]: https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.pearsonr.html
+[ch03-py-linregress]: https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.linregress.html
+[ch03-py-tdist]: https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.t.html
+[ch03-py-spearman]: https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.spearmanr.html
+[ch03-py-kendall]: https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.kendalltau.html
+[ch03-py-solve]: https://numpy.org/doc/stable/reference/generated/numpy.linalg.solve.html
+[ch03-py-fdist]: https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.f.html

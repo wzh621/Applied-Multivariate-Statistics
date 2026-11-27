@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xml:lang="zh-CN">
+<head>
+
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>3 多元统计的距离与相关 | 实用多元统计分析案例</title>
+  <meta name="description" content="《实用多元统计分析案例》的 R 与 Python 代码讲义。" />
+  <meta name="generator" content="bookdown 0.47 and GitBook 2.6.7" />
+
+  <meta property="og:title" content="3 多元统计的距离与相关 | 实用多元统计分析案例" />
+  <meta property="og:type" content="book" />
+  
+  <meta property="og:description" content="《实用多元统计分析案例》的 R 与 Python 代码讲义。" />
+  
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="3 多元统计的距离与相关 | 实用多元统计分析案例" />
+  
+  <meta name="twitter:description" content="《实用多元统计分析案例》的 R 与 Python 代码讲义。" />
+  
+
+<meta name="author" content="王建军、王芝皓、刘茜" />
+
+
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  
+  
+<link rel="prev" href="multivariate-matrices.html"/>
+
+<script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fuse.js@6.4.6/dist/fuse.min.js"></script>
+<link href="libs/gitbook-2.6.7/css/style.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-table.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-bookdown.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-highlight.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-search.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-fontsettings.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-clipboard.css" rel="stylesheet" />
+
+
+
+
+
+
+
+
+<link href="libs/codefolding-lua-1.1/codefolding-lua.css" rel="stylesheet" />
+<link href="libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet" />
+<script src="libs/pagedtable-1.1/js/pagedtable.js"></script>
+<link href="libs/anchor-sections-1.1.0/anchor-sections.css" rel="stylesheet" />
+<link href="libs/anchor-sections-1.1.0/anchor-sections-hash.css" rel="stylesheet" />
+<script src="libs/anchor-sections-1.1.0/anchor-sections.js"></script>
+
+
+<style type="text/css">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  background-color: #f8f8f8; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ef2929; } /* Alert */
+code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #c4a000; } /* Attribute */
+code span.bn { color: #0000cf; } /* BaseN */
+code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4e9a06; } /* Char */
+code span.cn { color: #000000; } /* Constant */
+code span.co { color: #8f5902; font-style: italic; } /* Comment */
+code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+code span.dt { color: #204a87; } /* DataType */
+code span.dv { color: #0000cf; } /* DecVal */
+code span.er { color: #a40000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #0000cf; } /* Float */
+code span.fu { color: #000000; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+code span.ot { color: #8f5902; } /* Other */
+code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+code span.sc { color: #000000; } /* SpecialChar */
+code span.ss { color: #4e9a06; } /* SpecialString */
+code span.st { color: #4e9a06; } /* String */
+code span.va { color: #000000; } /* Variable */
+code span.vs { color: #4e9a06; } /* VerbatimString */
+code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */
+</style>
+
+<style type="text/css">
+  
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+</style>
+
+<link rel="stylesheet" href="styles.css" type="text/css" />
+</head>
+
+<body>
+
+
+
+  <div class="book without-animation with-summary font-size-2 font-family-1" data-basepath=".">
+
+    <div class="book-summary">
+      <nav role="navigation">
+
+<ul class="summary">
+<li class="course-brand"><a href="./">实用多元统计分析案例</a></li>
+
+<li class="divider"></li>
+<li class="chapter" data-level="" data-path="index.html"><a href="index.html"><i class="fa fa-check"></i>使用说明</a></li>
+<li class="chapter" data-level="1" data-path="multivariate-overview.html"><a href="multivariate-overview.html"><i class="fa fa-check"></i><b>1</b> 多元统计概述</a>
+<ul>
+<li class="chapter" data-level="1.1" data-path="multivariate-overview.html"><a href="multivariate-overview.html#计算口径"><i class="fa fa-check"></i><b>1.1</b> 计算口径</a></li>
+<li class="chapter" data-level="1.2" data-path="multivariate-overview.html"><a href="multivariate-overview.html#r-实验"><i class="fa fa-check"></i><b>1.2</b> R 实验</a>
+<ul>
+<li class="chapter" data-level="1.2.1" data-path="multivariate-overview.html"><a href="multivariate-overview.html#读取数据"><i class="fa fa-check"></i><b>1.2.1</b> 读取数据</a></li>
+<li class="chapter" data-level="1.2.2" data-path="multivariate-overview.html"><a href="multivariate-overview.html#学生身高与体重"><i class="fa fa-check"></i><b>1.2.2</b> 学生身高与体重</a></li>
+<li class="chapter" data-level="1.2.3" data-path="multivariate-overview.html"><a href="multivariate-overview.html#各地区家庭电脑拥有量"><i class="fa fa-check"></i><b>1.2.3</b> 各地区家庭电脑拥有量</a></li>
+</ul></li>
+<li class="chapter" data-level="1.3" data-path="multivariate-overview.html"><a href="multivariate-overview.html#python-实验"><i class="fa fa-check"></i><b>1.3</b> Python 实验</a>
+<ul>
+<li class="chapter" data-level="1.3.1" data-path="multivariate-overview.html"><a href="multivariate-overview.html#读取数据与选择变量"><i class="fa fa-check"></i><b>1.3.1</b> 读取数据与选择变量</a></li>
+<li class="chapter" data-level="1.3.2" data-path="multivariate-overview.html"><a href="multivariate-overview.html#学生身高与体重-1"><i class="fa fa-check"></i><b>1.3.2</b> 学生身高与体重</a></li>
+<li class="chapter" data-level="1.3.3" data-path="multivariate-overview.html"><a href="multivariate-overview.html#各地区家庭电脑拥有量-1"><i class="fa fa-check"></i><b>1.3.3</b> 各地区家庭电脑拥有量</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="2" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html"><i class="fa fa-check"></i><b>2</b> 多元数据的矩阵分析</a>
+<ul>
+<li class="chapter" data-level="2.1" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-formulas"><i class="fa fa-check"></i><b>2.1</b> 计算口径</a></li>
+<li class="chapter" data-level="2.2" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-r"><i class="fa fa-check"></i><b>2.2</b> R 实验</a>
+<ul>
+<li class="chapter" data-level="2.2.1" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-r-basic"><i class="fa fa-check"></i><b>2.2.1</b> 创建矩阵与基本运算</a></li>
+<li class="chapter" data-level="2.2.2" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-r-moments"><i class="fa fa-check"></i><b>2.2.2</b> 由观测矩阵得到统计矩阵</a></li>
+<li class="chapter" data-level="2.2.3" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-r-rank"><i class="fa fa-check"></i><b>2.2.3</b> 可逆矩阵与奇异的相关矩阵</a></li>
+<li class="chapter" data-level="2.2.4" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-r-income"><i class="fa fa-check"></i><b>2.2.4</b> 地区收入例题</a></li>
+<li class="chapter" data-level="2.2.5" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-r-agriculture"><i class="fa fa-check"></i><b>2.2.5</b> 地区农业生产指标案例</a></li>
+</ul></li>
+<li class="chapter" data-level="2.3" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-python"><i class="fa fa-check"></i><b>2.3</b> Python 实验</a>
+<ul>
+<li class="chapter" data-level="2.3.1" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-py-basic"><i class="fa fa-check"></i><b>2.3.1</b> 创建矩阵与基本运算</a></li>
+<li class="chapter" data-level="2.3.2" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-py-moments"><i class="fa fa-check"></i><b>2.3.2</b> 由观测矩阵得到统计矩阵</a></li>
+<li class="chapter" data-level="2.3.3" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-py-rank"><i class="fa fa-check"></i><b>2.3.3</b> 可逆矩阵与奇异的相关矩阵</a></li>
+<li class="chapter" data-level="2.3.4" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-py-income"><i class="fa fa-check"></i><b>2.3.4</b> 地区收入例题</a></li>
+<li class="chapter" data-level="2.3.5" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-py-agriculture"><i class="fa fa-check"></i><b>2.3.5</b> 地区农业生产指标案例</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="3" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html"><i class="fa fa-check"></i><b>3</b> 多元统计的距离与相关</a>
+<ul>
+<li class="chapter" data-level="3.1" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-formulas"><i class="fa fa-check"></i><b>3.1</b> 计算口径</a></li>
+<li class="chapter" data-level="3.2" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r"><i class="fa fa-check"></i><b>3.2</b> R 实验</a>
+<ul>
+<li class="chapter" data-level="3.2.1" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r-municipal"><i class="fa fa-check"></i><b>3.2.1</b> 直辖市距离与产业相似性</a></li>
+<li class="chapter" data-level="3.2.2" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r-countries"><i class="fa fa-check"></i><b>3.2.2</b> 五国距离与标准化</a></li>
+<li class="chapter" data-level="3.2.3" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r-correlation"><i class="fa fa-check"></i><b>3.2.3</b> 相关与偏相关</a></li>
+<li class="chapter" data-level="3.2.4" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r-one"><i class="fa fa-check"></i><b>3.2.4</b> 单样本均值向量检验</a></li>
+<li class="chapter" data-level="3.2.5" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r-two"><i class="fa fa-check"></i><b>3.2.5</b> 两个独立样本的均值向量检验</a></li>
+</ul></li>
+<li class="chapter" data-level="3.3" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-python"><i class="fa fa-check"></i><b>3.3</b> Python 实验</a>
+<ul>
+<li class="chapter" data-level="3.3.1" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-py-municipal"><i class="fa fa-check"></i><b>3.3.1</b> 直辖市距离与产业相似性</a></li>
+<li class="chapter" data-level="3.3.2" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-py-countries"><i class="fa fa-check"></i><b>3.3.2</b> 五国距离与标准化</a></li>
+<li class="chapter" data-level="3.3.3" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-py-correlation"><i class="fa fa-check"></i><b>3.3.3</b> 相关与偏相关</a></li>
+<li class="chapter" data-level="3.3.4" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-py-one"><i class="fa fa-check"></i><b>3.3.4</b> 单样本均值向量检验</a></li>
+<li class="chapter" data-level="3.3.5" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-py-two"><i class="fa fa-check"></i><b>3.3.5</b> 两个独立样本的均值向量检验</a></li>
+</ul></li>
+</ul></li>
+<li class="divider"></li>
+<li class="course-meta">王建军、王芝皓、刘茜</li>
+
+</ul>
+
+      </nav>
+    </div>
+
+    <div class="book-body">
+      <div class="body-inner">
+        <div class="book-header" role="navigation">
+          <h1>
+            <i class="fa fa-circle-o-notch fa-spin"></i><a href="./">实用多元统计分析案例</a>
+          </h1>
+        </div>
+
+        <div class="page-wrapper" tabindex="-1" role="main">
+          <div class="page-inner">
+
+            <section class="normal" id="section-">
+<div id="distance-and-correlation" class="section level1 hasAnchor" number="3">
+<h1><span class="header-section-number">3</span> 多元统计的距离与相关<a href="distance-and-correlation.html#distance-and-correlation" class="anchor-section" aria-label="Anchor link to header"></a></h1>
+<p>本章先比较观测之间的距离和变量之间的相似性，再用相关检验和 Hotelling <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>T</mi><mn>2</mn></msup><annotation encoding="application/x-tex">T^2</annotation></semantics></math> 检验回答两个不同的问题。R 和 Python 的实验可独立运行。从项目根目录开始，按各自小节的顺序执行。</p>
+<div id="ch03-formulas" class="section level2 hasAnchor" number="3.1">
+<h2><span class="header-section-number">3.1</span> 计算口径<a href="distance-and-correlation.html#ch03-formulas" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>观测矩阵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝑿</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{X}</annotation></semantics></math> 的每行是一个样品，每列是一个变量。比较样品用行，比较变量用列。对两个 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> 维样品 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{x}</annotation></semantics></math> 与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝒚</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{y}</annotation></semantics></math>，记 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="bold-italic"><mi>𝒅</mi></mstyle><mo>=</mo><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo>−</mo><mstyle mathvariant="bold-italic"><mi>𝒚</mi></mstyle></mrow><annotation encoding="application/x-tex">\mathbfit{d}=\mathbfit{x}-\mathbfit{y}</annotation></semantics></math>。明可夫斯基距离在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">q=1,2</annotation></semantics></math> 时分别为曼哈顿距离、欧氏距离，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>→</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">q\to\infty</annotation></semantics></math> 时为切比雪夫距离。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>q</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo>,</mo><mstyle mathvariant="bold-italic"><mi>𝒚</mi></mstyle><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>p</mi></munderover><msup><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>d</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mi>q</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mn>1</mn><mi>/</mi><mi>q</mi></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>d</mi><mi>∞</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo>,</mo><mstyle mathvariant="bold-italic"><mi>𝒚</mi></mstyle><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>max</mo><mi>j</mi></munder><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>d</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+d_q(\mathbfit{x},\mathbfit{y})=
+\left(\sum_{j=1}^{p}|d_j|^q\right)^{1/q},\qquad
+d_\infty(\mathbfit{x},\mathbfit{y})=\max_j |d_j|.
+</annotation></semantics></math></p>
+<p>兰氏距离（Canberra distance）的第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 项为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>x</mi><mi>j</mi></msub><mo>−</mo><msub><mi>y</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>x</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>+</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>y</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">|x_j-y_j|/(|x_j|+|y_j|)</annotation></semantics></math>，两者均为零时通常记该项为零。马氏距离的平方为</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>d</mi><mstyle mathvariant="normal"><mi>M</mi></mstyle><mn>2</mn></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo>,</mo><mstyle mathvariant="bold-italic"><mi>𝒚</mi></mstyle><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mstyle mathvariant="bold-italic"><mi>𝒅</mi></mstyle><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup><msup><mstyle mathvariant="bold-italic"><mi>𝑺</mi></mstyle><mrow><mo>−</mo><mn>1</mn></mrow></msup><mstyle mathvariant="bold-italic"><mi>𝒅</mi></mstyle><mo>,</mo></mrow><annotation encoding="application/x-tex">
+d_{\mathrm M}^{2}(\mathbfit{x},\mathbfit{y})
+=\mathbfit{d}^{\mathsf T}\mathbfit{S}^{-1}\mathbfit{d},
+</annotation></semantics></math></p>
+<p>其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝑺</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{S}</annotation></semantics></math> 为可逆的样本协方差矩阵。计算马氏距离需再开平方。若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝑺</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{S}</annotation></semantics></math> 为样本方差组成的对角矩阵，马氏距离等于标准化后的欧氏距离。变量单位相差较大时，可先使用样本标准差做 Z 分数标准化。</p>
+<p>两列非零向量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝒖</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{u}</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝒗</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{v}</annotation></semantics></math> 的夹角余弦为</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mrow><mo stretchy="true" form="prefix">(</mo><mstyle mathvariant="bold-italic"><mi>𝒖</mi></mstyle><mo>,</mo><mstyle mathvariant="bold-italic"><mi>𝒗</mi></mstyle><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><msup><mstyle mathvariant="bold-italic"><mi>𝒖</mi></mstyle><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup><mstyle mathvariant="bold-italic"><mi>𝒗</mi></mstyle></mrow><mrow><mo stretchy="false" form="prefix">∥</mo><mstyle mathvariant="bold-italic"><mi>𝒖</mi></mstyle><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo stretchy="false" form="prefix">∥</mo><mstyle mathvariant="bold-italic"><mi>𝒗</mi></mstyle><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+c(\mathbfit{u},\mathbfit{v})=
+\frac{\mathbfit{u}^{\mathsf T}\mathbfit{v}}
+{\lVert\mathbfit{u}\rVert_2\lVert\mathbfit{v}\rVert_2}.
+</annotation></semantics></math></p>
+<p>将各列中心化后，所得余弦等于 Pearson 相关系数。若控制变量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>，可分别对 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> 关于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math> 作带截距的线性回归，再计算两组残差的 Pearson 相关。等价的三变量公式为</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>x</mi><mi>y</mi><mo>⋅</mo><mi>z</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mi>r</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub><mo>−</mo><msub><mi>r</mi><mrow><mi>x</mi><mi>z</mi></mrow></msub><msub><mi>r</mi><mrow><mi>y</mi><mi>z</mi></mrow></msub></mrow><msqrt><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msubsup><mi>r</mi><mrow><mi>x</mi><mi>z</mi></mrow><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msubsup><mi>r</mi><mrow><mi>y</mi><mi>z</mi></mrow><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msqrt></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+r_{xy\cdot z}=
+\frac{r_{xy}-r_{xz}r_{yz}}
+{\sqrt{(1-r_{xz}^2)(1-r_{yz}^2)}}.
+</annotation></semantics></math></p>
+<p>检验总体 Pearson 相关为零时，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mi>r</mi><msqrt><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>r</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msqrt></mrow><annotation encoding="application/x-tex">t=r\sqrt{(n-2)/(1-r^2)}</annotation></semantics></math>，自由度为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n-2</annotation></semantics></math>。检验控制一个变量后的总体偏相关为零时，代入 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>x</mi><mi>y</mi><mo>⋅</mo><mi>z</mi></mrow></msub><annotation encoding="application/x-tex">r_{xy\cdot z}</annotation></semantics></math> 并把自由度改为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">n-3</annotation></semantics></math>。这里的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> 参照分布要求独立观测及相应的正态模型。</p>
+<p>应用 Hotelling <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>T</mi><mn>2</mn></msup><annotation encoding="application/x-tex">T^2</annotation></semantics></math> 比较均值向量。单样本令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="bold-italic"><mi>𝒅</mi></mstyle><mo>=</mo><mover><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo accent="true">‾</mo></mover><mo>−</mo><msub><mstyle mathvariant="bold-italic"><mi>𝝁</mi></mstyle><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\mathbfit{d}=\bar{\mathbfit{x}}-\mathbfit{\mu}_0</annotation></semantics></math>，则</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>T</mi><mn>2</mn></msup><mo>=</mo><mi>n</mi><msup><mstyle mathvariant="bold-italic"><mi>𝒅</mi></mstyle><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup><msup><mstyle mathvariant="bold-italic"><mi>𝑺</mi></mstyle><mrow><mo>−</mo><mn>1</mn></mrow></msup><mstyle mathvariant="bold-italic"><mi>𝒅</mi></mstyle><mo>,</mo><mspace width="2.0em"></mspace><mi>F</mi><mo>=</mo><mfrac><mrow><mi>n</mi><mo>−</mo><mi>p</mi></mrow><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><msup><mi>T</mi><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+T^2=n\mathbfit{d}^{\mathsf T}\mathbfit{S}^{-1}\mathbfit{d},
+\qquad
+F=\frac{n-p}{p(n-1)}T^2.
+</annotation></semantics></math></p>
+<p>独立两样本令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><msub><mi>n</mi><mn>1</mn></msub><mo>+</mo><msub><mi>n</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">N=n_1+n_2</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="bold-italic"><mi>𝒅</mi></mstyle><mo>=</mo><msub><mover><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo accent="true">‾</mo></mover><mn>1</mn></msub><mo>−</mo><msub><mover><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo accent="true">‾</mo></mover><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\mathbfit{d}=\bar{\mathbfit{x}}_1-\bar{\mathbfit{x}}_2</annotation></semantics></math>，以合并协方差 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mstyle mathvariant="bold-italic"><mi>𝑺</mi></mstyle><mstyle mathvariant="normal"><mi>p</mi></mstyle></msub><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>n</mi><mn>1</mn></msub><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><msub><mstyle mathvariant="bold-italic"><mi>𝑺</mi></mstyle><mn>1</mn></msub><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>n</mi><mn>2</mn></msub><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><msub><mstyle mathvariant="bold-italic"><mi>𝑺</mi></mstyle><mn>2</mn></msub><mo stretchy="false" form="postfix">}</mo><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>N</mi><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbfit{S}_{\mathrm p}=\{(n_1-1)\mathbfit{S}_1+(n_2-1)\mathbfit{S}_2\}/(N-2)</annotation></semantics></math> 计算</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>T</mi><mn>2</mn></msup><mo>=</mo><mfrac><mrow><msub><mi>n</mi><mn>1</mn></msub><msub><mi>n</mi><mn>2</mn></msub></mrow><mi>N</mi></mfrac><mspace width="0.167em"></mspace><msup><mstyle mathvariant="bold-italic"><mi>𝒅</mi></mstyle><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup><msubsup><mstyle mathvariant="bold-italic"><mi>𝑺</mi></mstyle><mstyle mathvariant="normal"><mi>p</mi></mstyle><mrow><mo>−</mo><mn>1</mn></mrow></msubsup><mstyle mathvariant="bold-italic"><mi>𝒅</mi></mstyle><mo>,</mo><mspace width="2.0em"></mspace><mi>F</mi><mo>=</mo><mfrac><mrow><mi>N</mi><mo>−</mo><mi>p</mi><mo>−</mo><mn>1</mn></mrow><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>N</mi><mo>−</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><msup><mi>T</mi><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+T^2=\frac{n_1n_2}{N}\,\mathbfit{d}^{\mathsf T}\mathbfit{S}_{\mathrm p}^{-1}\mathbfit{d},
+\qquad
+F=\frac{N-p-1}{p(N-2)}T^2.
+</annotation></semantics></math></p>
+<p>在零假设和相应模型条件下，单样本及两样本分别用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mrow><mi>p</mi><mo>,</mo><mi>n</mi><mo>−</mo><mi>p</mi></mrow></msub><annotation encoding="application/x-tex">F_{p,n-p}</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mrow><mi>p</mi><mo>,</mo><mi>N</mi><mo>−</mo><mi>p</mi><mo>−</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">F_{p,N-p-1}</annotation></semantics></math> 作参照。经典检验要求多元正态、相应协方差矩阵可逆，以及独立样本。合并协方差的两样本检验还假设两组总体协方差相等。本章的地区数据用于演示这些统计量的计算，解释 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> 值时还需考虑实际抽样过程。</p>
+</div>
+<div id="ch03-r" class="section level2 hasAnchor" number="3.2">
+<h2><span class="header-section-number">3.2</span> R 实验<a href="distance-and-correlation.html#ch03-r" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="ch03-r-municipal" class="section level3 hasAnchor" number="3.2.1">
+<h3><span class="header-section-number">3.2.1</span> 直辖市距离与产业相似性<a href="distance-and-correlation.html#ch03-r-municipal" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>先读入本章的数据。直辖市数据每行代表一个城市，三列为三个产业的产值。用城市名称标注矩阵行。下面的距离方法以完全的数值矩阵为输入。遇到缺失应先核对来源并确定处理规则，否则有的 R 距离方法会按可用坐标数补偿，而 Python 结果可能返回缺失值。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb247"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb247-1"><a href="distance-and-correlation.html#cb247-1" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="st">&quot;data/chapter03.rda&quot;</span>)</span>
+<span id="cb247-2"><a href="distance-and-correlation.html#cb247-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb247-3"><a href="distance-and-correlation.html#cb247-3" aria-hidden="true" tabindex="-1"></a>city_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;primary&quot;</span>, <span class="st">&quot;secondary&quot;</span>, <span class="st">&quot;tertiary&quot;</span>)</span>
+<span id="cb247-4"><a href="distance-and-correlation.html#cb247-4" aria-hidden="true" tabindex="-1"></a>X_city <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(municipal[city_cols])</span>
+<span id="cb247-5"><a href="distance-and-correlation.html#cb247-5" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(X_city) <span class="ot">&lt;-</span> municipal<span class="sc">$</span>city</span>
+<span id="cb247-6"><a href="distance-and-correlation.html#cb247-6" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">is.finite</span>(X_city)))</span>
+<span id="cb247-7"><a href="distance-and-correlation.html#cb247-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb247-8"><a href="distance-and-correlation.html#cb247-8" aria-hidden="true" tabindex="-1"></a><span class="co"># (3, 4) 到原点。dist() 比较行，返回下三角压缩对象。</span></span>
+<span id="cb247-9"><a href="distance-and-correlation.html#cb247-9" aria-hidden="true" tabindex="-1"></a><span class="fu">as.numeric</span>(<span class="fu">dist</span>(<span class="fu">rbind</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>), <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">4</span>))))</span></code></pre></div>
+</details>
+<pre><code>#&gt; [1] 5</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb249"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb249-1"><a href="distance-and-correlation.html#cb249-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 转为普通矩阵，查看两两距离。</span></span>
+<span id="cb249-2"><a href="distance-and-correlation.html#cb249-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">as.matrix</span>(<span class="fu">dist</span>(X_city, <span class="at">method =</span> <span class="st">&quot;euclidean&quot;</span>)), <span class="dv">3</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;           北京      天津      上海      重庆
+#&gt; 北京     0.000 26649.031  5339.684 21482.558
+#&gt; 天津 26649.031     0.000 25649.333  8401.828
+#&gt; 上海  5339.684 25649.333     0.000 19239.144
+#&gt; 重庆 21482.558  8401.828 19239.144     0.000</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb251"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb251-1"><a href="distance-and-correlation.html#cb251-1" aria-hidden="true" tabindex="-1"></a><span class="fu">as.matrix</span>(<span class="fu">dist</span>(X_city, <span class="at">method =</span> <span class="st">&quot;manhattan&quot;</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt;       北京  天津  上海  重庆
+#&gt; 北京     0 27349  6717 27900
+#&gt; 天津 27349     0 30826 13409
+#&gt; 上海  6717 30826     0 21201
+#&gt; 重庆 27900 13409 21201     0</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb253"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb253-1"><a href="distance-and-correlation.html#cb253-1" aria-hidden="true" tabindex="-1"></a><span class="fu">as.matrix</span>(<span class="fu">dist</span>(X_city, <span class="at">method =</span> <span class="st">&quot;maximum&quot;</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt;       北京  天津  上海  重庆
+#&gt; 北京     0 26643  5088 20757
+#&gt; 天津 26643     0 25023  5886
+#&gt; 上海  5088 25023     0 19137
+#&gt; 重庆 20757  5886 19137     0</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb255"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb255-1"><a href="distance-and-correlation.html#cb255-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">as.matrix</span>(<span class="fu">dist</span>(X_city, <span class="at">method =</span> <span class="st">&quot;minkowski&quot;</span>, <span class="at">p =</span> <span class="dv">3</span>)), <span class="dv">3</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;           北京      天津      上海      重庆
+#&gt; 北京     0.000 26643.077  5142.164 20869.455
+#&gt; 天津 26643.077     0.000 25117.695  7347.534
+#&gt; 上海  5142.164 25117.695     0.000 19144.042
+#&gt; 重庆 20869.455  7347.534 19144.042     0.000</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb257"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb257-1"><a href="distance-and-correlation.html#cb257-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">as.matrix</span>(<span class="fu">dist</span>(X_city, <span class="at">method =</span> <span class="st">&quot;canberra&quot;</span>)), <span class="dv">3</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;       北京  天津  上海  重庆
+#&gt; 北京 0.000 1.040 0.348 1.576
+#&gt; 天津 1.040 0.000 1.337 1.314
+#&gt; 上海 0.348 1.337 0.000 1.284
+#&gt; 重庆 1.576 1.314 1.284 0.000</code></pre>
+<p>本例各产业数值均为正，兰氏距离的每项分母都非零。若出现两个值同时为零，R 的 dist() 可能省略对应项并按有效坐标数补偿，SciPy 则记该项为零，跨软件比较时要先确认口径。</p>
+<p>例如北京与天津的欧氏距离约为 26649.031，曼哈顿距离为 27349。这里 <code>method = "maximum"</code> 就是切比雪夫距离，<code>p = 3</code> 指明可夫斯基距离的阶数。函数文档 <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/dist.html">dist()</a></p>
+<p>比较产业时使用列的内积。下面用 <code>crossprod(X_city)</code> 一次求各列的内积，用 <code>outer()</code> 将各列模长两两相乘。对同一矩阵，<code>cov()</code> 和 <code>cor()</code> 默认也按列计算。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb259"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb259-1"><a href="distance-and-correlation.html#cb259-1" aria-hidden="true" tabindex="-1"></a>city_norms <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">colSums</span>(X_city<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb259-2"><a href="distance-and-correlation.html#cb259-2" aria-hidden="true" tabindex="-1"></a>city_cos <span class="ot">&lt;-</span> <span class="fu">crossprod</span>(X_city) <span class="sc">/</span> <span class="fu">outer</span>(city_norms, city_norms)</span>
+<span id="cb259-3"><a href="distance-and-correlation.html#cb259-3" aria-hidden="true" tabindex="-1"></a>city_cov <span class="ot">&lt;-</span> <span class="fu">cov</span>(X_city)</span>
+<span id="cb259-4"><a href="distance-and-correlation.html#cb259-4" aria-hidden="true" tabindex="-1"></a>city_cor <span class="ot">&lt;-</span> <span class="fu">cor</span>(X_city)</span>
+<span id="cb259-5"><a href="distance-and-correlation.html#cb259-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb259-6"><a href="distance-and-correlation.html#cb259-6" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(city_cos, <span class="dv">4</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;           primary secondary tertiary
+#&gt; primary    1.0000    0.7054   0.3828
+#&gt; secondary  0.7054    1.0000   0.8843
+#&gt; tertiary   0.3828    0.8843   1.0000</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb261"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb261-1"><a href="distance-and-correlation.html#cb261-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(city_cov, <span class="dv">2</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;              primary secondary  tertiary
+#&gt; primary     925609.6   1631649  -6393799
+#&gt; secondary  1631648.6   9779376   5978072
+#&gt; tertiary  -6393799.0   5978072 180862266</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb263"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb263-1"><a href="distance-and-correlation.html#cb263-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(city_cor, <span class="dv">4</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;           primary secondary tertiary
+#&gt; primary    1.0000    0.5423  -0.4942
+#&gt; secondary  0.5423    1.0000   0.1421
+#&gt; tertiary  -0.4942    0.1421   1.0000</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb265"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb265-1"><a href="distance-and-correlation.html#cb265-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 对各产业列中心化后，用余弦重算 Pearson 相关。</span></span>
+<span id="cb265-2"><a href="distance-and-correlation.html#cb265-2" aria-hidden="true" tabindex="-1"></a>X_city_c <span class="ot">&lt;-</span> <span class="fu">scale</span>(X_city, <span class="at">center =</span> <span class="cn">TRUE</span>, <span class="at">scale =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb265-3"><a href="distance-and-correlation.html#cb265-3" aria-hidden="true" tabindex="-1"></a>centered_norms <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">colSums</span>(X_city_c<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb265-4"><a href="distance-and-correlation.html#cb265-4" aria-hidden="true" tabindex="-1"></a>city_centered_cos <span class="ot">&lt;-</span> <span class="fu">crossprod</span>(X_city_c) <span class="sc">/</span> <span class="fu">outer</span>(centered_norms, centered_norms)</span>
+<span id="cb265-5"><a href="distance-and-correlation.html#cb265-5" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(city_centered_cos <span class="sc">-</span> city_cor))</span></code></pre></div>
+</details>
+<pre><code>#&gt; [1] 1.110223e-16</code></pre>
+<p>四个城市形成四阶距离矩阵，三个产业形成三阶相似或相关矩阵。原讲义相关示例中的转置会改变比较对象，本节按产业列复算。函数文档 <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/crossprod.html">crossprod()</a> · <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/scale.html">scale()</a> · <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/cor.html">cov() 与 cor()</a></p>
+</div>
+<div id="ch03-r-countries" class="section level3 hasAnchor" number="3.2.2">
+<h3><span class="header-section-number">3.2.2</span> 五国距离与标准化<a href="distance-and-correlation.html#ch03-r-countries" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>三项指标是预期寿命、成人识字率及人均国内生产总值。原始距离受数量级较大的人均 GDP 影响。下面分别用样本标准差与原始 MAD 缩放各列，比较欧氏距离和曼哈顿距离。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb267"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb267-1"><a href="distance-and-correlation.html#cb267-1" aria-hidden="true" tabindex="-1"></a>country_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;life_expectancy&quot;</span>, <span class="st">&quot;literacy&quot;</span>, <span class="st">&quot;gdp_per_capita&quot;</span>)</span>
+<span id="cb267-2"><a href="distance-and-correlation.html#cb267-2" aria-hidden="true" tabindex="-1"></a>X_country <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(countries[country_cols])</span>
+<span id="cb267-3"><a href="distance-and-correlation.html#cb267-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(X_country) <span class="ot">&lt;-</span> countries<span class="sc">$</span>country_en</span>
+<span id="cb267-4"><a href="distance-and-correlation.html#cb267-4" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">is.finite</span>(X_country)))</span>
+<span id="cb267-5"><a href="distance-and-correlation.html#cb267-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb267-6"><a href="distance-and-correlation.html#cb267-6" aria-hidden="true" tabindex="-1"></a><span class="co"># scale 默认用样本标准差做 Z 分数标准化。</span></span>
+<span id="cb267-7"><a href="distance-and-correlation.html#cb267-7" aria-hidden="true" tabindex="-1"></a>X_z <span class="ot">&lt;-</span> <span class="fu">scale</span>(X_country)</span>
+<span id="cb267-8"><a href="distance-and-correlation.html#cb267-8" aria-hidden="true" tabindex="-1"></a>D_z <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(<span class="fu">dist</span>(X_z))</span>
+<span id="cb267-9"><a href="distance-and-correlation.html#cb267-9" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(D_z, <span class="dv">4</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;                    Russian Federation Brazil  China South Africa  India
+#&gt; Russian Federation             0.0000 1.0744 1.5325       2.2058 3.3916
+#&gt; Brazil                         1.0744 0.0000 0.7408       2.5951 2.5761
+#&gt; China                          1.5325 0.7408 0.0000       3.0460 2.3878
+#&gt; South Africa                   2.2058 2.5951 3.0460       0.0000 3.3510
+#&gt; India                          3.3916 2.5761 2.3878       3.3510 0.0000</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb269"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb269-1"><a href="distance-and-correlation.html#cb269-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">as.matrix</span>(<span class="fu">dist</span>(X_z, <span class="at">method =</span> <span class="st">&quot;manhattan&quot;</span>)), <span class="dv">4</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;                    Russian Federation Brazil  China South Africa  India
+#&gt; Russian Federation             0.0000 1.8387 2.5049       3.3996 4.9195
+#&gt; Brazil                         1.8387 0.0000 0.9844       3.7446 4.2025
+#&gt; China                          2.5049 0.9844 0.0000       4.7289 3.7565
+#&gt; South Africa                   3.3996 3.7446 4.7289       0.0000 5.6474
+#&gt; India                          4.9195 4.2025 3.7565       5.6474 0.0000</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb271"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb271-1"><a href="distance-and-correlation.html#cb271-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 这里的 MAD 是中位数绝对偏差，不乘正态校正常数。</span></span>
+<span id="cb271-2"><a href="distance-and-correlation.html#cb271-2" aria-hidden="true" tabindex="-1"></a>medians <span class="ot">&lt;-</span> <span class="fu">apply</span>(X_country, <span class="dv">2</span>, median)</span>
+<span id="cb271-3"><a href="distance-and-correlation.html#cb271-3" aria-hidden="true" tabindex="-1"></a>mads <span class="ot">&lt;-</span> <span class="fu">apply</span>(X_country, <span class="dv">2</span>, mad, <span class="at">constant =</span> <span class="dv">1</span>)</span>
+<span id="cb271-4"><a href="distance-and-correlation.html#cb271-4" aria-hidden="true" tabindex="-1"></a>X_mad <span class="ot">&lt;-</span> <span class="fu">scale</span>(X_country, <span class="at">center =</span> medians, <span class="at">scale =</span> mads)</span>
+<span id="cb271-5"><a href="distance-and-correlation.html#cb271-5" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">as.matrix</span>(<span class="fu">dist</span>(X_mad)), <span class="dv">4</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;                    Russian Federation Brazil  China South Africa  India
+#&gt; Russian Federation             0.0000 2.1414 2.5194       4.2890 6.8626
+#&gt; Brazil                         2.1414 0.0000 1.0845       4.5565 5.1290
+#&gt; China                          2.5194 1.0845 0.0000       5.1920 5.1858
+#&gt; South Africa                   4.2890 4.5565 5.1920       0.0000 5.7420
+#&gt; India                          6.8626 5.1290 5.1858       5.7420 0.0000</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb273"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb273-1"><a href="distance-and-correlation.html#cb273-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">as.matrix</span>(<span class="fu">dist</span>(X_mad, <span class="at">method =</span> <span class="st">&quot;manhattan&quot;</span>)), <span class="dv">4</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;                    Russian Federation Brazil  China South Africa  India
+#&gt; Russian Federation             0.0000 3.4844 4.3099       6.5530 9.4210
+#&gt; Brazil                         3.4844 0.0000 1.5674       6.5536 7.9365
+#&gt; China                          4.3099 1.5674 0.0000       8.1210 7.5039
+#&gt; South Africa                   6.5530 6.5536 8.1210       0.0000 9.9187
+#&gt; India                          9.4210 7.9365 7.5039       9.9187 0.0000</code></pre>
+<p>按工作簿和数据表中的中国人均 GDP 5896 重算，俄罗斯与巴西的两种标准化欧氏距离分别约为 1.0744 和 2.1414。原讲义旧程序用了 896，所得两项分别约为 1.0099 和 2.0878。函数文档 <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/mad.html">mad()</a></p>
+<p><code>mahalanobis()</code> 的名称未写平方，返回值实际为距离的平方。逐次以某个国家的指标向量为参照，计算所有国家到它的马氏距离。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb275"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb275-1"><a href="distance-and-correlation.html#cb275-1" aria-hidden="true" tabindex="-1"></a>S_country <span class="ot">&lt;-</span> <span class="fu">cov</span>(X_country)</span>
+<span id="cb275-2"><a href="distance-and-correlation.html#cb275-2" aria-hidden="true" tabindex="-1"></a>D_maha <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, <span class="at">nrow =</span> <span class="fu">nrow</span>(X_country), <span class="at">ncol =</span> <span class="fu">nrow</span>(X_country),</span>
+<span id="cb275-3"><a href="distance-and-correlation.html#cb275-3" aria-hidden="true" tabindex="-1"></a>                 <span class="at">dimnames =</span> <span class="fu">dimnames</span>(D_z))</span>
+<span id="cb275-4"><a href="distance-and-correlation.html#cb275-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb275-5"><a href="distance-and-correlation.html#cb275-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_len</span>(<span class="fu">nrow</span>(X_country))) {</span>
+<span id="cb275-6"><a href="distance-and-correlation.html#cb275-6" aria-hidden="true" tabindex="-1"></a>  squared <span class="ot">&lt;-</span> <span class="fu">mahalanobis</span>(X_country, <span class="at">center =</span> X_country[i, ], <span class="at">cov =</span> S_country)</span>
+<span id="cb275-7"><a href="distance-and-correlation.html#cb275-7" aria-hidden="true" tabindex="-1"></a>  D_maha[i, ] <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(squared)</span>
+<span id="cb275-8"><a href="distance-and-correlation.html#cb275-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb275-9"><a href="distance-and-correlation.html#cb275-9" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(D_maha, <span class="dv">4</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;                    Russian Federation Brazil  China South Africa  India
+#&gt; Russian Federation             0.0000 2.0871 1.4182       1.9918 2.7032
+#&gt; Brazil                         2.0871 0.0000 2.7767       2.8267 2.6155
+#&gt; China                          1.4182 2.7767 0.0000       2.7942 2.3221
+#&gt; South Africa                   1.9918 2.8267 2.7942       0.0000 2.5724
+#&gt; India                          2.7032 2.6155 2.3221       2.5724 0.0000</code></pre>
+<p>函数文档 <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/mahalanobis.html">mahalanobis()</a></p>
+<p>下面将样本标准差标准化后的欧氏距离矩阵画成热图。每个格子的行、列分别对应两个国家。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb277"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb277-1"><a href="distance-and-correlation.html#cb277-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb277-2"><a href="distance-and-correlation.html#cb277-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb277-3"><a href="distance-and-correlation.html#cb277-3" aria-hidden="true" tabindex="-1"></a>distance_cells <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">as.table</span>(D_z))</span>
+<span id="cb277-4"><a href="distance-and-correlation.html#cb277-4" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(distance_cells) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;row_country&quot;</span>, <span class="st">&quot;col_country&quot;</span>, <span class="st">&quot;distance&quot;</span>)</span>
+<span id="cb277-5"><a href="distance-and-correlation.html#cb277-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb277-6"><a href="distance-and-correlation.html#cb277-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(distance_cells, <span class="fu">aes</span>(col_country, row_country, <span class="at">fill =</span> distance)) <span class="sc">+</span></span>
+<span id="cb277-7"><a href="distance-and-correlation.html#cb277-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_tile</span>(<span class="at">colour =</span> <span class="st">&quot;white&quot;</span>) <span class="sc">+</span></span>
+<span id="cb277-8"><a href="distance-and-correlation.html#cb277-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">&quot;%.2f&quot;</span>, distance)), <span class="at">colour =</span> <span class="st">&quot;#132E45&quot;</span>) <span class="sc">+</span></span>
+<span id="cb277-9"><a href="distance-and-correlation.html#cb277-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_gradient</span>(<span class="at">low =</span> <span class="st">&quot;#F6FAFC&quot;</span>, <span class="at">high =</span> <span class="st">&quot;#72A8CB&quot;</span>) <span class="sc">+</span></span>
+<span id="cb277-10"><a href="distance-and-correlation.html#cb277-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_discrete</span>(<span class="at">limits =</span> <span class="fu">rev</span>(<span class="fu">rownames</span>(D_z))) <span class="sc">+</span></span>
+<span id="cb277-11"><a href="distance-and-correlation.html#cb277-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_equal</span>() <span class="sc">+</span></span>
+<span id="cb277-12"><a href="distance-and-correlation.html#cb277-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>, <span class="at">fill =</span> <span class="st">&quot;Distance&quot;</span>) <span class="sc">+</span></span>
+<span id="cb277-13"><a href="distance-and-correlation.html#cb277-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">11</span>) <span class="sc">+</span></span>
+<span id="cb277-14"><a href="distance-and-correlation.html#cb277-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">panel.grid =</span> <span class="fu">element_blank</span>(), <span class="at">axis.text.x =</span> <span class="fu">element_text</span>(<span class="at">angle =</span> <span class="dv">27</span>, <span class="at">hjust =</span> <span class="dv">1</span>))</span></code></pre></div>
+</details>
+<div class="figure"><span style="display:block;" id="fig:ch03-r-distance-heatmap"></span>
+<img src="multivariate-labs_files/figure-html/ch03-r-distance-heatmap-1.png" alt="五国样本标准差标准化后的欧氏距离" width="962" />
+<p class="caption">
+图 3.1: 五国样本标准差标准化后的欧氏距离
+</p>
+</div>
+<p>函数文档 <a href="https://ggplot2.tidyverse.org/reference/geom_tile.html">geom_tile()</a></p>
+</div>
+<div id="ch03-r-correlation" class="section level3 hasAnchor" number="3.2.3">
+<h3><span class="header-section-number">3.2.3</span> 相关与偏相关<a href="distance-and-correlation.html#ch03-r-correlation" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>用例 3-3 的五对观测计算普通相关与偏相关。普通相关、偏相关公式和残差法都使用同一批完整的三变量观测。这样核对时不会因计算不同相关系数时所用样本不同而产生差异。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb278"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb278-1"><a href="distance-and-correlation.html#cb278-1" aria-hidden="true" tabindex="-1"></a>keep <span class="ot">&lt;-</span> <span class="fu">complete.cases</span>(partial_data[<span class="fu">c</span>(<span class="st">&quot;x&quot;</span>, <span class="st">&quot;y&quot;</span>, <span class="st">&quot;z&quot;</span>)])</span>
+<span id="cb278-2"><a href="distance-and-correlation.html#cb278-2" aria-hidden="true" tabindex="-1"></a>Z <span class="ot">&lt;-</span> partial_data[keep, <span class="fu">c</span>(<span class="st">&quot;x&quot;</span>, <span class="st">&quot;y&quot;</span>, <span class="st">&quot;z&quot;</span>)]</span>
+<span id="cb278-3"><a href="distance-and-correlation.html#cb278-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="sc">!</span>keep)  <span class="co"># 本例没有剔除记录</span></span></code></pre></div>
+</details>
+<pre><code>#&gt; [1] 0</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb280"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb280-1"><a href="distance-and-correlation.html#cb280-1" aria-hidden="true" tabindex="-1"></a>R_partial <span class="ot">&lt;-</span> <span class="fu">cor</span>(Z)</span>
+<span id="cb280-2"><a href="distance-and-correlation.html#cb280-2" aria-hidden="true" tabindex="-1"></a>r_xy <span class="ot">&lt;-</span> R_partial[<span class="st">&quot;x&quot;</span>, <span class="st">&quot;y&quot;</span>]</span>
+<span id="cb280-3"><a href="distance-and-correlation.html#cb280-3" aria-hidden="true" tabindex="-1"></a>r_xz <span class="ot">&lt;-</span> R_partial[<span class="st">&quot;x&quot;</span>, <span class="st">&quot;z&quot;</span>]</span>
+<span id="cb280-4"><a href="distance-and-correlation.html#cb280-4" aria-hidden="true" tabindex="-1"></a>r_yz <span class="ot">&lt;-</span> R_partial[<span class="st">&quot;y&quot;</span>, <span class="st">&quot;z&quot;</span>]</span>
+<span id="cb280-5"><a href="distance-and-correlation.html#cb280-5" aria-hidden="true" tabindex="-1"></a>r_partial <span class="ot">&lt;-</span> (r_xy <span class="sc">-</span> r_xz <span class="sc">*</span> r_yz) <span class="sc">/</span> <span class="fu">sqrt</span>((<span class="dv">1</span> <span class="sc">-</span> r_xz<span class="sc">^</span><span class="dv">2</span>) <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> r_yz<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb280-6"><a href="distance-and-correlation.html#cb280-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb280-7"><a href="distance-and-correlation.html#cb280-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 回归默认含截距，residuals() 取两列各自去除 z 的线性成分后的残差。</span></span>
+<span id="cb280-8"><a href="distance-and-correlation.html#cb280-8" aria-hidden="true" tabindex="-1"></a>resid_x <span class="ot">&lt;-</span> <span class="fu">residuals</span>(<span class="fu">lm</span>(x <span class="sc">~</span> z, <span class="at">data =</span> Z))</span>
+<span id="cb280-9"><a href="distance-and-correlation.html#cb280-9" aria-hidden="true" tabindex="-1"></a>resid_y <span class="ot">&lt;-</span> <span class="fu">residuals</span>(<span class="fu">lm</span>(y <span class="sc">~</span> z, <span class="at">data =</span> Z))</span>
+<span id="cb280-10"><a href="distance-and-correlation.html#cb280-10" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">r_xy =</span> r_xy, <span class="at">partial_formula =</span> r_partial,</span>
+<span id="cb280-11"><a href="distance-and-correlation.html#cb280-11" aria-hidden="true" tabindex="-1"></a>        <span class="at">partial_residual =</span> <span class="fu">cor</span>(resid_x, resid_y)), <span class="dv">6</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;             r_xy  partial_formula partial_residual 
+#&gt;        -0.720577        -0.774597        -0.774597</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb282"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb282-1"><a href="distance-and-correlation.html#cb282-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 普通 Pearson 相关检验用 n - 2，控制一项后的偏相关检验用 n - 3。</span></span>
+<span id="cb282-2"><a href="distance-and-correlation.html#cb282-2" aria-hidden="true" tabindex="-1"></a>test_xy <span class="ot">&lt;-</span> <span class="fu">cor.test</span>(Z<span class="sc">$</span>x, Z<span class="sc">$</span>y, <span class="at">method =</span> <span class="st">&quot;pearson&quot;</span>)</span>
+<span id="cb282-3"><a href="distance-and-correlation.html#cb282-3" aria-hidden="true" tabindex="-1"></a>df_partial <span class="ot">&lt;-</span> <span class="fu">nrow</span>(Z) <span class="sc">-</span> <span class="dv">3</span></span>
+<span id="cb282-4"><a href="distance-and-correlation.html#cb282-4" aria-hidden="true" tabindex="-1"></a>t_partial <span class="ot">&lt;-</span> r_partial <span class="sc">*</span> <span class="fu">sqrt</span>(df_partial <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">-</span> r_partial<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb282-5"><a href="distance-and-correlation.html#cb282-5" aria-hidden="true" tabindex="-1"></a>p_partial <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">pt</span>(<span class="sc">-</span><span class="fu">abs</span>(t_partial), <span class="at">df =</span> df_partial)</span>
+<span id="cb282-6"><a href="distance-and-correlation.html#cb282-6" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">p_pearson =</span> test_xy<span class="sc">$</span>p.value, <span class="at">p_partial =</span> p_partial), <span class="dv">6</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt; p_pearson p_partial 
+#&gt;  0.169680  0.225403</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb284"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb284-1"><a href="distance-and-correlation.html#cb284-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 秩相关也可用 cor()。这里报告系数。</span></span>
+<span id="cb284-2"><a href="distance-and-correlation.html#cb284-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">spearman =</span> <span class="fu">cor</span>(Z<span class="sc">$</span>x, Z<span class="sc">$</span>y, <span class="at">method =</span> <span class="st">&quot;spearman&quot;</span>),</span>
+<span id="cb284-3"><a href="distance-and-correlation.html#cb284-3" aria-hidden="true" tabindex="-1"></a>        <span class="at">kendall =</span> <span class="fu">cor</span>(Z<span class="sc">$</span>x, Z<span class="sc">$</span>y, <span class="at">method =</span> <span class="st">&quot;kendall&quot;</span>)), <span class="dv">6</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;  spearman   kendall 
+#&gt; -0.737865 -0.670820</code></pre>
+<p>Pearson 相关约为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.7206</mn></mrow><annotation encoding="application/x-tex">-0.7206</annotation></semantics></math>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≈</mo><mn>0.1697</mn></mrow><annotation encoding="application/x-tex">p\approx0.1697</annotation></semantics></math>），偏相关约为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.7746</mn></mrow><annotation encoding="application/x-tex">-0.7746</annotation></semantics></math>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≈</mo><mn>0.2254</mn></mrow><annotation encoding="application/x-tex">p\approx0.2254</annotation></semantics></math>）。控制变量后，样本相关的绝对值变大，检验的自由度同时减少。两项检验在 0.05 水平下均未拒绝各自的零假设。函数文档 <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/complete.cases.html">complete.cases()</a> · <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/lm.html">lm()</a> · <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/cor.test.html">cor.test()</a> · <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/TDist.html">t 分布</a></p>
+</div>
+<div id="ch03-r-one" class="section level3 hasAnchor" number="3.2.4">
+<h3><span class="header-section-number">3.2.4</span> 单样本均值向量检验<a href="distance-and-correlation.html#ch03-r-one" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>例 3-4 使用原讲义列出的 27 个地区，以耕地、山地和园地经营面积的均值向量和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mstyle mathvariant="bold-italic"><mi>𝝁</mi></mstyle><mn>0</mn></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>2.26</mn><mo>,</mo><mn>0.34</mn><mo>,</mo><mn>0.10</mn><mo stretchy="true" form="postfix">)</mo></mrow><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup></mrow><annotation encoding="application/x-tex">\mathbfit{\mu}_0=(2.26,0.34,0.10)^{\mathsf T}</annotation></semantics></math> 比较。<code>solve(S, d)</code> 解 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="bold-italic"><mi>𝑺</mi></mstyle><mstyle mathvariant="bold-italic"><mi>𝒗</mi></mstyle><mo>=</mo><mstyle mathvariant="bold-italic"><mi>𝒅</mi></mstyle></mrow><annotation encoding="application/x-tex">\mathbfit{S}\mathbfit{v}=\mathbfit{d}</annotation></semantics></math>，用于直接构造二次型。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb286"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb286-1"><a href="distance-and-correlation.html#cb286-1" aria-hidden="true" tabindex="-1"></a>land_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;cropland&quot;</span>, <span class="st">&quot;mountainland&quot;</span>, <span class="st">&quot;orchard&quot;</span>)</span>
+<span id="cb286-2"><a href="distance-and-correlation.html#cb286-2" aria-hidden="true" tabindex="-1"></a>X_land <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(land[land_cols])</span>
+<span id="cb286-3"><a href="distance-and-correlation.html#cb286-3" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">is.finite</span>(X_land)))</span>
+<span id="cb286-4"><a href="distance-and-correlation.html#cb286-4" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="fu">nrow</span>(X_land)</span>
+<span id="cb286-5"><a href="distance-and-correlation.html#cb286-5" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">ncol</span>(X_land)</span>
+<span id="cb286-6"><a href="distance-and-correlation.html#cb286-6" aria-hidden="true" tabindex="-1"></a>mu0 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">2.26</span>, <span class="fl">0.34</span>, <span class="fl">0.10</span>)</span>
+<span id="cb286-7"><a href="distance-and-correlation.html#cb286-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb286-8"><a href="distance-and-correlation.html#cb286-8" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">colMeans</span>(X_land) <span class="sc">-</span> mu0</span>
+<span id="cb286-9"><a href="distance-and-correlation.html#cb286-9" aria-hidden="true" tabindex="-1"></a>S_land <span class="ot">&lt;-</span> <span class="fu">cov</span>(X_land)</span>
+<span id="cb286-10"><a href="distance-and-correlation.html#cb286-10" aria-hidden="true" tabindex="-1"></a>T2_land <span class="ot">&lt;-</span> n <span class="sc">*</span> <span class="fu">drop</span>(<span class="fu">crossprod</span>(d, <span class="fu">solve</span>(S_land, d)))</span>
+<span id="cb286-11"><a href="distance-and-correlation.html#cb286-11" aria-hidden="true" tabindex="-1"></a>F_land <span class="ot">&lt;-</span> (n <span class="sc">-</span> p) <span class="sc">*</span> T2_land <span class="sc">/</span> (p <span class="sc">*</span> (n <span class="sc">-</span> <span class="dv">1</span>))</span>
+<span id="cb286-12"><a href="distance-and-correlation.html#cb286-12" aria-hidden="true" tabindex="-1"></a>p_land <span class="ot">&lt;-</span> <span class="fu">pf</span>(F_land, <span class="at">df1 =</span> p, <span class="at">df2 =</span> n <span class="sc">-</span> p, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb286-13"><a href="distance-and-correlation.html#cb286-13" aria-hidden="true" tabindex="-1"></a><span class="fu">signif</span>(<span class="fu">c</span>(<span class="at">n =</span> n, <span class="at">T2 =</span> T2_land, <span class="at">F =</span> F_land, <span class="at">df1 =</span> p, <span class="at">df2 =</span> n <span class="sc">-</span> p, <span class="at">p =</span> p_land), <span class="dv">8</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;          n         T2          F        df1        df2          p 
+#&gt; 27.0000000  2.3951712  0.7369758  3.0000000 24.0000000  0.5402822</code></pre>
+<p>函数文档 <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/solve.html">solve()</a> · <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/Fdist.html">F 分布</a></p>
+</div>
+<div id="ch03-r-two" class="section level3 hasAnchor" number="3.2.5">
+<h3><span class="header-section-number">3.2.5</span> 两个独立样本的均值向量检验<a href="distance-and-correlation.html#ch03-r-two" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>两个案例共用下面的小函数。先按组计算样本协方差，乘以各自的自由度并相加，再除以两组自由度之和。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math> 分布的分母自由度随维数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> 改变。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb288"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb288-1"><a href="distance-and-correlation.html#cb288-1" aria-hidden="true" tabindex="-1"></a>hotelling_two <span class="ot">&lt;-</span> <span class="cf">function</span>(A, B) {</span>
+<span id="cb288-2"><a href="distance-and-correlation.html#cb288-2" aria-hidden="true" tabindex="-1"></a>  n1 <span class="ot">&lt;-</span> <span class="fu">nrow</span>(A)</span>
+<span id="cb288-3"><a href="distance-and-correlation.html#cb288-3" aria-hidden="true" tabindex="-1"></a>  n2 <span class="ot">&lt;-</span> <span class="fu">nrow</span>(B)</span>
+<span id="cb288-4"><a href="distance-and-correlation.html#cb288-4" aria-hidden="true" tabindex="-1"></a>  p <span class="ot">&lt;-</span> <span class="fu">ncol</span>(A)</span>
+<span id="cb288-5"><a href="distance-and-correlation.html#cb288-5" aria-hidden="true" tabindex="-1"></a>  N <span class="ot">&lt;-</span> n1 <span class="sc">+</span> n2</span>
+<span id="cb288-6"><a href="distance-and-correlation.html#cb288-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(n1 <span class="sc">&gt;</span> <span class="dv">1</span>, n2 <span class="sc">&gt;</span> <span class="dv">1</span>, <span class="fu">ncol</span>(B) <span class="sc">==</span> p, N <span class="sc">&gt;</span> p <span class="sc">+</span> <span class="dv">1</span>,</span>
+<span id="cb288-7"><a href="distance-and-correlation.html#cb288-7" aria-hidden="true" tabindex="-1"></a>            <span class="fu">all</span>(<span class="fu">is.finite</span>(A)), <span class="fu">all</span>(<span class="fu">is.finite</span>(B)))</span>
+<span id="cb288-8"><a href="distance-and-correlation.html#cb288-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb288-9"><a href="distance-and-correlation.html#cb288-9" aria-hidden="true" tabindex="-1"></a>  d <span class="ot">&lt;-</span> <span class="fu">colMeans</span>(A) <span class="sc">-</span> <span class="fu">colMeans</span>(B)</span>
+<span id="cb288-10"><a href="distance-and-correlation.html#cb288-10" aria-hidden="true" tabindex="-1"></a>  S_pool <span class="ot">&lt;-</span> ((n1 <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="fu">cov</span>(A) <span class="sc">+</span> (n2 <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="fu">cov</span>(B)) <span class="sc">/</span> (N <span class="sc">-</span> <span class="dv">2</span>)</span>
+<span id="cb288-11"><a href="distance-and-correlation.html#cb288-11" aria-hidden="true" tabindex="-1"></a>  T2 <span class="ot">&lt;-</span> n1 <span class="sc">*</span> n2 <span class="sc">/</span> N <span class="sc">*</span> <span class="fu">drop</span>(<span class="fu">crossprod</span>(d, <span class="fu">solve</span>(S_pool, d)))</span>
+<span id="cb288-12"><a href="distance-and-correlation.html#cb288-12" aria-hidden="true" tabindex="-1"></a>  df2 <span class="ot">&lt;-</span> N <span class="sc">-</span> p <span class="sc">-</span> <span class="dv">1</span></span>
+<span id="cb288-13"><a href="distance-and-correlation.html#cb288-13" aria-hidden="true" tabindex="-1"></a>  F <span class="ot">&lt;-</span> df2 <span class="sc">*</span> T2 <span class="sc">/</span> (p <span class="sc">*</span> (N <span class="sc">-</span> <span class="dv">2</span>))</span>
+<span id="cb288-14"><a href="distance-and-correlation.html#cb288-14" aria-hidden="true" tabindex="-1"></a>  p_value <span class="ot">&lt;-</span> <span class="fu">pf</span>(F, <span class="at">df1 =</span> p, <span class="at">df2 =</span> df2, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb288-15"><a href="distance-and-correlation.html#cb288-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">n1 =</span> n1, <span class="at">n2 =</span> n2, <span class="at">T2 =</span> T2, <span class="at">F =</span> F, <span class="at">df1 =</span> p, <span class="at">df2 =</span> df2, <span class="at">p =</span> p_value)</span>
+<span id="cb288-16"><a href="distance-and-correlation.html#cb288-16" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+</details>
+<p>东部与西部的例题中，三次产业占比之和按定义为 100%。表中舍入使合计略有偏离。保留人均 GDP、第一产业占比和第二产业占比作三维比较，第三产业占比由前两个比例决定。在这里 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mn>1</mn></msub><mo>=</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">n_1=7</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mn>2</mn></msub><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">n_2=5</annotation></semantics></math>，分母自由度为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mo>−</mo><mn>3</mn><mo>−</mo><mn>1</mn><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">12-3-1=8</annotation></semantics></math>。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb289"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb289-1"><a href="distance-and-correlation.html#cb289-1" aria-hidden="true" tabindex="-1"></a>econ_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;gdp&quot;</span>, <span class="st">&quot;primary&quot;</span>, <span class="st">&quot;secondary&quot;</span>)</span>
+<span id="cb289-2"><a href="distance-and-correlation.html#cb289-2" aria-hidden="true" tabindex="-1"></a>east <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(east_west[east_west<span class="sc">$</span>region <span class="sc">==</span> <span class="st">&quot;east&quot;</span>, econ_cols])</span>
+<span id="cb289-3"><a href="distance-and-correlation.html#cb289-3" aria-hidden="true" tabindex="-1"></a>west <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(east_west[east_west<span class="sc">$</span>region <span class="sc">==</span> <span class="st">&quot;west&quot;</span>, econ_cols])</span>
+<span id="cb289-4"><a href="distance-and-correlation.html#cb289-4" aria-hidden="true" tabindex="-1"></a><span class="fu">signif</span>(<span class="fu">hotelling_two</span>(east, west), <span class="dv">8</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;           n1           n2           T2            F          df1          df2 
+#&gt;  7.000000000  5.000000000 42.534434000 11.342516000  3.000000000  8.000000000 
+#&gt;            p 
+#&gt;  0.002974258</code></pre>
+<p>农村居民消费案例按原数据中的分组代码分别取样。十项指标为人均纯收入和九类食品消费量。联合检验的零假设是两组的十维均值向量相等。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb291"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb291-1"><a href="distance-and-correlation.html#cb291-1" aria-hidden="true" tabindex="-1"></a>food_cols <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;x&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>)</span>
+<span id="cb291-2"><a href="distance-and-correlation.html#cb291-2" aria-hidden="true" tabindex="-1"></a>food_0 <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(food[food<span class="sc">$</span>group <span class="sc">==</span> <span class="dv">0</span>, food_cols])</span>
+<span id="cb291-3"><a href="distance-and-correlation.html#cb291-3" aria-hidden="true" tabindex="-1"></a>food_1 <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(food[food<span class="sc">$</span>group <span class="sc">==</span> <span class="dv">1</span>, food_cols])</span>
+<span id="cb291-4"><a href="distance-and-correlation.html#cb291-4" aria-hidden="true" tabindex="-1"></a><span class="fu">signif</span>(<span class="fu">hotelling_two</span>(food_0, food_1), <span class="dv">8</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;         n1         n2         T2          F        df1        df2          p 
+#&gt; 20.0000000  8.0000000 52.9317300  3.4609208 10.0000000 17.0000000  0.0119034</code></pre>
+<p>联合统计量反映多个指标共同构成的均值差异。要回答具体哪一项有差异，需要另行报告单项比较和不确定性，并处理多重比较。</p>
+<p>单样本土地案例的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≈</mo><mn>0.5403</mn></mrow><annotation encoding="application/x-tex">p\approx0.5403</annotation></semantics></math>，在 0.05 水平下未拒绝给定的均值向量。东部与西部的三维例题和消费案例分别得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≈</mo><mn>0.0030</mn></mrow><annotation encoding="application/x-tex">p\approx0.0030</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≈</mo><mn>0.0119</mn></mrow><annotation encoding="application/x-tex">p\approx0.0119</annotation></semantics></math>。这些结果按本节所列模型条件解释。</p>
+</div>
+</div>
+<div id="ch03-python" class="section level2 hasAnchor" number="3.3">
+<h2><span class="header-section-number">3.3</span> Python 实验<a href="distance-and-correlation.html#ch03-python" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="ch03-py-municipal" class="section level3 hasAnchor" number="3.3.1">
+<h3><span class="header-section-number">3.3.1</span> 直辖市距离与产业相似性<a href="distance-and-correlation.html#ch03-py-municipal" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p><code>pdist()</code> 对二维数组的行计算距离，输出每个不重复行对的结果。<code>squareform()</code> 将这一维数组转为两两距离矩阵。还原为数据框时，把城市名称同时放在行索引和列名中。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb293"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb293-1"><a href="distance-and-correlation.html#cb293-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb293-2"><a href="distance-and-correlation.html#cb293-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb293-3"><a href="distance-and-correlation.html#cb293-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy <span class="im">import</span> stats</span>
+<span id="cb293-4"><a href="distance-and-correlation.html#cb293-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.spatial.distance <span class="im">import</span> pdist, squareform</span>
+<span id="cb293-5"><a href="distance-and-correlation.html#cb293-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb293-6"><a href="distance-and-correlation.html#cb293-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> distance_table(X, labels, metric<span class="op">=</span><span class="st">&quot;euclidean&quot;</span>, <span class="op">**</span>options):</span>
+<span id="cb293-7"><a href="distance-and-correlation.html#cb293-7" aria-hidden="true" tabindex="-1"></a>    <span class="co"># options 将 p=3、VI 等特定参数传给 pdist()。</span></span>
+<span id="cb293-8"><a href="distance-and-correlation.html#cb293-8" aria-hidden="true" tabindex="-1"></a>    D <span class="op">=</span> squareform(pdist(X, metric<span class="op">=</span>metric, <span class="op">**</span>options))</span>
+<span id="cb293-9"><a href="distance-and-correlation.html#cb293-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.DataFrame(D, index<span class="op">=</span>labels, columns<span class="op">=</span>labels)</span>
+<span id="cb293-10"><a href="distance-and-correlation.html#cb293-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb293-11"><a href="distance-and-correlation.html#cb293-11" aria-hidden="true" tabindex="-1"></a>municipal <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/chapter03_municipal.csv&quot;</span>)</span>
+<span id="cb293-12"><a href="distance-and-correlation.html#cb293-12" aria-hidden="true" tabindex="-1"></a>city_cols <span class="op">=</span> [<span class="st">&quot;primary&quot;</span>, <span class="st">&quot;secondary&quot;</span>, <span class="st">&quot;tertiary&quot;</span>]</span>
+<span id="cb293-13"><a href="distance-and-correlation.html#cb293-13" aria-hidden="true" tabindex="-1"></a>X_city <span class="op">=</span> municipal[city_cols].to_numpy()</span>
+<span id="cb293-14"><a href="distance-and-correlation.html#cb293-14" aria-hidden="true" tabindex="-1"></a>city_names <span class="op">=</span> municipal[<span class="st">&quot;city&quot;</span>]</span>
+<span id="cb293-15"><a href="distance-and-correlation.html#cb293-15" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.isfinite(X_city).<span class="bu">all</span>()</span>
+<span id="cb293-16"><a href="distance-and-correlation.html#cb293-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb293-17"><a href="distance-and-correlation.html#cb293-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pdist([[<span class="dv">0</span>, <span class="dv">0</span>], [<span class="dv">3</span>, <span class="dv">4</span>]], metric<span class="op">=</span><span class="st">&quot;euclidean&quot;</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; [5.]</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb295"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb295-1"><a href="distance-and-correlation.html#cb295-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(distance_table(X_city, city_names).<span class="bu">round</span>(<span class="dv">3</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; city         北京         天津         上海         重庆
+#&gt; city                                            
+#&gt; 北京        0.000  26649.031   5339.684  21482.558
+#&gt; 天津    26649.031      0.000  25649.333   8401.828
+#&gt; 上海     5339.684  25649.333      0.000  19239.144
+#&gt; 重庆    21482.558   8401.828  19239.144      0.000</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb297"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb297-1"><a href="distance-and-correlation.html#cb297-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(distance_table(X_city, city_names, <span class="st">&quot;cityblock&quot;</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; city       北京       天津       上海       重庆
+#&gt; city                                    
+#&gt; 北京        0.0  27349.0   6717.0  27900.0
+#&gt; 天津    27349.0      0.0  30826.0  13409.0
+#&gt; 上海     6717.0  30826.0      0.0  21201.0
+#&gt; 重庆    27900.0  13409.0  21201.0      0.0</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb299"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb299-1"><a href="distance-and-correlation.html#cb299-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(distance_table(X_city, city_names, <span class="st">&quot;chebyshev&quot;</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; city       北京       天津       上海       重庆
+#&gt; city                                    
+#&gt; 北京        0.0  26643.0   5088.0  20757.0
+#&gt; 天津    26643.0      0.0  25023.0   5886.0
+#&gt; 上海     5088.0  25023.0      0.0  19137.0
+#&gt; 重庆    20757.0   5886.0  19137.0      0.0</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb301"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb301-1"><a href="distance-and-correlation.html#cb301-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(distance_table(X_city, city_names, <span class="st">&quot;minkowski&quot;</span>, p<span class="op">=</span><span class="dv">3</span>).<span class="bu">round</span>(<span class="dv">3</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; city         北京         天津         上海         重庆
+#&gt; city                                            
+#&gt; 北京        0.000  26643.077   5142.164  20869.455
+#&gt; 天津    26643.077      0.000  25117.695   7347.534
+#&gt; 上海     5142.164  25117.695      0.000  19144.042
+#&gt; 重庆    20869.455   7347.534  19144.042      0.000</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb303"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb303-1"><a href="distance-and-correlation.html#cb303-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(distance_table(X_city, city_names, <span class="st">&quot;canberra&quot;</span>).<span class="bu">round</span>(<span class="dv">3</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; city     北京     天津     上海     重庆
+#&gt; city                            
+#&gt; 北京    0.000  1.040  0.348  1.576
+#&gt; 天津    1.040  0.000  1.337  1.314
+#&gt; 上海    0.348  1.337  0.000  1.284
+#&gt; 重庆    1.576  1.314  1.284  0.000</code></pre>
+<p>函数文档 <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.pdist.html">pdist()</a> · <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.squareform.html">squareform()</a></p>
+<p>产业为变量，<code>axis=0</code> 指沿行计算各列的统计量。<code>rowvar=False</code> 指每列为一个变量。矩阵乘法 <code>X.T @ X</code> 的结果是各列的内积。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb305"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb305-1"><a href="distance-and-correlation.html#cb305-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> column_cosines(X):</span>
+<span id="cb305-2"><a href="distance-and-correlation.html#cb305-2" aria-hidden="true" tabindex="-1"></a>    norms <span class="op">=</span> np.sqrt((X<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">0</span>))</span>
+<span id="cb305-3"><a href="distance-and-correlation.html#cb305-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (X.T <span class="op">@</span> X) <span class="op">/</span> np.outer(norms, norms)</span>
+<span id="cb305-4"><a href="distance-and-correlation.html#cb305-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb305-5"><a href="distance-and-correlation.html#cb305-5" aria-hidden="true" tabindex="-1"></a>city_cos <span class="op">=</span> column_cosines(X_city)</span>
+<span id="cb305-6"><a href="distance-and-correlation.html#cb305-6" aria-hidden="true" tabindex="-1"></a>city_cov <span class="op">=</span> np.cov(X_city, rowvar<span class="op">=</span><span class="va">False</span>, ddof<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb305-7"><a href="distance-and-correlation.html#cb305-7" aria-hidden="true" tabindex="-1"></a>city_cor <span class="op">=</span> np.corrcoef(X_city, rowvar<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb305-8"><a href="distance-and-correlation.html#cb305-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb305-9"><a href="distance-and-correlation.html#cb305-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(city_cos.<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; [[1.     0.7054 0.3828]
+#&gt;  [0.7054 1.     0.8843]
+#&gt;  [0.3828 0.8843 1.    ]]</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb307"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb307-1"><a href="distance-and-correlation.html#cb307-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(city_cov.<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; [[ 9.25609580e+05  1.63164858e+06 -6.39379900e+06]
+#&gt;  [ 1.63164858e+06  9.77937625e+06  5.97807200e+06]
+#&gt;  [-6.39379900e+06  5.97807200e+06  1.80862266e+08]]</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb309"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb309-1"><a href="distance-and-correlation.html#cb309-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(city_cor.<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; [[ 1.      0.5423 -0.4942]
+#&gt;  [ 0.5423  1.      0.1421]
+#&gt;  [-0.4942  0.1421  1.    ]]</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb311"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb311-1"><a href="distance-and-correlation.html#cb311-1" aria-hidden="true" tabindex="-1"></a>X_city_c <span class="op">=</span> X_city <span class="op">-</span> X_city.mean(axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb311-2"><a href="distance-and-correlation.html#cb311-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.allclose(column_cosines(X_city_c), city_cor))</span></code></pre></div>
+</details>
+<pre><code>#&gt; True</code></pre>
+<p>函数文档 <a href="https://numpy.org/doc/stable/reference/generated/numpy.cov.html">cov()</a> · <a href="https://numpy.org/doc/stable/reference/generated/numpy.corrcoef.html">corrcoef()</a></p>
+</div>
+<div id="ch03-py-countries" class="section level3 hasAnchor" number="3.3.2">
+<h3><span class="header-section-number">3.3.2</span> 五国距离与标准化<a href="distance-and-correlation.html#ch03-py-countries" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb313"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb313-1"><a href="distance-and-correlation.html#cb313-1" aria-hidden="true" tabindex="-1"></a>countries <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/chapter03_countries.csv&quot;</span>)</span>
+<span id="cb313-2"><a href="distance-and-correlation.html#cb313-2" aria-hidden="true" tabindex="-1"></a>country_cols <span class="op">=</span> [<span class="st">&quot;life_expectancy&quot;</span>, <span class="st">&quot;literacy&quot;</span>, <span class="st">&quot;gdp_per_capita&quot;</span>]</span>
+<span id="cb313-3"><a href="distance-and-correlation.html#cb313-3" aria-hidden="true" tabindex="-1"></a>X_country <span class="op">=</span> countries[country_cols].to_numpy()</span>
+<span id="cb313-4"><a href="distance-and-correlation.html#cb313-4" aria-hidden="true" tabindex="-1"></a>country_names <span class="op">=</span> countries[<span class="st">&quot;country_en&quot;</span>]</span>
+<span id="cb313-5"><a href="distance-and-correlation.html#cb313-5" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.isfinite(X_country).<span class="bu">all</span>()</span>
+<span id="cb313-6"><a href="distance-and-correlation.html#cb313-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb313-7"><a href="distance-and-correlation.html#cb313-7" aria-hidden="true" tabindex="-1"></a><span class="co"># ddof=1 使标准差按样本口径计算。</span></span>
+<span id="cb313-8"><a href="distance-and-correlation.html#cb313-8" aria-hidden="true" tabindex="-1"></a>X_z <span class="op">=</span> (X_country <span class="op">-</span> X_country.mean(axis<span class="op">=</span><span class="dv">0</span>)) <span class="op">/</span> X_country.std(axis<span class="op">=</span><span class="dv">0</span>, ddof<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb313-9"><a href="distance-and-correlation.html#cb313-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(distance_table(X_z, country_names).<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; country_en          Russian Federation  Brazil   China  South Africa   India
+#&gt; country_en                                                                  
+#&gt; Russian Federation              0.0000  1.0744  1.5325        2.2058  3.3916
+#&gt; Brazil                          1.0744  0.0000  0.7408        2.5951  2.5761
+#&gt; China                           1.5325  0.7408  0.0000        3.0460  2.3878
+#&gt; South Africa                    2.2058  2.5951  3.0460        0.0000  3.3510
+#&gt; India                           3.3916  2.5761  2.3878        3.3510  0.0000</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb315"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb315-1"><a href="distance-and-correlation.html#cb315-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(distance_table(X_z, country_names, <span class="st">&quot;cityblock&quot;</span>).<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; country_en          Russian Federation  Brazil   China  South Africa   India
+#&gt; country_en                                                                  
+#&gt; Russian Federation              0.0000  1.8387  2.5049        3.3996  4.9195
+#&gt; Brazil                          1.8387  0.0000  0.9844        3.7446  4.2025
+#&gt; China                           2.5049  0.9844  0.0000        4.7289  3.7565
+#&gt; South Africa                    3.3996  3.7446  4.7289        0.0000  5.6474
+#&gt; India                           4.9195  4.2025  3.7565        5.6474  0.0000</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb317"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb317-1"><a href="distance-and-correlation.html#cb317-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 逐列取中位数和原始中位数绝对偏差。</span></span>
+<span id="cb317-2"><a href="distance-and-correlation.html#cb317-2" aria-hidden="true" tabindex="-1"></a>medians <span class="op">=</span> np.median(X_country, axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb317-3"><a href="distance-and-correlation.html#cb317-3" aria-hidden="true" tabindex="-1"></a>mads <span class="op">=</span> np.median(np.<span class="bu">abs</span>(X_country <span class="op">-</span> medians), axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb317-4"><a href="distance-and-correlation.html#cb317-4" aria-hidden="true" tabindex="-1"></a>X_mad <span class="op">=</span> (X_country <span class="op">-</span> medians) <span class="op">/</span> mads</span>
+<span id="cb317-5"><a href="distance-and-correlation.html#cb317-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(distance_table(X_mad, country_names).<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; country_en          Russian Federation  Brazil   China  South Africa   India
+#&gt; country_en                                                                  
+#&gt; Russian Federation              0.0000  2.1414  2.5194        4.2890  6.8626
+#&gt; Brazil                          2.1414  0.0000  1.0845        4.5565  5.1290
+#&gt; China                           2.5194  1.0845  0.0000        5.1920  5.1858
+#&gt; South Africa                    4.2890  4.5565  5.1920        0.0000  5.7420
+#&gt; India                           6.8626  5.1290  5.1858        5.7420  0.0000</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb319"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb319-1"><a href="distance-and-correlation.html#cb319-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(distance_table(X_mad, country_names, <span class="st">&quot;cityblock&quot;</span>).<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; country_en          Russian Federation  Brazil   China  South Africa   India
+#&gt; country_en                                                                  
+#&gt; Russian Federation              0.0000  3.4844  4.3099        6.5530  9.4210
+#&gt; Brazil                          3.4844  0.0000  1.5674        6.5536  7.9365
+#&gt; China                           4.3099  1.5674  0.0000        8.1210  7.5039
+#&gt; South Africa                    6.5530  6.5536  8.1210        0.0000  9.9187
+#&gt; India                           9.4210  7.9365  7.5039        9.9187  0.0000</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb321"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb321-1"><a href="distance-and-correlation.html#cb321-1" aria-hidden="true" tabindex="-1"></a><span class="co"># VI 参数接收样本协方差矩阵的逆。pdist() 返回马氏距离。</span></span>
+<span id="cb321-2"><a href="distance-and-correlation.html#cb321-2" aria-hidden="true" tabindex="-1"></a>S_country <span class="op">=</span> np.cov(X_country, rowvar<span class="op">=</span><span class="va">False</span>, ddof<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb321-3"><a href="distance-and-correlation.html#cb321-3" aria-hidden="true" tabindex="-1"></a>VI <span class="op">=</span> np.linalg.solve(S_country, np.eye(S_country.shape[<span class="dv">0</span>]))</span>
+<span id="cb321-4"><a href="distance-and-correlation.html#cb321-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(distance_table(X_country, country_names, <span class="st">&quot;mahalanobis&quot;</span>, VI<span class="op">=</span>VI).<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; country_en          Russian Federation  Brazil   China  South Africa   India
+#&gt; country_en                                                                  
+#&gt; Russian Federation              0.0000  2.0871  1.4182        1.9918  2.7032
+#&gt; Brazil                          2.0871  0.0000  2.7767        2.8267  2.6155
+#&gt; China                           1.4182  2.7767  0.0000        2.7942  2.3221
+#&gt; South Africa                    1.9918  2.8267  2.7942        0.0000  2.5724
+#&gt; India                           2.7032  2.6155  2.3221        2.5724  0.0000</code></pre>
+<p>样本标准差标准化后，欧氏距离最小的一对是巴西和中国，约为 0.7408。函数文档 <a href="https://numpy.org/doc/stable/reference/generated/numpy.std.html">标准差</a> · <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.mahalanobis.html">马氏距离</a></p>
+</div>
+<div id="ch03-py-correlation" class="section level3 hasAnchor" number="3.3.3">
+<h3><span class="header-section-number">3.3.3</span> 相关与偏相关<a href="distance-and-correlation.html#ch03-py-correlation" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb323"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb323-1"><a href="distance-and-correlation.html#cb323-1" aria-hidden="true" tabindex="-1"></a>partial_data <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/chapter03_partial_data.csv&quot;</span>)</span>
+<span id="cb323-2"><a href="distance-and-correlation.html#cb323-2" aria-hidden="true" tabindex="-1"></a>Z <span class="op">=</span> partial_data[[<span class="st">&quot;x&quot;</span>, <span class="st">&quot;y&quot;</span>, <span class="st">&quot;z&quot;</span>]].dropna()</span>
+<span id="cb323-3"><a href="distance-and-correlation.html#cb323-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">len</span>(partial_data) <span class="op">-</span> <span class="bu">len</span>(Z))</span></code></pre></div>
+</details>
+<pre><code>#&gt; 0</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb325"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb325-1"><a href="distance-and-correlation.html#cb325-1" aria-hidden="true" tabindex="-1"></a>R_partial <span class="op">=</span> Z.corr(method<span class="op">=</span><span class="st">&quot;pearson&quot;</span>)</span>
+<span id="cb325-2"><a href="distance-and-correlation.html#cb325-2" aria-hidden="true" tabindex="-1"></a>r_xy <span class="op">=</span> R_partial.loc[<span class="st">&quot;x&quot;</span>, <span class="st">&quot;y&quot;</span>]</span>
+<span id="cb325-3"><a href="distance-and-correlation.html#cb325-3" aria-hidden="true" tabindex="-1"></a>r_xz <span class="op">=</span> R_partial.loc[<span class="st">&quot;x&quot;</span>, <span class="st">&quot;z&quot;</span>]</span>
+<span id="cb325-4"><a href="distance-and-correlation.html#cb325-4" aria-hidden="true" tabindex="-1"></a>r_yz <span class="op">=</span> R_partial.loc[<span class="st">&quot;y&quot;</span>, <span class="st">&quot;z&quot;</span>]</span>
+<span id="cb325-5"><a href="distance-and-correlation.html#cb325-5" aria-hidden="true" tabindex="-1"></a>r_partial <span class="op">=</span> (r_xy <span class="op">-</span> r_xz <span class="op">*</span> r_yz) <span class="op">/</span> np.sqrt((<span class="dv">1</span> <span class="op">-</span> r_xz<span class="op">**</span><span class="dv">2</span>) <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> r_yz<span class="op">**</span><span class="dv">2</span>))</span>
+<span id="cb325-6"><a href="distance-and-correlation.html#cb325-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb325-7"><a href="distance-and-correlation.html#cb325-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 每一次回归都把 z 放在第一个参数的位置，即把它当作自变量。</span></span>
+<span id="cb325-8"><a href="distance-and-correlation.html#cb325-8" aria-hidden="true" tabindex="-1"></a>fit_x <span class="op">=</span> stats.linregress(Z[<span class="st">&quot;z&quot;</span>], Z[<span class="st">&quot;x&quot;</span>])</span>
+<span id="cb325-9"><a href="distance-and-correlation.html#cb325-9" aria-hidden="true" tabindex="-1"></a>fit_y <span class="op">=</span> stats.linregress(Z[<span class="st">&quot;z&quot;</span>], Z[<span class="st">&quot;y&quot;</span>])</span>
+<span id="cb325-10"><a href="distance-and-correlation.html#cb325-10" aria-hidden="true" tabindex="-1"></a>resid_x <span class="op">=</span> Z[<span class="st">&quot;x&quot;</span>] <span class="op">-</span> (fit_x.intercept <span class="op">+</span> fit_x.slope <span class="op">*</span> Z[<span class="st">&quot;z&quot;</span>])</span>
+<span id="cb325-11"><a href="distance-and-correlation.html#cb325-11" aria-hidden="true" tabindex="-1"></a>resid_y <span class="op">=</span> Z[<span class="st">&quot;y&quot;</span>] <span class="op">-</span> (fit_y.intercept <span class="op">+</span> fit_y.slope <span class="op">*</span> Z[<span class="st">&quot;z&quot;</span>])</span>
+<span id="cb325-12"><a href="distance-and-correlation.html#cb325-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">round</span>(r_partial, <span class="dv">6</span>), <span class="bu">round</span>(resid_x.corr(resid_y), <span class="dv">6</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; -0.774597 -0.774597</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb327"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb327-1"><a href="distance-and-correlation.html#cb327-1" aria-hidden="true" tabindex="-1"></a>test_xy <span class="op">=</span> stats.pearsonr(Z[<span class="st">&quot;x&quot;</span>], Z[<span class="st">&quot;y&quot;</span>])</span>
+<span id="cb327-2"><a href="distance-and-correlation.html#cb327-2" aria-hidden="true" tabindex="-1"></a>df_partial <span class="op">=</span> <span class="bu">len</span>(Z) <span class="op">-</span> <span class="dv">3</span></span>
+<span id="cb327-3"><a href="distance-and-correlation.html#cb327-3" aria-hidden="true" tabindex="-1"></a>t_partial <span class="op">=</span> r_partial <span class="op">*</span> np.sqrt(df_partial <span class="op">/</span> (<span class="dv">1</span> <span class="op">-</span> r_partial<span class="op">**</span><span class="dv">2</span>))</span>
+<span id="cb327-4"><a href="distance-and-correlation.html#cb327-4" aria-hidden="true" tabindex="-1"></a><span class="co"># sf() 给右尾概率，用 abs() 后乘 2，得到双侧 p 值。</span></span>
+<span id="cb327-5"><a href="distance-and-correlation.html#cb327-5" aria-hidden="true" tabindex="-1"></a>p_partial <span class="op">=</span> <span class="dv">2</span> <span class="op">*</span> stats.t.sf(<span class="bu">abs</span>(t_partial), df<span class="op">=</span>df_partial)</span>
+<span id="cb327-6"><a href="distance-and-correlation.html#cb327-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">round</span>(test_xy.statistic, <span class="dv">6</span>), <span class="bu">round</span>(test_xy.pvalue, <span class="dv">6</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; -0.720577 0.16968</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb329"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb329-1"><a href="distance-and-correlation.html#cb329-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">round</span>(t_partial, <span class="dv">6</span>), <span class="bu">round</span>(p_partial, <span class="dv">6</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; -1.732051 0.225403</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb331"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb331-1"><a href="distance-and-correlation.html#cb331-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">round</span>(stats.spearmanr(Z[<span class="st">&quot;x&quot;</span>], Z[<span class="st">&quot;y&quot;</span>]).statistic, <span class="dv">6</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; -0.737865</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb333"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb333-1"><a href="distance-and-correlation.html#cb333-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">round</span>(stats.kendalltau(Z[<span class="st">&quot;x&quot;</span>], Z[<span class="st">&quot;y&quot;</span>], variant<span class="op">=</span><span class="st">&quot;b&quot;</span>).statistic, <span class="dv">6</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; -0.67082</code></pre>
+<p>函数文档 <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.dropna.html">dropna()</a> · <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.pearsonr.html">Pearson 相关检验</a> · <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.linregress.html">简单线性回归</a> · <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.t.html">t 分布</a> · <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.spearmanr.html">Spearman 相关</a> · <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.kendalltau.html">Kendall 相关</a></p>
+</div>
+<div id="ch03-py-one" class="section level3 hasAnchor" number="3.3.4">
+<h3><span class="header-section-number">3.3.4</span> 单样本均值向量检验<a href="distance-and-correlation.html#ch03-py-one" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb335"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb335-1"><a href="distance-and-correlation.html#cb335-1" aria-hidden="true" tabindex="-1"></a>land <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/chapter03_land.csv&quot;</span>)</span>
+<span id="cb335-2"><a href="distance-and-correlation.html#cb335-2" aria-hidden="true" tabindex="-1"></a>X_land <span class="op">=</span> land[[<span class="st">&quot;cropland&quot;</span>, <span class="st">&quot;mountainland&quot;</span>, <span class="st">&quot;orchard&quot;</span>]].to_numpy()</span>
+<span id="cb335-3"><a href="distance-and-correlation.html#cb335-3" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.isfinite(X_land).<span class="bu">all</span>()</span>
+<span id="cb335-4"><a href="distance-and-correlation.html#cb335-4" aria-hidden="true" tabindex="-1"></a>n, p <span class="op">=</span> X_land.shape</span>
+<span id="cb335-5"><a href="distance-and-correlation.html#cb335-5" aria-hidden="true" tabindex="-1"></a>mu0 <span class="op">=</span> np.array([<span class="fl">2.26</span>, <span class="fl">0.34</span>, <span class="fl">0.10</span>])</span>
+<span id="cb335-6"><a href="distance-and-correlation.html#cb335-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb335-7"><a href="distance-and-correlation.html#cb335-7" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> X_land.mean(axis<span class="op">=</span><span class="dv">0</span>) <span class="op">-</span> mu0</span>
+<span id="cb335-8"><a href="distance-and-correlation.html#cb335-8" aria-hidden="true" tabindex="-1"></a>S_land <span class="op">=</span> np.cov(X_land, rowvar<span class="op">=</span><span class="va">False</span>, ddof<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb335-9"><a href="distance-and-correlation.html#cb335-9" aria-hidden="true" tabindex="-1"></a>T2_land <span class="op">=</span> n <span class="op">*</span> (d <span class="op">@</span> np.linalg.solve(S_land, d))</span>
+<span id="cb335-10"><a href="distance-and-correlation.html#cb335-10" aria-hidden="true" tabindex="-1"></a>F_land <span class="op">=</span> (n <span class="op">-</span> p) <span class="op">*</span> T2_land <span class="op">/</span> (p <span class="op">*</span> (n <span class="op">-</span> <span class="dv">1</span>))</span>
+<span id="cb335-11"><a href="distance-and-correlation.html#cb335-11" aria-hidden="true" tabindex="-1"></a>p_land <span class="op">=</span> stats.f.sf(F_land, dfn<span class="op">=</span>p, dfd<span class="op">=</span>n <span class="op">-</span> p)</span>
+<span id="cb335-12"><a href="distance-and-correlation.html#cb335-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb335-13"><a href="distance-and-correlation.html#cb335-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.Series({<span class="st">&quot;n&quot;</span>: n, <span class="st">&quot;T2&quot;</span>: T2_land, <span class="st">&quot;F&quot;</span>: F_land,</span>
+<span id="cb335-14"><a href="distance-and-correlation.html#cb335-14" aria-hidden="true" tabindex="-1"></a>                 <span class="st">&quot;df1&quot;</span>: p, <span class="st">&quot;df2&quot;</span>: n <span class="op">-</span> p, <span class="st">&quot;p&quot;</span>: p_land}).<span class="bu">round</span>(<span class="dv">8</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; n      27.000000
+#&gt; T2      2.395171
+#&gt; F       0.736976
+#&gt; df1     3.000000
+#&gt; df2    24.000000
+#&gt; p       0.540282
+#&gt; dtype: float64</code></pre>
+<p>函数文档 <a href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.solve.html">solve()</a> · <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.f.html">F 分布</a></p>
+</div>
+<div id="ch03-py-two" class="section level3 hasAnchor" number="3.3.5">
+<h3><span class="header-section-number">3.3.5</span> 两个独立样本的均值向量检验<a href="distance-and-correlation.html#ch03-py-two" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb337"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb337-1"><a href="distance-and-correlation.html#cb337-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> hotelling_two(A, B):</span>
+<span id="cb337-2"><a href="distance-and-correlation.html#cb337-2" aria-hidden="true" tabindex="-1"></a>    n1, p <span class="op">=</span> A.shape</span>
+<span id="cb337-3"><a href="distance-and-correlation.html#cb337-3" aria-hidden="true" tabindex="-1"></a>    n2 <span class="op">=</span> B.shape[<span class="dv">0</span>]</span>
+<span id="cb337-4"><a href="distance-and-correlation.html#cb337-4" aria-hidden="true" tabindex="-1"></a>    N <span class="op">=</span> n1 <span class="op">+</span> n2</span>
+<span id="cb337-5"><a href="distance-and-correlation.html#cb337-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> B.shape[<span class="dv">1</span>] <span class="op">==</span> p <span class="kw">and</span> n1 <span class="op">&gt;</span> <span class="dv">1</span> <span class="kw">and</span> n2 <span class="op">&gt;</span> <span class="dv">1</span> <span class="kw">and</span> N <span class="op">&gt;</span> p <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb337-6"><a href="distance-and-correlation.html#cb337-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> np.isfinite(A).<span class="bu">all</span>() <span class="kw">and</span> np.isfinite(B).<span class="bu">all</span>()</span>
+<span id="cb337-7"><a href="distance-and-correlation.html#cb337-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb337-8"><a href="distance-and-correlation.html#cb337-8" aria-hidden="true" tabindex="-1"></a>    d <span class="op">=</span> A.mean(axis<span class="op">=</span><span class="dv">0</span>) <span class="op">-</span> B.mean(axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb337-9"><a href="distance-and-correlation.html#cb337-9" aria-hidden="true" tabindex="-1"></a>    S1 <span class="op">=</span> np.cov(A, rowvar<span class="op">=</span><span class="va">False</span>, ddof<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb337-10"><a href="distance-and-correlation.html#cb337-10" aria-hidden="true" tabindex="-1"></a>    S2 <span class="op">=</span> np.cov(B, rowvar<span class="op">=</span><span class="va">False</span>, ddof<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb337-11"><a href="distance-and-correlation.html#cb337-11" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 按两组各自的自由度计算合并协方差。</span></span>
+<span id="cb337-12"><a href="distance-and-correlation.html#cb337-12" aria-hidden="true" tabindex="-1"></a>    S_pool <span class="op">=</span> ((n1 <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> S1 <span class="op">+</span> (n2 <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> S2) <span class="op">/</span> (N <span class="op">-</span> <span class="dv">2</span>)</span>
+<span id="cb337-13"><a href="distance-and-correlation.html#cb337-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb337-14"><a href="distance-and-correlation.html#cb337-14" aria-hidden="true" tabindex="-1"></a>    T2 <span class="op">=</span> n1 <span class="op">*</span> n2 <span class="op">/</span> N <span class="op">*</span> (d <span class="op">@</span> np.linalg.solve(S_pool, d))</span>
+<span id="cb337-15"><a href="distance-and-correlation.html#cb337-15" aria-hidden="true" tabindex="-1"></a>    df2 <span class="op">=</span> N <span class="op">-</span> p <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb337-16"><a href="distance-and-correlation.html#cb337-16" aria-hidden="true" tabindex="-1"></a>    F <span class="op">=</span> df2 <span class="op">*</span> T2 <span class="op">/</span> (p <span class="op">*</span> (N <span class="op">-</span> <span class="dv">2</span>))</span>
+<span id="cb337-17"><a href="distance-and-correlation.html#cb337-17" aria-hidden="true" tabindex="-1"></a>    p_value <span class="op">=</span> stats.f.sf(F, dfn<span class="op">=</span>p, dfd<span class="op">=</span>df2)</span>
+<span id="cb337-18"><a href="distance-and-correlation.html#cb337-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {<span class="st">&quot;n1&quot;</span>: n1, <span class="st">&quot;n2&quot;</span>: n2, <span class="st">&quot;T2&quot;</span>: T2, <span class="st">&quot;F&quot;</span>: F, <span class="st">&quot;df1&quot;</span>: p, <span class="st">&quot;df2&quot;</span>: df2, <span class="st">&quot;p&quot;</span>: p_value}</span></code></pre></div>
+</details>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb338"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb338-1"><a href="distance-and-correlation.html#cb338-1" aria-hidden="true" tabindex="-1"></a>east_west <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/chapter03_east_west.csv&quot;</span>)</span>
+<span id="cb338-2"><a href="distance-and-correlation.html#cb338-2" aria-hidden="true" tabindex="-1"></a>econ_cols <span class="op">=</span> [<span class="st">&quot;gdp&quot;</span>, <span class="st">&quot;primary&quot;</span>, <span class="st">&quot;secondary&quot;</span>]</span>
+<span id="cb338-3"><a href="distance-and-correlation.html#cb338-3" aria-hidden="true" tabindex="-1"></a>east <span class="op">=</span> east_west.loc[east_west[<span class="st">&quot;region&quot;</span>] <span class="op">==</span> <span class="st">&quot;east&quot;</span>, econ_cols].to_numpy()</span>
+<span id="cb338-4"><a href="distance-and-correlation.html#cb338-4" aria-hidden="true" tabindex="-1"></a>west <span class="op">=</span> east_west.loc[east_west[<span class="st">&quot;region&quot;</span>] <span class="op">==</span> <span class="st">&quot;west&quot;</span>, econ_cols].to_numpy()</span>
+<span id="cb338-5"><a href="distance-and-correlation.html#cb338-5" aria-hidden="true" tabindex="-1"></a>econ_result <span class="op">=</span> hotelling_two(east, west)</span>
+<span id="cb338-6"><a href="distance-and-correlation.html#cb338-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.Series(econ_result).<span class="bu">round</span>(<span class="dv">8</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; n1      7.000000
+#&gt; n2      5.000000
+#&gt; T2     42.534434
+#&gt; F      11.342516
+#&gt; df1     3.000000
+#&gt; df2     8.000000
+#&gt; p       0.002974
+#&gt; dtype: float64</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb340"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb340-1"><a href="distance-and-correlation.html#cb340-1" aria-hidden="true" tabindex="-1"></a>food <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/chapter03_food.csv&quot;</span>)</span>
+<span id="cb340-2"><a href="distance-and-correlation.html#cb340-2" aria-hidden="true" tabindex="-1"></a>food_cols <span class="op">=</span> [<span class="ss">f&quot;x</span><span class="sc">{</span>i<span class="sc">}</span><span class="ss">&quot;</span> <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">11</span>)]</span>
+<span id="cb340-3"><a href="distance-and-correlation.html#cb340-3" aria-hidden="true" tabindex="-1"></a>food_0 <span class="op">=</span> food.loc[food[<span class="st">&quot;group&quot;</span>] <span class="op">==</span> <span class="dv">0</span>, food_cols].to_numpy()</span>
+<span id="cb340-4"><a href="distance-and-correlation.html#cb340-4" aria-hidden="true" tabindex="-1"></a>food_1 <span class="op">=</span> food.loc[food[<span class="st">&quot;group&quot;</span>] <span class="op">==</span> <span class="dv">1</span>, food_cols].to_numpy()</span>
+<span id="cb340-5"><a href="distance-and-correlation.html#cb340-5" aria-hidden="true" tabindex="-1"></a>food_result <span class="op">=</span> hotelling_two(food_0, food_1)</span>
+<span id="cb340-6"><a href="distance-and-correlation.html#cb340-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.Series(food_result).<span class="bu">round</span>(<span class="dv">8</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; n1     20.000000
+#&gt; n2      8.000000
+#&gt; T2     52.931730
+#&gt; F       3.460921
+#&gt; df1    10.000000
+#&gt; df2    17.000000
+#&gt; p       0.011903
+#&gt; dtype: float64</code></pre>
+<p>核对两种语言时，先确认选入的是同一批记录、相同的列和相同的协方差分母，再比较统计量。非常小的末位差异通常来自浮点计算。</p>
+
+</div>
+</div>
+</div>
+            </section>
+
+          </div>
+        </div>
+      </div>
+<a href="multivariate-matrices.html" class="navigation navigation-prev navigation-unique" aria-label="Previous page"><i class="fa fa-angle-left"></i></a>
+
+    </div>
+  </div>
+<script src="libs/gitbook-2.6.7/js/app.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/clipboard.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-search.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-sharing.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-fontsettings.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-bookdown.js"></script>
+<script src="libs/gitbook-2.6.7/js/jquery.highlight.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-clipboard.js"></script>
+<script>
+gitbook.require(["gitbook"], function(gitbook) {
+gitbook.start({
+  "sharing": null,
+  "fontsettings": {
+    "theme": "white",
+    "family": "sans",
+    "size": 2
+  },
+  "edit": {
+    "link": null,
+    "text": null
+  },
+  "history": {
+    "link": null,
+    "text": null
+  },
+  "view": {
+    "link": null,
+    "text": null
+  },
+  "download": null,
+  "search": {
+    "engine": "fuse",
+    "options": null
+  },
+  "toc": {
+    "collapse": "section"
+  },
+  "toolbar": {
+    "position": "fixed"
+  }
+});
+});
+</script>
+
+</body>
+
+</html>
