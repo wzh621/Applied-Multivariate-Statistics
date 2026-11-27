@@ -198,6 +198,24 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 <li class="chapter" data-level="3.3.5" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-py-two"><i class="fa fa-check"></i><b>3.3.5</b> 两个独立样本的均值向量检验</a></li>
 </ul></li>
 </ul></li>
+<li class="chapter" data-level="4" data-path="cluster-analysis.html"><a href="cluster-analysis.html"><i class="fa fa-check"></i><b>4</b> 聚类分析</a>
+<ul>
+<li class="chapter" data-level="4.1" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-formulas"><i class="fa fa-check"></i><b>4.1</b> 计算口径</a></li>
+<li class="chapter" data-level="4.2" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-r"><i class="fa fa-check"></i><b>4.2</b> R 实验</a>
+<ul>
+<li class="chapter" data-level="4.2.1" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-r-toy"><i class="fa fa-check"></i><b>4.2.1</b> 六点 K-means 的两轮迭代</a></li>
+<li class="chapter" data-level="4.2.2" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-r-consumption"><i class="fa fa-check"></i><b>4.2.2</b> 四地区消费的类平均法</a></li>
+<li class="chapter" data-level="4.2.3" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-r-industry"><i class="fa fa-check"></i><b>4.2.3</b> 产业结构和人均 GDP 的 K-means</a></li>
+<li class="chapter" data-level="4.2.4" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-r-agriculture"><i class="fa fa-check"></i><b>4.2.4</b> 农林牧渔结构的 Ward 与 K-means</a></li>
+</ul></li>
+<li class="chapter" data-level="4.3" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-python"><i class="fa fa-check"></i><b>4.3</b> Python 实验</a>
+<ul>
+<li class="chapter" data-level="4.3.1" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-py-toy"><i class="fa fa-check"></i><b>4.3.1</b> 六点 K-means 的两轮迭代</a></li>
+<li class="chapter" data-level="4.3.2" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-py-consumption"><i class="fa fa-check"></i><b>4.3.2</b> 四地区消费的类平均法</a></li>
+<li class="chapter" data-level="4.3.3" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-py-industry"><i class="fa fa-check"></i><b>4.3.3</b> 产业结构和人均 GDP 的 K-means</a></li>
+<li class="chapter" data-level="4.3.4" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-py-agriculture"><i class="fa fa-check"></i><b>4.3.4</b> 农林牧渔结构的 Ward 与 K-means</a></li>
+</ul></li>
+</ul></li>
 <li class="divider"></li>
 <li class="course-meta">王建军、王芝皓、刘茜</li>
 
@@ -862,7 +880,7 @@ r_{jk}=\frac{s_{jk}}{s_j s_k}.
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb217"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb217-1"><a href="multivariate-matrices.html#cb217-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.<span class="bu">abs</span>(R_income <span class="op">-</span> income_rebuilt).<span class="bu">max</span>())</span></code></pre></div>
 </details>
-<pre><code>#&gt; 8.881784197001252e-16</code></pre>
+<pre><code>#&gt; 7.771561172376096e-16</code></pre>
 <p>函数文档 <a href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.eigh.html">eigh()</a> · <a href="https://numpy.org/doc/stable/reference/generated/numpy.argmax.html">argmax()</a></p>
 <p><code>np.linalg.svd()</code> 返回的第三项已经是右奇异向量矩阵的转置。对矩形矩阵使用 <code>full_matrices=False</code> 取经济型分解。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>

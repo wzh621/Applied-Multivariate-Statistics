@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xml:lang="zh-CN">
+<head>
+
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>4 聚类分析 | 实用多元统计分析案例</title>
+  <meta name="description" content="《实用多元统计分析案例》的 R 与 Python 代码讲义。" />
+  <meta name="generator" content="bookdown 0.47 and GitBook 2.6.7" />
+
+  <meta property="og:title" content="4 聚类分析 | 实用多元统计分析案例" />
+  <meta property="og:type" content="book" />
+  
+  <meta property="og:description" content="《实用多元统计分析案例》的 R 与 Python 代码讲义。" />
+  
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="4 聚类分析 | 实用多元统计分析案例" />
+  
+  <meta name="twitter:description" content="《实用多元统计分析案例》的 R 与 Python 代码讲义。" />
+  
+
+<meta name="author" content="王建军、王芝皓、刘茜" />
+
+
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  
+  
+<link rel="prev" href="distance-and-correlation.html"/>
+
+<script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fuse.js@6.4.6/dist/fuse.min.js"></script>
+<link href="libs/gitbook-2.6.7/css/style.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-table.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-bookdown.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-highlight.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-search.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-fontsettings.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-clipboard.css" rel="stylesheet" />
+
+
+
+
+
+
+
+
+<link href="libs/codefolding-lua-1.1/codefolding-lua.css" rel="stylesheet" />
+<link href="libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet" />
+<script src="libs/pagedtable-1.1/js/pagedtable.js"></script>
+<link href="libs/anchor-sections-1.1.0/anchor-sections.css" rel="stylesheet" />
+<link href="libs/anchor-sections-1.1.0/anchor-sections-hash.css" rel="stylesheet" />
+<script src="libs/anchor-sections-1.1.0/anchor-sections.js"></script>
+
+
+<style type="text/css">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  background-color: #f8f8f8; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ef2929; } /* Alert */
+code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #c4a000; } /* Attribute */
+code span.bn { color: #0000cf; } /* BaseN */
+code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4e9a06; } /* Char */
+code span.cn { color: #000000; } /* Constant */
+code span.co { color: #8f5902; font-style: italic; } /* Comment */
+code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+code span.dt { color: #204a87; } /* DataType */
+code span.dv { color: #0000cf; } /* DecVal */
+code span.er { color: #a40000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #0000cf; } /* Float */
+code span.fu { color: #000000; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+code span.ot { color: #8f5902; } /* Other */
+code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+code span.sc { color: #000000; } /* SpecialChar */
+code span.ss { color: #4e9a06; } /* SpecialString */
+code span.st { color: #4e9a06; } /* String */
+code span.va { color: #000000; } /* Variable */
+code span.vs { color: #4e9a06; } /* VerbatimString */
+code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */
+</style>
+
+<style type="text/css">
+  
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+</style>
+
+<link rel="stylesheet" href="styles.css" type="text/css" />
+</head>
+
+<body>
+
+
+
+  <div class="book without-animation with-summary font-size-2 font-family-1" data-basepath=".">
+
+    <div class="book-summary">
+      <nav role="navigation">
+
+<ul class="summary">
+<li class="course-brand"><a href="./">实用多元统计分析案例</a></li>
+
+<li class="divider"></li>
+<li class="chapter" data-level="" data-path="index.html"><a href="index.html"><i class="fa fa-check"></i>使用说明</a></li>
+<li class="chapter" data-level="1" data-path="multivariate-overview.html"><a href="multivariate-overview.html"><i class="fa fa-check"></i><b>1</b> 多元统计概述</a>
+<ul>
+<li class="chapter" data-level="1.1" data-path="multivariate-overview.html"><a href="multivariate-overview.html#计算口径"><i class="fa fa-check"></i><b>1.1</b> 计算口径</a></li>
+<li class="chapter" data-level="1.2" data-path="multivariate-overview.html"><a href="multivariate-overview.html#r-实验"><i class="fa fa-check"></i><b>1.2</b> R 实验</a>
+<ul>
+<li class="chapter" data-level="1.2.1" data-path="multivariate-overview.html"><a href="multivariate-overview.html#读取数据"><i class="fa fa-check"></i><b>1.2.1</b> 读取数据</a></li>
+<li class="chapter" data-level="1.2.2" data-path="multivariate-overview.html"><a href="multivariate-overview.html#学生身高与体重"><i class="fa fa-check"></i><b>1.2.2</b> 学生身高与体重</a></li>
+<li class="chapter" data-level="1.2.3" data-path="multivariate-overview.html"><a href="multivariate-overview.html#各地区家庭电脑拥有量"><i class="fa fa-check"></i><b>1.2.3</b> 各地区家庭电脑拥有量</a></li>
+</ul></li>
+<li class="chapter" data-level="1.3" data-path="multivariate-overview.html"><a href="multivariate-overview.html#python-实验"><i class="fa fa-check"></i><b>1.3</b> Python 实验</a>
+<ul>
+<li class="chapter" data-level="1.3.1" data-path="multivariate-overview.html"><a href="multivariate-overview.html#读取数据与选择变量"><i class="fa fa-check"></i><b>1.3.1</b> 读取数据与选择变量</a></li>
+<li class="chapter" data-level="1.3.2" data-path="multivariate-overview.html"><a href="multivariate-overview.html#学生身高与体重-1"><i class="fa fa-check"></i><b>1.3.2</b> 学生身高与体重</a></li>
+<li class="chapter" data-level="1.3.3" data-path="multivariate-overview.html"><a href="multivariate-overview.html#各地区家庭电脑拥有量-1"><i class="fa fa-check"></i><b>1.3.3</b> 各地区家庭电脑拥有量</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="2" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html"><i class="fa fa-check"></i><b>2</b> 多元数据的矩阵分析</a>
+<ul>
+<li class="chapter" data-level="2.1" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-formulas"><i class="fa fa-check"></i><b>2.1</b> 计算口径</a></li>
+<li class="chapter" data-level="2.2" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-r"><i class="fa fa-check"></i><b>2.2</b> R 实验</a>
+<ul>
+<li class="chapter" data-level="2.2.1" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-r-basic"><i class="fa fa-check"></i><b>2.2.1</b> 创建矩阵与基本运算</a></li>
+<li class="chapter" data-level="2.2.2" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-r-moments"><i class="fa fa-check"></i><b>2.2.2</b> 由观测矩阵得到统计矩阵</a></li>
+<li class="chapter" data-level="2.2.3" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-r-rank"><i class="fa fa-check"></i><b>2.2.3</b> 可逆矩阵与奇异的相关矩阵</a></li>
+<li class="chapter" data-level="2.2.4" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-r-income"><i class="fa fa-check"></i><b>2.2.4</b> 地区收入例题</a></li>
+<li class="chapter" data-level="2.2.5" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-r-agriculture"><i class="fa fa-check"></i><b>2.2.5</b> 地区农业生产指标案例</a></li>
+</ul></li>
+<li class="chapter" data-level="2.3" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-python"><i class="fa fa-check"></i><b>2.3</b> Python 实验</a>
+<ul>
+<li class="chapter" data-level="2.3.1" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-py-basic"><i class="fa fa-check"></i><b>2.3.1</b> 创建矩阵与基本运算</a></li>
+<li class="chapter" data-level="2.3.2" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-py-moments"><i class="fa fa-check"></i><b>2.3.2</b> 由观测矩阵得到统计矩阵</a></li>
+<li class="chapter" data-level="2.3.3" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-py-rank"><i class="fa fa-check"></i><b>2.3.3</b> 可逆矩阵与奇异的相关矩阵</a></li>
+<li class="chapter" data-level="2.3.4" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-py-income"><i class="fa fa-check"></i><b>2.3.4</b> 地区收入例题</a></li>
+<li class="chapter" data-level="2.3.5" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-py-agriculture"><i class="fa fa-check"></i><b>2.3.5</b> 地区农业生产指标案例</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="3" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html"><i class="fa fa-check"></i><b>3</b> 多元统计的距离与相关</a>
+<ul>
+<li class="chapter" data-level="3.1" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-formulas"><i class="fa fa-check"></i><b>3.1</b> 计算口径</a></li>
+<li class="chapter" data-level="3.2" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r"><i class="fa fa-check"></i><b>3.2</b> R 实验</a>
+<ul>
+<li class="chapter" data-level="3.2.1" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r-municipal"><i class="fa fa-check"></i><b>3.2.1</b> 直辖市距离与产业相似性</a></li>
+<li class="chapter" data-level="3.2.2" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r-countries"><i class="fa fa-check"></i><b>3.2.2</b> 五国距离与标准化</a></li>
+<li class="chapter" data-level="3.2.3" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r-correlation"><i class="fa fa-check"></i><b>3.2.3</b> 相关与偏相关</a></li>
+<li class="chapter" data-level="3.2.4" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r-one"><i class="fa fa-check"></i><b>3.2.4</b> 单样本均值向量检验</a></li>
+<li class="chapter" data-level="3.2.5" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r-two"><i class="fa fa-check"></i><b>3.2.5</b> 两个独立样本的均值向量检验</a></li>
+</ul></li>
+<li class="chapter" data-level="3.3" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-python"><i class="fa fa-check"></i><b>3.3</b> Python 实验</a>
+<ul>
+<li class="chapter" data-level="3.3.1" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-py-municipal"><i class="fa fa-check"></i><b>3.3.1</b> 直辖市距离与产业相似性</a></li>
+<li class="chapter" data-level="3.3.2" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-py-countries"><i class="fa fa-check"></i><b>3.3.2</b> 五国距离与标准化</a></li>
+<li class="chapter" data-level="3.3.3" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-py-correlation"><i class="fa fa-check"></i><b>3.3.3</b> 相关与偏相关</a></li>
+<li class="chapter" data-level="3.3.4" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-py-one"><i class="fa fa-check"></i><b>3.3.4</b> 单样本均值向量检验</a></li>
+<li class="chapter" data-level="3.3.5" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-py-two"><i class="fa fa-check"></i><b>3.3.5</b> 两个独立样本的均值向量检验</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="4" data-path="cluster-analysis.html"><a href="cluster-analysis.html"><i class="fa fa-check"></i><b>4</b> 聚类分析</a>
+<ul>
+<li class="chapter" data-level="4.1" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-formulas"><i class="fa fa-check"></i><b>4.1</b> 计算口径</a></li>
+<li class="chapter" data-level="4.2" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-r"><i class="fa fa-check"></i><b>4.2</b> R 实验</a>
+<ul>
+<li class="chapter" data-level="4.2.1" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-r-toy"><i class="fa fa-check"></i><b>4.2.1</b> 六点 K-means 的两轮迭代</a></li>
+<li class="chapter" data-level="4.2.2" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-r-consumption"><i class="fa fa-check"></i><b>4.2.2</b> 四地区消费的类平均法</a></li>
+<li class="chapter" data-level="4.2.3" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-r-industry"><i class="fa fa-check"></i><b>4.2.3</b> 产业结构和人均 GDP 的 K-means</a></li>
+<li class="chapter" data-level="4.2.4" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-r-agriculture"><i class="fa fa-check"></i><b>4.2.4</b> 农林牧渔结构的 Ward 与 K-means</a></li>
+</ul></li>
+<li class="chapter" data-level="4.3" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-python"><i class="fa fa-check"></i><b>4.3</b> Python 实验</a>
+<ul>
+<li class="chapter" data-level="4.3.1" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-py-toy"><i class="fa fa-check"></i><b>4.3.1</b> 六点 K-means 的两轮迭代</a></li>
+<li class="chapter" data-level="4.3.2" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-py-consumption"><i class="fa fa-check"></i><b>4.3.2</b> 四地区消费的类平均法</a></li>
+<li class="chapter" data-level="4.3.3" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-py-industry"><i class="fa fa-check"></i><b>4.3.3</b> 产业结构和人均 GDP 的 K-means</a></li>
+<li class="chapter" data-level="4.3.4" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-py-agriculture"><i class="fa fa-check"></i><b>4.3.4</b> 农林牧渔结构的 Ward 与 K-means</a></li>
+</ul></li>
+</ul></li>
+<li class="divider"></li>
+<li class="course-meta">王建军、王芝皓、刘茜</li>
+
+</ul>
+
+      </nav>
+    </div>
+
+    <div class="book-body">
+      <div class="body-inner">
+        <div class="book-header" role="navigation">
+          <h1>
+            <i class="fa fa-circle-o-notch fa-spin"></i><a href="./">实用多元统计分析案例</a>
+          </h1>
+        </div>
+
+        <div class="page-wrapper" tabindex="-1" role="main">
+          <div class="page-inner">
+
+            <section class="normal" id="section-">
+<div id="cluster-analysis" class="section level1 hasAnchor" number="4">
+<h1><span class="header-section-number">4</span> 聚类分析<a href="cluster-analysis.html#cluster-analysis" class="anchor-section" aria-label="Anchor link to header"></a></h1>
+<p>本章从六个点的 K-means 手算例出发，比较不同的初始中心、变量尺度、样品不相似度和聚类方法对结果的影响。R 与 Python 实验可以独立运行，从项目根目录按节执行。树状图和散点图由 R 生成。</p>
+<div id="ch04-formulas" class="section level2 hasAnchor" number="4.1">
+<h2><span class="header-section-number">4.1</span> 计算口径<a href="cluster-analysis.html#ch04-formulas" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>设 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mi>i</mi></msub><annotation encoding="application/x-tex">\mathbfit{x}_i</annotation></semantics></math> 是第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 个样品。将样品分为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math> 簇，簇 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>G</mi><mi>k</mi></msub><annotation encoding="application/x-tex">G_k</annotation></semantics></math> 内有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>k</mi></msub><annotation encoding="application/x-tex">n_k</annotation></semantics></math> 个样品，中心为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo accent="true">‾</mo></mover><mi>k</mi></msub><annotation encoding="application/x-tex">\bar{\mathbfit{x}}_k</annotation></semantics></math>。K-means 通过反复分配样品和更新簇中心来降低簇内平方和</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><msub><mi>G</mi><mi>k</mi></msub></mrow></munder><msubsup><mrow><mo stretchy="true" form="prefix">∥</mo><msub><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mi>i</mi></msub><mo>−</mo><msub><mover><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo accent="true">‾</mo></mover><mi>k</mi></msub><mo stretchy="true" form="postfix">∥</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>,</mo><mspace width="2.0em"></mspace><msub><mover><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo accent="true">‾</mo></mover><mi>k</mi></msub><mo>=</mo><mfrac><mn>1</mn><msub><mi>n</mi><mi>k</mi></msub></mfrac><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><msub><mi>G</mi><mi>k</mi></msub></mrow></munder><msub><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+W=\sum_{k=1}^{K}\sum_{i\in G_k}
+\left\lVert\mathbfit{x}_i-\bar{\mathbfit{x}}_k\right\rVert_2^2,
+\qquad
+\bar{\mathbfit{x}}_k=\frac{1}{n_k}\sum_{i\in G_k}\mathbfit{x}_i.
+</annotation></semantics></math></p>
+<p>每轮把样品分给最近中心，再根据新成员更新中心。不同起点可能得到不同的局部解。用同一份数据比较候选结果时，可以用较小的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math> 选择起点。</p>
+<p>凝聚型层次聚类从每个样品各占一簇开始。类平均法以两个簇之间所有跨簇样品对的不相似度的平均值定义类间不相似度。Ward 法选择使 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math> 增量最小的两个簇。设两个簇为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>，则合并增量为</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>W</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><msub><mi>n</mi><mi>A</mi></msub><msub><mi>n</mi><mi>B</mi></msub></mrow><mrow><msub><mi>n</mi><mi>A</mi></msub><mo>+</mo><msub><mi>n</mi><mi>B</mi></msub></mrow></mfrac><msubsup><mrow><mo stretchy="true" form="prefix">∥</mo><msub><mover><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo accent="true">‾</mo></mover><mi>A</mi></msub><mo>−</mo><msub><mover><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo accent="true">‾</mo></mover><mi>B</mi></msub><mo stretchy="true" form="postfix">∥</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\Delta W(A,B)=
+\frac{n_A n_B}{n_A+n_B}
+\left\lVert\bar{\mathbfit{x}}_A-\bar{\mathbfit{x}}_B\right\rVert_2^2.
+</annotation></semantics></math></p>
+<p>下文用样本标准差做 Z 分数标准化。其作用是让每列在同一标准差尺度上参与计算。簇号只是标签，比较两套结果时，需比较哪些样品同簇。例如簇号 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1,1,2)</annotation></semantics></math> 与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(2,2,1)</annotation></semantics></math> 表示同一个划分。</p>
+</div>
+<div id="ch04-r" class="section level2 hasAnchor" number="4.2">
+<h2><span class="header-section-number">4.2</span> R 实验<a href="cluster-analysis.html#ch04-r" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="ch04-r-toy" class="section level3 hasAnchor" number="4.2.1">
+<h3><span class="header-section-number">4.2.1</span> 六点 K-means 的两轮迭代<a href="cluster-analysis.html#ch04-r-toy" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>从讲义的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mn>1</mn></msub><annotation encoding="application/x-tex">P_1</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mn>4</mn></msub><annotation encoding="application/x-tex">P_4</annotation></semantics></math> 两个初始中心开始。每轮先算到各中心的欧氏距离，选出最近中心，再按分簇结果更新均值。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb342"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb342-1"><a href="cluster-analysis.html#cb342-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 一次载入本章四份数据。这里先取六点数据的 x、y 两列。</span></span>
+<span id="cb342-2"><a href="cluster-analysis.html#cb342-2" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="st">&quot;data/chapter04.rda&quot;</span>)</span>
+<span id="cb342-3"><a href="cluster-analysis.html#cb342-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb342-4"><a href="cluster-analysis.html#cb342-4" aria-hidden="true" tabindex="-1"></a>X_toy <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(toy_points[<span class="fu">c</span>(<span class="st">&quot;x&quot;</span>, <span class="st">&quot;y&quot;</span>)])</span>
+<span id="cb342-5"><a href="cluster-analysis.html#cb342-5" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(X_toy) <span class="ot">&lt;-</span> toy_points<span class="sc">$</span>point</span>
+<span id="cb342-6"><a href="cluster-analysis.html#cb342-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb342-7"><a href="cluster-analysis.html#cb342-7" aria-hidden="true" tabindex="-1"></a>lloyd_step <span class="ot">&lt;-</span> <span class="cf">function</span>(X, centers) {</span>
+<span id="cb342-8"><a href="cluster-analysis.html#cb342-8" aria-hidden="true" tabindex="-1"></a>  <span class="co"># sweep() 按列减去一个中心的坐标。距离矩阵的每列对应一个中心。</span></span>
+<span id="cb342-9"><a href="cluster-analysis.html#cb342-9" aria-hidden="true" tabindex="-1"></a>  distances <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="fu">seq_len</span>(<span class="fu">nrow</span>(centers)), <span class="cf">function</span>(j) {</span>
+<span id="cb342-10"><a href="cluster-analysis.html#cb342-10" aria-hidden="true" tabindex="-1"></a>    delta <span class="ot">&lt;-</span> <span class="fu">sweep</span>(X, <span class="dv">2</span>, centers[j, ], <span class="st">&quot;-&quot;</span>)</span>
+<span id="cb342-11"><a href="cluster-analysis.html#cb342-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sqrt</span>(<span class="fu">rowSums</span>(delta<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb342-12"><a href="cluster-analysis.html#cb342-12" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb342-13"><a href="cluster-analysis.html#cb342-13" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 每行对应一个点。对距离取负后找最大值，就得到最近中心的列号。</span></span>
+<span id="cb342-14"><a href="cluster-analysis.html#cb342-14" aria-hidden="true" tabindex="-1"></a>  cluster <span class="ot">&lt;-</span> <span class="fu">max.col</span>(<span class="sc">-</span>distances, <span class="at">ties.method =</span> <span class="st">&quot;first&quot;</span>)</span>
+<span id="cb342-15"><a href="cluster-analysis.html#cb342-15" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 按簇加总坐标，再除以各簇点数。结果每行是一个更新后的中心。</span></span>
+<span id="cb342-16"><a href="cluster-analysis.html#cb342-16" aria-hidden="true" tabindex="-1"></a>  next_centers <span class="ot">&lt;-</span> <span class="fu">rowsum</span>(X, cluster, <span class="at">reorder =</span> <span class="cn">TRUE</span>) <span class="sc">/</span> <span class="fu">as.numeric</span>(<span class="fu">table</span>(cluster))</span>
+<span id="cb342-17"><a href="cluster-analysis.html#cb342-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">distances =</span> distances, <span class="at">cluster =</span> cluster, <span class="at">centers =</span> next_centers)</span>
+<span id="cb342-18"><a href="cluster-analysis.html#cb342-18" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb342-19"><a href="cluster-analysis.html#cb342-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb342-20"><a href="cluster-analysis.html#cb342-20" aria-hidden="true" tabindex="-1"></a>start_toy <span class="ot">&lt;-</span> X_toy[<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">4</span>), ]</span>
+<span id="cb342-21"><a href="cluster-analysis.html#cb342-21" aria-hidden="true" tabindex="-1"></a>step1 <span class="ot">&lt;-</span> <span class="fu">lloyd_step</span>(X_toy, start_toy)</span>
+<span id="cb342-22"><a href="cluster-analysis.html#cb342-22" aria-hidden="true" tabindex="-1"></a><span class="co"># 把第一轮算出的中心接到第二轮，观察哪些点换了簇。</span></span>
+<span id="cb342-23"><a href="cluster-analysis.html#cb342-23" aria-hidden="true" tabindex="-1"></a>step2 <span class="ot">&lt;-</span> <span class="fu">lloyd_step</span>(X_toy, step1<span class="sc">$</span>centers)</span>
+<span id="cb342-24"><a href="cluster-analysis.html#cb342-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb342-25"><a href="cluster-analysis.html#cb342-25" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cbind</span>(step1<span class="sc">$</span>distances, <span class="at">cluster =</span> step1<span class="sc">$</span>cluster), <span class="dv">4</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;                    cluster
+#&gt; P1  0.0000  8.6023       1
+#&gt; P2  1.0000  7.8102       1
+#&gt; P3  1.4142  7.2111       1
+#&gt; P4  8.6023  0.0000       2
+#&gt; P5  9.2195  1.0000       2
+#&gt; P6 81.6088 74.9533       2</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb344"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb344-1"><a href="cluster-analysis.html#cb344-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(step1<span class="sc">$</span>centers, <span class="dv">4</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;         x       y
+#&gt; 1  1.6667  2.3333
+#&gt; 2 13.6667 31.6667</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb346"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb346-1"><a href="cluster-analysis.html#cb346-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cbind</span>(step2<span class="sc">$</span>distances, <span class="at">cluster =</span> step2<span class="sc">$</span>cluster), <span class="dv">4</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;                    cluster
+#&gt; P1  0.7454 32.2576       1
+#&gt; P2  0.4714 31.8782       1
+#&gt; P3  0.7454 30.9498       1
+#&gt; P4  7.8669 25.3092       1
+#&gt; P5  8.4984 24.3356       1
+#&gt; P6 81.0960 49.6443       2</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb348"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb348-1"><a href="cluster-analysis.html#cb348-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(step2<span class="sc">$</span>centers, <span class="dv">4</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;      x    y
+#&gt; 1  4.2  4.4
+#&gt; 2 25.0 80.0</code></pre>
+<p>第一轮得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><msub><mi>P</mi><mn>1</mn></msub><mo>,</mo><msub><mi>P</mi><mn>2</mn></msub><mo>,</mo><msub><mi>P</mi><mn>3</mn></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{P_1,P_2,P_3\}</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><msub><mi>P</mi><mn>4</mn></msub><mo>,</mo><msub><mi>P</mi><mn>5</mn></msub><mo>,</mo><msub><mi>P</mi><mn>6</mn></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{P_4,P_5,P_6\}</annotation></semantics></math>。第二轮的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mn>4</mn></msub><annotation encoding="application/x-tex">P_4</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mn>5</mn></msub><annotation encoding="application/x-tex">P_5</annotation></semantics></math> 转入第一簇。下段调用相同的 Lloyd 算法核对最终划分。函数文档 <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/sweep.html">sweep()</a> · <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/maxCol.html">max.col()</a> · <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/rowsum.html">rowsum()</a></p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb350"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb350-1"><a href="cluster-analysis.html#cb350-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb350-2"><a href="cluster-analysis.html#cb350-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb350-3"><a href="cluster-analysis.html#cb350-3" aria-hidden="true" tabindex="-1"></a><span class="co"># 用同样的两个起点运行到收敛，核对最终簇号、中心和组内平方和。</span></span>
+<span id="cb350-4"><a href="cluster-analysis.html#cb350-4" aria-hidden="true" tabindex="-1"></a>toy_fit <span class="ot">&lt;-</span> <span class="fu">kmeans</span>(X_toy, <span class="at">centers =</span> start_toy, <span class="at">algorithm =</span> <span class="st">&quot;Lloyd&quot;</span>)</span>
+<span id="cb350-5"><a href="cluster-analysis.html#cb350-5" aria-hidden="true" tabindex="-1"></a>toy_fit<span class="sc">$</span>cluster</span></code></pre></div>
+</details>
+<pre><code>#&gt; P1 P2 P3 P4 P5 P6 
+#&gt;  1  1  1  1  1  2</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb352"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb352-1"><a href="cluster-analysis.html#cb352-1" aria-hidden="true" tabindex="-1"></a>toy_fit<span class="sc">$</span>centers</span></code></pre></div>
+</details>
+<pre><code>#&gt;      x    y
+#&gt; 1  4.2  4.4
+#&gt; 2 25.0 80.0</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb354"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb354-1"><a href="cluster-analysis.html#cb354-1" aria-hidden="true" tabindex="-1"></a>toy_fit<span class="sc">$</span>tot.withinss</span></code></pre></div>
+</details>
+<pre><code>#&gt; [1] 82</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb356"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb356-1"><a href="cluster-analysis.html#cb356-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 标签单独调整纵坐标，散点仍画在原坐标上。</span></span>
+<span id="cb356-2"><a href="cluster-analysis.html#cb356-2" aria-hidden="true" tabindex="-1"></a>toy_plot <span class="ot">&lt;-</span> <span class="fu">transform</span>(toy_points, <span class="at">cluster =</span> <span class="fu">factor</span>(toy_fit<span class="sc">$</span>cluster),</span>
+<span id="cb356-3"><a href="cluster-analysis.html#cb356-3" aria-hidden="true" tabindex="-1"></a>                      <span class="at">label_y =</span> y <span class="sc">+</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">4</span>, <span class="dv">0</span>, <span class="dv">4</span>, <span class="sc">-</span><span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">0</span>))</span>
+<span id="cb356-4"><a href="cluster-analysis.html#cb356-4" aria-hidden="true" tabindex="-1"></a>toy_centers <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(toy_fit<span class="sc">$</span>centers)</span>
+<span id="cb356-5"><a href="cluster-analysis.html#cb356-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb356-6"><a href="cluster-analysis.html#cb356-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(toy_plot, <span class="fu">aes</span>(x, y, <span class="at">colour =</span> cluster)) <span class="sc">+</span></span>
+<span id="cb356-7"><a href="cluster-analysis.html#cb356-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">2.8</span>) <span class="sc">+</span></span>
+<span id="cb356-8"><a href="cluster-analysis.html#cb356-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">y =</span> label_y, <span class="at">label =</span> point), <span class="at">nudge_x =</span> <span class="fl">1.4</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb356-9"><a href="cluster-analysis.html#cb356-9" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 中心表没有簇号列，关闭继承的颜色映射，用叉号标出中心。</span></span>
+<span id="cb356-10"><a href="cluster-analysis.html#cb356-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> toy_centers, <span class="fu">aes</span>(x, y), <span class="at">inherit.aes =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb356-11"><a href="cluster-analysis.html#cb356-11" aria-hidden="true" tabindex="-1"></a>             <span class="at">shape =</span> <span class="dv">4</span>, <span class="at">size =</span> <span class="dv">5</span>, <span class="at">stroke =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
+<span id="cb356-12"><a href="cluster-analysis.html#cb356-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">xlim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">30</span>), <span class="at">ylim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">4</span>, <span class="dv">84</span>)) <span class="sc">+</span></span>
+<span id="cb356-13"><a href="cluster-analysis.html#cb356-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;横坐标 x&quot;</span>, <span class="at">y =</span> <span class="st">&quot;纵坐标 y&quot;</span>, <span class="at">colour =</span> <span class="st">&quot;簇&quot;</span>) <span class="sc">+</span></span>
+<span id="cb356-14"><a href="cluster-analysis.html#cb356-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div>
+</details>
+<div class="figure"><span style="display:block;" id="fig:ch04-r-toy-plot"></span>
+<img src="multivariate-labs_files/figure-html/ch04-r-toy-plot-1.png" alt="六点案例的最终分簇与簇中心" width="884" />
+<p class="caption">
+图 4.1: 六点案例的最终分簇与簇中心
+</p>
+</div>
+<p>图中叉号标示中心，最终 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mn>6</mn></msub><annotation encoding="application/x-tex">P_6</annotation></semantics></math> 单独成簇。第一轮 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mn>6</mn></msub><annotation encoding="application/x-tex">P_6</annotation></semantics></math> 到两个起点的距离约是 81.61 和 74.95。本例用原始坐标重算距离。函数文档 <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/kmeans.html">kmeans()</a></p>
+</div>
+<div id="ch04-r-consumption" class="section level3 hasAnchor" number="4.2.2">
+<h3><span class="header-section-number">4.2.2</span> 四地区消费的类平均法<a href="cluster-analysis.html#ch04-r-consumption" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>八项消费数据以地区为行。先逐列标准化，再用曼哈顿距离聚类。另一种比较方式是把同一矩阵的每行看成消费剖面，计算两行剖面的 Pearson 相关 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">r_{ij}</annotation></semantics></math>，以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mn>1</mn><mo>−</mo><msub><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{1-r_{ij}}</annotation></semantics></math> 表示不相似度。这里需要转置矩阵，因为 R 的 <code>cor()</code> 沿列比较。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb357"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb357-1"><a href="cluster-analysis.html#cb357-1" aria-hidden="true" tabindex="-1"></a>consume_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;vegetables&quot;</span>, <span class="st">&quot;vegetable_oil&quot;</span>, <span class="st">&quot;pork&quot;</span>, <span class="st">&quot;beef_mutton&quot;</span>,</span>
+<span id="cb357-2"><a href="cluster-analysis.html#cb357-2" aria-hidden="true" tabindex="-1"></a>                  <span class="st">&quot;eggs&quot;</span>, <span class="st">&quot;milk&quot;</span>, <span class="st">&quot;fruit&quot;</span>, <span class="st">&quot;coal&quot;</span>)</span>
+<span id="cb357-3"><a href="cluster-analysis.html#cb357-3" aria-hidden="true" tabindex="-1"></a>X_consume <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(consumption[consume_cols])</span>
+<span id="cb357-4"><a href="cluster-analysis.html#cb357-4" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(X_consume) <span class="ot">&lt;-</span> consumption<span class="sc">$</span>region_en</span>
+<span id="cb357-5"><a href="cluster-analysis.html#cb357-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 对每种商品分别减列均值、除以样本标准差。</span></span>
+<span id="cb357-6"><a href="cluster-analysis.html#cb357-6" aria-hidden="true" tabindex="-1"></a>Z_consume <span class="ot">&lt;-</span> <span class="fu">scale</span>(X_consume)</span>
+<span id="cb357-7"><a href="cluster-analysis.html#cb357-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb357-8"><a href="cluster-analysis.html#cb357-8" aria-hidden="true" tabindex="-1"></a><span class="co"># 曼哈顿距离把两地区八项标准化数值的绝对差加总。</span></span>
+<span id="cb357-9"><a href="cluster-analysis.html#cb357-9" aria-hidden="true" tabindex="-1"></a>d_manhattan <span class="ot">&lt;-</span> <span class="fu">dist</span>(Z_consume, <span class="at">method =</span> <span class="st">&quot;manhattan&quot;</span>)</span>
+<span id="cb357-10"><a href="cluster-analysis.html#cb357-10" aria-hidden="true" tabindex="-1"></a>hc_manhattan <span class="ot">&lt;-</span> <span class="fu">hclust</span>(d_manhattan, <span class="at">method =</span> <span class="st">&quot;average&quot;</span>)</span>
+<span id="cb357-11"><a href="cluster-analysis.html#cb357-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb357-12"><a href="cluster-analysis.html#cb357-12" aria-hidden="true" tabindex="-1"></a><span class="co"># 转置后每列是一个地区，cor() 因而比较两个地区的八项剖面。</span></span>
+<span id="cb357-13"><a href="cluster-analysis.html#cb357-13" aria-hidden="true" tabindex="-1"></a>profile_r <span class="ot">&lt;-</span> <span class="fu">cor</span>(<span class="fu">t</span>(Z_consume))</span>
+<span id="cb357-14"><a href="cluster-analysis.html#cb357-14" aria-hidden="true" tabindex="-1"></a><span class="co"># pmax() 把浮点误差造成的微小负数截为 0，避免开平方出错。</span></span>
+<span id="cb357-15"><a href="cluster-analysis.html#cb357-15" aria-hidden="true" tabindex="-1"></a>profile_d <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">pmax</span>(<span class="dv">1</span> <span class="sc">-</span> profile_r, <span class="dv">0</span>))</span>
+<span id="cb357-16"><a href="cluster-analysis.html#cb357-16" aria-hidden="true" tabindex="-1"></a><span class="fu">diag</span>(profile_d) <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb357-17"><a href="cluster-analysis.html#cb357-17" aria-hidden="true" tabindex="-1"></a>hc_profile <span class="ot">&lt;-</span> <span class="fu">hclust</span>(<span class="fu">as.dist</span>(profile_d), <span class="at">method =</span> <span class="st">&quot;average&quot;</span>)</span>
+<span id="cb357-18"><a href="cluster-analysis.html#cb357-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb357-19"><a href="cluster-analysis.html#cb357-19" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">as.matrix</span>(d_manhattan), <span class="dv">5</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;               EAST  MIDDLE     WEST NORTHEAST
+#&gt; EAST       0.00000 9.53328 10.20739  12.00285
+#&gt; MIDDLE     9.53328 0.00000  9.33251   7.47195
+#&gt; WEST      10.20739 9.33251  0.00000  10.05543
+#&gt; NORTHEAST 12.00285 7.47195 10.05543   0.00000</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb359"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb359-1"><a href="cluster-analysis.html#cb359-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(profile_d, <span class="dv">5</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;              EAST  MIDDLE    WEST NORTHEAST
+#&gt; EAST      0.00000 1.27981 1.05432   1.17649
+#&gt; MIDDLE    1.27981 0.00000 1.15185   0.92416
+#&gt; WEST      1.05432 1.15185 0.00000   1.29100
+#&gt; NORTHEAST 1.17649 0.92416 1.29100   0.00000</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb361"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb361-1"><a href="cluster-analysis.html#cb361-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 两棵树都切成两簇。比较每列中哪些地区得到相同的编号。</span></span>
+<span id="cb361-2"><a href="cluster-analysis.html#cb361-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cbind</span>(<span class="at">manhattan =</span> <span class="fu">cutree</span>(hc_manhattan, <span class="at">k =</span> <span class="dv">2</span>),</span>
+<span id="cb361-3"><a href="cluster-analysis.html#cb361-3" aria-hidden="true" tabindex="-1"></a>      <span class="at">profile =</span> <span class="fu">cutree</span>(hc_profile, <span class="at">k =</span> <span class="dv">2</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt;           manhattan profile
+#&gt; EAST              1       1
+#&gt; MIDDLE            2       2
+#&gt; WEST              2       1
+#&gt; NORTHEAST         2       2</code></pre>
+<p>两种方法都先合并中部与东北。切成两簇后，曼哈顿距离使东部独立成簇，剖面不相似度则使东部和西部成簇。两者关注的分别是各项标准化消费水平的差异与跨指标剖面形状的相似性。函数文档 <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/dist.html">dist()</a> · <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/hclust.html">hclust()</a> · <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/cutree.html">cutree()</a></p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb363"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb363-1"><a href="cluster-analysis.html#cb363-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 把两棵树画在同一行，保存原绘图设置供末尾恢复。</span></span>
+<span id="cb363-2"><a href="cluster-analysis.html#cb363-2" aria-hidden="true" tabindex="-1"></a>old_par <span class="ot">&lt;-</span> <span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="fl">4.2</span>, <span class="fl">4.2</span>, <span class="fl">2.6</span>, <span class="fl">0.6</span>))</span>
+<span id="cb363-3"><a href="cluster-analysis.html#cb363-3" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(hc_manhattan, <span class="at">labels =</span> consumption<span class="sc">$</span>region, <span class="at">main =</span> <span class="st">&quot;曼哈顿距离&quot;</span>,</span>
+<span id="cb363-4"><a href="cluster-analysis.html#cb363-4" aria-hidden="true" tabindex="-1"></a>     <span class="at">sub =</span> <span class="st">&quot;&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;合并高度&quot;</span>, <span class="at">hang =</span> <span class="sc">-</span><span class="dv">1</span>, <span class="at">axes =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb363-5"><a href="cluster-analysis.html#cb363-5" aria-hidden="true" tabindex="-1"></a><span class="fu">axis</span>(<span class="dv">2</span>, <span class="at">at =</span> <span class="fu">pretty</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="fu">max</span>(hc_manhattan<span class="sc">$</span>height))), <span class="at">las =</span> <span class="dv">1</span>)</span>
+<span id="cb363-6"><a href="cluster-analysis.html#cb363-6" aria-hidden="true" tabindex="-1"></a><span class="co"># 用方框圈出切成两簇后的成员。</span></span>
+<span id="cb363-7"><a href="cluster-analysis.html#cb363-7" aria-hidden="true" tabindex="-1"></a><span class="fu">rect.hclust</span>(hc_manhattan, <span class="at">k =</span> <span class="dv">2</span>, <span class="at">border =</span> <span class="st">&quot;#2B6687&quot;</span>)</span>
+<span id="cb363-8"><a href="cluster-analysis.html#cb363-8" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(hc_profile, <span class="at">labels =</span> consumption<span class="sc">$</span>region, <span class="at">main =</span> <span class="st">&quot;剖面不相似度&quot;</span>,</span>
+<span id="cb363-9"><a href="cluster-analysis.html#cb363-9" aria-hidden="true" tabindex="-1"></a>     <span class="at">sub =</span> <span class="st">&quot;&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;合并高度&quot;</span>, <span class="at">hang =</span> <span class="sc">-</span><span class="dv">1</span>, <span class="at">axes =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb363-10"><a href="cluster-analysis.html#cb363-10" aria-hidden="true" tabindex="-1"></a><span class="fu">axis</span>(<span class="dv">2</span>, <span class="at">at =</span> <span class="fu">pretty</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="fu">max</span>(hc_profile<span class="sc">$</span>height))), <span class="at">las =</span> <span class="dv">1</span>)</span>
+<span id="cb363-11"><a href="cluster-analysis.html#cb363-11" aria-hidden="true" tabindex="-1"></a><span class="fu">rect.hclust</span>(hc_profile, <span class="at">k =</span> <span class="dv">2</span>, <span class="at">border =</span> <span class="st">&quot;#2B6687&quot;</span>)</span></code></pre></div>
+</details>
+<div class="figure"><span style="display:block;" id="fig:ch04-r-consumption-trees"></span>
+<img src="multivariate-labs_files/figure-html/ch04-r-consumption-trees-1.png" alt="四地区消费例的两棵类平均法树状图" width="1040" />
+<p class="caption">
+图 4.2: 四地区消费例的两棵类平均法树状图
+</p>
+</div>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb364"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb364-1"><a href="cluster-analysis.html#cb364-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(old_par)</span></code></pre></div>
+</details>
+<p>两幅图的合并高度在各自的不相似度尺度上。高度主要用于读出同一棵树的合并顺序。函数文档 <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/rect.hclust.html">树状图切割框</a></p>
+</div>
+<div id="ch04-r-industry" class="section level3 hasAnchor" number="4.2.3">
+<h3><span class="header-section-number">4.2.3</span> 产业结构和人均 GDP 的 K-means<a href="cluster-analysis.html#ch04-r-industry" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>本例保留讲义的三次产业占比和人均 GDP 四列。先按原值聚类，再把各列标准化后重复计算。原尺度上人均 GDP 的离差平方和远大于其他列。标准化后各列初始离差平方和相同。三项产业占比受合计关系约束，保留三项只是为了延续本例的指标口径。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb365"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb365-1"><a href="cluster-analysis.html#cb365-1" aria-hidden="true" tabindex="-1"></a>industry_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;primary&quot;</span>, <span class="st">&quot;secondary&quot;</span>, <span class="st">&quot;tertiary&quot;</span>, <span class="st">&quot;gdp&quot;</span>)</span>
+<span id="cb365-2"><a href="cluster-analysis.html#cb365-2" aria-hidden="true" tabindex="-1"></a>X_industry <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(industry[industry_cols])</span>
+<span id="cb365-3"><a href="cluster-analysis.html#cb365-3" aria-hidden="true" tabindex="-1"></a>Z_industry <span class="ot">&lt;-</span> <span class="fu">scale</span>(X_industry)</span>
+<span id="cb365-4"><a href="cluster-analysis.html#cb365-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 只减列均值，再算各列离差平方和所占比例，检查原尺度上哪个指标占主导。</span></span>
+<span id="cb365-5"><a href="cluster-analysis.html#cb365-5" aria-hidden="true" tabindex="-1"></a>raw_ss <span class="ot">&lt;-</span> <span class="fu">colSums</span>(<span class="fu">scale</span>(X_industry, <span class="at">scale =</span> <span class="cn">FALSE</span>)<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb365-6"><a href="cluster-analysis.html#cb365-6" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(raw_ss <span class="sc">/</span> <span class="fu">sum</span>(raw_ss), <span class="dv">8</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;    primary  secondary   tertiary        gdp 
+#&gt; 0.00000010 0.00000022 0.00000026 0.99999942</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb367"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb367-1"><a href="cluster-analysis.html#cb367-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 以固定随机种子尝试 100 组中心，保留簇内平方和最小的一次。</span></span>
+<span id="cb367-2"><a href="cluster-analysis.html#cb367-2" aria-hidden="true" tabindex="-1"></a>fit_many <span class="ot">&lt;-</span> <span class="cf">function</span>(X, k) {</span>
+<span id="cb367-3"><a href="cluster-analysis.html#cb367-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb367-4"><a href="cluster-analysis.html#cb367-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kmeans</span>(X, <span class="at">centers =</span> k, <span class="at">nstart =</span> <span class="dv">100</span>, <span class="at">iter.max =</span> <span class="dv">100</span>, <span class="at">algorithm =</span> <span class="st">&quot;Lloyd&quot;</span>)</span>
+<span id="cb367-5"><a href="cluster-analysis.html#cb367-5" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb367-6"><a href="cluster-analysis.html#cb367-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb367-7"><a href="cluster-analysis.html#cb367-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 按原尺度参考指标的组均值降序，给簇重新编号。</span></span>
+<span id="cb367-8"><a href="cluster-analysis.html#cb367-8" aria-hidden="true" tabindex="-1"></a>order_labels <span class="ot">&lt;-</span> <span class="cf">function</span>(cluster, reference) {</span>
+<span id="cb367-9"><a href="cluster-analysis.html#cb367-9" aria-hidden="true" tabindex="-1"></a>  averages <span class="ot">&lt;-</span> <span class="fu">tapply</span>(reference, cluster, mean)</span>
+<span id="cb367-10"><a href="cluster-analysis.html#cb367-10" aria-hidden="true" tabindex="-1"></a>  old_labels <span class="ot">&lt;-</span> <span class="fu">as.integer</span>(<span class="fu">names</span>(<span class="fu">sort</span>(averages, <span class="at">decreasing =</span> <span class="cn">TRUE</span>)))</span>
+<span id="cb367-11"><a href="cluster-analysis.html#cb367-11" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 旧簇号在排序向量中的位置就是新簇号，地区归属保持一致。</span></span>
+<span id="cb367-12"><a href="cluster-analysis.html#cb367-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">match</span>(cluster, old_labels)</span>
+<span id="cb367-13"><a href="cluster-analysis.html#cb367-13" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb367-14"><a href="cluster-analysis.html#cb367-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb367-15"><a href="cluster-analysis.html#cb367-15" aria-hidden="true" tabindex="-1"></a>cluster_summary <span class="ot">&lt;-</span> <span class="cf">function</span>(data, cols, cluster) {</span>
+<span id="cb367-16"><a href="cluster-analysis.html#cb367-16" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 用原始数据按簇求各指标均值，同时统计每簇的地区数。</span></span>
+<span id="cb367-17"><a href="cluster-analysis.html#cb367-17" aria-hidden="true" tabindex="-1"></a>  means <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(data[cols], <span class="fu">list</span>(<span class="at">cluster =</span> cluster), mean)</span>
+<span id="cb367-18"><a href="cluster-analysis.html#cb367-18" aria-hidden="true" tabindex="-1"></a>  sizes <span class="ot">&lt;-</span> <span class="fu">as.integer</span>(<span class="fu">table</span>(cluster))</span>
+<span id="cb367-19"><a href="cluster-analysis.html#cb367-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">cluster =</span> means<span class="sc">$</span>cluster, <span class="at">n =</span> sizes, means[cols])</span>
+<span id="cb367-20"><a href="cluster-analysis.html#cb367-20" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+</details>
+<p>保留四个簇。比较组均值时，均用原尺度报告。下段按组均值人均 GDP 从大到小显示簇号，方便阅读。原值和标准化的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math> 单位不同，不能用两个数值的大小判断哪种预处理更好。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb368"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb368-1"><a href="cluster-analysis.html#cb368-1" aria-hidden="true" tabindex="-1"></a>fit4_raw <span class="ot">&lt;-</span> <span class="fu">fit_many</span>(X_industry, <span class="dv">4</span>)</span>
+<span id="cb368-2"><a href="cluster-analysis.html#cb368-2" aria-hidden="true" tabindex="-1"></a>fit4_z <span class="ot">&lt;-</span> <span class="fu">fit_many</span>(Z_industry, <span class="dv">4</span>)</span>
+<span id="cb368-3"><a href="cluster-analysis.html#cb368-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb368-4"><a href="cluster-analysis.html#cb368-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 两个模型各自按原单位的人均 GDP 簇均值排序，便于读表。</span></span>
+<span id="cb368-5"><a href="cluster-analysis.html#cb368-5" aria-hidden="true" tabindex="-1"></a>g4_raw <span class="ot">&lt;-</span> <span class="fu">order_labels</span>(fit4_raw<span class="sc">$</span>cluster, industry<span class="sc">$</span>gdp)</span>
+<span id="cb368-6"><a href="cluster-analysis.html#cb368-6" aria-hidden="true" tabindex="-1"></a>g4_z <span class="ot">&lt;-</span> <span class="fu">order_labels</span>(fit4_z<span class="sc">$</span>cluster, industry<span class="sc">$</span>gdp)</span>
+<span id="cb368-7"><a href="cluster-analysis.html#cb368-7" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">cluster_summary</span>(industry, industry_cols, g4_raw), <span class="at">digits =</span> <span class="dv">2</span>,</span>
+<span id="cb368-8"><a href="cluster-analysis.html#cb368-8" aria-hidden="true" tabindex="-1"></a>             <span class="at">caption =</span> <span class="st">&quot;原尺度四簇的规模与原尺度均值&quot;</span>)</span></code></pre></div>
+</details>
+<table>
+<caption><span id="tab:ch04-r-industry-four">表 4.1: </span>原尺度四簇的规模与原尺度均值</caption>
+<thead>
+<tr class="header">
+<th align="right">cluster</th>
+<th align="right">n</th>
+<th align="right">primary</th>
+<th align="right">secondary</th>
+<th align="right">tertiary</th>
+<th align="right">gdp</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="right">3</td>
+<td align="right">1.07</td>
+<td align="right">39.53</td>
+<td align="right">59.47</td>
+<td align="right">75003.83</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="right">7</td>
+<td align="right">7.53</td>
+<td align="right">52.57</td>
+<td align="right">39.91</td>
+<td align="right">45731.43</td>
+</tr>
+<tr class="odd">
+<td align="right">3</td>
+<td align="right">13</td>
+<td align="right">13.00</td>
+<td align="right">50.12</td>
+<td align="right">36.87</td>
+<td align="right">26558.92</td>
+</tr>
+<tr class="even">
+<td align="right">4</td>
+<td align="right">8</td>
+<td align="right">14.45</td>
+<td align="right">46.01</td>
+<td align="right">39.52</td>
+<td align="right">18230.62</td>
+</tr>
+</tbody>
+</table>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb369"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb369-1"><a href="cluster-analysis.html#cb369-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">cluster_summary</span>(industry, industry_cols, g4_z), <span class="at">digits =</span> <span class="dv">2</span>,</span>
+<span id="cb369-2"><a href="cluster-analysis.html#cb369-2" aria-hidden="true" tabindex="-1"></a>             <span class="at">caption =</span> <span class="st">&quot;标准化后四簇的规模与原尺度均值&quot;</span>)</span></code></pre></div>
+</details>
+<table>
+<caption><span id="tab:ch04-r-industry-four">表 4.1: </span>标准化后四簇的规模与原尺度均值</caption>
+<thead>
+<tr class="header">
+<th align="right">cluster</th>
+<th align="right">n</th>
+<th align="right">primary</th>
+<th align="right">secondary</th>
+<th align="right">tertiary</th>
+<th align="right">gdp</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="right">2</td>
+<td align="right">0.80</td>
+<td align="right">33.05</td>
+<td align="right">66.20</td>
+<td align="right">76008.74</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="right">9</td>
+<td align="right">6.70</td>
+<td align="right">53.04</td>
+<td align="right">40.28</td>
+<td align="right">46599.67</td>
+</tr>
+<tr class="odd">
+<td align="right">3</td>
+<td align="right">17</td>
+<td align="right">13.26</td>
+<td align="right">50.81</td>
+<td align="right">35.92</td>
+<td align="right">24150.53</td>
+</tr>
+<tr class="even">
+<td align="right">4</td>
+<td align="right">3</td>
+<td align="right">17.73</td>
+<td align="right">33.03</td>
+<td align="right">49.23</td>
+<td align="right">18089.67</td>
+</tr>
+</tbody>
+</table>
+<p>再按讲义示例，用浙江、河南和新疆的行依次作为三个初始中心。标准化时从同一个标准化矩阵取这三行，保证数据与起点在同一尺度上。用 <code>match()</code> 按指定名称顺序查出行号。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb370"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb370-1"><a href="cluster-analysis.html#cb370-1" aria-hidden="true" tabindex="-1"></a>seed_names <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;浙江&quot;</span>, <span class="st">&quot;河南&quot;</span>, <span class="st">&quot;新疆&quot;</span>)</span>
+<span id="cb370-2"><a href="cluster-analysis.html#cb370-2" aria-hidden="true" tabindex="-1"></a>seed_rows <span class="ot">&lt;-</span> <span class="fu">match</span>(seed_names, industry<span class="sc">$</span>region)</span>
+<span id="cb370-3"><a href="cluster-analysis.html#cb370-3" aria-hidden="true" tabindex="-1"></a><span class="co"># 名称未匹配会得到 NA，先检查再用行号提取中心。</span></span>
+<span id="cb370-4"><a href="cluster-analysis.html#cb370-4" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="sc">!</span><span class="fu">anyNA</span>(seed_rows))</span>
+<span id="cb370-5"><a href="cluster-analysis.html#cb370-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb370-6"><a href="cluster-analysis.html#cb370-6" aria-hidden="true" tabindex="-1"></a><span class="co"># 用同三个地区作为起点，从各自尺度的矩阵取中心。</span></span>
+<span id="cb370-7"><a href="cluster-analysis.html#cb370-7" aria-hidden="true" tabindex="-1"></a>fit3_raw <span class="ot">&lt;-</span> <span class="fu">kmeans</span>(X_industry, <span class="at">centers =</span> X_industry[seed_rows, ],</span>
+<span id="cb370-8"><a href="cluster-analysis.html#cb370-8" aria-hidden="true" tabindex="-1"></a>                   <span class="at">iter.max =</span> <span class="dv">100</span>, <span class="at">algorithm =</span> <span class="st">&quot;Lloyd&quot;</span>)</span>
+<span id="cb370-9"><a href="cluster-analysis.html#cb370-9" aria-hidden="true" tabindex="-1"></a>fit3_z <span class="ot">&lt;-</span> <span class="fu">kmeans</span>(Z_industry, <span class="at">centers =</span> Z_industry[seed_rows, ],</span>
+<span id="cb370-10"><a href="cluster-analysis.html#cb370-10" aria-hidden="true" tabindex="-1"></a>                 <span class="at">iter.max =</span> <span class="dv">100</span>, <span class="at">algorithm =</span> <span class="st">&quot;Lloyd&quot;</span>)</span>
+<span id="cb370-11"><a href="cluster-analysis.html#cb370-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb370-12"><a href="cluster-analysis.html#cb370-12" aria-hidden="true" tabindex="-1"></a>g3_raw <span class="ot">&lt;-</span> <span class="fu">order_labels</span>(fit3_raw<span class="sc">$</span>cluster, industry<span class="sc">$</span>gdp)</span>
+<span id="cb370-13"><a href="cluster-analysis.html#cb370-13" aria-hidden="true" tabindex="-1"></a>g3_z <span class="ot">&lt;-</span> <span class="fu">order_labels</span>(fit3_z<span class="sc">$</span>cluster, industry<span class="sc">$</span>gdp)</span>
+<span id="cb370-14"><a href="cluster-analysis.html#cb370-14" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">cluster_summary</span>(industry, industry_cols, g3_raw), <span class="at">digits =</span> <span class="dv">2</span>,</span>
+<span id="cb370-15"><a href="cluster-analysis.html#cb370-15" aria-hidden="true" tabindex="-1"></a>             <span class="at">caption =</span> <span class="st">&quot;指定起点的原尺度三簇&quot;</span>)</span></code></pre></div>
+</details>
+<table>
+<caption><span id="tab:ch04-r-industry-three">表 4.2: </span>指定起点的原尺度三簇</caption>
+<thead>
+<tr class="header">
+<th align="right">cluster</th>
+<th align="right">n</th>
+<th align="right">primary</th>
+<th align="right">secondary</th>
+<th align="right">tertiary</th>
+<th align="right">gdp</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="right">3</td>
+<td align="right">1.07</td>
+<td align="right">39.53</td>
+<td align="right">59.47</td>
+<td align="right">75003.83</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="right">7</td>
+<td align="right">7.53</td>
+<td align="right">52.57</td>
+<td align="right">39.91</td>
+<td align="right">45731.43</td>
+</tr>
+<tr class="odd">
+<td align="right">3</td>
+<td align="right">21</td>
+<td align="right">13.55</td>
+<td align="right">48.56</td>
+<td align="right">37.88</td>
+<td align="right">23386.24</td>
+</tr>
+</tbody>
+</table>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb371"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb371-1"><a href="cluster-analysis.html#cb371-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">cluster_summary</span>(industry, industry_cols, g3_z), <span class="at">digits =</span> <span class="dv">2</span>,</span>
+<span id="cb371-2"><a href="cluster-analysis.html#cb371-2" aria-hidden="true" tabindex="-1"></a>             <span class="at">caption =</span> <span class="st">&quot;指定起点的标准化三簇&quot;</span>)</span></code></pre></div>
+</details>
+<table>
+<caption><span id="tab:ch04-r-industry-three">表 4.2: </span>指定起点的标准化三簇</caption>
+<thead>
+<tr class="header">
+<th align="right">cluster</th>
+<th align="right">n</th>
+<th align="right">primary</th>
+<th align="right">secondary</th>
+<th align="right">tertiary</th>
+<th align="right">gdp</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="right">6</td>
+<td align="right">3.20</td>
+<td align="right">45.45</td>
+<td align="right">51.38</td>
+<td align="right">62383.08</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="right">17</td>
+<td align="right">10.97</td>
+<td align="right">53.01</td>
+<td align="right">36.02</td>
+<td align="right">29755.18</td>
+</tr>
+<tr class="odd">
+<td align="right">3</td>
+<td align="right">8</td>
+<td align="right">16.85</td>
+<td align="right">41.56</td>
+<td align="right">41.58</td>
+<td align="right">19513.25</td>
+</tr>
+</tbody>
+</table>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb372"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb372-1"><a href="cluster-analysis.html#cb372-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 每行对照同一个地区在四种方案中的簇号。</span></span>
+<span id="cb372-2"><a href="cluster-analysis.html#cb372-2" aria-hidden="true" tabindex="-1"></a>membership <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb372-3"><a href="cluster-analysis.html#cb372-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">region =</span> industry<span class="sc">$</span>region, <span class="at">raw_K4 =</span> g4_raw, <span class="at">z_K4 =</span> g4_z,</span>
+<span id="cb372-4"><a href="cluster-analysis.html#cb372-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">raw_K3 =</span> g3_raw, <span class="at">z_K3 =</span> g3_z</span>
+<span id="cb372-5"><a href="cluster-analysis.html#cb372-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb372-6"><a href="cluster-analysis.html#cb372-6" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(membership, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+</details>
+<table>
+<thead>
+<tr class="header">
+<th align="left">region</th>
+<th align="right">raw_K4</th>
+<th align="right">z_K4</th>
+<th align="right">raw_K3</th>
+<th align="right">z_K3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">北京</td>
+<td align="right">1</td>
+<td align="right">1</td>
+<td align="right">1</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">天津</td>
+<td align="right">1</td>
+<td align="right">2</td>
+<td align="right">1</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td align="left">河北</td>
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">山西</td>
+<td align="right">3</td>
+<td align="right">2</td>
+<td align="right">3</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">内蒙古</td>
+<td align="right">2</td>
+<td align="right">2</td>
+<td align="right">2</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">辽宁</td>
+<td align="right">2</td>
+<td align="right">2</td>
+<td align="right">2</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">吉林</td>
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">黑龙江</td>
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">上海</td>
+<td align="right">1</td>
+<td align="right">1</td>
+<td align="right">1</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">江苏</td>
+<td align="right">2</td>
+<td align="right">2</td>
+<td align="right">2</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td align="left">浙江</td>
+<td align="right">2</td>
+<td align="right">2</td>
+<td align="right">2</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">安徽</td>
+<td align="right">4</td>
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">福建</td>
+<td align="right">2</td>
+<td align="right">2</td>
+<td align="right">2</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">江西</td>
+<td align="right">4</td>
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">山东</td>
+<td align="right">2</td>
+<td align="right">2</td>
+<td align="right">2</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">河南</td>
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">湖北</td>
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">湖南</td>
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">3</td>
+</tr>
+<tr class="odd">
+<td align="left">广东</td>
+<td align="right">2</td>
+<td align="right">2</td>
+<td align="right">2</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">广西</td>
+<td align="right">4</td>
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">3</td>
+</tr>
+<tr class="odd">
+<td align="left">海南</td>
+<td align="right">3</td>
+<td align="right">4</td>
+<td align="right">3</td>
+<td align="right">3</td>
+</tr>
+<tr class="even">
+<td align="left">重庆</td>
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">四川</td>
+<td align="right">4</td>
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">贵州</td>
+<td align="right">4</td>
+<td align="right">4</td>
+<td align="right">3</td>
+<td align="right">3</td>
+</tr>
+<tr class="odd">
+<td align="left">云南</td>
+<td align="right">4</td>
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">3</td>
+</tr>
+<tr class="even">
+<td align="left">西藏</td>
+<td align="right">4</td>
+<td align="right">4</td>
+<td align="right">3</td>
+<td align="right">3</td>
+</tr>
+<tr class="odd">
+<td align="left">陕西</td>
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">甘肃</td>
+<td align="right">4</td>
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">3</td>
+</tr>
+<tr class="odd">
+<td align="left">青海</td>
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">宁夏</td>
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">新疆</td>
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">3</td>
+</tr>
+</tbody>
+</table>
+<p>指定起点复现了讲义选取地区的步骤。新版四簇采用公开的 Lloyd 多起点规则，旧软件的自动分组与这里的分组可能不同。函数文档 <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/scale.html">scale()</a> · <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/match.html">match()</a> · <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/aggregate.html">aggregate()</a></p>
+</div>
+<div id="ch04-r-agriculture" class="section level3 hasAnchor" number="4.2.4">
+<h3><span class="header-section-number">4.2.4</span> 农林牧渔结构的 Ward 与 K-means<a href="cluster-analysis.html#ch04-r-agriculture" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>对农、林、牧、渔四列分别做样本标准差标准化。Ward 使用 <code>hclust(dist(Z), method = "ward.D2")</code>。传入普通欧氏距离，<code>ward.D2</code> 在更新时处理平方距离。随后把树切成三簇，用同一份标准化数据做三簇 K-means，便于比较方法差异。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb373"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb373-1"><a href="cluster-analysis.html#cb373-1" aria-hidden="true" tabindex="-1"></a>agri_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;farming&quot;</span>, <span class="st">&quot;forestry&quot;</span>, <span class="st">&quot;livestock&quot;</span>, <span class="st">&quot;fishery&quot;</span>)</span>
+<span id="cb373-2"><a href="cluster-analysis.html#cb373-2" aria-hidden="true" tabindex="-1"></a>X_agri <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(agriculture[agri_cols])</span>
+<span id="cb373-3"><a href="cluster-analysis.html#cb373-3" aria-hidden="true" tabindex="-1"></a><span class="co"># 用两位数行号标记树叶，在后面的成员表中查找地区名。</span></span>
+<span id="cb373-4"><a href="cluster-analysis.html#cb373-4" aria-hidden="true" tabindex="-1"></a>province_id <span class="ot">&lt;-</span> <span class="fu">sprintf</span>(<span class="st">&quot;%02d&quot;</span>, <span class="fu">seq_len</span>(<span class="fu">nrow</span>(X_agri)))</span>
+<span id="cb373-5"><a href="cluster-analysis.html#cb373-5" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(X_agri) <span class="ot">&lt;-</span> province_id</span>
+<span id="cb373-6"><a href="cluster-analysis.html#cb373-6" aria-hidden="true" tabindex="-1"></a>Z_agri <span class="ot">&lt;-</span> <span class="fu">scale</span>(X_agri)</span>
+<span id="cb373-7"><a href="cluster-analysis.html#cb373-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb373-8"><a href="cluster-analysis.html#cb373-8" aria-hidden="true" tabindex="-1"></a><span class="co"># 向 Ward.D2 传普通欧氏距离，由方法内部处理平方。</span></span>
+<span id="cb373-9"><a href="cluster-analysis.html#cb373-9" aria-hidden="true" tabindex="-1"></a>ward_fit <span class="ot">&lt;-</span> <span class="fu">hclust</span>(<span class="fu">dist</span>(Z_agri), <span class="at">method =</span> <span class="st">&quot;ward.D2&quot;</span>)</span>
+<span id="cb373-10"><a href="cluster-analysis.html#cb373-10" aria-hidden="true" tabindex="-1"></a>ward_cluster <span class="ot">&lt;-</span> <span class="fu">cutree</span>(ward_fit, <span class="at">k =</span> <span class="dv">3</span>)</span>
+<span id="cb373-11"><a href="cluster-analysis.html#cb373-11" aria-hidden="true" tabindex="-1"></a><span class="co"># 用同一标准化矩阵和相同簇数做 K-means，便于对照 Ward。</span></span>
+<span id="cb373-12"><a href="cluster-analysis.html#cb373-12" aria-hidden="true" tabindex="-1"></a>km_agri <span class="ot">&lt;-</span> <span class="fu">fit_many</span>(Z_agri, <span class="dv">3</span>)</span>
+<span id="cb373-13"><a href="cluster-analysis.html#cb373-13" aria-hidden="true" tabindex="-1"></a>km_agri_raw <span class="ot">&lt;-</span> <span class="fu">fit_many</span>(X_agri, <span class="dv">3</span>)  <span class="co"># 与讲义原尺度快速聚类的设置对照</span></span>
+<span id="cb373-14"><a href="cluster-analysis.html#cb373-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb373-15"><a href="cluster-analysis.html#cb373-15" aria-hidden="true" tabindex="-1"></a><span class="co"># 按原尺度渔业组均值降序显示簇编号。</span></span>
+<span id="cb373-16"><a href="cluster-analysis.html#cb373-16" aria-hidden="true" tabindex="-1"></a>g_ward <span class="ot">&lt;-</span> <span class="fu">order_labels</span>(ward_cluster, agriculture<span class="sc">$</span>fishery)</span>
+<span id="cb373-17"><a href="cluster-analysis.html#cb373-17" aria-hidden="true" tabindex="-1"></a>g_km <span class="ot">&lt;-</span> <span class="fu">order_labels</span>(km_agri<span class="sc">$</span>cluster, agriculture<span class="sc">$</span>fishery)</span>
+<span id="cb373-18"><a href="cluster-analysis.html#cb373-18" aria-hidden="true" tabindex="-1"></a>g_km_raw <span class="ot">&lt;-</span> <span class="fu">order_labels</span>(km_agri_raw<span class="sc">$</span>cluster, agriculture<span class="sc">$</span>fishery)</span>
+<span id="cb373-19"><a href="cluster-analysis.html#cb373-19" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">cluster_summary</span>(agriculture, agri_cols, g_ward), <span class="at">digits =</span> <span class="dv">2</span>,</span>
+<span id="cb373-20"><a href="cluster-analysis.html#cb373-20" aria-hidden="true" tabindex="-1"></a>             <span class="at">caption =</span> <span class="st">&quot;标准化 Ward 三簇的规模与原尺度均值&quot;</span>)</span></code></pre></div>
+</details>
+<table>
+<caption><span id="tab:ch04-r-agriculture">表 4.3: </span>标准化 Ward 三簇的规模与原尺度均值</caption>
+<thead>
+<tr class="header">
+<th align="right">cluster</th>
+<th align="right">n</th>
+<th align="right">farming</th>
+<th align="right">forestry</th>
+<th align="right">livestock</th>
+<th align="right">fishery</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="right">14</td>
+<td align="right">49.85</td>
+<td align="right">5.59</td>
+<td align="right">25.69</td>
+<td align="right">15.28</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="right">8</td>
+<td align="right">46.95</td>
+<td align="right">3.33</td>
+<td align="right">43.98</td>
+<td align="right">3.40</td>
+</tr>
+<tr class="odd">
+<td align="right">3</td>
+<td align="right">9</td>
+<td align="right">64.37</td>
+<td align="right">2.79</td>
+<td align="right">26.88</td>
+<td align="right">1.46</td>
+</tr>
+</tbody>
+</table>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb374"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb374-1"><a href="cluster-analysis.html#cb374-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">cluster_summary</span>(agriculture, agri_cols, g_km), <span class="at">digits =</span> <span class="dv">2</span>,</span>
+<span id="cb374-2"><a href="cluster-analysis.html#cb374-2" aria-hidden="true" tabindex="-1"></a>             <span class="at">caption =</span> <span class="st">&quot;标准化 K-means 三簇的规模与原尺度均值&quot;</span>)</span></code></pre></div>
+</details>
+<table>
+<caption><span id="tab:ch04-r-agriculture">表 4.3: </span>标准化 K-means 三簇的规模与原尺度均值</caption>
+<thead>
+<tr class="header">
+<th align="right">cluster</th>
+<th align="right">n</th>
+<th align="right">farming</th>
+<th align="right">forestry</th>
+<th align="right">livestock</th>
+<th align="right">fishery</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="right">5</td>
+<td align="right">44.18</td>
+<td align="right">8.66</td>
+<td align="right">22.46</td>
+<td align="right">21.48</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="right">16</td>
+<td align="right">59.75</td>
+<td align="right">2.72</td>
+<td align="right">26.55</td>
+<td align="right">6.74</td>
+</tr>
+<tr class="odd">
+<td align="right">3</td>
+<td align="right">10</td>
+<td align="right">47.59</td>
+<td align="right">4.32</td>
+<td align="right">41.63</td>
+<td align="right">3.90</td>
+</tr>
+</tbody>
+</table>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb375"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb375-1"><a href="cluster-analysis.html#cb375-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">cluster_summary</span>(agriculture, agri_cols, g_km_raw), <span class="at">digits =</span> <span class="dv">2</span>,</span>
+<span id="cb375-2"><a href="cluster-analysis.html#cb375-2" aria-hidden="true" tabindex="-1"></a>             <span class="at">caption =</span> <span class="st">&quot;原尺度 K-means 三簇对照&quot;</span>)</span></code></pre></div>
+</details>
+<table>
+<caption><span id="tab:ch04-r-agriculture">表 4.3: </span>原尺度 K-means 三簇对照</caption>
+<thead>
+<tr class="header">
+<th align="right">cluster</th>
+<th align="right">n</th>
+<th align="right">farming</th>
+<th align="right">forestry</th>
+<th align="right">livestock</th>
+<th align="right">fishery</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="right">12</td>
+<td align="right">49.37</td>
+<td align="right">5.22</td>
+<td align="right">24.81</td>
+<td align="right">17.09</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="right">9</td>
+<td align="right">47.41</td>
+<td align="right">4.09</td>
+<td align="right">42.70</td>
+<td align="right">3.32</td>
+</tr>
+<tr class="odd">
+<td align="right">3</td>
+<td align="right">10</td>
+<td align="right">63.37</td>
+<td align="right">3.06</td>
+<td align="right">27.14</td>
+<td align="right">1.92</td>
+</tr>
+</tbody>
+</table>
+<p>标准化 Ward 得到 14、8 和 9 个地区的三个簇。下图使用数据表行号作为叶标签，可由后面的成员表对应到地区。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb376"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb376-1"><a href="cluster-analysis.html#cb376-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(ward_fit, <span class="at">hang =</span> <span class="sc">-</span><span class="dv">1</span>, <span class="at">main =</span> <span class="st">&quot;&quot;</span>, <span class="at">sub =</span> <span class="st">&quot;&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;数据表行号&quot;</span>,</span>
+<span id="cb376-2"><a href="cluster-analysis.html#cb376-2" aria-hidden="true" tabindex="-1"></a>     <span class="at">ylab =</span> <span class="st">&quot;Ward 合并高度&quot;</span>, <span class="at">cex =</span> <span class="fl">0.78</span>)</span>
+<span id="cb376-3"><a href="cluster-analysis.html#cb376-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rect.hclust</span>(ward_fit, <span class="at">k =</span> <span class="dv">3</span>, <span class="at">border =</span> <span class="fu">c</span>(<span class="st">&quot;#2B6687&quot;</span>, <span class="st">&quot;#A44D3C&quot;</span>, <span class="st">&quot;#466D56&quot;</span>))</span></code></pre></div>
+</details>
+<div class="figure"><span style="display:block;" id="fig:ch04-r-ward-tree"></span>
+<img src="multivariate-labs_files/figure-html/ch04-r-ward-tree-1.png" alt="农林牧渔结构的 Ward 树状图与三个簇" width="1105" />
+<p class="caption">
+图 4.3: 农林牧渔结构的 Ward 树状图与三个簇
+</p>
+</div>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb377"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb377-1"><a href="cluster-analysis.html#cb377-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">data.frame</span>(<span class="at">id =</span> province_id, <span class="at">region =</span> agriculture<span class="sc">$</span>region,</span>
+<span id="cb377-2"><a href="cluster-analysis.html#cb377-2" aria-hidden="true" tabindex="-1"></a>                        <span class="at">ward =</span> g_ward, <span class="at">kmeans_z =</span> g_km, <span class="at">kmeans_raw =</span> g_km_raw),</span>
+<span id="cb377-3"><a href="cluster-analysis.html#cb377-3" aria-hidden="true" tabindex="-1"></a>             <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+</details>
+<table>
+<thead>
+<tr class="header">
+<th align="left">id</th>
+<th align="left">region</th>
+<th align="right">ward</th>
+<th align="right">kmeans_z</th>
+<th align="right">kmeans_raw</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">01</td>
+<td align="left">北京</td>
+<td align="right">2</td>
+<td align="right">3</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">02</td>
+<td align="left">天津</td>
+<td align="right">1</td>
+<td align="right">2</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td align="left">03</td>
+<td align="left">河北</td>
+<td align="right">3</td>
+<td align="right">2</td>
+<td align="right">3</td>
+</tr>
+<tr class="even">
+<td align="left">04</td>
+<td align="left">山西</td>
+<td align="right">3</td>
+<td align="right">2</td>
+<td align="right">3</td>
+</tr>
+<tr class="odd">
+<td align="left">05</td>
+<td align="left">内蒙古</td>
+<td align="right">2</td>
+<td align="right">3</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">06</td>
+<td align="left">辽宁</td>
+<td align="right">2</td>
+<td align="right">3</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">07</td>
+<td align="left">吉林</td>
+<td align="right">2</td>
+<td align="right">3</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">08</td>
+<td align="left">黑龙江</td>
+<td align="right">2</td>
+<td align="right">3</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">09</td>
+<td align="left">上海</td>
+<td align="right">1</td>
+<td align="right">2</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">10</td>
+<td align="left">江苏</td>
+<td align="right">1</td>
+<td align="right">2</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td align="left">11</td>
+<td align="left">浙江</td>
+<td align="right">1</td>
+<td align="right">1</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">12</td>
+<td align="left">安徽</td>
+<td align="right">1</td>
+<td align="right">2</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td align="left">13</td>
+<td align="left">福建</td>
+<td align="right">1</td>
+<td align="right">1</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">14</td>
+<td align="left">江西</td>
+<td align="right">1</td>
+<td align="right">1</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td align="left">15</td>
+<td align="left">山东</td>
+<td align="right">1</td>
+<td align="right">2</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">16</td>
+<td align="left">河南</td>
+<td align="right">3</td>
+<td align="right">2</td>
+<td align="right">3</td>
+</tr>
+<tr class="odd">
+<td align="left">17</td>
+<td align="left">湖北</td>
+<td align="right">1</td>
+<td align="right">2</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">18</td>
+<td align="left">湖南</td>
+<td align="right">1</td>
+<td align="right">2</td>
+<td align="right">3</td>
+</tr>
+<tr class="odd">
+<td align="left">19</td>
+<td align="left">广东</td>
+<td align="right">1</td>
+<td align="right">1</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">20</td>
+<td align="left">广西</td>
+<td align="right">1</td>
+<td align="right">3</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td align="left">21</td>
+<td align="left">海南</td>
+<td align="right">1</td>
+<td align="right">1</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">22</td>
+<td align="left">重庆</td>
+<td align="right">3</td>
+<td align="right">2</td>
+<td align="right">3</td>
+</tr>
+<tr class="odd">
+<td align="left">23</td>
+<td align="left">四川</td>
+<td align="right">2</td>
+<td align="right">3</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">24</td>
+<td align="left">贵州</td>
+<td align="right">3</td>
+<td align="right">2</td>
+<td align="right">3</td>
+</tr>
+<tr class="odd">
+<td align="left">25</td>
+<td align="left">云南</td>
+<td align="right">1</td>
+<td align="right">3</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">26</td>
+<td align="left">西藏</td>
+<td align="right">2</td>
+<td align="right">3</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">27</td>
+<td align="left">陕西</td>
+<td align="right">3</td>
+<td align="right">2</td>
+<td align="right">3</td>
+</tr>
+<tr class="even">
+<td align="left">28</td>
+<td align="left">甘肃</td>
+<td align="right">3</td>
+<td align="right">2</td>
+<td align="right">3</td>
+</tr>
+<tr class="odd">
+<td align="left">29</td>
+<td align="left">青海</td>
+<td align="right">2</td>
+<td align="right">3</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">30</td>
+<td align="left">宁夏</td>
+<td align="right">3</td>
+<td align="right">2</td>
+<td align="right">3</td>
+</tr>
+<tr class="odd">
+<td align="left">31</td>
+<td align="left">新疆</td>
+<td align="right">3</td>
+<td align="right">2</td>
+<td align="right">3</td>
+</tr>
+</tbody>
+</table>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb378"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb378-1"><a href="cluster-analysis.html#cb378-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 每格统计同时属于指定 Ward 行簇和 K-means 列簇的地区数。</span></span>
+<span id="cb378-2"><a href="cluster-analysis.html#cb378-2" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">Ward =</span> g_ward, <span class="at">Kmeans =</span> g_km)</span></code></pre></div>
+</details>
+<pre><code>#&gt;     Kmeans
+#&gt; Ward 1 2 3
+#&gt;    1 5 7 2
+#&gt;    2 0 0 8
+#&gt;    3 0 9 0</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb380"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb380-1"><a href="cluster-analysis.html#cb380-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 在共同的标准化尺度上计算 Ward 切树的组内平方和。</span></span>
+<span id="cb380-2"><a href="cluster-analysis.html#cb380-2" aria-hidden="true" tabindex="-1"></a>ward_centers <span class="ot">&lt;-</span> <span class="fu">rowsum</span>(Z_agri, g_ward) <span class="sc">/</span> <span class="fu">as.numeric</span>(<span class="fu">table</span>(g_ward))</span>
+<span id="cb380-3"><a href="cluster-analysis.html#cb380-3" aria-hidden="true" tabindex="-1"></a><span class="co"># 让每个地区减去所属簇的中心，平方后对所有地区和变量求和。</span></span>
+<span id="cb380-4"><a href="cluster-analysis.html#cb380-4" aria-hidden="true" tabindex="-1"></a>ward_wss <span class="ot">&lt;-</span> <span class="fu">sum</span>((Z_agri <span class="sc">-</span> ward_centers[g_ward, ])<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb380-5"><a href="cluster-analysis.html#cb380-5" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">Ward =</span> ward_wss, <span class="at">Kmeans =</span> km_agri<span class="sc">$</span>tot.withinss), <span class="dv">5</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;     Ward   Kmeans 
+#&gt; 54.47411 52.01456</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb382"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb382-1"><a href="cluster-analysis.html#cb382-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 分别生成两张矩阵。TRUE 表示这一对地区在同一簇。</span></span>
+<span id="cb382-2"><a href="cluster-analysis.html#cb382-2" aria-hidden="true" tabindex="-1"></a>same_cluster <span class="ot">&lt;-</span> <span class="cf">function</span>(g) <span class="fu">outer</span>(g, g, <span class="at">FUN =</span> <span class="st">&quot;==&quot;</span>)</span>
+<span id="cb382-3"><a href="cluster-analysis.html#cb382-3" aria-hidden="true" tabindex="-1"></a><span class="fu">all</span>(<span class="fu">same_cluster</span>(g_ward) <span class="sc">==</span> <span class="fu">same_cluster</span>(g_km))</span></code></pre></div>
+</details>
+<pre><code>#&gt; [1] FALSE</code></pre>
+<p>两套分簇完全相同时，最后一项为 <code>TRUE</code>。簇号整体交换不会改变同簇关系。本例返回 <code>FALSE</code>，说明两个方法在同一标准化尺度上的划分也有不同。Ward 的第 2、3 簇成员各自仍全部在一起，分别并入 K-means 的第 3、2 簇。Ward 第 1 簇成员分散到 K-means 的三个簇中。两种方法的组内平方和分别约为 54.47411 和 52.01456。函数文档 <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/hclust.html">Ward 的 R 实现</a> · <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/table.html">列联表</a></p>
+</div>
+</div>
+<div id="ch04-python" class="section level2 hasAnchor" number="4.3">
+<h2><span class="header-section-number">4.3</span> Python 实验<a href="cluster-analysis.html#ch04-python" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="ch04-py-toy" class="section level3 hasAnchor" number="4.3.1">
+<h3><span class="header-section-number">4.3.1</span> 六点 K-means 的两轮迭代<a href="cluster-analysis.html#ch04-py-toy" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p><code>cdist()</code> 返回每个样品到每个中心的欧氏距离。<code>argmin(axis=1)</code> 在每一行寻找最小值所在的列。Python 的标签从 0 起记，输出时加 1，便于与 R 的结果对照。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb384"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb384-1"><a href="cluster-analysis.html#cb384-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb384-2"><a href="cluster-analysis.html#cb384-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb384-3"><a href="cluster-analysis.html#cb384-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.cluster.hierarchy <span class="im">import</span> cut_tree, linkage</span>
+<span id="cb384-4"><a href="cluster-analysis.html#cb384-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.cluster.vq <span class="im">import</span> ClusterError, kmeans2</span>
+<span id="cb384-5"><a href="cluster-analysis.html#cb384-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.spatial.distance <span class="im">import</span> cdist, pdist, squareform</span>
+<span id="cb384-6"><a href="cluster-analysis.html#cb384-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb384-7"><a href="cluster-analysis.html#cb384-7" aria-hidden="true" tabindex="-1"></a>toy_points <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/chapter04_toy_points.csv&quot;</span>)</span>
+<span id="cb384-8"><a href="cluster-analysis.html#cb384-8" aria-hidden="true" tabindex="-1"></a>X_toy <span class="op">=</span> toy_points[[<span class="st">&quot;x&quot;</span>, <span class="st">&quot;y&quot;</span>]].to_numpy(dtype<span class="op">=</span><span class="bu">float</span>)</span>
+<span id="cb384-9"><a href="cluster-analysis.html#cb384-9" aria-hidden="true" tabindex="-1"></a>start_toy <span class="op">=</span> X_toy[[<span class="dv">0</span>, <span class="dv">3</span>]]          <span class="co"># Python 的第 0、3 行对应 P1、P4。</span></span>
+<span id="cb384-10"><a href="cluster-analysis.html#cb384-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb384-11"><a href="cluster-analysis.html#cb384-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> lloyd_step(X, centers):</span>
+<span id="cb384-12"><a href="cluster-analysis.html#cb384-12" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 距离矩阵的行是样品，列是中心。沿每行取最小值的位置。</span></span>
+<span id="cb384-13"><a href="cluster-analysis.html#cb384-13" aria-hidden="true" tabindex="-1"></a>    distances <span class="op">=</span> cdist(X, centers, metric<span class="op">=</span><span class="st">&quot;euclidean&quot;</span>)</span>
+<span id="cb384-14"><a href="cluster-analysis.html#cb384-14" aria-hidden="true" tabindex="-1"></a>    cluster <span class="op">=</span> distances.argmin(axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb384-15"><a href="cluster-analysis.html#cb384-15" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 用布尔条件选出簇 j 的所有样品，再对每一列坐标求均值。</span></span>
+<span id="cb384-16"><a href="cluster-analysis.html#cb384-16" aria-hidden="true" tabindex="-1"></a>    next_centers <span class="op">=</span> np.array([</span>
+<span id="cb384-17"><a href="cluster-analysis.html#cb384-17" aria-hidden="true" tabindex="-1"></a>        X[cluster <span class="op">==</span> j].mean(axis<span class="op">=</span><span class="dv">0</span>) <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(centers))</span>
+<span id="cb384-18"><a href="cluster-analysis.html#cb384-18" aria-hidden="true" tabindex="-1"></a>    ])</span>
+<span id="cb384-19"><a href="cluster-analysis.html#cb384-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> distances, cluster, next_centers</span>
+<span id="cb384-20"><a href="cluster-analysis.html#cb384-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb384-21"><a href="cluster-analysis.html#cb384-21" aria-hidden="true" tabindex="-1"></a>distances1, group1, centers1 <span class="op">=</span> lloyd_step(X_toy, start_toy)</span>
+<span id="cb384-22"><a href="cluster-analysis.html#cb384-22" aria-hidden="true" tabindex="-1"></a>distances2, group2, centers2 <span class="op">=</span> lloyd_step(X_toy, centers1)</span>
+<span id="cb384-23"><a href="cluster-analysis.html#cb384-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb384-24"><a href="cluster-analysis.html#cb384-24" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(distances1.<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; [[ 0.      8.6023]
+#&gt;  [ 1.      7.8102]
+#&gt;  [ 1.4142  7.2111]
+#&gt;  [ 8.6023  0.    ]
+#&gt;  [ 9.2195  1.    ]
+#&gt;  [81.6088 74.9533]]</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb386"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb386-1"><a href="cluster-analysis.html#cb386-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(group1 <span class="op">+</span> <span class="dv">1</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt; [1 1 1 2 2 2]</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb388"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb388-1"><a href="cluster-analysis.html#cb388-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(centers1.<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; [[ 1.6667  2.3333]
+#&gt;  [13.6667 31.6667]]</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb390"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb390-1"><a href="cluster-analysis.html#cb390-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(distances2.<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; [[ 0.7454 32.2576]
+#&gt;  [ 0.4714 31.8782]
+#&gt;  [ 0.7454 30.9498]
+#&gt;  [ 7.8669 25.3092]
+#&gt;  [ 8.4984 24.3356]
+#&gt;  [81.096  49.6443]]</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb392"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb392-1"><a href="cluster-analysis.html#cb392-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(group2 <span class="op">+</span> <span class="dv">1</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt; [1 1 1 1 1 2]</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb394"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb394-1"><a href="cluster-analysis.html#cb394-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(centers2.<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; [[ 4.2  4.4]
+#&gt;  [25.  80. ]]</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb396"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb396-1"><a href="cluster-analysis.html#cb396-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> fit_fixed(X, initial):</span>
+<span id="cb396-2"><a href="cluster-analysis.html#cb396-2" aria-hidden="true" tabindex="-1"></a>    <span class="co"># minit=&quot;matrix&quot; 使用给定矩阵作为初始中心。若出现空簇，抛出异常。</span></span>
+<span id="cb396-3"><a href="cluster-analysis.html#cb396-3" aria-hidden="true" tabindex="-1"></a>    centers, labels <span class="op">=</span> kmeans2(X, initial, minit<span class="op">=</span><span class="st">&quot;matrix&quot;</span>, <span class="bu">iter</span><span class="op">=</span><span class="dv">100</span>, missing<span class="op">=</span><span class="st">&quot;raise&quot;</span>)</span>
+<span id="cb396-4"><a href="cluster-analysis.html#cb396-4" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 按标签取出每个样品对应的中心，计算全部坐标残差的平方和。</span></span>
+<span id="cb396-5"><a href="cluster-analysis.html#cb396-5" aria-hidden="true" tabindex="-1"></a>    within_ss <span class="op">=</span> ((X <span class="op">-</span> centers[labels])<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>()</span>
+<span id="cb396-6"><a href="cluster-analysis.html#cb396-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> labels, centers, within_ss</span>
+<span id="cb396-7"><a href="cluster-analysis.html#cb396-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb396-8"><a href="cluster-analysis.html#cb396-8" aria-hidden="true" tabindex="-1"></a>toy_labels, toy_centers, toy_wss <span class="op">=</span> fit_fixed(X_toy, start_toy)</span>
+<span id="cb396-9"><a href="cluster-analysis.html#cb396-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(toy_labels <span class="op">+</span> <span class="dv">1</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt; [1 1 1 1 1 2]</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb398"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb398-1"><a href="cluster-analysis.html#cb398-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(toy_centers)</span></code></pre></div>
+</details>
+<pre><code>#&gt; [[ 4.2  4.4]
+#&gt;  [25.  80. ]]</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb400"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb400-1"><a href="cluster-analysis.html#cb400-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">round</span>(toy_wss, <span class="dv">4</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; 82.0</code></pre>
+<p>函数文档 <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.cdist.html">cdist()</a> · <a href="https://numpy.org/doc/stable/reference/generated/numpy.argmin.html">argmin()</a> · <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.cluster.vq.kmeans2.html">kmeans2()</a></p>
+</div>
+<div id="ch04-py-consumption" class="section level3 hasAnchor" number="4.3.2">
+<h3><span class="header-section-number">4.3.2</span> 四地区消费的类平均法<a href="cluster-analysis.html#ch04-py-consumption" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p><code>pdist()</code> 生成一维压缩距离数组，<code>linkage()</code> 直接接收这一形式。对于自己算好的剖面不相似度矩阵，用 <code>squareform()</code> 将它压缩。<code>cut_tree()</code> 依指定的簇数切树。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb402"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb402-1"><a href="cluster-analysis.html#cb402-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> z_scores(X):</span>
+<span id="cb402-2"><a href="cluster-analysis.html#cb402-2" aria-hidden="true" tabindex="-1"></a>    <span class="co"># axis=0 按列计算。ddof=1 使用样本标准差，与 R 的 scale() 一致。</span></span>
+<span id="cb402-3"><a href="cluster-analysis.html#cb402-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (X <span class="op">-</span> X.mean(axis<span class="op">=</span><span class="dv">0</span>)) <span class="op">/</span> X.std(axis<span class="op">=</span><span class="dv">0</span>, ddof<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb402-4"><a href="cluster-analysis.html#cb402-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb402-5"><a href="cluster-analysis.html#cb402-5" aria-hidden="true" tabindex="-1"></a>consumption <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/chapter04_consumption.csv&quot;</span>)</span>
+<span id="cb402-6"><a href="cluster-analysis.html#cb402-6" aria-hidden="true" tabindex="-1"></a>consume_cols <span class="op">=</span> [<span class="st">&quot;vegetables&quot;</span>, <span class="st">&quot;vegetable_oil&quot;</span>, <span class="st">&quot;pork&quot;</span>, <span class="st">&quot;beef_mutton&quot;</span>,</span>
+<span id="cb402-7"><a href="cluster-analysis.html#cb402-7" aria-hidden="true" tabindex="-1"></a>                <span class="st">&quot;eggs&quot;</span>, <span class="st">&quot;milk&quot;</span>, <span class="st">&quot;fruit&quot;</span>, <span class="st">&quot;coal&quot;</span>]</span>
+<span id="cb402-8"><a href="cluster-analysis.html#cb402-8" aria-hidden="true" tabindex="-1"></a>X_consume <span class="op">=</span> consumption[consume_cols].to_numpy(dtype<span class="op">=</span><span class="bu">float</span>)</span>
+<span id="cb402-9"><a href="cluster-analysis.html#cb402-9" aria-hidden="true" tabindex="-1"></a>Z_consume <span class="op">=</span> z_scores(X_consume)</span>
+<span id="cb402-10"><a href="cluster-analysis.html#cb402-10" aria-hidden="true" tabindex="-1"></a>names <span class="op">=</span> consumption[<span class="st">&quot;region_en&quot;</span>]</span>
+<span id="cb402-11"><a href="cluster-analysis.html#cb402-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb402-12"><a href="cluster-analysis.html#cb402-12" aria-hidden="true" tabindex="-1"></a><span class="co"># cityblock 是曼哈顿距离。pdist() 每对地区只保存一个距离。</span></span>
+<span id="cb402-13"><a href="cluster-analysis.html#cb402-13" aria-hidden="true" tabindex="-1"></a>d_manhattan <span class="op">=</span> pdist(Z_consume, metric<span class="op">=</span><span class="st">&quot;cityblock&quot;</span>)</span>
+<span id="cb402-14"><a href="cluster-analysis.html#cb402-14" aria-hidden="true" tabindex="-1"></a>hc_manhattan <span class="op">=</span> linkage(d_manhattan, method<span class="op">=</span><span class="st">&quot;average&quot;</span>)</span>
+<span id="cb402-15"><a href="cluster-analysis.html#cb402-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb402-16"><a href="cluster-analysis.html#cb402-16" aria-hidden="true" tabindex="-1"></a><span class="co"># corrcoef 默认沿行比较，恰好对应四个地区。</span></span>
+<span id="cb402-17"><a href="cluster-analysis.html#cb402-17" aria-hidden="true" tabindex="-1"></a>profile_r <span class="op">=</span> np.corrcoef(Z_consume)</span>
+<span id="cb402-18"><a href="cluster-analysis.html#cb402-18" aria-hidden="true" tabindex="-1"></a>profile_d <span class="op">=</span> np.sqrt(np.maximum(<span class="dv">1</span> <span class="op">-</span> profile_r, <span class="dv">0</span>))</span>
+<span id="cb402-19"><a href="cluster-analysis.html#cb402-19" aria-hidden="true" tabindex="-1"></a>np.fill_diagonal(profile_d, <span class="dv">0</span>)</span>
+<span id="cb402-20"><a href="cluster-analysis.html#cb402-20" aria-hidden="true" tabindex="-1"></a><span class="co"># 将方阵转成 linkage() 可接收的压缩距离数组。</span></span>
+<span id="cb402-21"><a href="cluster-analysis.html#cb402-21" aria-hidden="true" tabindex="-1"></a>hc_profile <span class="op">=</span> linkage(squareform(profile_d, checks<span class="op">=</span><span class="va">False</span>), method<span class="op">=</span><span class="st">&quot;average&quot;</span>)</span>
+<span id="cb402-22"><a href="cluster-analysis.html#cb402-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb402-23"><a href="cluster-analysis.html#cb402-23" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.DataFrame(squareform(d_manhattan), index<span class="op">=</span>names, columns<span class="op">=</span>names).<span class="bu">round</span>(<span class="dv">5</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; region_en      EAST   MIDDLE      WEST  NORTHEAST
+#&gt; region_en                                        
+#&gt; EAST        0.00000  9.53328  10.20739   12.00285
+#&gt; MIDDLE      9.53328  0.00000   9.33251    7.47195
+#&gt; WEST       10.20739  9.33251   0.00000   10.05543
+#&gt; NORTHEAST  12.00285  7.47195  10.05543    0.00000</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb404"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb404-1"><a href="cluster-analysis.html#cb404-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.DataFrame(profile_d, index<span class="op">=</span>names, columns<span class="op">=</span>names).<span class="bu">round</span>(<span class="dv">5</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; region_en     EAST   MIDDLE     WEST  NORTHEAST
+#&gt; region_en                                      
+#&gt; EAST       0.00000  1.27981  1.05432    1.17649
+#&gt; MIDDLE     1.27981  0.00000  1.15185    0.92416
+#&gt; WEST       1.05432  1.15185  0.00000    1.29100
+#&gt; NORTHEAST  1.17649  0.92416  1.29100    0.00000</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb406"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb406-1"><a href="cluster-analysis.html#cb406-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ravel() 把切树结果展成一维标签数组，加 1 后与 R 的编号习惯一致。</span></span>
+<span id="cb406-2"><a href="cluster-analysis.html#cb406-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.DataFrame({</span>
+<span id="cb406-3"><a href="cluster-analysis.html#cb406-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;region&quot;</span>: names,</span>
+<span id="cb406-4"><a href="cluster-analysis.html#cb406-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;manhattan&quot;</span>: cut_tree(hc_manhattan, n_clusters<span class="op">=</span><span class="dv">2</span>).ravel() <span class="op">+</span> <span class="dv">1</span>,</span>
+<span id="cb406-5"><a href="cluster-analysis.html#cb406-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;profile&quot;</span>: cut_tree(hc_profile, n_clusters<span class="op">=</span><span class="dv">2</span>).ravel() <span class="op">+</span> <span class="dv">1</span>,</span>
+<span id="cb406-6"><a href="cluster-analysis.html#cb406-6" aria-hidden="true" tabindex="-1"></a>}))</span></code></pre></div>
+</details>
+<pre><code>#&gt;       region  manhattan  profile
+#&gt; 0       EAST          1        1
+#&gt; 1     MIDDLE          2        2
+#&gt; 2       WEST          2        1
+#&gt; 3  NORTHEAST          2        2</code></pre>
+<p>传给 <code>squareform()</code> 的 <code>checks=False</code> 跳过严格的逐项相等检查。矩阵按对称公式构造，且已将对角线设为零。函数文档 <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.pdist.html">pdist()</a> · <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.squareform.html">squareform()</a> · <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.cluster.hierarchy.linkage.html">linkage()</a> · <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.cluster.hierarchy.cut_tree.html">cut_tree()</a></p>
+</div>
+<div id="ch04-py-industry" class="section level3 hasAnchor" number="4.3.3">
+<h3><span class="header-section-number">4.3.3</span> 产业结构和人均 GDP 的 K-means<a href="cluster-analysis.html#ch04-py-industry" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>SciPy 的 <code>kmeans2()</code> 处理一组初始中心。下面写一个小循环尝试 100 组起点。若某次出现空簇，就继续下一组。分簇结果以相同的原尺度列汇总，参考变量依组均值重新编号。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb408"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb408-1"><a href="cluster-analysis.html#cb408-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> fit_many(X, k):</span>
+<span id="cb408-2"><a href="cluster-analysis.html#cb408-2" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 固定随机种子，每次从数据中无放回地选 k 个不同的起点。</span></span>
+<span id="cb408-3"><a href="cluster-analysis.html#cb408-3" aria-hidden="true" tabindex="-1"></a>    rng <span class="op">=</span> np.random.default_rng(<span class="dv">42</span>)</span>
+<span id="cb408-4"><a href="cluster-analysis.html#cb408-4" aria-hidden="true" tabindex="-1"></a>    best <span class="op">=</span> <span class="va">None</span></span>
+<span id="cb408-5"><a href="cluster-analysis.html#cb408-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">100</span>):</span>
+<span id="cb408-6"><a href="cluster-analysis.html#cb408-6" aria-hidden="true" tabindex="-1"></a>        rows <span class="op">=</span> rng.choice(<span class="bu">len</span>(X), size<span class="op">=</span>k, replace<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb408-7"><a href="cluster-analysis.html#cb408-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">try</span>:</span>
+<span id="cb408-8"><a href="cluster-analysis.html#cb408-8" aria-hidden="true" tabindex="-1"></a>            fit <span class="op">=</span> fit_fixed(X, X[rows])</span>
+<span id="cb408-9"><a href="cluster-analysis.html#cb408-9" aria-hidden="true" tabindex="-1"></a>        <span class="co"># 本次若出现空簇，就换一组起点继续试。</span></span>
+<span id="cb408-10"><a href="cluster-analysis.html#cb408-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">except</span> ClusterError:</span>
+<span id="cb408-11"><a href="cluster-analysis.html#cb408-11" aria-hidden="true" tabindex="-1"></a>            <span class="cf">continue</span></span>
+<span id="cb408-12"><a href="cluster-analysis.html#cb408-12" aria-hidden="true" tabindex="-1"></a>        <span class="co"># fit[2] 是组内平方和。只保留目前平方和最小的结果。</span></span>
+<span id="cb408-13"><a href="cluster-analysis.html#cb408-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> best <span class="kw">is</span> <span class="va">None</span> <span class="kw">or</span> fit[<span class="dv">2</span>] <span class="op">&lt;</span> best[<span class="dv">2</span>]:</span>
+<span id="cb408-14"><a href="cluster-analysis.html#cb408-14" aria-hidden="true" tabindex="-1"></a>            best <span class="op">=</span> fit</span>
+<span id="cb408-15"><a href="cluster-analysis.html#cb408-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb408-16"><a href="cluster-analysis.html#cb408-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> best <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb408-17"><a href="cluster-analysis.html#cb408-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;所有起点均出现空簇&quot;</span>)</span>
+<span id="cb408-18"><a href="cluster-analysis.html#cb408-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> best</span>
+<span id="cb408-19"><a href="cluster-analysis.html#cb408-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb408-20"><a href="cluster-analysis.html#cb408-20" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> order_labels(labels, reference):</span>
+<span id="cb408-21"><a href="cluster-analysis.html#cb408-21" aria-hidden="true" tabindex="-1"></a>    averages <span class="op">=</span> pd.Series(reference).groupby(labels).mean()</span>
+<span id="cb408-22"><a href="cluster-analysis.html#cb408-22" aria-hidden="true" tabindex="-1"></a>    order <span class="op">=</span> averages.sort_values(ascending<span class="op">=</span><span class="va">False</span>).index</span>
+<span id="cb408-23"><a href="cluster-analysis.html#cb408-23" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 簇均值降序排列后，建立旧标签到新标签的对应表。</span></span>
+<span id="cb408-24"><a href="cluster-analysis.html#cb408-24" aria-hidden="true" tabindex="-1"></a>    mapping <span class="op">=</span> {old: new <span class="cf">for</span> new, old <span class="kw">in</span> <span class="bu">enumerate</span>(order, start<span class="op">=</span><span class="dv">1</span>)}</span>
+<span id="cb408-25"><a href="cluster-analysis.html#cb408-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.array([mapping[label] <span class="cf">for</span> label <span class="kw">in</span> labels])</span>
+<span id="cb408-26"><a href="cluster-analysis.html#cb408-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb408-27"><a href="cluster-analysis.html#cb408-27" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cluster_summary(data, cols, labels):</span>
+<span id="cb408-28"><a href="cluster-analysis.html#cb408-28" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 按模型给出的标签分组，但在原始尺度上汇总每簇的均值和样本数。</span></span>
+<span id="cb408-29"><a href="cluster-analysis.html#cb408-29" aria-hidden="true" tabindex="-1"></a>    groups <span class="op">=</span> data[cols].groupby(labels)</span>
+<span id="cb408-30"><a href="cluster-analysis.html#cb408-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> groups.mean().assign(n<span class="op">=</span>groups.size())[[<span class="st">&quot;n&quot;</span>, <span class="op">*</span>cols]]</span>
+<span id="cb408-31"><a href="cluster-analysis.html#cb408-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb408-32"><a href="cluster-analysis.html#cb408-32" aria-hidden="true" tabindex="-1"></a>industry <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/chapter04_industry.csv&quot;</span>)</span>
+<span id="cb408-33"><a href="cluster-analysis.html#cb408-33" aria-hidden="true" tabindex="-1"></a>industry_cols <span class="op">=</span> [<span class="st">&quot;primary&quot;</span>, <span class="st">&quot;secondary&quot;</span>, <span class="st">&quot;tertiary&quot;</span>, <span class="st">&quot;gdp&quot;</span>]</span>
+<span id="cb408-34"><a href="cluster-analysis.html#cb408-34" aria-hidden="true" tabindex="-1"></a>X_industry <span class="op">=</span> industry[industry_cols].to_numpy(dtype<span class="op">=</span><span class="bu">float</span>)</span>
+<span id="cb408-35"><a href="cluster-analysis.html#cb408-35" aria-hidden="true" tabindex="-1"></a>Z_industry <span class="op">=</span> z_scores(X_industry)</span></code></pre></div>
+</details>
+<p>固定种子让各自语言重复运行时得到相同的起点序列。R 和 Python 的随机数算法及抽样实现可能不同，核对时应比较最终的组内平方和和同簇关系。函数文档 <a href="https://numpy.org/doc/stable/reference/random/generator.html">NumPy 随机数生成器</a> · <a href="https://numpy.org/doc/stable/reference/random/generated/numpy.random.Generator.choice.html">无放回选取行</a></p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb409"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb409-1"><a href="cluster-analysis.html#cb409-1" aria-hidden="true" tabindex="-1"></a>fit4_raw <span class="op">=</span> fit_many(X_industry, <span class="dv">4</span>)</span>
+<span id="cb409-2"><a href="cluster-analysis.html#cb409-2" aria-hidden="true" tabindex="-1"></a>fit4_z <span class="op">=</span> fit_many(Z_industry, <span class="dv">4</span>)</span>
+<span id="cb409-3"><a href="cluster-analysis.html#cb409-3" aria-hidden="true" tabindex="-1"></a><span class="co"># fit_many() 返回标签、中心和组内平方和。fit[0] 取其中的标签。</span></span>
+<span id="cb409-4"><a href="cluster-analysis.html#cb409-4" aria-hidden="true" tabindex="-1"></a>g4_raw <span class="op">=</span> order_labels(fit4_raw[<span class="dv">0</span>], industry[<span class="st">&quot;gdp&quot;</span>])</span>
+<span id="cb409-5"><a href="cluster-analysis.html#cb409-5" aria-hidden="true" tabindex="-1"></a>g4_z <span class="op">=</span> order_labels(fit4_z[<span class="dv">0</span>], industry[<span class="st">&quot;gdp&quot;</span>])</span>
+<span id="cb409-6"><a href="cluster-analysis.html#cb409-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(cluster_summary(industry, industry_cols, g4_raw).<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt;     n  primary  secondary  tertiary       gdp
+#&gt; 1   3     1.07      39.53     59.47  75003.83
+#&gt; 2   7     7.53      52.57     39.91  45731.43
+#&gt; 3  13    13.00      50.12     36.87  26558.92
+#&gt; 4   8    14.45      46.01     39.52  18230.62</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb411"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb411-1"><a href="cluster-analysis.html#cb411-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(cluster_summary(industry, industry_cols, g4_z).<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt;     n  primary  secondary  tertiary       gdp
+#&gt; 1   2     0.80      33.05     66.20  76008.74
+#&gt; 2   9     6.70      53.04     40.28  46599.67
+#&gt; 3  17    13.26      50.81     35.92  24150.53
+#&gt; 4   3    17.73      33.03     49.23  18089.67</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb413"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb413-1"><a href="cluster-analysis.html#cb413-1" aria-hidden="true" tabindex="-1"></a><span class="co"># get_indexer 按给定顺序返回位置，未找到的名称用 -1 表示。</span></span>
+<span id="cb413-2"><a href="cluster-analysis.html#cb413-2" aria-hidden="true" tabindex="-1"></a>seed_rows <span class="op">=</span> pd.Index(industry[<span class="st">&quot;region&quot;</span>]).get_indexer([<span class="st">&quot;浙江&quot;</span>, <span class="st">&quot;河南&quot;</span>, <span class="st">&quot;新疆&quot;</span>])</span>
+<span id="cb413-3"><a href="cluster-analysis.html#cb413-3" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> (seed_rows <span class="op">&gt;=</span> <span class="dv">0</span>).<span class="bu">all</span>()</span>
+<span id="cb413-4"><a href="cluster-analysis.html#cb413-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb413-5"><a href="cluster-analysis.html#cb413-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 让初始中心与待聚类数据使用相同的尺度。</span></span>
+<span id="cb413-6"><a href="cluster-analysis.html#cb413-6" aria-hidden="true" tabindex="-1"></a>fit3_raw <span class="op">=</span> fit_fixed(X_industry, X_industry[seed_rows])</span>
+<span id="cb413-7"><a href="cluster-analysis.html#cb413-7" aria-hidden="true" tabindex="-1"></a>fit3_z <span class="op">=</span> fit_fixed(Z_industry, Z_industry[seed_rows])</span>
+<span id="cb413-8"><a href="cluster-analysis.html#cb413-8" aria-hidden="true" tabindex="-1"></a>g3_raw <span class="op">=</span> order_labels(fit3_raw[<span class="dv">0</span>], industry[<span class="st">&quot;gdp&quot;</span>])</span>
+<span id="cb413-9"><a href="cluster-analysis.html#cb413-9" aria-hidden="true" tabindex="-1"></a>g3_z <span class="op">=</span> order_labels(fit3_z[<span class="dv">0</span>], industry[<span class="st">&quot;gdp&quot;</span>])</span>
+<span id="cb413-10"><a href="cluster-analysis.html#cb413-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(cluster_summary(industry, industry_cols, g3_raw).<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt;     n  primary  secondary  tertiary       gdp
+#&gt; 1   3     1.07      39.53     59.47  75003.83
+#&gt; 2   7     7.53      52.57     39.91  45731.43
+#&gt; 3  21    13.55      48.56     37.88  23386.24</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb415"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb415-1"><a href="cluster-analysis.html#cb415-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(cluster_summary(industry, industry_cols, g3_z).<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt;     n  primary  secondary  tertiary       gdp
+#&gt; 1   6     3.20      45.45     51.38  62383.08
+#&gt; 2  17    10.97      53.01     36.02  29755.18
+#&gt; 3   8    16.85      41.56     41.58  19513.25</code></pre>
+<p>函数文档 <a href="https://pandas.pydata.org/docs/reference/api/pandas.Index.get_indexer.html">按名称匹配位置</a> · <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.groupby.html">根据标签分组</a></p>
+</div>
+<div id="ch04-py-agriculture" class="section level3 hasAnchor" number="4.3.4">
+<h3><span class="header-section-number">4.3.4</span> 农林牧渔结构的 Ward 与 K-means<a href="cluster-analysis.html#ch04-py-agriculture" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>给 <code>linkage(..., method="ward")</code> 传标准化观测矩阵，使用默认的欧氏距离。切成三簇后，按原尺度渔业均值统一展示簇号。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb417"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb417-1"><a href="cluster-analysis.html#cb417-1" aria-hidden="true" tabindex="-1"></a>agriculture <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/chapter04_agriculture.csv&quot;</span>)</span>
+<span id="cb417-2"><a href="cluster-analysis.html#cb417-2" aria-hidden="true" tabindex="-1"></a>agri_cols <span class="op">=</span> [<span class="st">&quot;farming&quot;</span>, <span class="st">&quot;forestry&quot;</span>, <span class="st">&quot;livestock&quot;</span>, <span class="st">&quot;fishery&quot;</span>]</span>
+<span id="cb417-3"><a href="cluster-analysis.html#cb417-3" aria-hidden="true" tabindex="-1"></a>X_agri <span class="op">=</span> agriculture[agri_cols].to_numpy(dtype<span class="op">=</span><span class="bu">float</span>)</span>
+<span id="cb417-4"><a href="cluster-analysis.html#cb417-4" aria-hidden="true" tabindex="-1"></a>Z_agri <span class="op">=</span> z_scores(X_agri)</span>
+<span id="cb417-5"><a href="cluster-analysis.html#cb417-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb417-6"><a href="cluster-analysis.html#cb417-6" aria-hidden="true" tabindex="-1"></a><span class="co"># 先生成整棵 Ward 树，再切成三簇。</span></span>
+<span id="cb417-7"><a href="cluster-analysis.html#cb417-7" aria-hidden="true" tabindex="-1"></a>ward_fit <span class="op">=</span> linkage(Z_agri, method<span class="op">=</span><span class="st">&quot;ward&quot;</span>)</span>
+<span id="cb417-8"><a href="cluster-analysis.html#cb417-8" aria-hidden="true" tabindex="-1"></a>ward_labels <span class="op">=</span> cut_tree(ward_fit, n_clusters<span class="op">=</span><span class="dv">3</span>).ravel()</span>
+<span id="cb417-9"><a href="cluster-analysis.html#cb417-9" aria-hidden="true" tabindex="-1"></a>km_agri <span class="op">=</span> fit_many(Z_agri, <span class="dv">3</span>)</span>
+<span id="cb417-10"><a href="cluster-analysis.html#cb417-10" aria-hidden="true" tabindex="-1"></a>km_agri_raw <span class="op">=</span> fit_many(X_agri, <span class="dv">3</span>)</span>
+<span id="cb417-11"><a href="cluster-analysis.html#cb417-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb417-12"><a href="cluster-analysis.html#cb417-12" aria-hidden="true" tabindex="-1"></a>g_ward <span class="op">=</span> order_labels(ward_labels, agriculture[<span class="st">&quot;fishery&quot;</span>])</span>
+<span id="cb417-13"><a href="cluster-analysis.html#cb417-13" aria-hidden="true" tabindex="-1"></a>g_km <span class="op">=</span> order_labels(km_agri[<span class="dv">0</span>], agriculture[<span class="st">&quot;fishery&quot;</span>])</span>
+<span id="cb417-14"><a href="cluster-analysis.html#cb417-14" aria-hidden="true" tabindex="-1"></a>g_km_raw <span class="op">=</span> order_labels(km_agri_raw[<span class="dv">0</span>], agriculture[<span class="st">&quot;fishery&quot;</span>])</span>
+<span id="cb417-15"><a href="cluster-analysis.html#cb417-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb417-16"><a href="cluster-analysis.html#cb417-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(cluster_summary(agriculture, agri_cols, g_ward).<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt;     n  farming  forestry  livestock  fishery
+#&gt; 1  14    49.85      5.59      25.69    15.28
+#&gt; 2   8    46.95      3.32      43.98     3.40
+#&gt; 3   9    64.37      2.79      26.88     1.46</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb419"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb419-1"><a href="cluster-analysis.html#cb419-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(cluster_summary(agriculture, agri_cols, g_km).<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt;     n  farming  forestry  livestock  fishery
+#&gt; 1   5    44.18      8.66      22.46    21.48
+#&gt; 2  16    59.75      2.72      26.55     6.74
+#&gt; 3  10    47.59      4.32      41.63     3.90</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb421"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb421-1"><a href="cluster-analysis.html#cb421-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(cluster_summary(agriculture, agri_cols, g_km_raw).<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt;     n  farming  forestry  livestock  fishery
+#&gt; 1  12    49.37      5.22      24.81    17.09
+#&gt; 2   9    47.41      4.09      42.70     3.32
+#&gt; 3  10    63.37      3.06      27.14     1.92</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb423"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb423-1"><a href="cluster-analysis.html#cb423-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.crosstab(g_ward, g_km, rownames<span class="op">=</span>[<span class="st">&quot;Ward&quot;</span>], colnames<span class="op">=</span>[<span class="st">&quot;K-means&quot;</span>]))</span></code></pre></div>
+</details>
+<pre><code>#&gt; K-means  1  2  3
+#&gt; Ward            
+#&gt; 1        5  7  2
+#&gt; 2        0  0  8
+#&gt; 3        0  9  0</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb425"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb425-1"><a href="cluster-analysis.html#cb425-1" aria-hidden="true" tabindex="-1"></a>ward_centers <span class="op">=</span> np.array([Z_agri[g_ward <span class="op">==</span> j].mean(axis<span class="op">=</span><span class="dv">0</span>) <span class="cf">for</span> j <span class="kw">in</span> (<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>)])</span>
+<span id="cb425-2"><a href="cluster-analysis.html#cb425-2" aria-hidden="true" tabindex="-1"></a><span class="co"># 展示用的簇号从 1 开始，减 1 后才能作为 NumPy 的中心行索引。</span></span>
+<span id="cb425-3"><a href="cluster-analysis.html#cb425-3" aria-hidden="true" tabindex="-1"></a>ward_wss <span class="op">=</span> ((Z_agri <span class="op">-</span> ward_centers[g_ward <span class="op">-</span> <span class="dv">1</span>])<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>()</span>
+<span id="cb425-4"><a href="cluster-analysis.html#cb425-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">round</span>(ward_wss, <span class="dv">5</span>), <span class="bu">round</span>(km_agri[<span class="dv">2</span>], <span class="dv">5</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; 54.47411 52.01456</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb427"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb427-1"><a href="cluster-analysis.html#cb427-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 每个矩阵元素表示一对地区是否同簇，因此可以忽略簇号的排列。</span></span>
+<span id="cb427-2"><a href="cluster-analysis.html#cb427-2" aria-hidden="true" tabindex="-1"></a>same_ward <span class="op">=</span> np.equal.outer(g_ward, g_ward)</span>
+<span id="cb427-3"><a href="cluster-analysis.html#cb427-3" aria-hidden="true" tabindex="-1"></a>same_km <span class="op">=</span> np.equal.outer(g_km, g_km)</span>
+<span id="cb427-4"><a href="cluster-analysis.html#cb427-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.array_equal(same_ward, same_km))</span></code></pre></div>
+</details>
+<pre><code>#&gt; False</code></pre>
+<p><code>np.equal.outer()</code> 对标签两两判断相等。在同一模型内改变簇号，得到的布尔矩阵仍相同。函数文档 <a href="https://pandas.pydata.org/docs/reference/api/pandas.crosstab.html">crosstab()</a> · <a href="https://numpy.org/doc/stable/reference/generated/numpy.ufunc.outer.html">两两比较</a></p>
+
+</div>
+</div>
+</div>
+            </section>
+
+          </div>
+        </div>
+      </div>
+<a href="distance-and-correlation.html" class="navigation navigation-prev navigation-unique" aria-label="Previous page"><i class="fa fa-angle-left"></i></a>
+
+    </div>
+  </div>
+<script src="libs/gitbook-2.6.7/js/app.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/clipboard.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-search.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-sharing.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-fontsettings.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-bookdown.js"></script>
+<script src="libs/gitbook-2.6.7/js/jquery.highlight.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-clipboard.js"></script>
+<script>
+gitbook.require(["gitbook"], function(gitbook) {
+gitbook.start({
+  "sharing": null,
+  "fontsettings": {
+    "theme": "white",
+    "family": "sans",
+    "size": 2
+  },
+  "edit": {
+    "link": null,
+    "text": null
+  },
+  "history": {
+    "link": null,
+    "text": null
+  },
+  "view": {
+    "link": null,
+    "text": null
+  },
+  "download": null,
+  "search": {
+    "engine": "fuse",
+    "options": null
+  },
+  "toc": {
+    "collapse": "section"
+  },
+  "toolbar": {
+    "position": "fixed"
+  }
+});
+});
+</script>
+
+</body>
+
+</html>

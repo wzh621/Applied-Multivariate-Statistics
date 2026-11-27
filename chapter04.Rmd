@@ -1,0 +1,508 @@
+# 聚类分析 {#cluster-analysis}
+
+本章从六个点的 K-means 手算例出发，比较不同的初始中心、变量尺度、样品不相似度和聚类方法对结果的影响。R 与 Python 实验可以独立运行，从项目根目录按节执行。树状图和散点图由 R 生成。
+
+## 计算口径 {#ch04-formulas}
+
+设 $\mathbfit{x}_i$ 是第 $i$ 个样品。将样品分为 $K$ 簇，簇 $G_k$ 内有 $n_k$ 个样品，中心为 $\bar{\mathbfit{x}}_k$。K-means 通过反复分配样品和更新簇中心来降低簇内平方和
+
+$$
+W=\sum_{k=1}^{K}\sum_{i\in G_k}
+\left\lVert\mathbfit{x}_i-\bar{\mathbfit{x}}_k\right\rVert_2^2,
+\qquad
+\bar{\mathbfit{x}}_k=\frac{1}{n_k}\sum_{i\in G_k}\mathbfit{x}_i.
+$$
+
+每轮把样品分给最近中心，再根据新成员更新中心。不同起点可能得到不同的局部解。用同一份数据比较候选结果时，可以用较小的 $W$ 选择起点。
+
+凝聚型层次聚类从每个样品各占一簇开始。类平均法以两个簇之间所有跨簇样品对的不相似度的平均值定义类间不相似度。Ward 法选择使 $W$ 增量最小的两个簇。设两个簇为 $A$ 和 $B$，则合并增量为
+
+$$
+\Delta W(A,B)=
+\frac{n_A n_B}{n_A+n_B}
+\left\lVert\bar{\mathbfit{x}}_A-\bar{\mathbfit{x}}_B\right\rVert_2^2.
+$$
+
+下文用样本标准差做 Z 分数标准化。其作用是让每列在同一标准差尺度上参与计算。簇号只是标签，比较两套结果时，需比较哪些样品同簇。例如簇号 $(1,1,2)$ 与 $(2,2,1)$ 表示同一个划分。
+
+## R 实验 {#ch04-r}
+
+### 六点 K-means 的两轮迭代 {#ch04-r-toy}
+
+从讲义的 $P_1$ 和 $P_4$ 两个初始中心开始。每轮先算到各中心的欧氏距离，选出最近中心，再按分簇结果更新均值。
+
+```{r ch04-r-toy-step}
+# 一次载入本章四份数据。这里先取六点数据的 x、y 两列。
+load("data/chapter04.rda")
+
+X_toy <- as.matrix(toy_points[c("x", "y")])
+rownames(X_toy) <- toy_points$point
+
+lloyd_step <- function(X, centers) {
+  # sweep() 按列减去一个中心的坐标。距离矩阵的每列对应一个中心。
+  distances <- sapply(seq_len(nrow(centers)), function(j) {
+    delta <- sweep(X, 2, centers[j, ], "-")
+    sqrt(rowSums(delta^2))
+  })
+  # 每行对应一个点。对距离取负后找最大值，就得到最近中心的列号。
+  cluster <- max.col(-distances, ties.method = "first")
+  # 按簇加总坐标，再除以各簇点数。结果每行是一个更新后的中心。
+  next_centers <- rowsum(X, cluster, reorder = TRUE) / as.numeric(table(cluster))
+  list(distances = distances, cluster = cluster, centers = next_centers)
+}
+
+start_toy <- X_toy[c(1, 4), ]
+step1 <- lloyd_step(X_toy, start_toy)
+# 把第一轮算出的中心接到第二轮，观察哪些点换了簇。
+step2 <- lloyd_step(X_toy, step1$centers)
+
+round(cbind(step1$distances, cluster = step1$cluster), 4)
+round(step1$centers, 4)
+round(cbind(step2$distances, cluster = step2$cluster), 4)
+round(step2$centers, 4)
+```
+
+第一轮得到 $\{P_1,P_2,P_3\}$ 和 $\{P_4,P_5,P_6\}$。第二轮的 $P_4$ 和 $P_5$ 转入第一簇。下段调用相同的 Lloyd 算法核对最终划分。函数文档 [sweep()][ch04-r-sweep] · [max.col()][ch04-r-maxcol] · [rowsum()][ch04-r-rowsum]
+
+```{r ch04-r-toy-plot, fig.cap="六点案例的最终分簇与簇中心", dev.args=list(type="cairo")}
+library(ggplot2)
+
+# 用同样的两个起点运行到收敛，核对最终簇号、中心和组内平方和。
+toy_fit <- kmeans(X_toy, centers = start_toy, algorithm = "Lloyd")
+toy_fit$cluster
+toy_fit$centers
+toy_fit$tot.withinss
+
+# 标签单独调整纵坐标，散点仍画在原坐标上。
+toy_plot <- transform(toy_points, cluster = factor(toy_fit$cluster),
+                      label_y = y + c(-4, 0, 4, -3, 3, 0))
+toy_centers <- as.data.frame(toy_fit$centers)
+
+ggplot(toy_plot, aes(x, y, colour = cluster)) +
+  geom_point(size = 2.8) +
+  geom_text(aes(y = label_y, label = point), nudge_x = 1.4, show.legend = FALSE) +
+  # 中心表没有簇号列，关闭继承的颜色映射，用叉号标出中心。
+  geom_point(data = toy_centers, aes(x, y), inherit.aes = FALSE,
+             shape = 4, size = 5, stroke = 1.2) +
+  coord_cartesian(xlim = c(0, 30), ylim = c(-4, 84)) +
+  labs(x = "横坐标 x", y = "纵坐标 y", colour = "簇") +
+  theme_minimal()
+```
+
+图中叉号标示中心，最终 $P_6$ 单独成簇。第一轮 $P_6$ 到两个起点的距离约是 81.61 和 74.95。本例用原始坐标重算距离。函数文档 [kmeans()][ch04-r-kmeans]
+
+### 四地区消费的类平均法 {#ch04-r-consumption}
+
+八项消费数据以地区为行。先逐列标准化，再用曼哈顿距离聚类。另一种比较方式是把同一矩阵的每行看成消费剖面，计算两行剖面的 Pearson 相关 $r_{ij}$，以 $\sqrt{1-r_{ij}}$ 表示不相似度。这里需要转置矩阵，因为 R 的 `cor()` 沿列比较。
+
+```{r ch04-r-consumption}
+consume_cols <- c("vegetables", "vegetable_oil", "pork", "beef_mutton",
+                  "eggs", "milk", "fruit", "coal")
+X_consume <- as.matrix(consumption[consume_cols])
+rownames(X_consume) <- consumption$region_en
+# 对每种商品分别减列均值、除以样本标准差。
+Z_consume <- scale(X_consume)
+
+# 曼哈顿距离把两地区八项标准化数值的绝对差加总。
+d_manhattan <- dist(Z_consume, method = "manhattan")
+hc_manhattan <- hclust(d_manhattan, method = "average")
+
+# 转置后每列是一个地区，cor() 因而比较两个地区的八项剖面。
+profile_r <- cor(t(Z_consume))
+# pmax() 把浮点误差造成的微小负数截为 0，避免开平方出错。
+profile_d <- sqrt(pmax(1 - profile_r, 0))
+diag(profile_d) <- 0
+hc_profile <- hclust(as.dist(profile_d), method = "average")
+
+round(as.matrix(d_manhattan), 5)
+round(profile_d, 5)
+# 两棵树都切成两簇。比较每列中哪些地区得到相同的编号。
+cbind(manhattan = cutree(hc_manhattan, k = 2),
+      profile = cutree(hc_profile, k = 2))
+```
+
+两种方法都先合并中部与东北。切成两簇后，曼哈顿距离使东部独立成簇，剖面不相似度则使东部和西部成簇。两者关注的分别是各项标准化消费水平的差异与跨指标剖面形状的相似性。函数文档 [dist()][ch04-r-dist] · [hclust()][ch04-r-hclust] · [cutree()][ch04-r-cutree]
+
+```{r ch04-r-consumption-trees, fig.cap="四地区消费例的两棵类平均法树状图", fig.width=8, fig.height=4, dev.args=list(type="cairo")}
+# 把两棵树画在同一行，保存原绘图设置供末尾恢复。
+old_par <- par(mfrow = c(1, 2), mar = c(4.2, 4.2, 2.6, 0.6))
+plot(hc_manhattan, labels = consumption$region, main = "曼哈顿距离",
+     sub = "", xlab = "", ylab = "合并高度", hang = -1, axes = FALSE)
+axis(2, at = pretty(c(0, max(hc_manhattan$height))), las = 1)
+# 用方框圈出切成两簇后的成员。
+rect.hclust(hc_manhattan, k = 2, border = "#2B6687")
+plot(hc_profile, labels = consumption$region, main = "剖面不相似度",
+     sub = "", xlab = "", ylab = "合并高度", hang = -1, axes = FALSE)
+axis(2, at = pretty(c(0, max(hc_profile$height))), las = 1)
+rect.hclust(hc_profile, k = 2, border = "#2B6687")
+par(old_par)
+```
+
+两幅图的合并高度在各自的不相似度尺度上。高度主要用于读出同一棵树的合并顺序。函数文档 [树状图切割框][ch04-r-rect]
+
+### 产业结构和人均 GDP 的 K-means {#ch04-r-industry}
+
+本例保留讲义的三次产业占比和人均 GDP 四列。先按原值聚类，再把各列标准化后重复计算。原尺度上人均 GDP 的离差平方和远大于其他列。标准化后各列初始离差平方和相同。三项产业占比受合计关系约束，保留三项只是为了延续本例的指标口径。
+
+```{r ch04-r-industry-setup}
+industry_cols <- c("primary", "secondary", "tertiary", "gdp")
+X_industry <- as.matrix(industry[industry_cols])
+Z_industry <- scale(X_industry)
+# 只减列均值，再算各列离差平方和所占比例，检查原尺度上哪个指标占主导。
+raw_ss <- colSums(scale(X_industry, scale = FALSE)^2)
+round(raw_ss / sum(raw_ss), 8)
+
+# 以固定随机种子尝试 100 组中心，保留簇内平方和最小的一次。
+fit_many <- function(X, k) {
+  set.seed(42)
+  kmeans(X, centers = k, nstart = 100, iter.max = 100, algorithm = "Lloyd")
+}
+
+# 按原尺度参考指标的组均值降序，给簇重新编号。
+order_labels <- function(cluster, reference) {
+  averages <- tapply(reference, cluster, mean)
+  old_labels <- as.integer(names(sort(averages, decreasing = TRUE)))
+  # 旧簇号在排序向量中的位置就是新簇号，地区归属保持一致。
+  match(cluster, old_labels)
+}
+
+cluster_summary <- function(data, cols, cluster) {
+  # 用原始数据按簇求各指标均值，同时统计每簇的地区数。
+  means <- aggregate(data[cols], list(cluster = cluster), mean)
+  sizes <- as.integer(table(cluster))
+  data.frame(cluster = means$cluster, n = sizes, means[cols])
+}
+```
+
+保留四个簇。比较组均值时，均用原尺度报告。下段按组均值人均 GDP 从大到小显示簇号，方便阅读。原值和标准化的 $W$ 单位不同，不能用两个数值的大小判断哪种预处理更好。
+
+```{r ch04-r-industry-four}
+fit4_raw <- fit_many(X_industry, 4)
+fit4_z <- fit_many(Z_industry, 4)
+
+# 两个模型各自按原单位的人均 GDP 簇均值排序，便于读表。
+g4_raw <- order_labels(fit4_raw$cluster, industry$gdp)
+g4_z <- order_labels(fit4_z$cluster, industry$gdp)
+knitr::kable(cluster_summary(industry, industry_cols, g4_raw), digits = 2,
+             caption = "原尺度四簇的规模与原尺度均值")
+knitr::kable(cluster_summary(industry, industry_cols, g4_z), digits = 2,
+             caption = "标准化后四簇的规模与原尺度均值")
+```
+
+再按讲义示例，用浙江、河南和新疆的行依次作为三个初始中心。标准化时从同一个标准化矩阵取这三行，保证数据与起点在同一尺度上。用 `match()` 按指定名称顺序查出行号。
+
+```{r ch04-r-industry-three}
+seed_names <- c("浙江", "河南", "新疆")
+seed_rows <- match(seed_names, industry$region)
+# 名称未匹配会得到 NA，先检查再用行号提取中心。
+stopifnot(!anyNA(seed_rows))
+
+# 用同三个地区作为起点，从各自尺度的矩阵取中心。
+fit3_raw <- kmeans(X_industry, centers = X_industry[seed_rows, ],
+                   iter.max = 100, algorithm = "Lloyd")
+fit3_z <- kmeans(Z_industry, centers = Z_industry[seed_rows, ],
+                 iter.max = 100, algorithm = "Lloyd")
+
+g3_raw <- order_labels(fit3_raw$cluster, industry$gdp)
+g3_z <- order_labels(fit3_z$cluster, industry$gdp)
+knitr::kable(cluster_summary(industry, industry_cols, g3_raw), digits = 2,
+             caption = "指定起点的原尺度三簇")
+knitr::kable(cluster_summary(industry, industry_cols, g3_z), digits = 2,
+             caption = "指定起点的标准化三簇")
+
+# 每行对照同一个地区在四种方案中的簇号。
+membership <- data.frame(
+  region = industry$region, raw_K4 = g4_raw, z_K4 = g4_z,
+  raw_K3 = g3_raw, z_K3 = g3_z
+)
+knitr::kable(membership, row.names = FALSE)
+```
+
+指定起点复现了讲义选取地区的步骤。新版四簇采用公开的 Lloyd 多起点规则，旧软件的自动分组与这里的分组可能不同。函数文档 [scale()][ch04-r-scale] · [match()][ch04-r-match] · [aggregate()][ch04-r-aggregate]
+
+### 农林牧渔结构的 Ward 与 K-means {#ch04-r-agriculture}
+
+对农、林、牧、渔四列分别做样本标准差标准化。Ward 使用 `hclust(dist(Z), method = "ward.D2")`。传入普通欧氏距离，`ward.D2` 在更新时处理平方距离。随后把树切成三簇，用同一份标准化数据做三簇 K-means，便于比较方法差异。
+
+```{r ch04-r-agriculture}
+agri_cols <- c("farming", "forestry", "livestock", "fishery")
+X_agri <- as.matrix(agriculture[agri_cols])
+# 用两位数行号标记树叶，在后面的成员表中查找地区名。
+province_id <- sprintf("%02d", seq_len(nrow(X_agri)))
+rownames(X_agri) <- province_id
+Z_agri <- scale(X_agri)
+
+# 向 Ward.D2 传普通欧氏距离，由方法内部处理平方。
+ward_fit <- hclust(dist(Z_agri), method = "ward.D2")
+ward_cluster <- cutree(ward_fit, k = 3)
+# 用同一标准化矩阵和相同簇数做 K-means，便于对照 Ward。
+km_agri <- fit_many(Z_agri, 3)
+km_agri_raw <- fit_many(X_agri, 3)  # 与讲义原尺度快速聚类的设置对照
+
+# 按原尺度渔业组均值降序显示簇编号。
+g_ward <- order_labels(ward_cluster, agriculture$fishery)
+g_km <- order_labels(km_agri$cluster, agriculture$fishery)
+g_km_raw <- order_labels(km_agri_raw$cluster, agriculture$fishery)
+knitr::kable(cluster_summary(agriculture, agri_cols, g_ward), digits = 2,
+             caption = "标准化 Ward 三簇的规模与原尺度均值")
+knitr::kable(cluster_summary(agriculture, agri_cols, g_km), digits = 2,
+             caption = "标准化 K-means 三簇的规模与原尺度均值")
+knitr::kable(cluster_summary(agriculture, agri_cols, g_km_raw), digits = 2,
+             caption = "原尺度 K-means 三簇对照")
+```
+
+标准化 Ward 得到 14、8 和 9 个地区的三个簇。下图使用数据表行号作为叶标签，可由后面的成员表对应到地区。
+
+```{r ch04-r-ward-tree, fig.cap="农林牧渔结构的 Ward 树状图与三个簇", fig.width=8.5, fig.height=4.4, dev.args=list(type="cairo")}
+plot(ward_fit, hang = -1, main = "", sub = "", xlab = "数据表行号",
+     ylab = "Ward 合并高度", cex = 0.78)
+rect.hclust(ward_fit, k = 3, border = c("#2B6687", "#A44D3C", "#466D56"))
+```
+
+```{r ch04-r-compare}
+knitr::kable(data.frame(id = province_id, region = agriculture$region,
+                        ward = g_ward, kmeans_z = g_km, kmeans_raw = g_km_raw),
+             row.names = FALSE)
+
+# 每格统计同时属于指定 Ward 行簇和 K-means 列簇的地区数。
+table(Ward = g_ward, Kmeans = g_km)
+
+# 在共同的标准化尺度上计算 Ward 切树的组内平方和。
+ward_centers <- rowsum(Z_agri, g_ward) / as.numeric(table(g_ward))
+# 让每个地区减去所属簇的中心，平方后对所有地区和变量求和。
+ward_wss <- sum((Z_agri - ward_centers[g_ward, ])^2)
+round(c(Ward = ward_wss, Kmeans = km_agri$tot.withinss), 5)
+
+# 分别生成两张矩阵。TRUE 表示这一对地区在同一簇。
+same_cluster <- function(g) outer(g, g, FUN = "==")
+all(same_cluster(g_ward) == same_cluster(g_km))
+```
+
+两套分簇完全相同时，最后一项为 `TRUE`。簇号整体交换不会改变同簇关系。本例返回 `FALSE`，说明两个方法在同一标准化尺度上的划分也有不同。Ward 的第 2、3 簇成员各自仍全部在一起，分别并入 K-means 的第 3、2 簇。Ward 第 1 簇成员分散到 K-means 的三个簇中。两种方法的组内平方和分别约为 54.47411 和 52.01456。函数文档 [Ward 的 R 实现][ch04-r-hclust] · [列联表][ch04-r-table]
+
+## Python 实验 {#ch04-python}
+
+### 六点 K-means 的两轮迭代 {#ch04-py-toy}
+
+`cdist()` 返回每个样品到每个中心的欧氏距离。`argmin(axis=1)` 在每一行寻找最小值所在的列。Python 的标签从 0 起记，输出时加 1，便于与 R 的结果对照。
+
+```{python ch04-py-toy}
+import numpy as np
+import pandas as pd
+from scipy.cluster.hierarchy import cut_tree, linkage
+from scipy.cluster.vq import ClusterError, kmeans2
+from scipy.spatial.distance import cdist, pdist, squareform
+
+toy_points = pd.read_csv("data/chapter04_toy_points.csv")
+X_toy = toy_points[["x", "y"]].to_numpy(dtype=float)
+start_toy = X_toy[[0, 3]]          # Python 的第 0、3 行对应 P1、P4。
+
+def lloyd_step(X, centers):
+    # 距离矩阵的行是样品，列是中心。沿每行取最小值的位置。
+    distances = cdist(X, centers, metric="euclidean")
+    cluster = distances.argmin(axis=1)
+    # 用布尔条件选出簇 j 的所有样品，再对每一列坐标求均值。
+    next_centers = np.array([
+        X[cluster == j].mean(axis=0) for j in range(len(centers))
+    ])
+    return distances, cluster, next_centers
+
+distances1, group1, centers1 = lloyd_step(X_toy, start_toy)
+distances2, group2, centers2 = lloyd_step(X_toy, centers1)
+
+print(distances1.round(4))
+print(group1 + 1)
+print(centers1.round(4))
+print(distances2.round(4))
+print(group2 + 1)
+print(centers2.round(4))
+```
+
+```{python ch04-py-fit-fixed}
+def fit_fixed(X, initial):
+    # minit="matrix" 使用给定矩阵作为初始中心。若出现空簇，抛出异常。
+    centers, labels = kmeans2(X, initial, minit="matrix", iter=100, missing="raise")
+    # 按标签取出每个样品对应的中心，计算全部坐标残差的平方和。
+    within_ss = ((X - centers[labels])**2).sum()
+    return labels, centers, within_ss
+
+toy_labels, toy_centers, toy_wss = fit_fixed(X_toy, start_toy)
+print(toy_labels + 1)
+print(toy_centers)
+print(round(toy_wss, 4))
+```
+
+函数文档 [cdist()][ch04-py-cdist] · [argmin()][ch04-py-argmin] · [kmeans2()][ch04-py-kmeans2]
+
+### 四地区消费的类平均法 {#ch04-py-consumption}
+
+`pdist()` 生成一维压缩距离数组，`linkage()` 直接接收这一形式。对于自己算好的剖面不相似度矩阵，用 `squareform()` 将它压缩。`cut_tree()` 依指定的簇数切树。
+
+```{python ch04-py-consumption}
+def z_scores(X):
+    # axis=0 按列计算。ddof=1 使用样本标准差，与 R 的 scale() 一致。
+    return (X - X.mean(axis=0)) / X.std(axis=0, ddof=1)
+
+consumption = pd.read_csv("data/chapter04_consumption.csv")
+consume_cols = ["vegetables", "vegetable_oil", "pork", "beef_mutton",
+                "eggs", "milk", "fruit", "coal"]
+X_consume = consumption[consume_cols].to_numpy(dtype=float)
+Z_consume = z_scores(X_consume)
+names = consumption["region_en"]
+
+# cityblock 是曼哈顿距离。pdist() 每对地区只保存一个距离。
+d_manhattan = pdist(Z_consume, metric="cityblock")
+hc_manhattan = linkage(d_manhattan, method="average")
+
+# corrcoef 默认沿行比较，恰好对应四个地区。
+profile_r = np.corrcoef(Z_consume)
+profile_d = np.sqrt(np.maximum(1 - profile_r, 0))
+np.fill_diagonal(profile_d, 0)
+# 将方阵转成 linkage() 可接收的压缩距离数组。
+hc_profile = linkage(squareform(profile_d, checks=False), method="average")
+
+print(pd.DataFrame(squareform(d_manhattan), index=names, columns=names).round(5))
+print(pd.DataFrame(profile_d, index=names, columns=names).round(5))
+# ravel() 把切树结果展成一维标签数组，加 1 后与 R 的编号习惯一致。
+print(pd.DataFrame({
+    "region": names,
+    "manhattan": cut_tree(hc_manhattan, n_clusters=2).ravel() + 1,
+    "profile": cut_tree(hc_profile, n_clusters=2).ravel() + 1,
+}))
+```
+
+传给 `squareform()` 的 `checks=False` 跳过严格的逐项相等检查。矩阵按对称公式构造，且已将对角线设为零。函数文档 [pdist()][ch04-py-pdist] · [squareform()][ch04-py-squareform] · [linkage()][ch04-py-linkage] · [cut_tree()][ch04-py-cut]
+
+### 产业结构和人均 GDP 的 K-means {#ch04-py-industry}
+
+SciPy 的 `kmeans2()` 处理一组初始中心。下面写一个小循环尝试 100 组起点。若某次出现空簇，就继续下一组。分簇结果以相同的原尺度列汇总，参考变量依组均值重新编号。
+
+```{python ch04-py-industry-setup}
+def fit_many(X, k):
+    # 固定随机种子，每次从数据中无放回地选 k 个不同的起点。
+    rng = np.random.default_rng(42)
+    best = None
+    for _ in range(100):
+        rows = rng.choice(len(X), size=k, replace=False)
+        try:
+            fit = fit_fixed(X, X[rows])
+        # 本次若出现空簇，就换一组起点继续试。
+        except ClusterError:
+            continue
+        # fit[2] 是组内平方和。只保留目前平方和最小的结果。
+        if best is None or fit[2] < best[2]:
+            best = fit
+
+    if best is None:
+        raise ValueError("所有起点均出现空簇")
+    return best
+
+def order_labels(labels, reference):
+    averages = pd.Series(reference).groupby(labels).mean()
+    order = averages.sort_values(ascending=False).index
+    # 簇均值降序排列后，建立旧标签到新标签的对应表。
+    mapping = {old: new for new, old in enumerate(order, start=1)}
+    return np.array([mapping[label] for label in labels])
+
+def cluster_summary(data, cols, labels):
+    # 按模型给出的标签分组，但在原始尺度上汇总每簇的均值和样本数。
+    groups = data[cols].groupby(labels)
+    return groups.mean().assign(n=groups.size())[["n", *cols]]
+
+industry = pd.read_csv("data/chapter04_industry.csv")
+industry_cols = ["primary", "secondary", "tertiary", "gdp"]
+X_industry = industry[industry_cols].to_numpy(dtype=float)
+Z_industry = z_scores(X_industry)
+```
+
+固定种子让各自语言重复运行时得到相同的起点序列。R 和 Python 的随机数算法及抽样实现可能不同，核对时应比较最终的组内平方和和同簇关系。函数文档 [NumPy 随机数生成器][ch04-py-rng] · [无放回选取行][ch04-py-choice]
+
+```{python ch04-py-industry-four}
+fit4_raw = fit_many(X_industry, 4)
+fit4_z = fit_many(Z_industry, 4)
+# fit_many() 返回标签、中心和组内平方和。fit[0] 取其中的标签。
+g4_raw = order_labels(fit4_raw[0], industry["gdp"])
+g4_z = order_labels(fit4_z[0], industry["gdp"])
+print(cluster_summary(industry, industry_cols, g4_raw).round(2))
+print(cluster_summary(industry, industry_cols, g4_z).round(2))
+```
+
+```{python ch04-py-industry-three}
+# get_indexer 按给定顺序返回位置，未找到的名称用 -1 表示。
+seed_rows = pd.Index(industry["region"]).get_indexer(["浙江", "河南", "新疆"])
+assert (seed_rows >= 0).all()
+
+# 让初始中心与待聚类数据使用相同的尺度。
+fit3_raw = fit_fixed(X_industry, X_industry[seed_rows])
+fit3_z = fit_fixed(Z_industry, Z_industry[seed_rows])
+g3_raw = order_labels(fit3_raw[0], industry["gdp"])
+g3_z = order_labels(fit3_z[0], industry["gdp"])
+print(cluster_summary(industry, industry_cols, g3_raw).round(2))
+print(cluster_summary(industry, industry_cols, g3_z).round(2))
+```
+
+函数文档 [按名称匹配位置][ch04-py-indexer] · [根据标签分组][ch04-py-groupby]
+
+### 农林牧渔结构的 Ward 与 K-means {#ch04-py-agriculture}
+
+给 `linkage(..., method="ward")` 传标准化观测矩阵，使用默认的欧氏距离。切成三簇后，按原尺度渔业均值统一展示簇号。
+
+```{python ch04-py-agriculture}
+agriculture = pd.read_csv("data/chapter04_agriculture.csv")
+agri_cols = ["farming", "forestry", "livestock", "fishery"]
+X_agri = agriculture[agri_cols].to_numpy(dtype=float)
+Z_agri = z_scores(X_agri)
+
+# 先生成整棵 Ward 树，再切成三簇。
+ward_fit = linkage(Z_agri, method="ward")
+ward_labels = cut_tree(ward_fit, n_clusters=3).ravel()
+km_agri = fit_many(Z_agri, 3)
+km_agri_raw = fit_many(X_agri, 3)
+
+g_ward = order_labels(ward_labels, agriculture["fishery"])
+g_km = order_labels(km_agri[0], agriculture["fishery"])
+g_km_raw = order_labels(km_agri_raw[0], agriculture["fishery"])
+
+print(cluster_summary(agriculture, agri_cols, g_ward).round(2))
+print(cluster_summary(agriculture, agri_cols, g_km).round(2))
+print(cluster_summary(agriculture, agri_cols, g_km_raw).round(2))
+print(pd.crosstab(g_ward, g_km, rownames=["Ward"], colnames=["K-means"]))
+
+ward_centers = np.array([Z_agri[g_ward == j].mean(axis=0) for j in (1, 2, 3)])
+# 展示用的簇号从 1 开始，减 1 后才能作为 NumPy 的中心行索引。
+ward_wss = ((Z_agri - ward_centers[g_ward - 1])**2).sum()
+print(round(ward_wss, 5), round(km_agri[2], 5))
+
+# 每个矩阵元素表示一对地区是否同簇，因此可以忽略簇号的排列。
+same_ward = np.equal.outer(g_ward, g_ward)
+same_km = np.equal.outer(g_km, g_km)
+print(np.array_equal(same_ward, same_km))
+```
+
+`np.equal.outer()` 对标签两两判断相等。在同一模型内改变簇号，得到的布尔矩阵仍相同。函数文档 [crosstab()][ch04-py-crosstab] · [两两比较][ch04-py-outer]
+
+[ch04-r-sweep]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/sweep.html
+[ch04-r-maxcol]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/maxCol.html
+[ch04-r-rowsum]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/rowsum.html
+[ch04-r-kmeans]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/kmeans.html
+[ch04-r-dist]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/dist.html
+[ch04-r-hclust]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/hclust.html
+[ch04-r-cutree]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/cutree.html
+[ch04-r-rect]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/rect.hclust.html
+[ch04-r-scale]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/scale.html
+[ch04-r-match]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/match.html
+[ch04-r-aggregate]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/aggregate.html
+[ch04-r-table]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/table.html
+[ch04-py-cdist]: https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.cdist.html
+[ch04-py-argmin]: https://numpy.org/doc/stable/reference/generated/numpy.argmin.html
+[ch04-py-kmeans2]: https://docs.scipy.org/doc/scipy/reference/generated/scipy.cluster.vq.kmeans2.html
+[ch04-py-pdist]: https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.pdist.html
+[ch04-py-squareform]: https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.squareform.html
+[ch04-py-linkage]: https://docs.scipy.org/doc/scipy/reference/generated/scipy.cluster.hierarchy.linkage.html
+[ch04-py-cut]: https://docs.scipy.org/doc/scipy/reference/generated/scipy.cluster.hierarchy.cut_tree.html
+[ch04-py-rng]: https://numpy.org/doc/stable/reference/random/generator.html
+[ch04-py-choice]: https://numpy.org/doc/stable/reference/random/generated/numpy.random.Generator.choice.html
+[ch04-py-indexer]: https://pandas.pydata.org/docs/reference/api/pandas.Index.get_indexer.html
+[ch04-py-groupby]: https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.groupby.html
+[ch04-py-crosstab]: https://pandas.pydata.org/docs/reference/api/pandas.crosstab.html
+[ch04-py-outer]: https://numpy.org/doc/stable/reference/generated/numpy.ufunc.outer.html

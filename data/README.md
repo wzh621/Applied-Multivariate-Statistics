@@ -16,3 +16,7 @@ chapter02.rda 包含 income、agriculture 和 matrix_data，Python 读取对应�
 ## 第三章配套数据
 
 chapter03.rda 与六份 chapter03_*.csv 同源。直辖市产业产值与东、西部地区指标取自第三章手稿内嵌表。五国指标、五行偏相关数据、土地经营面积、收入与食品消费均来自配套工作簿 CH3.xls 的对应工作表。土地经营例按手稿表保留 27 个地区。字段与计算口径见第三章代码讲义。
+
+## 第四章配套数据
+
+`chapter04.rda` 包含 consumption、industry、agriculture、toy_points，Python 读取对应的四份 `chapter04_*.csv`。前三组分别取自 CH4.xls 的 D1_0、D2_0、D3_0，依次为四地区八种商品购买量、31 地区产业比重和人均 GDP、31 地区农林牧渔产值比重。六点算例取自第四章手稿。字段、预处理和分组口径见第四章代码讲义。
