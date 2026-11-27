@@ -2,6 +2,8 @@
 
 本章以 30 名学生的身高与体重和 31 个地区的家庭电脑拥有量为例，练习计算描述统计量、检查分布、构造新变量，以及用散点图和相关系数描述变量间的关系。
 
+从项目根目录打开 R 或 Python，按各自小节从上往下运行。每段代码后可先核对结果，再继续下一步。
+
 ```{r ch01-setup, include=FALSE}
 knitr::opts_chunk$set(
   echo = TRUE, message = FALSE, comment = "#>",
@@ -19,7 +21,7 @@ s_x = \sqrt{\frac{1}{n-1}\sum_{i=1}^n (x_i-\bar{x})^2},\qquad
 z_i = \frac{x_i-\bar{x}}{s_x}\quad (s_x>0).
 $$
 
-当均值为正且比例比较有实际意义时，用 $\mathrm{CV}=100\%\,s_x/\bar{x}$ 表示相对离散程度。四分位距 $\mathrm{IQR}=Q_3-Q_1$ 描述中间一半观测的分散程度。两种语言都采用 R 中 `quantile(..., type = 2)` 的四分位数约定。
+当均值为正且比例比较有实际意义时，用 $\mathrm{CV}=100\%\,s_x/\bar{x}$ 表示相对离散程度。四分位距 $\mathrm{IQR}=Q_3-Q_1$ 描述中间一半观测的分散程度。两种语言都采用 R 中 `quantile(..., type = 2)` 的四分位数约定。以 $n=30$、下四分位数为例，$30\times0.25=7.5$，向上取整后取排序第 8 个值。若 $np$ 恰好是整数，就取第 $np$ 和下一位置的平均值。
 
 对成对数值变量，样本协方差及 Pearson 相关系数为
 
@@ -34,161 +36,465 @@ $$
 
 ### 读取数据
 
+`|>` 把左侧的结果交给右侧的函数。后面的代码用它依次整理、分组和汇总数据。
+
 ```{r ch01-r-read}
-source("R/chapter01.R")
-students <- read_students()
-regions <- read_regions()
+library(dplyr)
+library(ggplot2)
+
+# 一次读入 students 和 regions 两张数据表，分别查看前三行。
+load("data/chapter01.rda")
 head(students, 3)
 head(regions, 3)
 ```
 
-学生表中，`height` 和 `weight` 分别以厘米和千克计。地区表中，`computers` 是每百户城镇居民家庭的家用电脑数，`consumption` 和 `gdp` 分别为城镇人均消费性支出和人均 GDP，单位为元。
+学生表的 `height` 和 `weight` 分别以厘米和千克计，`sex` 用 1 表示男生、2 表示女生。地区表的 `computers` 是每百户城镇居民家庭的家用电脑数，`consumption` 和 `gdp` 以元计。
+
+函数文档 [load()][r-load] · [原生管道 |>][r-pipe]
 
 ### 学生身高与体重
 
-先计算身高与体重的中心位置、离散程度和均值区间。
+#### 描述统计和正态性检验
+
+下面定义一个本章内可见的小函数。输入 `x` 是一列数值，输出是一行统计量。读代码时可以先把 `x` 当作 `students$height`，再看体重和电脑拥有量怎样复用同一算法。
 
 ```{r ch01-student-summary}
-summary_hw <- rbind(
+describe <- function(x) {
+  # 第 25% 和第 75% 分位数。type = 2 对齐本书的分位数定义。
+  q <- quantile(x, c(0.25, 0.75), type = 2, names = FALSE)
+
+  # 提取均值的 95% 置信区间，以及正态性检验的 W 和 p 值。
+  ci <- t.test(x, conf.level = 0.95)$conf.int
+  sw <- shapiro.test(x)
+  x_mean <- mean(x)
+  x_sd <- sd(x)
+
+  tibble(
+    n = length(x), mean = x_mean, median = median(x),
+    sd = x_sd, cv = 100 * x_sd / x_mean,
+    min = min(x), q1 = q[1], q3 = q[2], max = max(x),
+    lcl = ci[1], ucl = ci[2],
+    shapiro_w = unname(sw$statistic), shapiro_p = sw$p.value
+  )
+}
+
+# 合并两行统计量，并插入变量名；select() 按主题选取列。
+summary_hw <- bind_rows(
   身高 = describe(students$height),
-  体重 = describe(students$weight)
+  体重 = describe(students$weight),
+  .id = "变量"
 )
-knitr::kable(summary_hw[c("n", "mean", "median", "lcl", "ucl")], digits = 2)
-knitr::kable(summary_hw[c("sd", "cv", "min", "q1", "q3", "max")], digits = 2)
+summary_hw |> select(变量, n, mean, median, lcl, ucl) |> knitr::kable(digits = 2)
+summary_hw |> select(变量, sd, cv, min, q1, q3, max) |> knitr::kable(digits = 2)
+summary_hw |> select(变量, shapiro_w, shapiro_p) |> knitr::kable(digits = 4)
 ```
 
-画直方图和正态 Q–Q 图。直方图以密度为纵轴，叠加用样本均值和标准差拟合的正态密度，便于比较分布形状。Q–Q 图比较理论分位数和有序样本值。
+`sd` 是样本标准差，`cv` 是百分数，`lcl` 和 `ucl` 是均值区间的两个端点。身高均值约为 167.83 厘米，体重均值约为 55.57 千克。
+
+函数文档 [quantile()][r-quantile] · [t.test()][r-t] · [shapiro.test()][r-shapiro] · [bind_rows()][r-bind]
+
+#### 密度直方图与正态 Q–Q 图
+
+`ggplot()` 指定数据，`aes()` 把数据列映射到横轴、纵轴或颜色，`+` 添加图层。先画直方图，再叠加按样本均值和标准差确定的正态密度曲线。`after_stat(density)` 使用直方图这一层算出的密度。`closed = "left"` 表示每组包含左边界。
 
 ```{r ch01-student-hist, fig.cap="学生身高的直方图与拟合正态密度"}
-student_hist(students)
+# 给本章各图设定统一的主题和颜色。
+theme_set(theme_minimal(base_size = 11) +
+  theme(panel.grid.minor = element_blank(), legend.position = "top"))
+blue <- "#24577B"
+rust <- "#A34B32"
+pale_blue <- "#C7DEEB"
+
+# 分组边界相隔 5 cm。密度作纵轴时，柱形面积之和为 1。
+height_breaks <- seq(147.5, 187.5, by = 5)
+ggplot(students, aes(x = height)) +
+  geom_histogram(aes(y = after_stat(density)), breaks = height_breaks,
+                 closed = "left", fill = pale_blue, colour = "white") +
+  stat_function(fun = dnorm, xlim = range(height_breaks), n = 250,
+                args = list(mean = mean(students$height), sd = sd(students$height)),
+                colour = blue, linewidth = 0.8) +
+  labs(x = "H (cm)", y = "Density")
 ```
+
+Q–Q 图把标准正态分位数放在横轴、观测分位数放在纵轴。用理论与样本的第 25% 和第 75% 分位数确定参考线。
 
 ```{r ch01-student-qq, fig.cap="学生身高的正态 Q–Q 图"}
-student_qq(students)
+prob <- c(0.25, 0.75)
+theory <- qnorm(prob) # 两个标准正态理论分位数
+observed <- quantile(students$height, prob, type = 2, names = FALSE)
+
+# 两点确定一条线。先求斜率，再把第一个点代入计算截距。
+slope <- diff(observed) / diff(theory)
+intercept <- observed[1] - slope * theory[1]
+
+ggplot(students, aes(sample = height)) +
+  geom_abline(intercept = intercept, slope = slope,
+              colour = rust, linewidth = 0.65) +
+  stat_qq(colour = blue, size = 2) +
+  labs(x = "Theoretical quantiles", y = "Observed H (cm)")
 ```
 
-茎叶表的茎是身高除以 10 所得的整数，叶为个位数。同一茎可按个位数 0–4 和 5–9 分成两行。截尾均值去掉两端各两个观测后再求均值。`mad` 是未乘校正系数的中位数绝对偏差。
+函数文档 [geom_histogram() 与 after_stat()][r-hist] · [stat_function()][r-statfun] · [stat_qq()][r-qq]
+
+#### 茎叶表、截尾均值和箱线图
+
+茎是身高除以 10 的整数商，叶是个位数。例如 167 的茎是 16，叶是 7。同一茎按 0–4 和 5–9 分两行。截尾均值从有序数据的两端各去掉两个观测后再求均值。
 
 ```{r ch01-height-robust}
-knitr::kable(height_stem(students), row.names = FALSE)
-round(height_robust(students), 4)
+# 先拆出茎、叶和半茎，再把同组的叶排序后排成一行。
+stem_table <- students |>
+  mutate(stem = height %/% 10, leaf = height %% 10,
+         half = if_else(leaf < 5, "0–4", "5–9")) |>
+  group_by(stem, half) |>
+  summarise(leaves = paste(sort(leaf), collapse = " "), n = n(),
+            .groups = "drop") |>
+  arrange(desc(stem), desc(half))
+knitr::kable(stem_table)
+
+h_sorted <- sort(students$height)
+k <- ceiling(0.05 * length(h_sorted)) # 向上取整，本例每端去掉 2 个
+h_middle <- h_sorted[(k + 1):(length(h_sorted) - k)]
+round(c(
+  trim_n = k, trim_mean = mean(h_middle),
+  iqr = IQR(h_sorted, type = 2),
+  mad = mad(h_sorted, constant = 1) # constant = 1 保留原始尺度
+), 4)
 ```
 
 ```{r ch01-student-box-all, fig.cap="全体学生的身高箱线图"}
-student_box_all(students)
+# 横轴只有一组，箱子的上下边界对应第 25% 和第 75% 分位数。
+ggplot(students, aes(x = "All students", y = height)) +
+  geom_boxplot(quantile.type = 2, width = 0.32, fill = pale_blue) +
+  labs(x = NULL, y = "H (cm)")
 ```
 
-用自然对数变换身高与体重，以 $\mathrm{BMI}=W/(H/100)^2$ 计算 BMI，并计算两列数据的标准分数。按书稿双栏表的逐行顺序展示部分结果。
+函数文档 [group_by()][r-group] · [summarise()][r-summarise] · [mad()][r-mad] · [geom_boxplot()][r-box]
+
+#### 变量变换和筛查
+
+`mutate()` 新增变量列。用自然对数变换身高和体重，计算 $\mathrm{BMI}=W/(H/100)^2$。身高先从厘米换算成米，再代入 BMI 公式。最后按公式计算标准分数。
 
 ```{r ch01-student-transform}
-transformed <- transform_students(students)
+transformed <- students |>
+  mutate(
+    log_height = log(height),
+    log_weight = log(weight),
+    bmi = weight / (height / 100)^2,
+    z_height = (height - mean(height)) / sd(height),
+    z_weight = (weight - mean(weight)) / sd(weight)
+  )
+
+# 书稿表格左右各 15 条记录。逐行从左到右读，得到 1、16、2、17……
 book_order <- c(rbind(1:15, 16:30))
-knitr::kable(transformed[book_order[1:5], 1:7], digits = 4, row.names = FALSE)
-knitr::kable(
-  transformed[book_order[11:20], c("id", "z_height", "z_weight", "sex")],
-  digits = 4, row.names = FALSE
-)
-transformed |> dplyr::filter(abs(z_weight) >= 3)
+book_rows <- transformed[book_order, ]
+book_rows[1:5, ] |>
+  select(id, log_height, log_weight, bmi) |>
+  knitr::kable(digits = 4)
+book_rows[11:20, ] |>
+  select(id, z_height, z_weight, sex) |>
+  knitr::kable(digits = 4)
+
+# 保留体重标准分数绝对值达到 3 的记录。
+transformed |> filter(abs(z_weight) >= 3)
 ```
 
-这批学生的体重标准分数绝对值均小于 3。继续按性别汇总，并计算身高与体重的样本协方差矩阵和相关矩阵。
+结果为零行，表示这 30 名学生中无人体重达到筛查阈值。
+
+函数文档 [mutate()][r-mutate] · [filter()][r-filter]
+
+#### 分组统计与成对关系
+
+先用 `group_by()` 按性别分组。`summarise()` 把每组压缩成一行。协方差矩阵与相关矩阵只输入身高和体重两列。
 
 ```{r ch01-student-group}
-knitr::kable(group_summary(students), digits = 2, row.names = FALSE)
-measurements <- students |> dplyr::select(height, weight)
+by_sex <- students |>
+  group_by(sex) |>
+  summarise(
+    n = n(),
+    mean_height = mean(height), cv_height = 100 * sd(height) / mean_height,
+    mean_weight = mean(weight), cv_weight = 100 * sd(weight) / mean_weight,
+    .groups = "drop" # 汇总后解除分组
+  )
+knitr::kable(by_sex, digits = 2)
+
+measurements <- students |> select(height, weight)
 knitr::kable(cov(measurements), digits = 2)
 knitr::kable(cor(measurements), digits = 3)
 ```
 
 ```{r ch01-student-scatter, fig.cap="学生身高与体重的散点图"}
-student_scatter(students)
+# 把 1 和 2 转成类别标签，用颜色和点形区分两组。
+students_plot <- students |>
+  mutate(sex_group = factor(sex, levels = c(1, 2), labels = c("Male", "Female")))
+
+ggplot(students_plot, aes(x = height, y = weight,
+                          colour = sex_group, shape = sex_group)) +
+  geom_point(size = 2.4, alpha = 0.9) +
+  scale_colour_manual(values = c(Male = blue, Female = rust), name = NULL) +
+  scale_shape_manual(values = c(Male = 16, Female = 17), name = NULL) +
+  labs(x = "H (cm)", y = "W (kg)")
 ```
 
 ```{r ch01-student-box, fig.cap="按性别分组的学生身高箱线图"}
-student_box(students)
+# 横轴换成类别。ggplot2 分别对两组的身高计算箱线图。
+ggplot(students_plot, aes(x = sex_group, y = height, fill = sex_group)) +
+  geom_boxplot(quantile.type = 2, width = 0.48) +
+  scale_fill_manual(values = c(Male = pale_blue, Female = "#F1D4C6"), guide = "none") +
+  labs(x = NULL, y = "H (cm)")
 ```
 
-本例身高与体重的相关系数约为 0.939。按性别分组的散点和箱线图提示，可以进一步考察组内与组间的差异。
+观察身高与体重相关矩阵的非对角元素，得到相关系数约 0.939。散点图和箱线图可以帮助观察组内和组间的差异。
+
+函数文档 [cov() 和 cor()][r-cor] · [geom_point()][r-point]
 
 ### 各地区家庭电脑拥有量
 
+#### 描述统计与分布
+
+把 `computers` 这一列交给本章前面定义的 `describe()`。直方图沿用密度尺度，分组边界相隔 10 台。图中曲线按这组数据的均值、样本标准差重新计算。
+
 ```{r ch01-region-summary}
 summary_y <- describe(regions$computers)
-knitr::kable(summary_y[c("n", "mean", "median", "lcl", "ucl")], digits = 2)
-knitr::kable(summary_y[c("sd", "cv", "min", "q1", "q3", "max")], digits = 2)
-knitr::kable(summary_y[c("shapiro_w", "shapiro_p")], digits = 4)
+summary_y |> select(n, mean, median, lcl, ucl) |> knitr::kable(digits = 2)
+summary_y |> select(sd, cv, min, q1, q3, max) |> knitr::kable(digits = 2)
+summary_y |> select(shapiro_w, shapiro_p) |> knitr::kable(digits = 4)
 ```
 
 ```{r ch01-region-hist, fig.cap="各地区每百户电脑拥有量的直方图与拟合正态密度"}
-region_hist(regions)
+region_breaks <- seq(25, 135, by = 10)
+ggplot(regions, aes(x = computers)) +
+  geom_histogram(aes(y = after_stat(density)), breaks = region_breaks,
+                 closed = "left", fill = pale_blue, colour = "white") +
+  stat_function(fun = dnorm, xlim = range(region_breaks), n = 250,
+                args = list(mean = mean(regions$computers), sd = sd(regions$computers)),
+                colour = blue, linewidth = 0.8) +
+  labs(x = "Y (computers per 100 households)", y = "Density")
 ```
 
-均值约为 66.05 台，中位数为 59.91 台。Shapiro–Wilk 检验 $p\approx0.0091$，在 0.05 水平下拒绝正态性假设，直方图显示分布右尾较长。
+均值约为每百户 66.05 台，中位数为 59.91 台。Shapiro–Wilk 检验 $p\approx0.0091$。按独立正态样本的参照模型，在 0.05 水平下拒绝正态性假设。直方图显示分布右尾较长。
+
+#### 筛查与散点图
+
+先为每个地区计算标准分数，再用 `abs(z) > 2.5` 做标记。筛查结果中只有上海，标准分数约为 2.97。保留原观测，在散点图上用不同点形标记。
 
 ```{r ch01-region-flag}
-regions |> find_region_outliers(threshold = 2.5) |> knitr::kable(digits = 4)
+regions_z <- regions |>
+  mutate(
+    z = (computers - mean(computers)) / sd(computers),
+    flagged = abs(z) > 2.5
+  )
+
+# 查看被标记的地区及其标准分数。
+regions_z |> filter(flagged) |> select(region, computers, z) |> knitr::kable(digits = 4)
 ```
 
-用 $|z|>2.5$ 筛查，上海的标准分数约为 2.97。保留其观测，并在两张散点图上标记它。
-
 ```{r ch01-region-correlation}
+# 分别计算 Y 与 X1、Y 与 X2 的 Pearson 相关系数。
 round(c(
   X1 = cor(regions$computers, regions$consumption),
   X2 = cor(regions$computers, regions$gdp)
 ), 3)
 ```
 
+两张图使用同一个纵轴和标记方式。先写出这些共同设置，再分别添加横轴映射。`expression()` 把轴标题的数字排成下标。
+
 ```{r ch01-region-expense, fig.cap="每百户电脑拥有量与城镇人均消费性支出"}
-region_scatter(regions, "consumption")
+region_points <- ggplot(regions_z, aes(y = computers, colour = flagged, shape = flagged)) +
+  geom_point(size = 2.35) +
+  scale_colour_manual(values = c("FALSE" = blue, "TRUE" = rust), guide = "none") +
+  scale_shape_manual(values = c("FALSE" = 16, "TRUE" = 17), guide = "none") +
+  labs(y = "Y (per 100 households)")
+
+region_points + aes(x = consumption) + labs(x = expression(X[1] ~ "(yuan)"))
 ```
 
 ```{r ch01-region-gdp, fig.cap="每百户电脑拥有量与人均 GDP"}
-region_scatter(regions, "gdp")
+# 换横轴，其余映射、点形和颜色沿用上一张图。
+region_points + aes(x = gdp) + labs(x = expression(X[2] ~ "(yuan)"))
 ```
 
-两项相关系数分别约为 0.909 和 0.797，反映的是地区层面的线性关联。因果解释需要另外的研究设计和证据。
+两项相关系数分别约为 0.909 和 0.797，反映地区层面的线性关联。因果解释需要另外的研究设计和证据。
 
-## Python 复算
+函数文档 [手动设置颜色与点形][r-scale] · [R 数学标注][r-plotmath]
 
-Python 使用相同的标准差和分位数定义，复核两个案例的数值结果。统计图由前面的 R 实验生成。
+[r-load]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/load.html
+[r-pipe]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/pipeOp.html
+[r-quantile]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/quantile.html
+[r-t]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/t.test.html
+[r-shapiro]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/shapiro.test.html
+[r-bind]: https://dplyr.tidyverse.org/reference/bind_rows.html
+[r-hist]: https://ggplot2.tidyverse.org/reference/geom_histogram.html
+[r-statfun]: https://ggplot2.tidyverse.org/reference/geom_function.html
+[r-qq]: https://ggplot2.tidyverse.org/reference/geom_qq.html
+[r-group]: https://dplyr.tidyverse.org/reference/group_by.html
+[r-summarise]: https://dplyr.tidyverse.org/reference/summarise.html
+[r-mad]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/mad.html
+[r-box]: https://ggplot2.tidyverse.org/reference/geom_boxplot.html
+[r-mutate]: https://dplyr.tidyverse.org/reference/mutate.html
+[r-filter]: https://dplyr.tidyverse.org/reference/filter.html
+[r-cor]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/cor.html
+[r-point]: https://ggplot2.tidyverse.org/reference/geom_point.html
+[r-scale]: https://ggplot2.tidyverse.org/reference/scale_manual.html
+[r-plotmath]: https://stat.ethz.ch/R-manual/R-devel/library/grDevices/html/plotmath.html
 
-```{python}
+## Python 实验 {#python-实验}
+
+<span id="python-复算"></span>
+
+用 Python 重算两组案例的数值结果。运行时将工作目录设为项目根目录，并按页面顺序执行代码块。统计图见本章 R 实验。
+
+### 读取数据与选择变量
+
+`pd.read_csv()` 将 CSV 文件读入数据框。用 `students["height"]` 取一列，得到可直接计算均值、标准差的序列。用 `students[["height", "weight"]]` 同时取两列，保留数据框结构。
+
+```{python ch01-python-read}
 import numpy as np
 import pandas as pd
-from Python.chapter01 import describe, standardize
+from scipy import stats
 
+# 使用项目内的相对路径。head(3) 只展示前 3 行，便于核对列名。
 students = pd.read_csv("data/students.csv")
 regions = pd.read_csv("data/regions.csv")
+print(students.head(3))
+print(regions.head(3))
 ```
+
+[读取 CSV](https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html) · [选择行与列](https://pandas.pydata.org/docs/user_guide/indexing.html)
 
 ### 学生身高与体重
 
-```{python}
-summaries = pd.DataFrame({
-    "身高": describe(students["height"]),
-    "体重": describe(students["weight"]),
-}).T
-summaries[["mean", "median", "sd", "shapiro_p"]].round(4)
+先写一个接收单列数据的函数。按本章约定，样本标准差使用 `ddof=1`，即方差以 $n-1$ 为分母。NumPy 的 `method="averaged_inverted_cdf"` 对应 R 的 `quantile(..., type = 2)`。这里的数据均已核对，无缺失值。
+
+```{python ch01-python-summary}
+def summarize(x):
+    """计算一列数据的描述统计、均值区间和正态性检验。"""
+    n = len(x)
+    mean = x.mean()
+    sd = x.std(ddof=1)
+    q1, q3 = np.quantile(x, [0.25, 0.75], method="averaged_inverted_cdf")
+
+    # t.ppf 取自由度为 n-1 的 t 分布的 97.5% 分位数。
+    # 均值区间的半宽等于临界值乘以均值的标准误。
+    se = sd / np.sqrt(n)
+    margin = stats.t.ppf(0.975, df=n - 1) * se
+
+    # statistic 是 Shapiro–Wilk 的检验统计量，pvalue 是 p 值。
+    sw = stats.shapiro(x)
+    return {
+        "n": n, "mean": mean, "median": x.median(),
+        "lcl": mean - margin, "ucl": mean + margin,
+        "sd": sd, "cv": 100 * sd / mean,
+        "min": x.min(), "q1": q1, "q3": q3, "max": x.max(),
+        "shapiro_w": sw.statistic, "shapiro_p": sw.pvalue,
+    }
+
+h = students["height"]
+w = students["weight"]
+height_stats = summarize(h)
+weight_stats = summarize(w)
+
+# 每个字典是一行，字典中的统计量名称成为列名。
+hw = pd.DataFrame([height_stats, weight_stats], index=["height", "weight"])
+print(hw[["n", "mean", "median", "lcl", "ucl"]].round(2))
+print(hw[["sd", "cv", "min", "q1", "q3", "max"]].round(2))
+print(hw[["shapiro_w", "shapiro_p"]].round(4))
 ```
 
-```{python}
-h, w = students["height"], students["weight"]
-transformed = students.assign(
-    log_height=np.log(h), log_weight=np.log(w),
-    bmi=w / (h / 100)**2, z_height=standardize(h), z_weight=standardize(w),
-)
-book_order = [row for pair in zip(range(15), range(15, 30)) for row in pair]
-transformed.iloc[book_order[:5]][["id", "log_height", "log_weight", "bmi"]].round(4)
-students.groupby("sex")[["height", "weight"]].mean().round(2)
-students[["height", "weight"]].corr().round(3)
+[样本标准差](https://pandas.pydata.org/docs/reference/api/pandas.Series.std.html) · [NumPy 分位数](https://numpy.org/doc/stable/reference/generated/numpy.quantile.html) · [$t$ 分布分位数](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.t.html) · [Shapiro–Wilk 检验](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.shapiro.html)
+
+身高均值为 167.83 厘米，体重均值为 55.57 千克。身高的 Shapiro–Wilk 检验 $p\approx 0.3126$，在 0.05 水平下没有足够证据拒绝正态性假设。
+
+#### 稳健统计量
+
+将身高排序，再从两端各去掉 $\lceil 0.05n\rceil$ 条。本例两端各去掉两条。四分位距利用刚算出的 $Q_1$ 和 $Q_3$。中位数绝对偏差 MAD 是所有 $|x_i-\operatorname{median}(x)|$ 的中位数，此处使用未乘校正系数的值。
+
+```{python ch01-python-robust}
+# 切片 [k:-k] 从第 k 个位置起保留，直到末尾 k 个值之前。
+ordered_height = np.sort(h)
+k = int(np.ceil(0.05 * len(h)))
+trimmed_mean = ordered_height[k:-k].mean()
+iqr = height_stats["q3"] - height_stats["q1"]
+mad = np.median(np.abs(h - h.median()))
+
+print(pd.Series({"trimmed_mean": trimmed_mean, "iqr": iqr, "mad": mad}))
 ```
+
+本例截尾均值为 168 厘米，四分位距为 16 厘米，MAD 为 8 厘米。[Python 序列切片](https://docs.python.org/3/library/stdtypes.html#common-sequence-operations) · [向上取整](https://numpy.org/doc/stable/reference/generated/numpy.ceil.html) · [中位数](https://numpy.org/doc/stable/reference/generated/numpy.median.html)
+
+#### 变量变换与异常筛查
+
+`assign()` 返回附加了新变量的数据框。对数变换使用自然对数，计算 BMI 时先将身高换算成米。标准分数用样本均值和样本标准差计算。
+
+```{python ch01-python-transform}
+def z_score(x):
+    return (x - x.mean()) / x.std(ddof=1)
+
+transformed = students.assign(
+    log_height=np.log(h),
+    log_weight=np.log(w),
+    bmi=w / (h / 100)**2,
+    z_height=z_score(h),
+    z_weight=z_score(w),
+)
+
+# 书稿把数据分成左右各 15 条。按每行先左后右的顺序取位置。
+book_rows = []
+for i in range(15):
+    book_rows.extend([i, i + 15])
+
+# iloc 按从 0 开始的位置取行，切片的右端位置不包含在内。
+print(transformed.iloc[book_rows[:5]][["id", "log_height", "log_weight", "bmi"]].round(4))
+print(transformed.iloc[book_rows[10:20]][["id", "z_height", "z_weight", "sex"]].round(4))
+
+# loc 用条件筛行。用 len() 计算符合条件的观测数。
+flagged_weight = transformed.loc[transformed["z_weight"].abs() >= 3]
+print(f"体重标准分数绝对值至少为 3 的观测数：{len(flagged_weight)}")
+```
+
+本例没有达到该阈值的观测。该阈值用于初步筛查。[添加变量](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.assign.html) · [位置索引](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.iloc.html) · [按条件取行](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.loc.html) · [自然对数](https://numpy.org/doc/stable/reference/generated/numpy.log.html)
+
+#### 分组比较与相关
+
+`groupby("sex")` 按性别编码分组。按组计算均值和变异系数时，每组使用各自的均值和样本标准差。`cov()` 和 `corr()` 保留两个变量的矩阵形式。
+
+```{python ch01-python-association}
+measurements = students[["height", "weight"]]
+groups = students.groupby("sex")[["height", "weight"]]
+means = groups.mean()
+cvs = 100 * groups.std(ddof=1) / means
+
+# 同一性别的结果由索引对齐。性别编码 1 为男，2 为女。
+group_summary = pd.DataFrame({
+    "n": groups.size(),
+    "mean_height": means["height"],
+    "cv_height": cvs["height"],
+    "mean_weight": means["weight"],
+    "cv_weight": cvs["weight"],
+})
+print(group_summary.round(2))
+print(measurements.cov(ddof=1).round(2))
+print(measurements.corr(method="pearson").round(3))
+```
+
+身高与体重的样本相关系数约为 0.939。[分组操作](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.groupby.html) · [协方差矩阵](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.cov.html) · [相关矩阵](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.corr.html)
 
 ### 各地区家庭电脑拥有量
 
-```{python}
+用相同的函数计算 31 个地区每百户家庭电脑拥有量的描述统计。对电脑拥有量计算标准分数，再把每个地区的值放回原数据框，按 $|z|>2.5$ 筛查。
+
+```{python ch01-python-regions}
 y = regions["computers"]
-pd.Series(describe(y)).round(4)
-z = standardize(y)
-regions.assign(z=z).loc[z.abs() > 2.5].round(4)
-regions[["consumption", "gdp"]].corrwith(y).round(3)
+region_stats = summarize(y)
+print(pd.Series(region_stats).round(4))
+
+# 使用地区案例的 2.5 阈值。为便于核对，同时显示原指标及标准分数。
+region_scores = regions.assign(z=z_score(y))
+flagged_regions = region_scores.loc[region_scores["z"].abs() > 2.5]
+print(flagged_regions.round(4))
+
+# corrwith 分别计算两列经济指标与同一列 y 的 Pearson 相关。
+indicators = regions[["consumption", "gdp"]]
+print(indicators.corrwith(y, method="pearson").round(3))
 ```
+
+电脑拥有量的均值和中位数分别为 66.05 台和 59.91 台。Shapiro–Wilk 检验 $p\approx0.0091$。按独立正态样本的参照模型，在 0.05 水平下拒绝正态性假设。上海的标准分数约为 2.97。消费性支出、人均 GDP 与电脑拥有量的相关系数分别约为 0.909 和 0.797。[逐列相关](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.corrwith.html)

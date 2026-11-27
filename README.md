@@ -8,7 +8,7 @@ R 与 Python 配套实验
 
 [在线代码讲义](https://wzh621.github.io/Applied-Multivariate-Statistics/)
 
-目前提供第一章《多元统计概述》。每章的 R Markdown 文件包含统计公式、可运行的 R 实验和 Python 复算。图形由 R 的 ggplot2 生成。
+目前提供第一章《多元统计概述》。每章的 R Markdown 文件包含统计公式、可按顺序运行的 R 与 Python 代码块、中文注释和官方函数文档链接。统计图由 R 的 ggplot2 生成。
 
 ## 本地构建
 
