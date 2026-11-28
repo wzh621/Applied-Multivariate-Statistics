@@ -1,0 +1,532 @@
+# 判别分析 {#discriminant-analysis}
+
+本章用企业重心算例说明最近距离规则，再用学生成绩和地区农业数据练习判别函数、后验概率和留一交叉验证。R 与 Python 实验可独立运行。从项目根目录开始，按各自小节顺序执行。
+
+## 计算口径 {#ch05-formulas}
+
+记待判观测为 $\mathbfit{x}$，第 $g$ 组的样本均值向量和样本协方差分别为 $\bar{\mathbfit{x}}_g$ 和 $\mathbfit{S}_g$。用各组自己的协方差做距离判别时，比较马氏距离平方
+
+$$
+d_g^2(\mathbfit{x})=
+(\mathbfit{x}-\bar{\mathbfit{x}}_g)^{\mathsf T}
+\mathbfit{S}_g^{-1}
+(\mathbfit{x}-\bar{\mathbfit{x}}_g).
+$$
+
+若所有组共用协方差，设共有 $G$ 组，$n_g$ 为第 $g$ 组的样本数，$N=\sum_g n_g$。合并样本协方差按组内自由度加权
+
+$$
+\mathbfit{S}_{\mathrm p}
+=\frac{\sum_g(n_g-1)\mathbfit{S}_g}{N-G}.
+$$
+
+对于两组，Fisher 方向可取 $\mathbfit{w}=\mathbfit{S}_{\mathrm p}^{-1}(\bar{\mathbfit{x}}_1-\bar{\mathbfit{x}}_2)$。本章采用两组投影中心的中点作界。先验概率相同、错分损失相同时，在共协方差的正态判别模型下，这与线性判别分析（LDA）的最大后验规则一致。
+
+设第 $g$ 类先验概率为 $\pi_g$。在共协方差正态模型中，可按线性得分 $\delta_g(\mathbfit{x})$ 判断类别。对得分作指数归一化，得到模型下的后验概率
+
+$$
+\delta_g(\mathbfit{x})
+=\mathbfit{x}^{\mathsf T}\mathbfit{S}_{\mathrm p}^{-1}\bar{\mathbfit{x}}_g
+-\frac12\bar{\mathbfit{x}}_g^{\mathsf T}\mathbfit{S}_{\mathrm p}^{-1}\bar{\mathbfit{x}}_g
++\log \pi_g,
+\qquad
+\widehat P(g\mid\mathbfit{x})
+=\frac{\exp(\delta_g)}{\sum_h\exp(\delta_h)}.
+$$
+
+若使用各组不同的协方差，则二次判别得分由距离项 $-d_g^2/2$、对数行列式项 $-\tfrac12\log\det(\mathbfit{S}_g)$ 和先验项 $\log\pi_g$ 相加。距离判别仅使用第一项。
+
+回代用训练集评估训练所得的规则。留一交叉验证每次拿出一条训练记录，用其余记录重新估计均值与协方差，再预测被留出的记录。待判记录缺少真实类别，可报告预测类别和后验概率。
+
+## R 实验 {#ch05-r}
+
+### 企业例的最近重心 {#ch05-r-enterprise}
+
+重心和待判企业的四项指标已给定。百分数按表中的百分点数值输入，例如 40% 的数值为 40。这里直接计算原尺度平方欧氏距离。
+
+```{r ch05-r-enterprise}
+load("data/chapter05.rda")
+
+firm_cols <- paste0("x", 1:4)
+is_target <- enterprise$profile == "target"
+centers <- as.matrix(enterprise[!is_target, firm_cols])
+rownames(centers) <- enterprise$profile[!is_target]
+target <- as.numeric(enterprise[is_target, firm_cols])
+
+# 从每行重心坐标减去待判企业的对应坐标，再按行加总平方差。
+difference <- sweep(centers, 2, target, "-")
+firm_dist2 <- rowSums(difference^2)
+firm_dist2
+names(firm_dist2)[which.min(firm_dist2)]
+```
+
+健康、亚健康、不健康三个重心的距离平方分别为 150.25、33.04、564.64，待判企业离第二组最近。现有数据仅含重心及待判点，缺少用于标准化或估计协方差的训练观测。函数文档 [sweep()][ch05-r-sweep] · [rowSums()][ch05-r-sums]
+
+### 学生成绩的距离与 Fisher 判别 {#ch05-r-students}
+
+训练样本为 1–13 号学生，文科组 6 人、理科组 7 人。14–15 号学生待判。两列数值依次为文科平均成绩和理科平均成绩。原讲义的矩阵距离示例用分母 $n_g$，这里统一采用样本协方差分母 $n_g-1$。
+
+```{r ch05-r-student-distance}
+grade_cols <- c("humanities", "science")
+known <- !is.na(students$group)
+student_train <- students[known, ]
+student_unknown <- students[!known, ]
+
+X_grade <- as.matrix(student_train[grade_cols])
+U_grade <- as.matrix(student_unknown[grade_cols])
+g_grade <- student_train$group
+A <- X_grade[g_grade == 1, , drop = FALSE]
+B <- X_grade[g_grade == 2, , drop = FALSE]
+
+m1 <- colMeans(A)
+m2 <- colMeans(B)
+S1 <- cov(A)
+S2 <- cov(B)
+
+# mahalanobis() 返回平方距离。结果每行一个待判学生，每列一组。
+student_dist2 <- cbind(
+  文科组 = mahalanobis(U_grade, center = m1, cov = S1),
+  理科组 = mahalanobis(U_grade, center = m2, cov = S2)
+)
+knitr::kable(cbind(id = student_unknown$id, student_dist2), digits = 5)
+```
+
+```{r ch05-r-student-fisher}
+n1 <- nrow(A)
+n2 <- nrow(B)
+S_pool <- ((n1 - 1) * S1 + (n2 - 1) * S2) / (n1 + n2 - 2)
+
+# solve(S_pool, m1-m2) 直接解方程，求出 Fisher 投影方向。
+w <- solve(S_pool, m1 - m2)
+proj_groups <- drop(rbind(m1, m2) %*% w)
+cutoff <- mean(proj_groups)
+proj_unknown <- drop(U_grade %*% w)
+group_fisher <- ifelse(proj_unknown > cutoff, 1L, 2L)
+
+round(w, 5)
+round(c(文科组 = proj_groups[1], 理科组 = proj_groups[2], 中点 = cutoff), 5)
+knitr::kable(data.frame(id = student_unknown$id,
+                        projection = proj_unknown, group = group_fisher), digits = 5)
+```
+
+两种规则都将 14 号分到理科组、15 号分到文科组。Fisher 方向和投影的数值允许整体乘以非零常数，使用相同尺度和相应的阈值即可核对分类。函数文档 [cov()][ch05-r-cov] · [mahalanobis()][ch05-r-mahalanobis] · [solve()][ch05-r-solve]
+
+```{r ch05-r-student-plot, fig.cap="学生成绩与等先验 LDA 的判别边界", dev.args=list(type="cairo")}
+library(ggplot2)
+
+student_plot <- transform(
+  students, category = ifelse(is.na(group), "待判",
+                              ifelse(group == 1, "偏文科", "偏理科"))
+)
+
+# w[1]*humanities + w[2]*science = cutoff，解出纵轴坐标。
+ggplot(student_plot, aes(humanities, science, colour = category, shape = category)) +
+  geom_abline(intercept = cutoff / w[2], slope = -w[1] / w[2],
+              linetype = "dashed", colour = "#536473") +
+  geom_point(size = 3) +
+  geom_text(data = subset(student_plot, is.na(group)), aes(label = id),
+            nudge_y = 2.5, show.legend = FALSE) +
+  scale_colour_manual(values = c("待判" = "#525A62", "偏文科" = "#24577B", "偏理科" = "#A34B32")) +
+  labs(x = "文科平均成绩", y = "理科平均成绩", colour = "类别", shape = "类别") +
+  theme_minimal()
+```
+
+图中两名待判学生的类别由边界两侧的位置决定。函数文档 [geom_abline()][ch05-r-abline]
+
+### 用线性得分得到后验概率 {#ch05-r-lda}
+
+下面把共同的 LDA 计算写成两个短函数，供学生和农业案例复用。矩阵 `means` 的每行对应一个组。`coef` 每列是一组的系数，因此 `X %*% coef` 每行得到一个待判对象的所有线性得分。
+
+```{r ch05-r-lda-model}
+fit_lda <- function(X, group) {
+  classes <- sort(unique(group))
+  n_group <- as.numeric(table(group))
+  means <- rowsum(X, group, reorder = TRUE) / n_group
+  within <- X - means[match(group, classes), , drop = FALSE]
+  S <- crossprod(within) / (nrow(X) - length(classes))
+  coef <- solve(S, t(means))
+  prior <- rep(1 / length(classes), length(classes))
+  intercept <- log(prior) - 0.5 * rowSums(means * t(coef))
+  list(classes = classes, coef = coef, intercept = intercept)
+}
+
+predict_lda <- function(model, X) {
+  score <- sweep(X %*% model$coef, 2, model$intercept, "+")
+  # 逐行减去最大得分，指数归一化结果不变，避免 exp() 溢出。
+  relative <- exp(sweep(score, 1, apply(score, 1, max), "-"))
+  posterior <- relative / rowSums(relative)
+  colnames(posterior) <- model$classes
+  list(group = model$classes[max.col(score, ties.method = "first")],
+       posterior = posterior)
+}
+
+loocv_lda <- function(X, group) {
+  vapply(seq_len(nrow(X)), function(i) {
+    fit <- fit_lda(X[-i, , drop = FALSE], group[-i])
+    predict_lda(fit, X[i, , drop = FALSE])$group
+  }, group[1])
+}
+```
+
+```{r ch05-r-student-lda}
+student_fit <- fit_lda(X_grade, g_grade)
+student_pred <- predict_lda(student_fit, U_grade)
+knitr::kable(data.frame(id = student_unknown$id, group = student_pred$group,
+                        p_1 = student_pred$posterior[, "1"],
+                        p_2 = student_pred$posterior[, "2"]), digits = 6)
+
+# 用 MASS 的等先验 LDA 核对逐行后验概率。
+mass_fit <- MASS::lda(X_grade, grouping = factor(g_grade), prior = c(0.5, 0.5))
+mass_pred <- predict(mass_fit, newdata = U_grade)
+max(abs(student_pred$posterior - mass_pred$posterior))
+
+student_back <- predict_lda(student_fit, X_grade)$group
+student_loo <- loocv_lda(X_grade, g_grade)
+table(实际 = factor(g_grade, levels = 1:2), 回代 = factor(student_back, levels = 1:2))
+table(实际 = factor(g_grade, levels = 1:2), 留一 = factor(student_loo, levels = 1:2))
+```
+
+混淆矩阵的行是真实组，列是模型给出的组，对角线是判对的人数。手写得分与 MASS 的后验概率只相差浮点舍入量。函数文档 [MASS::lda()][ch05-r-mass-lda] · [predict.lda()][ch05-r-mass-predict] · [max.col()][ch05-r-maxcol]
+
+### 地区农业数据的模型与敏感性 {#ch05-r-agriculture}
+
+保留原表的 20 个训练地区和 11 个待判地区。训练组编码 1、2 分别代表原资料标注的较高、较低发展水平组。原资料表述的分组依据是第一产业人均产值，$x_1$ 是人均农业产值，两者相关但概念不同。本实验直接使用工作簿给出的标签拟合，并核查标签与输入的关系。$x_5$ 保留第五章工作簿口径。与第三章同名的亩/人字段按地区核对，27 个重叠地区的数值逐项均不同，源表的列配对与口径待核。
+
+原讲义经过逐步判别，保留 $x_1$、$x_2$、$x_3$、$x_5$。本实验固定这四列，拟合等先验 LDA。另去掉 $x_1$ 拟合一次，用于比较结果对变量选择的敏感性。
+
+```{r ch05-r-agri-setup}
+agri_cols <- c("x1", "x2", "x3", "x5")
+reduced_cols <- c("x2", "x3", "x5")
+agri_train <- agriculture[!is.na(agriculture$group), ]
+agri_unknown <- agriculture[is.na(agriculture$group), ]
+g_agri <- agri_train$group
+
+X_agri <- as.matrix(agri_train[agri_cols])
+U_agri <- as.matrix(agri_unknown[agri_cols])
+X_reduced <- as.matrix(agri_train[reduced_cols])
+U_reduced <- as.matrix(agri_unknown[reduced_cols])
+table(g_agri)
+nrow(U_agri)
+```
+
+
+下段按 $x_1/x_2$ 降序排列，将前 10 名、中间 11 名、后 10 名与原表分组逐项核对。这里的比值由人均农业产值除以农业比重得到。
+
+```{r ch05-r-label-audit}
+# 先用比值给地区排序，再按相同顺序读取已有组号。
+ranking <- order(agriculture$x1 / agriculture$x2, decreasing = TRUE)
+given <- as.integer(agriculture$group[ranking])
+# 待判地区的组号在 RDA 中为 NA，与原表空白对应。
+expected <- rep(c(1L, NA_integer_, 2L), times = c(10, 11, 10))
+identical(given, expected)
+```
+
+核对结果为 `TRUE`，说明工作簿标签与 $x_1$、$x_2$ 高度耦合。去掉 $x_1$ 的模型仍保留 $x_2$。这项敏感性分析反映变量变化对案例结果的影响，独立样本的外部验证还需另有数据。
+
+原筛选先纳入了粮食出售量 $x_4$，最后将它剔除。可用两个嵌套回归重算最后一步。这里把两类组号当作数值，只用回归结果计算偏 $R^2$ 与增量 $F$。
+
+```{r ch05-r-agri-selection}
+# 两个模型只相差 x4。两个回归均使用有组号的 20 条记录。
+without_x4 <- lm(group ~ x1 + x2 + x3 + x5, data = agri_train)
+with_x4 <- update(without_x4, . ~ . + x4)
+
+# deviance() 对线性回归返回残差平方和，anova() 给出嵌套比较的 F。
+rss0 <- deviance(without_x4)
+rss1 <- deviance(with_x4)
+c(偏决定系数 = (rss0 - rss1) / rss0)
+anova(without_x4, with_x4)
+```
+
+在已经纳入其余四项后，增加 $x_4$ 仅减少约 1.01% 的残差平方和，对应 $p$ 值约 0.711，超过原筛选的保留阈值 0.15。函数文档 [lm()][ch05-r-lm] · [anova()][ch05-r-anova]
+
+```{r ch05-r-agri-boxes, fig.cap="地区农业训练样本中四项判别变量的分组分布", fig.width=7.5, fig.height=5.0, dev.args=list(type="cairo")}
+# stack() 按列纵向堆叠。每一列都用同样顺序的训练组标签。
+agri_plot <- stack(agri_train[agri_cols])
+agri_plot$group <- factor(rep(g_agri, times = length(agri_cols)))
+indicator_names <- c(
+  x1 = "人均农业产值", x2 = "农业比重",
+  x3 = "耕地面积比重", x5 = "人均经营耕地面积"
+)
+
+ggplot(agri_plot, aes(group, values)) +
+  geom_boxplot(quantile.type = 2, width = 0.52, fill = "#D6E6F1", outlier.shape = NA) +
+  geom_point(position = position_jitter(width = 0.10, height = 0, seed = 42),
+             colour = "#24577B", size = 1.65, alpha = 0.7) +
+  facet_wrap(~ ind, scales = "free_y", labeller = as_labeller(indicator_names)) +
+  labs(x = "组别（1 较高，2 较低）", y = NULL) +
+  theme_minimal()
+```
+
+每个面板使用该指标自己的纵轴。箱线图四分位数与第一章统一采用 type 2，散点对应训练数据的各项观测。函数文档 [stack()][ch05-r-stack] · [geom_boxplot()][ch05-r-box] · [facet_wrap()][ch05-r-facet]
+
+```{r ch05-r-agri-assess}
+agri_fit <- fit_lda(X_agri, g_agri)
+reduced_fit <- fit_lda(X_reduced, g_agri)
+
+agri_back <- predict_lda(agri_fit, X_agri)$group
+agri_loo <- loocv_lda(X_agri, g_agri)
+reduced_loo <- loocv_lda(X_reduced, g_agri)
+table(实际 = factor(g_agri, levels = 1:2), 留一 = factor(agri_loo, levels = 1:2))
+table(实际 = factor(g_agri, levels = 1:2), 留一 = factor(reduced_loo, levels = 1:2))
+c(四变量回代 = mean(agri_back == g_agri),
+  四变量留一 = mean(agri_loo == g_agri),
+  三变量回代 = mean(predict_lda(reduced_fit, X_reduced)$group == g_agri),
+  三变量留一 = mean(reduced_loo == g_agri))
+```
+
+四变量的留一评估只重新拟合判别函数。原讲义的变量筛选使用了整组训练数据，若要评价包括数据驱动筛选在内的完整流程，需要在每个训练折重新筛选，再预测被留出的记录。
+
+```{r ch05-r-agri-pred}
+agri_pred <- predict_lda(agri_fit, U_agri)
+reduced_pred <- predict_lda(reduced_fit, U_reduced)
+
+predictions <- data.frame(
+  地区 = agri_unknown$region, 四变量判别组 = agri_pred$group,
+  四变量组1概率 = agri_pred$posterior[, "1"],
+  三变量判别组 = reduced_pred$group,
+  三变量组1概率 = reduced_pred$posterior[, "1"]
+)
+knitr::kable(predictions, digits = 6)
+table(四变量 = factor(agri_pred$group, levels = 1:2),
+      三变量 = factor(reduced_pred$group, levels = 1:2))
+```
+
+表中的概率由本次拟合和等先验设定给出。若概率接近 $0.5$，两组得分接近。给出待判地区的类别和概率，准确率以有真实组别的记录为依据。
+
+本例四变量回代和留一均判对 20 条记录。去掉 $x_1$ 后，留一判对 16 条。两种模型对 11 个待判地区给出的类别一致，但后验概率发生变化。例如浙江的组 1 概率由约 0.0140 变为 0.4633，更靠近判别界。
+
+## Python 实验 {#ch05-python}
+
+### 企业例的最近重心 {#ch05-py-enterprise}
+
+```{python ch05-py-enterprise}
+import numpy as np
+import pandas as pd
+
+enterprise = pd.read_csv("data/chapter05_enterprise.csv")
+firm_cols = ["x1", "x2", "x3", "x4"]
+is_target = enterprise["profile"] == "target"
+centers = enterprise.loc[~is_target, firm_cols].to_numpy()
+target = enterprise.loc[is_target, firm_cols].to_numpy()[0]
+
+# 对每行重心减去同一个待判点。axis=1 沿列加总，得到每行的平方距离。
+firm_dist2 = ((centers - target)**2).sum(axis=1)
+firm_labels = enterprise.loc[~is_target, "profile"]
+print(pd.Series(firm_dist2, index=firm_labels).round(2))
+print(firm_labels.iloc[firm_dist2.argmin()])
+```
+
+函数文档 [DataFrame.loc][ch05-py-loc] · [广播规则][ch05-py-broadcast] · [argmin()][ch05-py-argmin]
+
+### 学生成绩的距离与 Fisher 判别 {#ch05-py-students}
+
+```{python ch05-py-student-distance}
+students = pd.read_csv("data/chapter05_students.csv")
+grade_cols = ["humanities", "science"]
+known = students["group"].notna()
+train = students.loc[known]
+unknown = students.loc[~known]
+
+X_grade = train[grade_cols].to_numpy()
+U_grade = unknown[grade_cols].to_numpy()
+g_grade = train["group"].to_numpy(dtype=int)
+A = X_grade[g_grade == 1]
+B = X_grade[g_grade == 2]
+m1 = A.mean(axis=0)
+m2 = B.mean(axis=0)
+
+# rowvar=False 表示每列是一个变量。ddof=1 使用 n-1 作分母。
+S1 = np.cov(A, rowvar=False, ddof=1)
+S2 = np.cov(B, rowvar=False, ddof=1)
+
+def mahalanobis_squared(X, center, S):
+    diff = X - center
+    solved = np.linalg.solve(S, diff.T).T
+    return (diff * solved).sum(axis=1)
+
+student_dist2 = pd.DataFrame({
+    "id": unknown["id"], "d2_1": mahalanobis_squared(U_grade, m1, S1),
+    "d2_2": mahalanobis_squared(U_grade, m2, S2),
+})
+print(student_dist2.round(5).to_string(index=False))
+```
+
+```{python ch05-py-student-fisher}
+n1, n2 = len(A), len(B)
+S_pool = ((n1 - 1) * S1 + (n2 - 1) * S2) / (n1 + n2 - 2)
+w = np.linalg.solve(S_pool, m1 - m2)
+
+# 每行的两项成绩与 w 作内积，得到沿判别方向的投影。
+cutoff = (m1 @ w + m2 @ w) / 2
+projection = U_grade @ w
+group_fisher = np.where(projection > cutoff, 1, 2)
+print(w.round(5), round(cutoff, 5))
+print(pd.DataFrame({
+    "id": unknown["id"], "projection": projection, "group": group_fisher,
+}).round(5).to_string(index=False))
+```
+
+函数文档 [样本协方差][ch05-py-cov] · [解线性方程][ch05-py-solve] · [按条件取值][ch05-py-where]
+
+### 用线性得分得到后验概率 {#ch05-py-lda}
+
+`np.unique(..., return_inverse=True)` 同时给出组号和每条记录对应的组位置。`means[group_rows]` 为每条训练记录取其组均值，用于计算组内中心化矩阵。
+
+```{python ch05-py-lda-model}
+def fit_lda(X, group):
+    classes, group_rows = np.unique(group, return_inverse=True)
+    means = np.array([X[group == g].mean(axis=0) for g in classes])
+    within = X - means[group_rows]
+    S = (within.T @ within) / (len(X) - len(classes))
+    coef = np.linalg.solve(S, means.T)
+
+    # 等先验概率为 1/组数。coef 每列对应一组。
+    prior = 1 / len(classes)
+    intercept = np.log(prior) - 0.5 * (means * coef.T).sum(axis=1)
+    return classes, coef, intercept
+
+def predict_lda(model, X):
+    classes, coef, intercept = model
+    score = X @ coef + intercept
+
+    # keepdims=True 保留列形状，使逐行减法及归一化按预期广播。
+    relative = np.exp(score - score.max(axis=1, keepdims=True))
+    posterior = relative / relative.sum(axis=1, keepdims=True)
+    labels = classes[score.argmax(axis=1)]
+    return labels, posterior
+
+def loocv_lda(X, group):
+    predictions = []
+    for i in range(len(X)):
+        keep = np.arange(len(X)) != i
+        fit = fit_lda(X[keep], group[keep])
+        prediction, _ = predict_lda(fit, X[i:i+1])
+        predictions.append(prediction[0])
+    return np.array(predictions)
+```
+
+```{python ch05-py-student-lda}
+student_fit = fit_lda(X_grade, g_grade)
+student_labels, student_probability = predict_lda(student_fit, U_grade)
+print(pd.DataFrame({
+    "id": unknown["id"], "group": student_labels,
+    "p_1": student_probability[:, 0], "p_2": student_probability[:, 1],
+}).round(6).to_string(index=False))
+
+student_back, _ = predict_lda(student_fit, X_grade)
+student_loo = loocv_lda(X_grade, g_grade)
+print(pd.crosstab(g_grade, student_back, rownames=["实际"], colnames=["回代"]))
+print(pd.crosstab(g_grade, student_loo, rownames=["实际"], colnames=["留一"]))
+```
+
+两种模型评估在本例都判对 13 条训练记录。新记录的真实类别未知。函数文档 [unique()][ch05-py-unique] · [argmax()][ch05-py-argmax] · [列联表][ch05-py-crosstab]
+
+### 地区农业数据的模型与敏感性 {#ch05-py-agriculture}
+
+
+```{python ch05-py-label-audit}
+agriculture = pd.read_csv("data/chapter05_agriculture.csv")
+# sort_values() 保留索引，用索引按比值从高到低读取原组号。
+ratio = agriculture["x1"] / agriculture["x2"]
+given = agriculture.loc[ratio.sort_values(ascending=False).index, "group"].to_numpy()
+# CSV 的空白组号读为 NaN，比较时让两边对应的 NaN 相等。
+expected = np.repeat([1, np.nan, 2], [10, 11, 10])
+print(np.array_equal(given, expected, equal_nan=True))
+```
+
+函数文档 [排序][ch05-py-sort] · [数组逐项相等][ch05-py-equal]
+
+```{python ch05-py-agri-assess}
+agri_cols = ["x1", "x2", "x3", "x5"]
+reduced_cols = ["x2", "x3", "x5"]
+known = agriculture["group"].notna()
+agri_train = agriculture.loc[known]
+agri_unknown = agriculture.loc[~known]
+g_agri = agri_train["group"].to_numpy(dtype=int)
+
+X_agri = agri_train[agri_cols].to_numpy()
+U_agri = agri_unknown[agri_cols].to_numpy()
+X_reduced = agri_train[reduced_cols].to_numpy()
+U_reduced = agri_unknown[reduced_cols].to_numpy()
+
+# 两套模型分别拟合。每次留一都用当折的训练记录重新估计。
+agri_fit = fit_lda(X_agri, g_agri)
+reduced_fit = fit_lda(X_reduced, g_agri)
+agri_back, _ = predict_lda(agri_fit, X_agri)
+agri_loo = loocv_lda(X_agri, g_agri)
+reduced_loo = loocv_lda(X_reduced, g_agri)
+print(pd.crosstab(g_agri, agri_loo, rownames=["实际"], colnames=["四变量留一"]))
+print(pd.crosstab(g_agri, reduced_loo, rownames=["实际"], colnames=["三变量留一"]))
+print(pd.Series({
+    "四变量回代": np.mean(agri_back == g_agri),
+    "四变量留一": np.mean(agri_loo == g_agri),
+    "三变量回代": np.mean(predict_lda(reduced_fit, X_reduced)[0] == g_agri),
+    "三变量留一": np.mean(reduced_loo == g_agri),
+}))
+```
+
+下段复算逐步筛选的最后一次比较。两套回归的设计矩阵都加一列 1，用于估计截距。
+
+```{python ch05-py-agri-selection}
+from scipy.stats import f
+
+def residual_ss(cols):
+    X = agri_train[cols].to_numpy()
+    design = np.column_stack([np.ones(len(X)), X])
+    # lstsq() 的第一个返回值是最小二乘系数。
+    beta = np.linalg.lstsq(design, g_agri, rcond=None)[0]
+    return ((g_agri - design @ beta)**2).sum()
+
+rss0 = residual_ss(agri_cols)
+rss1 = residual_ss(agri_cols + ["x4"])
+df_error = len(g_agri) - len(agri_cols) - 2
+f_value = (rss0 - rss1) / (rss1 / df_error)
+# 分子只有一个自由度。sf() 计算 F 分布的右尾概率。
+print((rss0 - rss1) / rss0, f_value, f.sf(f_value, 1, df_error))
+```
+
+函数文档 [lstsq()][ch05-py-lstsq] · [F 分布][ch05-py-f]
+
+```{python ch05-py-agri-pred}
+agri_labels, agri_p = predict_lda(agri_fit, U_agri)
+reduced_labels, reduced_p = predict_lda(reduced_fit, U_reduced)
+
+# 两组概率之和为 1。并排比较预测类别和组 1 概率。
+predictions = pd.DataFrame({
+    "地区": agri_unknown["region"],
+    "四变量判别组": agri_labels, "四变量组1概率": agri_p[:, 0],
+    "三变量判别组": reduced_labels, "三变量组1概率": reduced_p[:, 0],
+})
+print(predictions.round(6).to_string(index=False))
+```
+
+把两种语言的结果按学生编号、地区名和组号对齐后，再核对数值。模型给出的待判分类和概率可用于说明判别规则及其敏感性，逐项误判比例需要真实类别才能计算。
+
+[ch05-r-sweep]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/sweep.html
+[ch05-r-sums]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/colSums.html
+[ch05-r-cov]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/cor.html
+[ch05-r-mahalanobis]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/mahalanobis.html
+[ch05-r-solve]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/solve.html
+[ch05-r-abline]: https://ggplot2.tidyverse.org/reference/geom_abline.html
+[ch05-r-mass-lda]: https://stat.ethz.ch/R-manual/R-devel/library/MASS/html/lda.html
+[ch05-r-mass-predict]: https://stat.ethz.ch/R-manual/R-devel/library/MASS/html/predict.lda.html
+[ch05-r-maxcol]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/maxCol.html
+[ch05-r-stack]: https://stat.ethz.ch/R-manual/R-devel/library/utils/html/stack.html
+[ch05-r-box]: https://ggplot2.tidyverse.org/reference/geom_boxplot.html
+[ch05-r-facet]: https://ggplot2.tidyverse.org/reference/facet_wrap.html
+[ch05-py-loc]: https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.loc.html
+[ch05-py-broadcast]: https://numpy.org/doc/stable/user/basics.broadcasting.html
+[ch05-py-argmin]: https://numpy.org/doc/stable/reference/generated/numpy.argmin.html
+[ch05-py-cov]: https://numpy.org/doc/stable/reference/generated/numpy.cov.html
+[ch05-py-solve]: https://numpy.org/doc/stable/reference/generated/numpy.linalg.solve.html
+[ch05-py-where]: https://numpy.org/doc/stable/reference/generated/numpy.where.html
+[ch05-py-unique]: https://numpy.org/doc/stable/reference/generated/numpy.unique.html
+[ch05-py-argmax]: https://numpy.org/doc/stable/reference/generated/numpy.argmax.html
+[ch05-py-crosstab]: https://pandas.pydata.org/docs/reference/api/pandas.crosstab.html
+[ch05-py-sort]: https://pandas.pydata.org/docs/reference/api/pandas.Series.sort_values.html
+[ch05-py-equal]: https://numpy.org/doc/stable/reference/generated/numpy.array_equal.html
+
+[ch05-r-lm]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/lm.html
+[ch05-r-anova]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/anova.lm.html
+[ch05-py-lstsq]: https://numpy.org/doc/stable/reference/generated/numpy.linalg.lstsq.html
+[ch05-py-f]: https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.f.html

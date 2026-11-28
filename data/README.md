@@ -20,3 +20,7 @@ chapter03.rda 与六份 chapter03_*.csv 同源。直辖市产业产值与东、�
 ## 第四章配套数据
 
 `chapter04.rda` 包含 consumption、industry、agriculture、toy_points，Python 读取对应的四份 `chapter04_*.csv`。前三组分别取自 CH4.xls 的 D1_0、D2_0、D3_0，依次为四地区八种商品购买量、31 地区产业比重和人均 GDP、31 地区农林牧渔产值比重。六点算例取自第四章手稿。字段、预处理和分组口径见第四章代码讲义。
+
+## 第五章配套数据
+
+`chapter05.rda` 包含 enterprise、students、agriculture 三个数据框，Python 读取对应的三份 `chapter05_*.csv`。企业案例取自手稿例 5.1 的重心表，学生和农业案例分别取自 CH5.xls 的 D1_0 与 D2_0。学生第 14、15 号和待判的 11 个地区保留空白组号。列口径和模型限制见第五章实验。

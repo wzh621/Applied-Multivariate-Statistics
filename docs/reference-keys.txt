@@ -13,6 +13,8 @@ tab:ch04-r-industry-four
 tab:ch04-r-industry-three
 tab:ch04-r-agriculture
 fig:ch04-r-ward-tree
+fig:ch05-r-student-plot
+fig:ch05-r-agri-boxes
 multivariate-overview
 计算口径
 r-实验
@@ -73,3 +75,15 @@ ch04-py-toy
 ch04-py-consumption
 ch04-py-industry
 ch04-py-agriculture
+discriminant-analysis
+ch05-formulas
+ch05-r
+ch05-r-enterprise
+ch05-r-students
+ch05-r-lda
+ch05-r-agriculture
+ch05-python
+ch05-py-enterprise
+ch05-py-students
+ch05-py-lda
+ch05-py-agriculture
