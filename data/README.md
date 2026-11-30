@@ -28,3 +28,7 @@ chapter03.rda 与六份 chapter03_*.csv 同源。直辖市产业产值与东、�
 ## 第六章配套数据
 
 `chapter06.rda` 包含 production 与 input_output，Python 读取对应的两份 `chapter06_*.csv`。数据分别转录自 L6.docx 原例 6-1 和原表 6-2，各 31 个地区，保留原表精度。化肥施用量采用万吨，谷物单产采用千克/公顷，单位核对与完整字段见第六章实验。
+
+## 第七章配套数据
+
+`chapter07.rda` 包含 consumption、economy、extension2022，Python 读取三份同源 `chapter07_*.csv`。前两份取自 L7.docx 的两张历史案例原表。2022 年拓展用《讲义7.docx》和 ch7-R1.csv 核对过的 31 地区表。列字典和分析口径见第七章实验。

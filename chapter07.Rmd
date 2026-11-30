@@ -1,0 +1,622 @@
+# 因子分析 {#factor-analysis}
+
+本章用两组历史地区数据练习相关矩阵诊断、载荷旋转和得分解释，再用 2022 年十指标作同年探索。R 和 Python 各自可以完整运行与作图。从项目根目录开启相应环境，按各自小节顺序执行。
+
+## 计算口径 {#ch07-formulas}
+
+设 $\mathbfit{z}$ 为标准化观测向量，$\mathbfit{f}$ 为共同因子，$\mathbfit{L}$ 为载荷矩阵，$\mathbfit{\varepsilon}$ 为独特成分。正交共同因子模型令因子协方差为单位矩阵、独特方差矩阵 $\mathbfit{\Psi}$ 为对角矩阵，并假设两部分不相关。
+
+$$
+\mathbfit{z}=\mathbfit{L}\mathbfit{f}+\mathbfit{\varepsilon},
+\qquad
+\mathbfit{R}_{\mathrm{model}}=\mathbfit{L}\mathbfit{L}^{\mathsf T}+\mathbfit{\Psi},
+\qquad
+h_j^2=\sum_{k=1}^{q}l_{jk}^2,\quad \psi_j=1-h_j^2.
+$$
+
+$\mathbfit{L}$ 的行对应变量，列对应因子，$h_j^2$ 是第 $j$ 个变量的共同度。本章先沿用原稿的主成分提取，取相关矩阵的前两个单位特征向量并分别乘特征值平方根。它的目标是对标准化总方差作低维近似。主轴因子提取则先估计相关矩阵对角线上的共同度，再迭代更新载荷和共同度，以拟合共同方差结构。
+
+对载荷右乘正交矩阵 $\mathbfit{Q}$ 得到旋转载荷 $\mathbfit{L}\mathbfit{Q}$。`Varimax` 在 Kaiser 行归一化后旋转，使每列的大、小载荷分得更清楚。旋转不改变共同度以及 $\mathbfit{L}\mathbfit{L}^{\mathsf T}$。为便于两种语言对照，输出按旋转后各列平方和降序排列，每列绝对值最大的载荷取正。旋转后列平方和一般会重新分配，原相关矩阵的特征值保持原样。
+
+用第 $i,j$ 对变量的相关 $r_{ij}$ 和控制其余变量的偏相关 $p_{ij}$ 计算 KMO。逐变量只汇总与某个变量有关的项，即得 MSA。Bartlett 球形检验考察总体相关矩阵是否为单位矩阵，常用卡方近似。
+
+$$
+\mathrm{KMO}=
+\frac{\sum_{i<j}r_{ij}^2}{\sum_{i<j}r_{ij}^2+\sum_{i<j}p_{ij}^2},
+\qquad
+\chi^2=-\left(n-1-\frac{2p+5}{6}\right)\log\det(\mathbfit{R}),
+\qquad
+\mathrm{df}=\frac{p(p-1)}2.
+$$
+
+这里 $n$ 是样本量，$p$ 是变量数。KMO、MSA 和 Bartlett 结果用于诊断相关结构。地区观测的抽样与分布条件需要另行评估。选几个因子还应结合碎石图、共同度、相关残差和载荷解释。
+
+本章用回归法得分系数 $\mathbfit{R}^{-1}\mathbfit{L}$，将标准化观测矩阵 $\mathbfit{Z}$ 乘以系数矩阵，得到每个地区的两个得分。得分依赖提取、旋转和符号约定，用于描述样本在相应轴上的位置。
+
+## R 实验 {#ch07-r}
+
+### 相关矩阵诊断与提取 {#ch07-r-methods}
+
+从样本相关矩阵的逆得到偏相关。`cov2cor()` 对逆矩阵按对角元素进行缩放，再取负号。统计量只汇总非对角元素，避免把变量与自身的相关计入。
+
+```{r ch07-r-diagnostics}
+diagnose <- function(Z) {
+  R <- cor(Z)
+  partial <- -cov2cor(solve(R))
+  off <- R
+  diag(partial) <- diag(off) <- 0
+  r2 <- colSums(off^2)
+  p2 <- colSums(partial^2)
+  stopifnot(all(r2 + p2 > 0))
+
+  p <- ncol(Z)
+  n <- nrow(Z)
+  logdet <- as.numeric(determinant(R, logarithm = TRUE)$modulus)
+  chi2 <- -(n - 1 - (2 * p + 5) / 6) * logdet
+  df <- p * (p - 1) / 2
+  list(R = R, kmo = sum(r2) / sum(r2 + p2), msa = r2 / (r2 + p2),
+       bartlett = c(卡方 = chi2, 自由度 = df, p值 = pchisq(chi2, df, lower.tail = FALSE)))
+}
+```
+
+函数文档 [cov2cor()][ch07-r-cov2cor] · [determinant()][ch07-r-det] · [卡方分布][ch07-r-chi]
+
+同一函数计算两种提取。主轴法以复相关平方作为对角线初值。每一轮都用当前共同度替换对角线，提取两个方向，并用该轮载荷平方和更新共同度。
+
+```{r ch07-r-extract}
+leading_loadings <- function(R, q = 2L) {
+  e <- eigen(R, symmetric = TRUE)
+  keep <- seq_len(q)
+  stopifnot(all(e$values[keep] > 0))
+  sweep(e$vectors[, keep, drop = FALSE], 2, sqrt(e$values[keep]), "*")
+}
+
+extract_pa <- function(R, q = 2L, tol = 1e-8) {
+  h2 <- 1 - 1 / diag(solve(R))
+  for (step in seq_len(1000)) {
+    reduced <- R
+    diag(reduced) <- h2
+    L <- leading_loadings(reduced, q)
+    updated <- rowSums(L^2)
+    if (max(abs(updated - h2)) < tol) {
+      return(list(loadings = L, iterations = step))
+    }
+    h2 <- updated
+  }
+  stop("主轴迭代在 1000 轮内未达到共同度收敛条件")
+}
+```
+
+正交旋转后，以 $1-h_j^2$ 补足重构矩阵的对角线，再计算样本相关减重构相关得到残差。误差汇总仅用上三角，避免重复计算同一对变量。如果有共同度超过 1，应进一步诊断解的适定性。本章两个历史例的主轴共同度均小于 1。
+
+```{r ch07-r-rotate}
+summarize_factors <- function(Z, R, L) {
+  L_rot <- unclass(varimax(L, normalize = TRUE, eps = 1e-10)$loadings)
+  L_rot <- L_rot[, order(colSums(L_rot^2), decreasing = TRUE), drop = FALSE]
+  for (k in seq_len(ncol(L_rot))) {
+    i <- which.max(abs(L_rot[, k]))
+    if (L_rot[i, k] < 0) L_rot[, k] <- -L_rot[, k]
+  }
+  dimnames(L_rot) <- list(colnames(Z), paste0("F", seq_len(ncol(L_rot))))
+  h2 <- rowSums(L_rot^2)
+  R_fit <- tcrossprod(L_rot) + diag(1 - h2)
+  E <- R - R_fit
+  off <- E[upper.tri(E)]
+
+  coef <- solve(R, L_rot)
+  list(loadings = L_rot, h2 = h2, uniqueness = 1 - h2,
+       ss = colSums(L_rot^2), coef = coef, scores = Z %*% coef,
+       rms = sqrt(mean(off^2)), max_residual = max(abs(off)))
+}
+
+fit_case <- function(X) {
+  stopifnot(all(is.finite(X)), all(apply(X, 2, sd) > 0))
+  Z <- scale(X)
+  d <- diagnose(Z)
+  R <- d$R
+  pa <- extract_pa(R)
+  list(diagnostics = d, eigenvalues = eigen(R, symmetric = TRUE)$values,
+       pc = summarize_factors(Z, R, leading_loadings(R)),
+       pa = summarize_factors(Z, R, pa$loadings), iterations = pa$iterations)
+}
+```
+
+函数文档 [eigen()][ch07-r-eigen] · [varimax()][ch07-r-varimax] · [solve()][ch07-r-solve]
+
+以下函数把两种解并排输出。主成分提取的 $1-h^2$ 解释为该低维近似未描述的变量方差。主轴解中，同一量是正交共同因子模型下的独特方差估计。
+
+```{r ch07-r-tables}
+show_diagnostics <- function(fit) {
+  d <- fit$diagnostics
+  print(round(d$kmo, 5))
+  print(signif(d$bartlett, 6))
+  knitr::kable(data.frame(指标 = names(d$msa), MSA = d$msa),
+               digits = 5, row.names = FALSE)
+}
+
+show_loadings <- function(fit) {
+  pc <- fit$pc
+  pa <- fit$pa
+  knitr::kable(data.frame(
+    指标 = rownames(pc$loadings),
+    主成分F1 = pc$loadings[, 1], 主成分F2 = pc$loadings[, 2],
+    主成分共同度 = pc$h2,
+    主轴F1 = pa$loadings[, 1], 主轴F2 = pa$loadings[, 2],
+    主轴共同度 = pa$h2, 独特方差 = pa$uniqueness
+  ), digits = 4, row.names = FALSE)
+}
+
+show_residuals <- function(fit) {
+  round(rbind(
+    主成分 = c(RMS = fit$pc$rms, 最大绝对误差 = fit$pc$max_residual),
+    主轴 = c(RMS = fit$pa$rms, 最大绝对误差 = fit$pa$max_residual)
+  ), 5)
+}
+```
+
+### 2010 年七项城镇居民消费支出 {#ch07-r-consumption}
+
+七个变量依次是肉禽及制品、水产品、服装、鞋类、住房、交通、通信支出。将地区作为行标识，只取七列数值进入模型。
+
+```{r ch07-r-consumption}
+load("data/chapter07.rda")
+consume_cols <- paste0("x", 1:7)
+consume_fit <- fit_case(as.matrix(consumption[consume_cols]))
+
+show_diagnostics(consume_fit)
+round(consume_fit$eigenvalues, 6)
+round(sum(consume_fit$eigenvalues[1:2]) / 7, 6)
+```
+
+总体 KMO 约为 0.7273。鞋类变量 $x_4$ 的 MSA 约为 0.4736，提示它与其余指标的偏相关结构需留意。前两个主成分约保留 84.12% 的标准化总方差。本案例沿用七列与两个方向，便于比较提取方法。
+
+```{r ch07-r-consumption-solutions}
+show_loadings(consume_fit)
+show_residuals(consume_fit)
+consume_fit$iterations
+round(consume_fit$pc$ss, 5)
+knitr::kable(consume_fit$pc$coef, digits = 5,
+              caption = "消费支出的标准化得分系数")
+```
+
+主成分提取在旋转后得到两组较集中的载荷。第一轴的高载荷主要来自肉禽、水产品、住房、交通和通信，可简称食住行轴。第二轴在服装和鞋类上载荷较高，可简称衣着轴。主轴法迭代 58 轮。主成分提取与主轴提取的相关残差 RMS 分别约为 0.0530 和 0.0266。RMS 是非对角残差平方平均值的平方根，用来概括各变量对的重构误差。
+
+```{r ch07-r-consumption-scores, fig.cap="2010 年七项消费支出的两轴地区得分", fig.width=6.8, fig.height=4.8, dev.args=list(type="cairo")}
+library(ggplot2)
+
+score_table <- function(data, solution) {
+  data.frame(地区 = data$region, F1 = solution$scores[, 1], F2 = solution$scores[, 2])
+}
+
+score_plot <- function(scores, x_name, y_name, labels) {
+  marked <- scores[scores$地区 %in% labels, ]
+  ggplot(scores, aes(F1, F2)) +
+    geom_hline(yintercept = 0, colour = "#DCE4EA") +
+    geom_vline(xintercept = 0, colour = "#DCE4EA") +
+    geom_point(size = 2.4, colour = "#24577B", alpha = 0.8) +
+    geom_point(data = marked, size = 2.65, colour = "#A34B32") +
+    geom_text(data = marked, aes(label = 地区), nudge_y = 0.15,
+              colour = "#75311F", check_overlap = TRUE) +
+    labs(x = x_name, y = y_name) +
+    theme_minimal()
+}
+
+consume_scores <- score_table(consumption, consume_fit$pc)
+score_plot(consume_scores, "食住行轴得分", "衣着轴得分", c("上海", "北京"))
+```
+
+上海在食住行轴上位置较高，北京在衣着轴上位置较高。图中的横纵坐标是使用本样本标准化和旋转载荷构造的得分，保留了对应轴的方向约定。函数文档 [geom_point()][ch07-r-point] · [geom_text()][ch07-r-text]
+
+### 地区社会经济九指标 {#ch07-r-economy}
+
+九列中，$x_1$、$x_2$、$x_7$、$x_8$、$x_9$ 分别为地区生产总值、固定资产投资、农林牧渔业总产值、工业增加值、社会消费品零售总额。$x_3$ 至 $x_6$ 分别是城镇居民人均可支配收入、城镇居民人均消费性支出、农民人均纯收入、农民人均生活消费支出。
+
+```{r ch07-r-economy}
+economy_cols <- paste0("x", 1:9)
+economy_fit <- fit_case(as.matrix(economy[economy_cols]))
+show_diagnostics(economy_fit)
+
+scree7 <- data.frame(
+  次序 = seq_along(economy_fit$eigenvalues),
+  特征值 = economy_fit$eigenvalues
+)
+scree7$解释率 <- scree7$特征值 / sum(scree7$特征值)
+scree7$累计解释率 <- cumsum(scree7$解释率)
+knitr::kable(scree7, digits = 6)
+```
+
+```{r ch07-r-economy-scree, fig.cap="地区社会经济九指标的碎石图", fig.width=6.5, fig.height=4.3, dev.args=list(type="cairo")}
+ggplot(scree7, aes(次序, 特征值)) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "#A34B32") +
+  geom_line(colour = "#24577B") +
+  geom_point(colour = "#24577B", size = 2.5) +
+  scale_x_continuous(breaks = 1:9) +
+  labs(x = "特征值次序", y = "特征值") +
+  theme_minimal()
+```
+
+总体 KMO 约为 0.8022。相关矩阵前两个特征值约为 5.6440 和 2.8985，合计约解释 94.92% 的标准化总方差。碎石图虚线是特征值为 1 的参考线。
+
+```{r ch07-r-economy-solutions}
+show_loadings(economy_fit)
+show_residuals(economy_fit)
+economy_fit$iterations
+round(economy_fit$pc$ss, 5)
+knitr::kable(economy_fit$pc$coef, digits = 5,
+              caption = "地区社会经济九指标的标准化得分系数")
+```
+
+第一轴在 $x_1$、$x_2$、$x_7$、$x_8$、$x_9$ 上载荷较高，简称产值与投资轴。第二轴在 $x_3$ 至 $x_6$ 上载荷较高，简称居民收入与支出轴。原讲义把经济案的各变量共同度概括为 90% 以上，本节按表逐项读数，$x_7$ 的主成分共同度低于 0.9。主轴法迭代 21 轮，相关残差 RMS 由 0.0218 降为 0.0179，最大绝对残差由 0.0499 变为 0.0523。一个整体误差较低的解仍可能在个别变量对上有较大误差。
+
+```{r ch07-r-economy-score-plot, fig.cap="地区社会经济九指标的两轴地区得分", fig.width=6.8, fig.height=4.8, dev.args=list(type="cairo")}
+economy_scores <- score_table(economy, economy_fit$pc)
+score_plot(economy_scores, "产值与投资轴得分", "居民收入与支出轴得分",
+           c("山东", "上海", "广东"))
+```
+
+原稿用 0.6607 和 0.3393 加权两个旋转得分，权重约来自旋转前两特征值的比例。下面复算这一约定，并与旋转后载荷列平方和比例、等权方案对照。先算连续得分，再排序。
+
+```{r ch07-r-economy-ranking}
+score_matrix <- as.matrix(economy_scores[c("F1", "F2")])
+w_old <- c(0.6607, 0.3393)
+w_rot <- economy_fit$pc$ss / sum(economy_fit$pc$ss)
+
+ranking <- transform(
+  economy_scores,
+  原稿权重得分 = drop(score_matrix %*% w_old),
+  旋转权重得分 = drop(score_matrix %*% w_rot),
+  等权得分 = rowMeans(score_matrix)
+)
+ranking$原稿权重秩 <- rank(-ranking$原稿权重得分)
+ranking$旋转权重秩 <- rank(-ranking$旋转权重得分)
+ranking$等权秩 <- rank(-ranking$等权得分)
+knitr::kable(ranking[order(ranking$原稿权重秩), ], digits = 5, row.names = FALSE)
+```
+
+三种方案的首位均为广东，其余靠前地区次序随权重而变。综合得分表达的是本例所选变量、旋转方向和权重下的排序。
+
+### 拓展：2022 年十项消费与收入指标 {#ch07-r-extension2022}
+
+这组数据对应讲义的 2022 年例表。十列顺序是食品支出、衣着消费、居住消费、生活消费、交通消费、文教消费、医保消费、工资收入、经营收入、财产收入。这里用主成分提取和两轴 Varimax 比较同年指标。本节的变量定义与两组历史案例不同，解读限于各自的同年数据。
+
+```{r ch07-r-extension2022}
+cols2022 <- paste0("x", 1:10)
+Z2022 <- scale(as.matrix(extension2022[cols2022]))
+d2022 <- diagnose(Z2022)
+e2022 <- eigen(d2022$R, symmetric = TRUE)$values
+fit2022 <- summarize_factors(Z2022, d2022$R, leading_loadings(d2022$R))
+
+round(d2022$kmo, 6)
+round(d2022$msa, 6)
+signif(d2022$bartlett, 6)
+round(e2022[1:2], 6)
+round(sum(e2022[1:2]) / 10, 6)
+knitr::kable(fit2022$loadings, digits = 4)
+```
+
+总体 KMO 约为 0.8036，前两个主成分合计约解释 85.11% 的标准化总方差。经营收入在第二轴上的载荷约为 0.9809，但其 MSA 约为 0.3968，第二轴主要集中在单项指标，宜谨慎命名或推广。
+
+```{r ch07-r-extension2022-plot, fig.cap="2022 年十项指标的旋转载荷热图", fig.width=5.2, fig.height=6.3, dev.args=list(type="cairo")}
+L2022 <- fit2022$loadings
+load_cells <- as.data.frame(as.table(L2022))
+names(load_cells) <- c("指标", "轴", "载荷")
+load_cells$指标 <- factor(load_cells$指标, levels = rev(rownames(L2022)))
+
+ggplot(load_cells, aes(轴, 指标, fill = 载荷)) +
+  geom_tile(colour = "white", linewidth = 0.55) +
+  geom_text(aes(label = sprintf("%.2f", 载荷), colour = abs(载荷) >= 0.65)) +
+  scale_colour_manual(values = c("FALSE" = "#263746", "TRUE" = "white"), guide = "none") +
+  scale_fill_gradient2(low = "#A34B32", mid = "#FAFCFD", high = "#24577B",
+                       limits = c(-1, 1), midpoint = 0) +
+  labs(x = "旋转轴", y = "指标代码") +
+  theme_minimal() +
+  theme(panel.grid = element_blank())
+```
+
+函数文档 [geom_tile()][ch07-r-tile] · [发散色阶][ch07-r-gradient]
+
+## Python 实验 {#ch07-python}
+
+### 相关矩阵诊断与提取 {#ch07-py-methods}
+
+Python 使用同样的数据、样本标准差和提取步骤。绘图优先选择系统中已安装的中文字体，找不到时采用英文图标签。数值结果使用相同的变量编号和地区名称。
+
+```{python ch07-py-setup}
+import numpy as np
+import pandas as pd
+from scipy.stats import chi2
+import matplotlib.pyplot as plt
+from matplotlib import font_manager
+
+available = set(font_manager.get_font_names())
+candidates = ("Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC",
+              "Microsoft YaHei", "SimHei", "Heiti SC", "Arial Unicode MS")
+cjk_font = next((name for name in candidates if name in available), None)
+if cjk_font:
+    plt.rcParams["font.family"] = [cjk_font, "DejaVu Sans"]
+
+def plot_label(chinese, english):
+    return chinese if cjk_font else english
+
+def standardize(X):
+    # 行是地区，列是变量。逐列计算样本标准差。
+    return (X - X.mean(axis=0)) / X.std(axis=0, ddof=1)
+```
+
+```{python ch07-py-diagnostics}
+def diagnose(Z):
+    n, p = Z.shape
+    R = (Z.T @ Z) / (n - 1)
+    precision = np.linalg.solve(R, np.eye(p))
+    diagonal = np.diag(precision)
+    partial = -precision / np.sqrt(np.outer(diagonal, diagonal))
+    off = R.copy()
+    np.fill_diagonal(partial, 0)
+    np.fill_diagonal(off, 0)
+    r2 = (off**2).sum(axis=0)
+    p2 = (partial**2).sum(axis=0)
+
+    # slogdet() 直接返回行列式符号和绝对值的对数。
+    sign, logdet = np.linalg.slogdet(R)
+    assert sign > 0
+    statistic = -(n - 1 - (2 * p + 5) / 6) * logdet
+    df = p * (p - 1) // 2
+    return {
+        "R": R, "kmo": r2.sum() / (r2 + p2).sum(), "msa": r2 / (r2 + p2),
+        "bartlett": {"卡方": statistic, "自由度": df, "p值": chi2.sf(statistic, df)},
+    }
+
+def leading_loadings(R, q=2):
+    values, V = np.linalg.eigh(R)
+    # eigh() 从小到大返回，取最大的 q 个并倒序对齐各列。
+    values, V = values[-q:][::-1], V[:, -q:][:, ::-1]
+    assert (values > 0).all()
+    return V * np.sqrt(values)
+
+def extract_pa(R, q=2, tol=1e-8):
+    h2 = 1 - 1 / np.diag(np.linalg.solve(R, np.eye(len(R))))
+    for step in range(1, 1001):
+        reduced = R.copy()
+        np.fill_diagonal(reduced, h2)
+        L = leading_loadings(reduced, q)
+        updated = (L**2).sum(axis=1)
+        if np.max(np.abs(updated - h2)) < tol:
+            return L, step
+        h2 = updated
+    raise RuntimeError("主轴迭代在 1000 轮内未达到共同度收敛条件")
+```
+
+函数文档 [slogdet()][ch07-py-slogdet] · [卡方分布][ch07-py-chi] · [eigh()][ch07-py-eigh]
+
+下面显示 Varimax 的计算步骤，以便核对与 R 的 Kaiser 行归一化及收敛规则。每一轮的 SVD 只分解一个两列对应的 $2\times2$ 矩阵。旋转后再把各行乘回最初的模长。
+
+```{python ch07-py-rotate}
+def varimax(L, tol=1e-10):
+    length = np.sqrt((L**2).sum(axis=1, keepdims=True))
+    L_unit = L / length
+    Q = np.eye(L.shape[1])
+    old = 0.0
+    for _ in range(1000):
+        rotated = L_unit @ Q
+        update = L_unit.T @ (rotated**3 - rotated * (rotated**2).mean(axis=0))
+        U, s, Vt = np.linalg.svd(update, full_matrices=False)
+        Q = U @ Vt
+        if s.sum() < old * (1 + tol):
+            break
+        old = s.sum()
+    return (L_unit @ Q) * length
+
+def summarize_factors(Z, R, L):
+    L_rot = varimax(L)
+    order = np.argsort(-(L_rot**2).sum(axis=0))
+    L_rot = L_rot[:, order]
+    for j in range(L_rot.shape[1]):
+        i = np.abs(L_rot[:, j]).argmax()
+        if L_rot[i, j] < 0:
+            L_rot[:, j] *= -1
+
+    h2 = (L_rot**2).sum(axis=1)
+    R_fit = L_rot @ L_rot.T + np.diag(1 - h2)
+    E = R - R_fit
+    off = E[np.triu_indices_from(E, k=1)]
+    coef = np.linalg.solve(R, L_rot)
+    return {
+        "loadings": L_rot, "h2": h2, "uniqueness": 1 - h2,
+        "ss": (L_rot**2).sum(axis=0), "coef": coef, "scores": Z @ coef,
+        "rms": np.sqrt((off**2).mean()), "max_residual": np.abs(off).max(),
+    }
+
+def fit_case(X):
+    assert np.isfinite(X).all() and (X.std(axis=0, ddof=1) > 0).all()
+    Z = standardize(X)
+    d = diagnose(Z)
+    R = d["R"]
+    pa, iterations = extract_pa(R)
+    return {
+        "diagnostics": d, "eigenvalues": np.linalg.eigvalsh(R)[::-1],
+        "pc": summarize_factors(Z, R, leading_loadings(R)),
+        "pa": summarize_factors(Z, R, pa), "iterations": iterations,
+    }
+```
+
+函数文档 [svd()][ch07-py-svd] · [solve()][ch07-py-solve] · [上三角索引][ch07-py-triu]
+
+```{python ch07-py-tables}
+def show_diagnostics(fit, cols):
+    d = fit["diagnostics"]
+    print(round(d["kmo"], 5))
+    print(pd.Series(d["bartlett"]).to_string())
+    print(pd.Series(d["msa"], index=cols).round(5))
+
+def show_loadings(fit, cols):
+    pc, pa = fit["pc"], fit["pa"]
+    print(pd.DataFrame({
+        "主成分F1": pc["loadings"][:, 0], "主成分F2": pc["loadings"][:, 1],
+        "主成分共同度": pc["h2"], "主轴F1": pa["loadings"][:, 0],
+        "主轴F2": pa["loadings"][:, 1], "主轴共同度": pa["h2"],
+        "独特方差": pa["uniqueness"],
+    }, index=cols).round(4))
+    print(pd.DataFrame({
+        "RMS": [pc["rms"], pa["rms"]],
+        "最大绝对误差": [pc["max_residual"], pa["max_residual"]],
+    }, index=["主成分", "主轴"]).round(5))
+```
+
+### 2010 年七项城镇居民消费支出 {#ch07-py-consumption}
+
+```{python ch07-py-consumption}
+consumption = pd.read_csv("data/chapter07_consumption.csv")
+consume_cols = [f"x{i}" for i in range(1, 8)]
+consume_fit = fit_case(consumption[consume_cols].to_numpy())
+show_diagnostics(consume_fit, consume_cols)
+print(consume_fit["eigenvalues"].round(6))
+print(round(consume_fit["eigenvalues"][:2].sum() / 7, 6))
+show_loadings(consume_fit, consume_cols)
+print(consume_fit["iterations"])
+print(consume_fit["pc"]["ss"].round(5))
+print(pd.DataFrame(consume_fit["pc"]["coef"], index=consume_cols, columns=["F1", "F2"]).round(5))
+```
+
+```{python ch07-py-consumption-scores, results="hide", fig.cap="2010 年七项消费支出的两轴地区得分"}
+def score_table(data, solution):
+    scores = solution["scores"]
+    return pd.DataFrame({"地区": data["region"], "F1": scores[:, 0], "F2": scores[:, 1]})
+
+def score_plot(scores, xlabel, ylabel, labels):
+    fig, ax = plt.subplots(figsize=(6.3, 4.6), layout="constrained")
+    ax.axhline(0, color="#DCE4EA")
+    ax.axvline(0, color="#DCE4EA")
+    ax.scatter(scores["F1"], scores["F2"], s=24, color="#24577B", alpha=0.8)
+    for region, alias in labels:
+        point = scores.loc[scores["地区"] == region].iloc[0]
+        xy = (point["F1"], point["F2"])
+        ax.scatter(*xy, color="#A34B32", s=28)
+        ax.annotate(plot_label(region, alias), xy, xytext=(4, 6), textcoords="offset points")
+    ax.set_xlabel(plot_label(*xlabel))
+    ax.set_ylabel(plot_label(*ylabel))
+    ax.grid(alpha=0.18)
+    plt.show()
+
+consume_scores = score_table(consumption, consume_fit["pc"])
+score_plot(consume_scores, ("食住行轴得分", "Food, housing and transport score"),
+           ("衣着轴得分", "Clothing score"), [("上海", "Shanghai"), ("北京", "Beijing")])
+```
+
+函数文档 [scatter()][ch07-py-scatter] · [annotate()][ch07-py-annotate]
+
+### 地区社会经济九指标 {#ch07-py-economy}
+
+```{python ch07-py-economy}
+economy = pd.read_csv("data/chapter07_economy.csv")
+economy_cols = [f"x{i}" for i in range(1, 10)]
+economy_fit = fit_case(economy[economy_cols].to_numpy())
+show_diagnostics(economy_fit, economy_cols)
+eig = economy_fit["eigenvalues"]
+scree7 = pd.DataFrame({
+    "次序": np.arange(1, eig.size + 1), "特征值": eig,
+    "解释率": eig / eig.sum(), "累计解释率": np.cumsum(eig / eig.sum()),
+})
+print(scree7.round(6).to_string(index=False))
+```
+
+```{python ch07-py-economy-scree, results="hide", fig.cap="地区社会经济九指标的碎石图"}
+fig, ax = plt.subplots(figsize=(6.1, 4.1), layout="constrained")
+ax.axhline(1, color="#A34B32", linestyle="--")
+ax.plot(scree7["次序"], scree7["特征值"], marker="o", color="#24577B")
+ax.set(xlabel=plot_label("特征值次序", "Eigenvalue index"),
+       ylabel=plot_label("特征值", "Eigenvalue"), xticks=scree7["次序"])
+ax.grid(alpha=0.18)
+plt.show()
+```
+
+```{python ch07-py-economy-solutions}
+show_loadings(economy_fit, economy_cols)
+print(economy_fit["iterations"])
+print(economy_fit["pc"]["ss"].round(5))
+print(pd.DataFrame(economy_fit["pc"]["coef"], index=economy_cols, columns=["F1", "F2"]).round(5))
+```
+
+```{python ch07-py-economy-score-plot, results="hide", fig.cap="地区社会经济九指标的两轴地区得分"}
+economy_scores = score_table(economy, economy_fit["pc"])
+score_plot(economy_scores, ("产值与投资轴得分", "Output and investment score"),
+           ("居民收入与支出轴得分", "Household income and expenditure score"),
+           [("山东", "Shandong"), ("上海", "Shanghai"), ("广东", "Guangdong")])
+```
+
+```{python ch07-py-economy-ranking}
+scores = economy_scores[["F1", "F2"]].to_numpy()
+w_old = np.array([0.6607, 0.3393])
+ss = economy_fit["pc"]["ss"]
+w_rot = ss / ss.sum()
+ranking = economy_scores.assign(
+    原稿权重得分=scores @ w_old, 旋转权重得分=scores @ w_rot, 等权得分=scores.mean(axis=1)
+)
+for score, rank_name in [("原稿权重得分", "原稿权重秩"),
+                         ("旋转权重得分", "旋转权重秩"), ("等权得分", "等权秩")]:
+    ranking[rank_name] = ranking[score].rank(ascending=False)
+
+print(ranking.sort_values("原稿权重秩").round(5).to_string(index=False))
+```
+
+函数文档 [排序名次][ch07-py-rank]
+
+### 拓展：2022 年十项消费与收入指标 {#ch07-py-extension2022}
+
+```{python ch07-py-extension2022}
+extension2022 = pd.read_csv("data/chapter07_extension2022.csv")
+cols2022 = [f"x{i}" for i in range(1, 11)]
+Z2022 = standardize(extension2022[cols2022].to_numpy())
+d2022 = diagnose(Z2022)
+R2022 = d2022["R"]
+e2022 = np.linalg.eigvalsh(R2022)[::-1]
+fit2022 = summarize_factors(Z2022, R2022, leading_loadings(R2022))
+
+print(round(d2022["kmo"], 6))
+print(pd.Series(d2022["msa"], index=cols2022).round(6))
+print(pd.Series(d2022["bartlett"]).to_string())
+print(e2022[:2].round(6))
+print(round(e2022[:2].sum() / 10, 6))
+print(pd.DataFrame(fit2022["loadings"], index=cols2022, columns=["F1", "F2"]).round(4))
+```
+
+```{python ch07-py-extension2022-plot, results="hide", fig.cap="2022 年十项指标的旋转载荷热图"}
+from matplotlib.colors import LinearSegmentedColormap
+
+L2022 = fit2022["loadings"]
+colours = LinearSegmentedColormap.from_list("loadings", ["#A34B32", "#FAFCFD", "#24577B"])
+fig, ax = plt.subplots(figsize=(4.8, 6.0), layout="constrained")
+tiles = ax.imshow(L2022, cmap=colours, vmin=-1, vmax=1, aspect="auto")
+ax.set(xticks=[0, 1], xticklabels=["F1", "F2"], yticks=np.arange(len(cols2022)),
+       yticklabels=cols2022, xlabel=plot_label("旋转轴", "Rotated axis"),
+       ylabel=plot_label("指标代码", "Indicator"))
+for i, row in enumerate(L2022):
+    for j, value in enumerate(row):
+        text_colour = "white" if abs(value) >= 0.65 else "#263746"
+        ax.text(j, i, f"{value:.2f}", ha="center", va="center", color=text_colour)
+fig.colorbar(tiles, ax=ax, label=plot_label("载荷", "Loading"))
+plt.show()
+```
+
+2022 年数据用于同年指标探索。历史案例的变量与尺度不同，得分依各自的样本与载荷构造。函数文档 [imshow()][ch07-py-imshow] · [色条][ch07-py-colorbar]
+
+[ch07-r-cov2cor]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/cor.html
+[ch07-r-det]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/det.html
+[ch07-r-chi]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/Chisquare.html
+[ch07-r-eigen]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/eigen.html
+[ch07-r-varimax]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/varimax.html
+[ch07-r-solve]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/solve.html
+[ch07-r-point]: https://ggplot2.tidyverse.org/reference/geom_point.html
+[ch07-r-text]: https://ggplot2.tidyverse.org/reference/geom_text.html
+[ch07-r-tile]: https://ggplot2.tidyverse.org/reference/geom_tile.html
+[ch07-r-gradient]: https://ggplot2.tidyverse.org/reference/scale_gradient.html
+[ch07-py-slogdet]: https://numpy.org/doc/stable/reference/generated/numpy.linalg.slogdet.html
+[ch07-py-chi]: https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.chi2.html
+[ch07-py-eigh]: https://numpy.org/doc/stable/reference/generated/numpy.linalg.eigh.html
+[ch07-py-svd]: https://numpy.org/doc/stable/reference/generated/numpy.linalg.svd.html
+[ch07-py-solve]: https://numpy.org/doc/stable/reference/generated/numpy.linalg.solve.html
+[ch07-py-triu]: https://numpy.org/doc/stable/reference/generated/numpy.triu_indices_from.html
+[ch07-py-scatter]: https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.scatter.html
+[ch07-py-annotate]: https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.annotate.html
+[ch07-py-rank]: https://pandas.pydata.org/docs/reference/api/pandas.Series.rank.html
+[ch07-py-imshow]: https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.imshow.html
+[ch07-py-colorbar]: https://matplotlib.org/stable/api/_as_gen/matplotlib.figure.Figure.colorbar.html

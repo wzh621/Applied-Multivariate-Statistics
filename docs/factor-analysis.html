@@ -1,0 +1,2094 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xml:lang="zh-CN">
+<head>
+
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>7 因子分析 | 实用多元统计分析案例</title>
+  <meta name="description" content="《实用多元统计分析案例》的 R 与 Python 代码讲义。" />
+  <meta name="generator" content="bookdown 0.47 and GitBook 2.6.7" />
+
+  <meta property="og:title" content="7 因子分析 | 实用多元统计分析案例" />
+  <meta property="og:type" content="book" />
+  
+  <meta property="og:description" content="《实用多元统计分析案例》的 R 与 Python 代码讲义。" />
+  
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="7 因子分析 | 实用多元统计分析案例" />
+  
+  <meta name="twitter:description" content="《实用多元统计分析案例》的 R 与 Python 代码讲义。" />
+  
+
+<meta name="author" content="王建军、王芝皓、刘茜" />
+
+
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  
+  
+<link rel="prev" href="principal-component-analysis.html"/>
+
+<script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fuse.js@6.4.6/dist/fuse.min.js"></script>
+<link href="libs/gitbook-2.6.7/css/style.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-table.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-bookdown.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-highlight.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-search.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-fontsettings.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-clipboard.css" rel="stylesheet" />
+
+
+
+
+
+
+
+
+<link href="libs/codefolding-lua-1.1/codefolding-lua.css" rel="stylesheet" />
+<link href="libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet" />
+<script src="libs/pagedtable-1.1/js/pagedtable.js"></script>
+<link href="libs/anchor-sections-1.1.0/anchor-sections.css" rel="stylesheet" />
+<link href="libs/anchor-sections-1.1.0/anchor-sections-hash.css" rel="stylesheet" />
+<script src="libs/anchor-sections-1.1.0/anchor-sections.js"></script>
+
+
+<style type="text/css">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  background-color: #f8f8f8; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ef2929; } /* Alert */
+code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #c4a000; } /* Attribute */
+code span.bn { color: #0000cf; } /* BaseN */
+code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4e9a06; } /* Char */
+code span.cn { color: #000000; } /* Constant */
+code span.co { color: #8f5902; font-style: italic; } /* Comment */
+code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+code span.dt { color: #204a87; } /* DataType */
+code span.dv { color: #0000cf; } /* DecVal */
+code span.er { color: #a40000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #0000cf; } /* Float */
+code span.fu { color: #000000; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+code span.ot { color: #8f5902; } /* Other */
+code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+code span.sc { color: #000000; } /* SpecialChar */
+code span.ss { color: #4e9a06; } /* SpecialString */
+code span.st { color: #4e9a06; } /* String */
+code span.va { color: #000000; } /* Variable */
+code span.vs { color: #4e9a06; } /* VerbatimString */
+code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */
+</style>
+
+<style type="text/css">
+  
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+</style>
+
+<link rel="stylesheet" href="styles.css" type="text/css" />
+</head>
+
+<body>
+
+
+
+  <div class="book without-animation with-summary font-size-2 font-family-1" data-basepath=".">
+
+    <div class="book-summary">
+      <nav role="navigation">
+
+<ul class="summary">
+<li class="course-brand"><a href="./">实用多元统计分析案例</a></li>
+
+<li class="divider"></li>
+<li class="chapter" data-level="" data-path="index.html"><a href="index.html"><i class="fa fa-check"></i>使用说明</a></li>
+<li class="chapter" data-level="1" data-path="multivariate-overview.html"><a href="multivariate-overview.html"><i class="fa fa-check"></i><b>1</b> 多元统计概述</a>
+<ul>
+<li class="chapter" data-level="1.1" data-path="multivariate-overview.html"><a href="multivariate-overview.html#计算口径"><i class="fa fa-check"></i><b>1.1</b> 计算口径</a></li>
+<li class="chapter" data-level="1.2" data-path="multivariate-overview.html"><a href="multivariate-overview.html#r-实验"><i class="fa fa-check"></i><b>1.2</b> R 实验</a>
+<ul>
+<li class="chapter" data-level="1.2.1" data-path="multivariate-overview.html"><a href="multivariate-overview.html#读取数据"><i class="fa fa-check"></i><b>1.2.1</b> 读取数据</a></li>
+<li class="chapter" data-level="1.2.2" data-path="multivariate-overview.html"><a href="multivariate-overview.html#学生身高与体重"><i class="fa fa-check"></i><b>1.2.2</b> 学生身高与体重</a></li>
+<li class="chapter" data-level="1.2.3" data-path="multivariate-overview.html"><a href="multivariate-overview.html#各地区家庭电脑拥有量"><i class="fa fa-check"></i><b>1.2.3</b> 各地区家庭电脑拥有量</a></li>
+</ul></li>
+<li class="chapter" data-level="1.3" data-path="multivariate-overview.html"><a href="multivariate-overview.html#python-实验"><i class="fa fa-check"></i><b>1.3</b> Python 实验</a>
+<ul>
+<li class="chapter" data-level="1.3.1" data-path="multivariate-overview.html"><a href="multivariate-overview.html#读取数据与选择变量"><i class="fa fa-check"></i><b>1.3.1</b> 读取数据与选择变量</a></li>
+<li class="chapter" data-level="1.3.2" data-path="multivariate-overview.html"><a href="multivariate-overview.html#学生身高与体重-1"><i class="fa fa-check"></i><b>1.3.2</b> 学生身高与体重</a></li>
+<li class="chapter" data-level="1.3.3" data-path="multivariate-overview.html"><a href="multivariate-overview.html#各地区家庭电脑拥有量-1"><i class="fa fa-check"></i><b>1.3.3</b> 各地区家庭电脑拥有量</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="2" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html"><i class="fa fa-check"></i><b>2</b> 多元数据的矩阵分析</a>
+<ul>
+<li class="chapter" data-level="2.1" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-formulas"><i class="fa fa-check"></i><b>2.1</b> 计算口径</a></li>
+<li class="chapter" data-level="2.2" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-r"><i class="fa fa-check"></i><b>2.2</b> R 实验</a>
+<ul>
+<li class="chapter" data-level="2.2.1" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-r-basic"><i class="fa fa-check"></i><b>2.2.1</b> 创建矩阵与基本运算</a></li>
+<li class="chapter" data-level="2.2.2" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-r-moments"><i class="fa fa-check"></i><b>2.2.2</b> 由观测矩阵得到统计矩阵</a></li>
+<li class="chapter" data-level="2.2.3" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-r-rank"><i class="fa fa-check"></i><b>2.2.3</b> 可逆矩阵与奇异的相关矩阵</a></li>
+<li class="chapter" data-level="2.2.4" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-r-income"><i class="fa fa-check"></i><b>2.2.4</b> 地区收入例题</a></li>
+<li class="chapter" data-level="2.2.5" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-r-agriculture"><i class="fa fa-check"></i><b>2.2.5</b> 地区农业生产指标案例</a></li>
+</ul></li>
+<li class="chapter" data-level="2.3" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-python"><i class="fa fa-check"></i><b>2.3</b> Python 实验</a>
+<ul>
+<li class="chapter" data-level="2.3.1" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-py-basic"><i class="fa fa-check"></i><b>2.3.1</b> 创建矩阵与基本运算</a></li>
+<li class="chapter" data-level="2.3.2" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-py-moments"><i class="fa fa-check"></i><b>2.3.2</b> 由观测矩阵得到统计矩阵</a></li>
+<li class="chapter" data-level="2.3.3" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-py-rank"><i class="fa fa-check"></i><b>2.3.3</b> 可逆矩阵与奇异的相关矩阵</a></li>
+<li class="chapter" data-level="2.3.4" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-py-income"><i class="fa fa-check"></i><b>2.3.4</b> 地区收入例题</a></li>
+<li class="chapter" data-level="2.3.5" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-py-agriculture"><i class="fa fa-check"></i><b>2.3.5</b> 地区农业生产指标案例</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="3" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html"><i class="fa fa-check"></i><b>3</b> 多元统计的距离与相关</a>
+<ul>
+<li class="chapter" data-level="3.1" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-formulas"><i class="fa fa-check"></i><b>3.1</b> 计算口径</a></li>
+<li class="chapter" data-level="3.2" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r"><i class="fa fa-check"></i><b>3.2</b> R 实验</a>
+<ul>
+<li class="chapter" data-level="3.2.1" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r-municipal"><i class="fa fa-check"></i><b>3.2.1</b> 直辖市距离与产业相似性</a></li>
+<li class="chapter" data-level="3.2.2" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r-countries"><i class="fa fa-check"></i><b>3.2.2</b> 五国距离与标准化</a></li>
+<li class="chapter" data-level="3.2.3" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r-correlation"><i class="fa fa-check"></i><b>3.2.3</b> 相关与偏相关</a></li>
+<li class="chapter" data-level="3.2.4" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r-one"><i class="fa fa-check"></i><b>3.2.4</b> 单样本均值向量检验</a></li>
+<li class="chapter" data-level="3.2.5" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r-two"><i class="fa fa-check"></i><b>3.2.5</b> 两个独立样本的均值向量检验</a></li>
+</ul></li>
+<li class="chapter" data-level="3.3" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-python"><i class="fa fa-check"></i><b>3.3</b> Python 实验</a>
+<ul>
+<li class="chapter" data-level="3.3.1" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-py-municipal"><i class="fa fa-check"></i><b>3.3.1</b> 直辖市距离与产业相似性</a></li>
+<li class="chapter" data-level="3.3.2" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-py-countries"><i class="fa fa-check"></i><b>3.3.2</b> 五国距离与标准化</a></li>
+<li class="chapter" data-level="3.3.3" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-py-correlation"><i class="fa fa-check"></i><b>3.3.3</b> 相关与偏相关</a></li>
+<li class="chapter" data-level="3.3.4" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-py-one"><i class="fa fa-check"></i><b>3.3.4</b> 单样本均值向量检验</a></li>
+<li class="chapter" data-level="3.3.5" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-py-two"><i class="fa fa-check"></i><b>3.3.5</b> 两个独立样本的均值向量检验</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="4" data-path="cluster-analysis.html"><a href="cluster-analysis.html"><i class="fa fa-check"></i><b>4</b> 聚类分析</a>
+<ul>
+<li class="chapter" data-level="4.1" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-formulas"><i class="fa fa-check"></i><b>4.1</b> 计算口径</a></li>
+<li class="chapter" data-level="4.2" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-r"><i class="fa fa-check"></i><b>4.2</b> R 实验</a>
+<ul>
+<li class="chapter" data-level="4.2.1" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-r-toy"><i class="fa fa-check"></i><b>4.2.1</b> 六点 K-means 的两轮迭代</a></li>
+<li class="chapter" data-level="4.2.2" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-r-consumption"><i class="fa fa-check"></i><b>4.2.2</b> 四地区消费的类平均法</a></li>
+<li class="chapter" data-level="4.2.3" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-r-industry"><i class="fa fa-check"></i><b>4.2.3</b> 产业结构和人均 GDP 的 K-means</a></li>
+<li class="chapter" data-level="4.2.4" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-r-agriculture"><i class="fa fa-check"></i><b>4.2.4</b> 农林牧渔结构的 Ward 与 K-means</a></li>
+</ul></li>
+<li class="chapter" data-level="4.3" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-python"><i class="fa fa-check"></i><b>4.3</b> Python 实验</a>
+<ul>
+<li class="chapter" data-level="4.3.1" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-py-toy"><i class="fa fa-check"></i><b>4.3.1</b> 六点 K-means 的两轮迭代</a></li>
+<li class="chapter" data-level="4.3.2" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-py-consumption"><i class="fa fa-check"></i><b>4.3.2</b> 四地区消费的类平均法</a></li>
+<li class="chapter" data-level="4.3.3" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-py-industry"><i class="fa fa-check"></i><b>4.3.3</b> 产业结构和人均 GDP 的 K-means</a></li>
+<li class="chapter" data-level="4.3.4" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-py-agriculture"><i class="fa fa-check"></i><b>4.3.4</b> 农林牧渔结构的 Ward 与 K-means</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="5" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html"><i class="fa fa-check"></i><b>5</b> 判别分析</a>
+<ul>
+<li class="chapter" data-level="5.1" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html#ch05-formulas"><i class="fa fa-check"></i><b>5.1</b> 计算口径</a></li>
+<li class="chapter" data-level="5.2" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html#ch05-r"><i class="fa fa-check"></i><b>5.2</b> R 实验</a>
+<ul>
+<li class="chapter" data-level="5.2.1" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html#ch05-r-enterprise"><i class="fa fa-check"></i><b>5.2.1</b> 企业例的最近重心</a></li>
+<li class="chapter" data-level="5.2.2" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html#ch05-r-students"><i class="fa fa-check"></i><b>5.2.2</b> 学生成绩的距离与 Fisher 判别</a></li>
+<li class="chapter" data-level="5.2.3" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html#ch05-r-lda"><i class="fa fa-check"></i><b>5.2.3</b> 用线性得分得到后验概率</a></li>
+<li class="chapter" data-level="5.2.4" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html#ch05-r-agriculture"><i class="fa fa-check"></i><b>5.2.4</b> 地区农业数据的模型与敏感性</a></li>
+</ul></li>
+<li class="chapter" data-level="5.3" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html#ch05-python"><i class="fa fa-check"></i><b>5.3</b> Python 实验</a>
+<ul>
+<li class="chapter" data-level="5.3.1" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html#ch05-py-enterprise"><i class="fa fa-check"></i><b>5.3.1</b> 企业例的最近重心</a></li>
+<li class="chapter" data-level="5.3.2" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html#ch05-py-students"><i class="fa fa-check"></i><b>5.3.2</b> 学生成绩的距离与 Fisher 判别</a></li>
+<li class="chapter" data-level="5.3.3" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html#ch05-py-lda"><i class="fa fa-check"></i><b>5.3.3</b> 用线性得分得到后验概率</a></li>
+<li class="chapter" data-level="5.3.4" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html#ch05-py-agriculture"><i class="fa fa-check"></i><b>5.3.4</b> 地区农业数据的模型与敏感性</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="6" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html"><i class="fa fa-check"></i><b>6</b> 主成分分析</a>
+<ul>
+<li class="chapter" data-level="6.1" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-formulas"><i class="fa fa-check"></i><b>6.1</b> 计算口径</a>
+<ul>
+<li class="chapter" data-level="6.1.1" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-spectrum-truncation"><i class="fa fa-check"></i><b>6.1.1</b> 协方差矩阵的谱截断</a></li>
+</ul></li>
+<li class="chapter" data-level="6.2" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-r"><i class="fa fa-check"></i><b>6.2</b> R 实验</a>
+<ul>
+<li class="chapter" data-level="6.2.1" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-r-toy"><i class="fa fa-check"></i><b>6.2.1</b> 二维例的轴、得分与重构</a></li>
+<li class="chapter" data-level="6.2.2" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-r-production"><i class="fa fa-check"></i><b>6.2.2</b> 九项农业生产指标</a></li>
+<li class="chapter" data-level="6.2.3" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-r-input-output"><i class="fa fa-check"></i><b>6.2.3</b> 农业投入和产出的分别评分</a></li>
+<li class="chapter" data-level="6.2.4" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-r-image-svd"><i class="fa fa-check"></i><b>6.2.4</b> 拓展：方形灰度图的低秩重构</a></li>
+</ul></li>
+<li class="chapter" data-level="6.3" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-python"><i class="fa fa-check"></i><b>6.3</b> Python 实验</a>
+<ul>
+<li class="chapter" data-level="6.3.1" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-py-toy"><i class="fa fa-check"></i><b>6.3.1</b> 二维例的轴、得分与重构</a></li>
+<li class="chapter" data-level="6.3.2" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-py-production"><i class="fa fa-check"></i><b>6.3.2</b> 九项农业生产指标</a></li>
+<li class="chapter" data-level="6.3.3" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-py-input-output"><i class="fa fa-check"></i><b>6.3.3</b> 农业投入和产出的分别评分</a></li>
+<li class="chapter" data-level="6.3.4" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-py-image-svd"><i class="fa fa-check"></i><b>6.3.4</b> 拓展：方形灰度图的低秩重构</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="7" data-path="factor-analysis.html"><a href="factor-analysis.html"><i class="fa fa-check"></i><b>7</b> 因子分析</a>
+<ul>
+<li class="chapter" data-level="7.1" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-formulas"><i class="fa fa-check"></i><b>7.1</b> 计算口径</a></li>
+<li class="chapter" data-level="7.2" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-r"><i class="fa fa-check"></i><b>7.2</b> R 实验</a>
+<ul>
+<li class="chapter" data-level="7.2.1" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-r-methods"><i class="fa fa-check"></i><b>7.2.1</b> 相关矩阵诊断与提取</a></li>
+<li class="chapter" data-level="7.2.2" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-r-consumption"><i class="fa fa-check"></i><b>7.2.2</b> 2010 年七项城镇居民消费支出</a></li>
+<li class="chapter" data-level="7.2.3" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-r-economy"><i class="fa fa-check"></i><b>7.2.3</b> 地区社会经济九指标</a></li>
+<li class="chapter" data-level="7.2.4" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-r-extension2022"><i class="fa fa-check"></i><b>7.2.4</b> 拓展：2022 年十项消费与收入指标</a></li>
+</ul></li>
+<li class="chapter" data-level="7.3" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-python"><i class="fa fa-check"></i><b>7.3</b> Python 实验</a>
+<ul>
+<li class="chapter" data-level="7.3.1" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-py-methods"><i class="fa fa-check"></i><b>7.3.1</b> 相关矩阵诊断与提取</a></li>
+<li class="chapter" data-level="7.3.2" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-py-consumption"><i class="fa fa-check"></i><b>7.3.2</b> 2010 年七项城镇居民消费支出</a></li>
+<li class="chapter" data-level="7.3.3" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-py-economy"><i class="fa fa-check"></i><b>7.3.3</b> 地区社会经济九指标</a></li>
+<li class="chapter" data-level="7.3.4" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-py-extension2022"><i class="fa fa-check"></i><b>7.3.4</b> 拓展：2022 年十项消费与收入指标</a></li>
+</ul></li>
+</ul></li>
+<li class="divider"></li>
+<li class="course-meta">王建军、王芝皓、刘茜</li>
+
+</ul>
+
+      </nav>
+    </div>
+
+    <div class="book-body">
+      <div class="body-inner">
+        <div class="book-header" role="navigation">
+          <h1>
+            <i class="fa fa-circle-o-notch fa-spin"></i><a href="./">实用多元统计分析案例</a>
+          </h1>
+        </div>
+
+        <div class="page-wrapper" tabindex="-1" role="main">
+          <div class="page-inner">
+
+            <section class="normal" id="section-">
+<div id="factor-analysis" class="section level1 hasAnchor" number="7">
+<h1><span class="header-section-number">7</span> 因子分析<a href="factor-analysis.html#factor-analysis" class="anchor-section" aria-label="Anchor link to header"></a></h1>
+<p>本章用两组历史地区数据练习相关矩阵诊断、载荷旋转和得分解释，再用 2022 年十指标作同年探索。R 和 Python 各自可以完整运行与作图。从项目根目录开启相应环境，按各自小节顺序执行。</p>
+<div id="ch07-formulas" class="section level2 hasAnchor" number="7.1">
+<h2><span class="header-section-number">7.1</span> 计算口径<a href="factor-analysis.html#ch07-formulas" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>设 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝒛</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{z}</annotation></semantics></math> 为标准化观测向量，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝒇</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{f}</annotation></semantics></math> 为共同因子，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝑳</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{L}</annotation></semantics></math> 为载荷矩阵，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝜺</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{\varepsilon}</annotation></semantics></math> 为独特成分。正交共同因子模型令因子协方差为单位矩阵、独特方差矩阵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝜳</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{\Psi}</annotation></semantics></math> 为对角矩阵，并假设两部分不相关。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="bold-italic"><mi>𝒛</mi></mstyle><mo>=</mo><mstyle mathvariant="bold-italic"><mi>𝑳</mi></mstyle><mstyle mathvariant="bold-italic"><mi>𝒇</mi></mstyle><mo>+</mo><mstyle mathvariant="bold-italic"><mi>𝜺</mi></mstyle><mo>,</mo><mspace width="2.0em"></mspace><msub><mstyle mathvariant="bold-italic"><mi>𝑹</mi></mstyle><mstyle mathvariant="normal"><mi>m</mi><mi>o</mi><mi>d</mi><mi>e</mi><mi>l</mi></mstyle></msub><mo>=</mo><mstyle mathvariant="bold-italic"><mi>𝑳</mi></mstyle><msup><mstyle mathvariant="bold-italic"><mi>𝑳</mi></mstyle><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup><mo>+</mo><mstyle mathvariant="bold-italic"><mi>𝜳</mi></mstyle><mo>,</mo><mspace width="2.0em"></mspace><msubsup><mi>h</mi><mi>j</mi><mn>2</mn></msubsup><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>q</mi></munderover><msubsup><mi>l</mi><mrow><mi>j</mi><mi>k</mi></mrow><mn>2</mn></msubsup><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>ψ</mi><mi>j</mi></msub><mo>=</mo><mn>1</mn><mo>−</mo><msubsup><mi>h</mi><mi>j</mi><mn>2</mn></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbfit{z}=\mathbfit{L}\mathbfit{f}+\mathbfit{\varepsilon},
+\qquad
+\mathbfit{R}_{\mathrm{model}}=\mathbfit{L}\mathbfit{L}^{\mathsf T}+\mathbfit{\Psi},
+\qquad
+h_j^2=\sum_{k=1}^{q}l_{jk}^2,\quad \psi_j=1-h_j^2.
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝑳</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{L}</annotation></semantics></math> 的行对应变量，列对应因子，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>h</mi><mi>j</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">h_j^2</annotation></semantics></math> 是第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 个变量的共同度。本章先沿用原稿的主成分提取，取相关矩阵的前两个单位特征向量并分别乘特征值平方根。它的目标是对标准化总方差作低维近似。主轴因子提取则先估计相关矩阵对角线上的共同度，再迭代更新载荷和共同度，以拟合共同方差结构。</p>
+<p>对载荷右乘正交矩阵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝑸</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{Q}</annotation></semantics></math> 得到旋转载荷 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="bold-italic"><mi>𝑳</mi></mstyle><mstyle mathvariant="bold-italic"><mi>𝑸</mi></mstyle></mrow><annotation encoding="application/x-tex">\mathbfit{L}\mathbfit{Q}</annotation></semantics></math>。<code>Varimax</code> 在 Kaiser 行归一化后旋转，使每列的大、小载荷分得更清楚。旋转不改变共同度以及 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="bold-italic"><mi>𝑳</mi></mstyle><msup><mstyle mathvariant="bold-italic"><mi>𝑳</mi></mstyle><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup></mrow><annotation encoding="application/x-tex">\mathbfit{L}\mathbfit{L}^{\mathsf T}</annotation></semantics></math>。为便于两种语言对照，输出按旋转后各列平方和降序排列，每列绝对值最大的载荷取正。旋转后列平方和一般会重新分配，原相关矩阵的特征值保持原样。</p>
+<p>用第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow><annotation encoding="application/x-tex">i,j</annotation></semantics></math> 对变量的相关 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">r_{ij}</annotation></semantics></math> 和控制其余变量的偏相关 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">p_{ij}</annotation></semantics></math> 计算 KMO。逐变量只汇总与某个变量有关的项，即得 MSA。Bartlett 球形检验考察总体相关矩阵是否为单位矩阵，常用卡方近似。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="normal"><mi>K</mi><mi>M</mi><mi>O</mi></mstyle><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>&lt;</mo><mi>j</mi></mrow></munder><msubsup><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup></mrow><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>&lt;</mo><mi>j</mi></mrow></munder><msubsup><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup><mo>+</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>&lt;</mo><mi>j</mi></mrow></munder><msubsup><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msup><mi>χ</mi><mn>2</mn></msup><mo>=</mo><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mn>2</mn><mi>p</mi><mo>+</mo><mn>5</mn></mrow><mn>6</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>log</mo><mo>det</mo><mrow><mo stretchy="true" form="prefix">(</mo><mstyle mathvariant="bold-italic"><mi>𝑹</mi></mstyle><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mstyle mathvariant="normal"><mi>d</mi><mi>f</mi></mstyle><mo>=</mo><mfrac><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mn>2</mn></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathrm{KMO}=
+\frac{\sum_{i&lt;j}r_{ij}^2}{\sum_{i&lt;j}r_{ij}^2+\sum_{i&lt;j}p_{ij}^2},
+\qquad
+\chi^2=-\left(n-1-\frac{2p+5}{6}\right)\log\det(\mathbfit{R}),
+\qquad
+\mathrm{df}=\frac{p(p-1)}2.
+</annotation></semantics></math></p>
+<p>这里 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 是样本量，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> 是变量数。KMO、MSA 和 Bartlett 结果用于诊断相关结构。地区观测的抽样与分布条件需要另行评估。选几个因子还应结合碎石图、共同度、相关残差和载荷解释。</p>
+<p>本章用回归法得分系数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mstyle mathvariant="bold-italic"><mi>𝑹</mi></mstyle><mrow><mo>−</mo><mn>1</mn></mrow></msup><mstyle mathvariant="bold-italic"><mi>𝑳</mi></mstyle></mrow><annotation encoding="application/x-tex">\mathbfit{R}^{-1}\mathbfit{L}</annotation></semantics></math>，将标准化观测矩阵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝒁</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{Z}</annotation></semantics></math> 乘以系数矩阵，得到每个地区的两个得分。得分依赖提取、旋转和符号约定，用于描述样本在相应轴上的位置。</p>
+</div>
+<div id="ch07-r" class="section level2 hasAnchor" number="7.2">
+<h2><span class="header-section-number">7.2</span> R 实验<a href="factor-analysis.html#ch07-r" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="ch07-r-methods" class="section level3 hasAnchor" number="7.2.1">
+<h3><span class="header-section-number">7.2.1</span> 相关矩阵诊断与提取<a href="factor-analysis.html#ch07-r-methods" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>从样本相关矩阵的逆得到偏相关。<code>cov2cor()</code> 对逆矩阵按对角元素进行缩放，再取负号。统计量只汇总非对角元素，避免把变量与自身的相关计入。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb660"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb660-1"><a href="factor-analysis.html#cb660-1" aria-hidden="true" tabindex="-1"></a>diagnose <span class="ot">&lt;-</span> <span class="cf">function</span>(Z) {</span>
+<span id="cb660-2"><a href="factor-analysis.html#cb660-2" aria-hidden="true" tabindex="-1"></a>  R <span class="ot">&lt;-</span> <span class="fu">cor</span>(Z)</span>
+<span id="cb660-3"><a href="factor-analysis.html#cb660-3" aria-hidden="true" tabindex="-1"></a>  partial <span class="ot">&lt;-</span> <span class="sc">-</span><span class="fu">cov2cor</span>(<span class="fu">solve</span>(R))</span>
+<span id="cb660-4"><a href="factor-analysis.html#cb660-4" aria-hidden="true" tabindex="-1"></a>  off <span class="ot">&lt;-</span> R</span>
+<span id="cb660-5"><a href="factor-analysis.html#cb660-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">diag</span>(partial) <span class="ot">&lt;-</span> <span class="fu">diag</span>(off) <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb660-6"><a href="factor-analysis.html#cb660-6" aria-hidden="true" tabindex="-1"></a>  r2 <span class="ot">&lt;-</span> <span class="fu">colSums</span>(off<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb660-7"><a href="factor-analysis.html#cb660-7" aria-hidden="true" tabindex="-1"></a>  p2 <span class="ot">&lt;-</span> <span class="fu">colSums</span>(partial<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb660-8"><a href="factor-analysis.html#cb660-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">all</span>(r2 <span class="sc">+</span> p2 <span class="sc">&gt;</span> <span class="dv">0</span>))</span>
+<span id="cb660-9"><a href="factor-analysis.html#cb660-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb660-10"><a href="factor-analysis.html#cb660-10" aria-hidden="true" tabindex="-1"></a>  p <span class="ot">&lt;-</span> <span class="fu">ncol</span>(Z)</span>
+<span id="cb660-11"><a href="factor-analysis.html#cb660-11" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="fu">nrow</span>(Z)</span>
+<span id="cb660-12"><a href="factor-analysis.html#cb660-12" aria-hidden="true" tabindex="-1"></a>  logdet <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">determinant</span>(R, <span class="at">logarithm =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>modulus)</span>
+<span id="cb660-13"><a href="factor-analysis.html#cb660-13" aria-hidden="true" tabindex="-1"></a>  chi2 <span class="ot">&lt;-</span> <span class="sc">-</span>(n <span class="sc">-</span> <span class="dv">1</span> <span class="sc">-</span> (<span class="dv">2</span> <span class="sc">*</span> p <span class="sc">+</span> <span class="dv">5</span>) <span class="sc">/</span> <span class="dv">6</span>) <span class="sc">*</span> logdet</span>
+<span id="cb660-14"><a href="factor-analysis.html#cb660-14" aria-hidden="true" tabindex="-1"></a>  df <span class="ot">&lt;-</span> p <span class="sc">*</span> (p <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">/</span> <span class="dv">2</span></span>
+<span id="cb660-15"><a href="factor-analysis.html#cb660-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">R =</span> R, <span class="at">kmo =</span> <span class="fu">sum</span>(r2) <span class="sc">/</span> <span class="fu">sum</span>(r2 <span class="sc">+</span> p2), <span class="at">msa =</span> r2 <span class="sc">/</span> (r2 <span class="sc">+</span> p2),</span>
+<span id="cb660-16"><a href="factor-analysis.html#cb660-16" aria-hidden="true" tabindex="-1"></a>       <span class="at">bartlett =</span> <span class="fu">c</span>(卡方 <span class="ot">=</span> chi2, 自由度 <span class="ot">=</span> df, p值 <span class="ot">=</span> <span class="fu">pchisq</span>(chi2, df, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>)))</span>
+<span id="cb660-17"><a href="factor-analysis.html#cb660-17" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+</details>
+<p>函数文档 <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/cor.html">cov2cor()</a> · <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/det.html">determinant()</a> · <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/Chisquare.html">卡方分布</a></p>
+<p>同一函数计算两种提取。主轴法以复相关平方作为对角线初值。每一轮都用当前共同度替换对角线，提取两个方向，并用该轮载荷平方和更新共同度。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb661"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb661-1"><a href="factor-analysis.html#cb661-1" aria-hidden="true" tabindex="-1"></a>leading_loadings <span class="ot">&lt;-</span> <span class="cf">function</span>(R, <span class="at">q =</span> 2L) {</span>
+<span id="cb661-2"><a href="factor-analysis.html#cb661-2" aria-hidden="true" tabindex="-1"></a>  e <span class="ot">&lt;-</span> <span class="fu">eigen</span>(R, <span class="at">symmetric =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb661-3"><a href="factor-analysis.html#cb661-3" aria-hidden="true" tabindex="-1"></a>  keep <span class="ot">&lt;-</span> <span class="fu">seq_len</span>(q)</span>
+<span id="cb661-4"><a href="factor-analysis.html#cb661-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">all</span>(e<span class="sc">$</span>values[keep] <span class="sc">&gt;</span> <span class="dv">0</span>))</span>
+<span id="cb661-5"><a href="factor-analysis.html#cb661-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sweep</span>(e<span class="sc">$</span>vectors[, keep, <span class="at">drop =</span> <span class="cn">FALSE</span>], <span class="dv">2</span>, <span class="fu">sqrt</span>(e<span class="sc">$</span>values[keep]), <span class="st">&quot;*&quot;</span>)</span>
+<span id="cb661-6"><a href="factor-analysis.html#cb661-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb661-7"><a href="factor-analysis.html#cb661-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb661-8"><a href="factor-analysis.html#cb661-8" aria-hidden="true" tabindex="-1"></a>extract_pa <span class="ot">&lt;-</span> <span class="cf">function</span>(R, <span class="at">q =</span> 2L, <span class="at">tol =</span> <span class="fl">1e-8</span>) {</span>
+<span id="cb661-9"><a href="factor-analysis.html#cb661-9" aria-hidden="true" tabindex="-1"></a>  h2 <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">-</span> <span class="dv">1</span> <span class="sc">/</span> <span class="fu">diag</span>(<span class="fu">solve</span>(R))</span>
+<span id="cb661-10"><a href="factor-analysis.html#cb661-10" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (step <span class="cf">in</span> <span class="fu">seq_len</span>(<span class="dv">1000</span>)) {</span>
+<span id="cb661-11"><a href="factor-analysis.html#cb661-11" aria-hidden="true" tabindex="-1"></a>    reduced <span class="ot">&lt;-</span> R</span>
+<span id="cb661-12"><a href="factor-analysis.html#cb661-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">diag</span>(reduced) <span class="ot">&lt;-</span> h2</span>
+<span id="cb661-13"><a href="factor-analysis.html#cb661-13" aria-hidden="true" tabindex="-1"></a>    L <span class="ot">&lt;-</span> <span class="fu">leading_loadings</span>(reduced, q)</span>
+<span id="cb661-14"><a href="factor-analysis.html#cb661-14" aria-hidden="true" tabindex="-1"></a>    updated <span class="ot">&lt;-</span> <span class="fu">rowSums</span>(L<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb661-15"><a href="factor-analysis.html#cb661-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">max</span>(<span class="fu">abs</span>(updated <span class="sc">-</span> h2)) <span class="sc">&lt;</span> tol) {</span>
+<span id="cb661-16"><a href="factor-analysis.html#cb661-16" aria-hidden="true" tabindex="-1"></a>      <span class="fu">return</span>(<span class="fu">list</span>(<span class="at">loadings =</span> L, <span class="at">iterations =</span> step))</span>
+<span id="cb661-17"><a href="factor-analysis.html#cb661-17" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb661-18"><a href="factor-analysis.html#cb661-18" aria-hidden="true" tabindex="-1"></a>    h2 <span class="ot">&lt;-</span> updated</span>
+<span id="cb661-19"><a href="factor-analysis.html#cb661-19" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb661-20"><a href="factor-analysis.html#cb661-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stop</span>(<span class="st">&quot;主轴迭代在 1000 轮内未达到共同度收敛条件&quot;</span>)</span>
+<span id="cb661-21"><a href="factor-analysis.html#cb661-21" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+</details>
+<p>正交旋转后，以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><msubsup><mi>h</mi><mi>j</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">1-h_j^2</annotation></semantics></math> 补足重构矩阵的对角线，再计算样本相关减重构相关得到残差。误差汇总仅用上三角，避免重复计算同一对变量。如果有共同度超过 1，应进一步诊断解的适定性。本章两个历史例的主轴共同度均小于 1。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb662"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb662-1"><a href="factor-analysis.html#cb662-1" aria-hidden="true" tabindex="-1"></a>summarize_factors <span class="ot">&lt;-</span> <span class="cf">function</span>(Z, R, L) {</span>
+<span id="cb662-2"><a href="factor-analysis.html#cb662-2" aria-hidden="true" tabindex="-1"></a>  L_rot <span class="ot">&lt;-</span> <span class="fu">unclass</span>(<span class="fu">varimax</span>(L, <span class="at">normalize =</span> <span class="cn">TRUE</span>, <span class="at">eps =</span> <span class="fl">1e-10</span>)<span class="sc">$</span>loadings)</span>
+<span id="cb662-3"><a href="factor-analysis.html#cb662-3" aria-hidden="true" tabindex="-1"></a>  L_rot <span class="ot">&lt;-</span> L_rot[, <span class="fu">order</span>(<span class="fu">colSums</span>(L_rot<span class="sc">^</span><span class="dv">2</span>), <span class="at">decreasing =</span> <span class="cn">TRUE</span>), drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
+<span id="cb662-4"><a href="factor-analysis.html#cb662-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (k <span class="cf">in</span> <span class="fu">seq_len</span>(<span class="fu">ncol</span>(L_rot))) {</span>
+<span id="cb662-5"><a href="factor-analysis.html#cb662-5" aria-hidden="true" tabindex="-1"></a>    i <span class="ot">&lt;-</span> <span class="fu">which.max</span>(<span class="fu">abs</span>(L_rot[, k]))</span>
+<span id="cb662-6"><a href="factor-analysis.html#cb662-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (L_rot[i, k] <span class="sc">&lt;</span> <span class="dv">0</span>) L_rot[, k] <span class="ot">&lt;-</span> <span class="sc">-</span>L_rot[, k]</span>
+<span id="cb662-7"><a href="factor-analysis.html#cb662-7" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb662-8"><a href="factor-analysis.html#cb662-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">dimnames</span>(L_rot) <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="fu">colnames</span>(Z), <span class="fu">paste0</span>(<span class="st">&quot;F&quot;</span>, <span class="fu">seq_len</span>(<span class="fu">ncol</span>(L_rot))))</span>
+<span id="cb662-9"><a href="factor-analysis.html#cb662-9" aria-hidden="true" tabindex="-1"></a>  h2 <span class="ot">&lt;-</span> <span class="fu">rowSums</span>(L_rot<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb662-10"><a href="factor-analysis.html#cb662-10" aria-hidden="true" tabindex="-1"></a>  R_fit <span class="ot">&lt;-</span> <span class="fu">tcrossprod</span>(L_rot) <span class="sc">+</span> <span class="fu">diag</span>(<span class="dv">1</span> <span class="sc">-</span> h2)</span>
+<span id="cb662-11"><a href="factor-analysis.html#cb662-11" aria-hidden="true" tabindex="-1"></a>  E <span class="ot">&lt;-</span> R <span class="sc">-</span> R_fit</span>
+<span id="cb662-12"><a href="factor-analysis.html#cb662-12" aria-hidden="true" tabindex="-1"></a>  off <span class="ot">&lt;-</span> E[<span class="fu">upper.tri</span>(E)]</span>
+<span id="cb662-13"><a href="factor-analysis.html#cb662-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb662-14"><a href="factor-analysis.html#cb662-14" aria-hidden="true" tabindex="-1"></a>  coef <span class="ot">&lt;-</span> <span class="fu">solve</span>(R, L_rot)</span>
+<span id="cb662-15"><a href="factor-analysis.html#cb662-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">loadings =</span> L_rot, <span class="at">h2 =</span> h2, <span class="at">uniqueness =</span> <span class="dv">1</span> <span class="sc">-</span> h2,</span>
+<span id="cb662-16"><a href="factor-analysis.html#cb662-16" aria-hidden="true" tabindex="-1"></a>       <span class="at">ss =</span> <span class="fu">colSums</span>(L_rot<span class="sc">^</span><span class="dv">2</span>), <span class="at">coef =</span> coef, <span class="at">scores =</span> Z <span class="sc">%*%</span> coef,</span>
+<span id="cb662-17"><a href="factor-analysis.html#cb662-17" aria-hidden="true" tabindex="-1"></a>       <span class="at">rms =</span> <span class="fu">sqrt</span>(<span class="fu">mean</span>(off<span class="sc">^</span><span class="dv">2</span>)), <span class="at">max_residual =</span> <span class="fu">max</span>(<span class="fu">abs</span>(off)))</span>
+<span id="cb662-18"><a href="factor-analysis.html#cb662-18" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb662-19"><a href="factor-analysis.html#cb662-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb662-20"><a href="factor-analysis.html#cb662-20" aria-hidden="true" tabindex="-1"></a>fit_case <span class="ot">&lt;-</span> <span class="cf">function</span>(X) {</span>
+<span id="cb662-21"><a href="factor-analysis.html#cb662-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">is.finite</span>(X)), <span class="fu">all</span>(<span class="fu">apply</span>(X, <span class="dv">2</span>, sd) <span class="sc">&gt;</span> <span class="dv">0</span>))</span>
+<span id="cb662-22"><a href="factor-analysis.html#cb662-22" aria-hidden="true" tabindex="-1"></a>  Z <span class="ot">&lt;-</span> <span class="fu">scale</span>(X)</span>
+<span id="cb662-23"><a href="factor-analysis.html#cb662-23" aria-hidden="true" tabindex="-1"></a>  d <span class="ot">&lt;-</span> <span class="fu">diagnose</span>(Z)</span>
+<span id="cb662-24"><a href="factor-analysis.html#cb662-24" aria-hidden="true" tabindex="-1"></a>  R <span class="ot">&lt;-</span> d<span class="sc">$</span>R</span>
+<span id="cb662-25"><a href="factor-analysis.html#cb662-25" aria-hidden="true" tabindex="-1"></a>  pa <span class="ot">&lt;-</span> <span class="fu">extract_pa</span>(R)</span>
+<span id="cb662-26"><a href="factor-analysis.html#cb662-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">diagnostics =</span> d, <span class="at">eigenvalues =</span> <span class="fu">eigen</span>(R, <span class="at">symmetric =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>values,</span>
+<span id="cb662-27"><a href="factor-analysis.html#cb662-27" aria-hidden="true" tabindex="-1"></a>       <span class="at">pc =</span> <span class="fu">summarize_factors</span>(Z, R, <span class="fu">leading_loadings</span>(R)),</span>
+<span id="cb662-28"><a href="factor-analysis.html#cb662-28" aria-hidden="true" tabindex="-1"></a>       <span class="at">pa =</span> <span class="fu">summarize_factors</span>(Z, R, pa<span class="sc">$</span>loadings), <span class="at">iterations =</span> pa<span class="sc">$</span>iterations)</span>
+<span id="cb662-29"><a href="factor-analysis.html#cb662-29" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+</details>
+<p>函数文档 <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/eigen.html">eigen()</a> · <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/varimax.html">varimax()</a> · <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/solve.html">solve()</a></p>
+<p>以下函数把两种解并排输出。主成分提取的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><msup><mi>h</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">1-h^2</annotation></semantics></math> 解释为该低维近似未描述的变量方差。主轴解中，同一量是正交共同因子模型下的独特方差估计。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb663"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb663-1"><a href="factor-analysis.html#cb663-1" aria-hidden="true" tabindex="-1"></a>show_diagnostics <span class="ot">&lt;-</span> <span class="cf">function</span>(fit) {</span>
+<span id="cb663-2"><a href="factor-analysis.html#cb663-2" aria-hidden="true" tabindex="-1"></a>  d <span class="ot">&lt;-</span> fit<span class="sc">$</span>diagnostics</span>
+<span id="cb663-3"><a href="factor-analysis.html#cb663-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="fu">round</span>(d<span class="sc">$</span>kmo, <span class="dv">5</span>))</span>
+<span id="cb663-4"><a href="factor-analysis.html#cb663-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="fu">signif</span>(d<span class="sc">$</span>bartlett, <span class="dv">6</span>))</span>
+<span id="cb663-5"><a href="factor-analysis.html#cb663-5" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">data.frame</span>(指标 <span class="ot">=</span> <span class="fu">names</span>(d<span class="sc">$</span>msa), <span class="at">MSA =</span> d<span class="sc">$</span>msa),</span>
+<span id="cb663-6"><a href="factor-analysis.html#cb663-6" aria-hidden="true" tabindex="-1"></a>               <span class="at">digits =</span> <span class="dv">5</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb663-7"><a href="factor-analysis.html#cb663-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb663-8"><a href="factor-analysis.html#cb663-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb663-9"><a href="factor-analysis.html#cb663-9" aria-hidden="true" tabindex="-1"></a>show_loadings <span class="ot">&lt;-</span> <span class="cf">function</span>(fit) {</span>
+<span id="cb663-10"><a href="factor-analysis.html#cb663-10" aria-hidden="true" tabindex="-1"></a>  pc <span class="ot">&lt;-</span> fit<span class="sc">$</span>pc</span>
+<span id="cb663-11"><a href="factor-analysis.html#cb663-11" aria-hidden="true" tabindex="-1"></a>  pa <span class="ot">&lt;-</span> fit<span class="sc">$</span>pa</span>
+<span id="cb663-12"><a href="factor-analysis.html#cb663-12" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">data.frame</span>(</span>
+<span id="cb663-13"><a href="factor-analysis.html#cb663-13" aria-hidden="true" tabindex="-1"></a>    指标 <span class="ot">=</span> <span class="fu">rownames</span>(pc<span class="sc">$</span>loadings),</span>
+<span id="cb663-14"><a href="factor-analysis.html#cb663-14" aria-hidden="true" tabindex="-1"></a>    主成分<span class="at">F1 =</span> pc<span class="sc">$</span>loadings[, <span class="dv">1</span>], 主成分<span class="at">F2 =</span> pc<span class="sc">$</span>loadings[, <span class="dv">2</span>],</span>
+<span id="cb663-15"><a href="factor-analysis.html#cb663-15" aria-hidden="true" tabindex="-1"></a>    主成分共同度 <span class="ot">=</span> pc<span class="sc">$</span>h2,</span>
+<span id="cb663-16"><a href="factor-analysis.html#cb663-16" aria-hidden="true" tabindex="-1"></a>    主轴<span class="at">F1 =</span> pa<span class="sc">$</span>loadings[, <span class="dv">1</span>], 主轴<span class="at">F2 =</span> pa<span class="sc">$</span>loadings[, <span class="dv">2</span>],</span>
+<span id="cb663-17"><a href="factor-analysis.html#cb663-17" aria-hidden="true" tabindex="-1"></a>    主轴共同度 <span class="ot">=</span> pa<span class="sc">$</span>h2, 独特方差 <span class="ot">=</span> pa<span class="sc">$</span>uniqueness</span>
+<span id="cb663-18"><a href="factor-analysis.html#cb663-18" aria-hidden="true" tabindex="-1"></a>  ), <span class="at">digits =</span> <span class="dv">4</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb663-19"><a href="factor-analysis.html#cb663-19" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb663-20"><a href="factor-analysis.html#cb663-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb663-21"><a href="factor-analysis.html#cb663-21" aria-hidden="true" tabindex="-1"></a>show_residuals <span class="ot">&lt;-</span> <span class="cf">function</span>(fit) {</span>
+<span id="cb663-22"><a href="factor-analysis.html#cb663-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">round</span>(<span class="fu">rbind</span>(</span>
+<span id="cb663-23"><a href="factor-analysis.html#cb663-23" aria-hidden="true" tabindex="-1"></a>    主成分 <span class="ot">=</span> <span class="fu">c</span>(<span class="at">RMS =</span> fit<span class="sc">$</span>pc<span class="sc">$</span>rms, 最大绝对误差 <span class="ot">=</span> fit<span class="sc">$</span>pc<span class="sc">$</span>max_residual),</span>
+<span id="cb663-24"><a href="factor-analysis.html#cb663-24" aria-hidden="true" tabindex="-1"></a>    主轴 <span class="ot">=</span> <span class="fu">c</span>(<span class="at">RMS =</span> fit<span class="sc">$</span>pa<span class="sc">$</span>rms, 最大绝对误差 <span class="ot">=</span> fit<span class="sc">$</span>pa<span class="sc">$</span>max_residual)</span>
+<span id="cb663-25"><a href="factor-analysis.html#cb663-25" aria-hidden="true" tabindex="-1"></a>  ), <span class="dv">5</span>)</span>
+<span id="cb663-26"><a href="factor-analysis.html#cb663-26" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+</details>
+</div>
+<div id="ch07-r-consumption" class="section level3 hasAnchor" number="7.2.2">
+<h3><span class="header-section-number">7.2.2</span> 2010 年七项城镇居民消费支出<a href="factor-analysis.html#ch07-r-consumption" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>七个变量依次是肉禽及制品、水产品、服装、鞋类、住房、交通、通信支出。将地区作为行标识，只取七列数值进入模型。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb664"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb664-1"><a href="factor-analysis.html#cb664-1" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="st">&quot;data/chapter07.rda&quot;</span>)</span>
+<span id="cb664-2"><a href="factor-analysis.html#cb664-2" aria-hidden="true" tabindex="-1"></a>consume_cols <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;x&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">7</span>)</span>
+<span id="cb664-3"><a href="factor-analysis.html#cb664-3" aria-hidden="true" tabindex="-1"></a>consume_fit <span class="ot">&lt;-</span> <span class="fu">fit_case</span>(<span class="fu">as.matrix</span>(consumption[consume_cols]))</span>
+<span id="cb664-4"><a href="factor-analysis.html#cb664-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb664-5"><a href="factor-analysis.html#cb664-5" aria-hidden="true" tabindex="-1"></a><span class="fu">show_diagnostics</span>(consume_fit)</span></code></pre></div>
+</details>
+<pre><code>#&gt; [1] 0.72728
+#&gt;        卡方      自由度         p值 
+#&gt; 1.72170e+02 2.10000e+01 9.80223e-26</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="left">指标</th>
+<th align="right">MSA</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">x1</td>
+<td align="right">0.81261</td>
+</tr>
+<tr class="even">
+<td align="left">x2</td>
+<td align="right">0.81765</td>
+</tr>
+<tr class="odd">
+<td align="left">x3</td>
+<td align="right">0.55968</td>
+</tr>
+<tr class="even">
+<td align="left">x4</td>
+<td align="right">0.47360</td>
+</tr>
+<tr class="odd">
+<td align="left">x5</td>
+<td align="right">0.87478</td>
+</tr>
+<tr class="even">
+<td align="left">x6</td>
+<td align="right">0.84417</td>
+</tr>
+<tr class="odd">
+<td align="left">x7</td>
+<td align="right">0.72293</td>
+</tr>
+</tbody>
+</table>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb666"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb666-1"><a href="factor-analysis.html#cb666-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(consume_fit<span class="sc">$</span>eigenvalues, <span class="dv">6</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt; [1] 3.793966 2.094332 0.434249 0.257932 0.221665 0.137662 0.060194</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb668"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb668-1"><a href="factor-analysis.html#cb668-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">sum</span>(consume_fit<span class="sc">$</span>eigenvalues[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>]) <span class="sc">/</span> <span class="dv">7</span>, <span class="dv">6</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt; [1] 0.841185</code></pre>
+<p>总体 KMO 约为 0.7273。鞋类变量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>4</mn></msub><annotation encoding="application/x-tex">x_4</annotation></semantics></math> 的 MSA 约为 0.4736，提示它与其余指标的偏相关结构需留意。前两个主成分约保留 84.12% 的标准化总方差。本案例沿用七列与两个方向，便于比较提取方法。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb670"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb670-1"><a href="factor-analysis.html#cb670-1" aria-hidden="true" tabindex="-1"></a><span class="fu">show_loadings</span>(consume_fit)</span></code></pre></div>
+</details>
+<table>
+<colgroup>
+<col width="6%" />
+<col width="12%" />
+<col width="12%" />
+<col width="18%" />
+<col width="11%" />
+<col width="11%" />
+<col width="15%" />
+<col width="12%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">指标</th>
+<th align="right">主成分F1</th>
+<th align="right">主成分F2</th>
+<th align="right">主成分共同度</th>
+<th align="right">主轴F1</th>
+<th align="right">主轴F2</th>
+<th align="right">主轴共同度</th>
+<th align="right">独特方差</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">x1</td>
+<td align="right">0.7302</td>
+<td align="right">-0.4365</td>
+<td align="right">0.7238</td>
+<td align="right">0.6577</td>
+<td align="right">-0.3428</td>
+<td align="right">0.5500</td>
+<td align="right">0.4500</td>
+</tr>
+<tr class="even">
+<td align="left">x2</td>
+<td align="right">0.8734</td>
+<td align="right">-0.1330</td>
+<td align="right">0.7805</td>
+<td align="right">0.8309</td>
+<td align="right">-0.1087</td>
+<td align="right">0.7023</td>
+<td align="right">0.2977</td>
+</tr>
+<tr class="odd">
+<td align="left">x3</td>
+<td align="right">0.2279</td>
+<td align="right">0.9347</td>
+<td align="right">0.9256</td>
+<td align="right">0.2153</td>
+<td align="right">0.9289</td>
+<td align="right">0.9092</td>
+<td align="right">0.0908</td>
+</tr>
+<tr class="even">
+<td align="left">x4</td>
+<td align="right">-0.0180</td>
+<td align="right">0.9572</td>
+<td align="right">0.9166</td>
+<td align="right">-0.0327</td>
+<td align="right">0.9469</td>
+<td align="right">0.8977</td>
+<td align="right">0.1023</td>
+</tr>
+<tr class="odd">
+<td align="left">x5</td>
+<td align="right">0.8353</td>
+<td align="right">0.3413</td>
+<td align="right">0.8141</td>
+<td align="right">0.8055</td>
+<td align="right">0.3203</td>
+<td align="right">0.7515</td>
+<td align="right">0.2485</td>
+</tr>
+<tr class="even">
+<td align="left">x6</td>
+<td align="right">0.8711</td>
+<td align="right">0.3116</td>
+<td align="right">0.8558</td>
+<td align="right">0.8579</td>
+<td align="right">0.2999</td>
+<td align="right">0.8260</td>
+<td align="right">0.1740</td>
+</tr>
+<tr class="odd">
+<td align="left">x7</td>
+<td align="right">0.9164</td>
+<td align="right">0.1789</td>
+<td align="right">0.8719</td>
+<td align="right">0.9117</td>
+<td align="right">0.1781</td>
+<td align="right">0.8629</td>
+<td align="right">0.1371</td>
+</tr>
+</tbody>
+</table>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb671"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb671-1"><a href="factor-analysis.html#cb671-1" aria-hidden="true" tabindex="-1"></a><span class="fu">show_residuals</span>(consume_fit)</span></code></pre></div>
+</details>
+<pre><code>#&gt;            RMS 最大绝对误差
+#&gt; 主成分 0.05302      0.11624
+#&gt; 主轴   0.02662      0.05939</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb673"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb673-1"><a href="factor-analysis.html#cb673-1" aria-hidden="true" tabindex="-1"></a>consume_fit<span class="sc">$</span>iterations</span></code></pre></div>
+</details>
+<pre><code>#&gt; [1] 58</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb675"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb675-1"><a href="factor-analysis.html#cb675-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(consume_fit<span class="sc">$</span>pc<span class="sc">$</span>ss, <span class="dv">5</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;      F1      F2 
+#&gt; 3.64455 2.24375</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb677"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb677-1"><a href="factor-analysis.html#cb677-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(consume_fit<span class="sc">$</span>pc<span class="sc">$</span>coef, <span class="at">digits =</span> <span class="dv">5</span>,</span>
+<span id="cb677-2"><a href="factor-analysis.html#cb677-2" aria-hidden="true" tabindex="-1"></a>              <span class="at">caption =</span> <span class="st">&quot;消费支出的标准化得分系数&quot;</span>)</span></code></pre></div>
+</details>
+<table>
+<caption><span id="tab:ch07-r-consumption-solutions">表 7.1: </span>消费支出的标准化得分系数</caption>
+<thead>
+<tr class="header">
+<th align="left"></th>
+<th align="right">F1</th>
+<th align="right">F2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">x1</td>
+<td align="right">0.23264</td>
+<td align="right">-0.24446</td>
+</tr>
+<tr class="even">
+<td align="left">x2</td>
+<td align="right">0.25469</td>
+<td align="right">-0.11391</td>
+</tr>
+<tr class="odd">
+<td align="left">x3</td>
+<td align="right">0.00774</td>
+<td align="right">0.41492</td>
+</tr>
+<tr class="even">
+<td align="left">x4</td>
+<td align="right">-0.06306</td>
+<td align="right">0.44014</td>
+</tr>
+<tr class="odd">
+<td align="left">x5</td>
+<td align="right">0.21519</td>
+<td align="right">0.10594</td>
+</tr>
+<tr class="even">
+<td align="left">x6</td>
+<td align="right">0.22710</td>
+<td align="right">0.09015</td>
+</tr>
+<tr class="odd">
+<td align="left">x7</td>
+<td align="right">0.24794</td>
+<td align="right">0.02657</td>
+</tr>
+</tbody>
+</table>
+<p>主成分提取在旋转后得到两组较集中的载荷。第一轴的高载荷主要来自肉禽、水产品、住房、交通和通信，可简称食住行轴。第二轴在服装和鞋类上载荷较高，可简称衣着轴。主轴法迭代 58 轮。主成分提取与主轴提取的相关残差 RMS 分别约为 0.0530 和 0.0266。RMS 是非对角残差平方平均值的平方根，用来概括各变量对的重构误差。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb678"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb678-1"><a href="factor-analysis.html#cb678-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb678-2"><a href="factor-analysis.html#cb678-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb678-3"><a href="factor-analysis.html#cb678-3" aria-hidden="true" tabindex="-1"></a>score_table <span class="ot">&lt;-</span> <span class="cf">function</span>(data, solution) {</span>
+<span id="cb678-4"><a href="factor-analysis.html#cb678-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(地区 <span class="ot">=</span> data<span class="sc">$</span>region, <span class="at">F1 =</span> solution<span class="sc">$</span>scores[, <span class="dv">1</span>], <span class="at">F2 =</span> solution<span class="sc">$</span>scores[, <span class="dv">2</span>])</span>
+<span id="cb678-5"><a href="factor-analysis.html#cb678-5" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb678-6"><a href="factor-analysis.html#cb678-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb678-7"><a href="factor-analysis.html#cb678-7" aria-hidden="true" tabindex="-1"></a>score_plot <span class="ot">&lt;-</span> <span class="cf">function</span>(scores, x_name, y_name, labels) {</span>
+<span id="cb678-8"><a href="factor-analysis.html#cb678-8" aria-hidden="true" tabindex="-1"></a>  marked <span class="ot">&lt;-</span> scores[scores<span class="sc">$</span>地区 <span class="sc">%in%</span> labels, ]</span>
+<span id="cb678-9"><a href="factor-analysis.html#cb678-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(scores, <span class="fu">aes</span>(F1, F2)) <span class="sc">+</span></span>
+<span id="cb678-10"><a href="factor-analysis.html#cb678-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">colour =</span> <span class="st">&quot;#DCE4EA&quot;</span>) <span class="sc">+</span></span>
+<span id="cb678-11"><a href="factor-analysis.html#cb678-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>, <span class="at">colour =</span> <span class="st">&quot;#DCE4EA&quot;</span>) <span class="sc">+</span></span>
+<span id="cb678-12"><a href="factor-analysis.html#cb678-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">2.4</span>, <span class="at">colour =</span> <span class="st">&quot;#24577B&quot;</span>, <span class="at">alpha =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb678-13"><a href="factor-analysis.html#cb678-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>(<span class="at">data =</span> marked, <span class="at">size =</span> <span class="fl">2.65</span>, <span class="at">colour =</span> <span class="st">&quot;#A34B32&quot;</span>) <span class="sc">+</span></span>
+<span id="cb678-14"><a href="factor-analysis.html#cb678-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_text</span>(<span class="at">data =</span> marked, <span class="fu">aes</span>(<span class="at">label =</span> 地区), <span class="at">nudge_y =</span> <span class="fl">0.15</span>,</span>
+<span id="cb678-15"><a href="factor-analysis.html#cb678-15" aria-hidden="true" tabindex="-1"></a>              <span class="at">colour =</span> <span class="st">&quot;#75311F&quot;</span>, <span class="at">check_overlap =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb678-16"><a href="factor-analysis.html#cb678-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">x =</span> x_name, <span class="at">y =</span> y_name) <span class="sc">+</span></span>
+<span id="cb678-17"><a href="factor-analysis.html#cb678-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_minimal</span>()</span>
+<span id="cb678-18"><a href="factor-analysis.html#cb678-18" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb678-19"><a href="factor-analysis.html#cb678-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb678-20"><a href="factor-analysis.html#cb678-20" aria-hidden="true" tabindex="-1"></a>consume_scores <span class="ot">&lt;-</span> <span class="fu">score_table</span>(consumption, consume_fit<span class="sc">$</span>pc)</span>
+<span id="cb678-21"><a href="factor-analysis.html#cb678-21" aria-hidden="true" tabindex="-1"></a><span class="fu">score_plot</span>(consume_scores, <span class="st">&quot;食住行轴得分&quot;</span>, <span class="st">&quot;衣着轴得分&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;上海&quot;</span>, <span class="st">&quot;北京&quot;</span>))</span></code></pre></div>
+</details>
+<div class="figure"><span style="display:block;" id="fig:ch07-r-consumption-scores"></span>
+<img src="multivariate-labs_files/figure-html/ch07-r-consumption-scores-1.png" alt="2010 年七项消费支出的两轴地区得分" width="884" />
+<p class="caption">
+图 7.1: 2010 年七项消费支出的两轴地区得分
+</p>
+</div>
+<p>上海在食住行轴上位置较高，北京在衣着轴上位置较高。图中的横纵坐标是使用本样本标准化和旋转载荷构造的得分，保留了对应轴的方向约定。函数文档 <a href="https://ggplot2.tidyverse.org/reference/geom_point.html">geom_point()</a> · <a href="https://ggplot2.tidyverse.org/reference/geom_text.html">geom_text()</a></p>
+</div>
+<div id="ch07-r-economy" class="section level3 hasAnchor" number="7.2.3">
+<h3><span class="header-section-number">7.2.3</span> 地区社会经济九指标<a href="factor-analysis.html#ch07-r-economy" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>九列中，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>1</mn></msub><annotation encoding="application/x-tex">x_1</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>2</mn></msub><annotation encoding="application/x-tex">x_2</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>7</mn></msub><annotation encoding="application/x-tex">x_7</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>8</mn></msub><annotation encoding="application/x-tex">x_8</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>9</mn></msub><annotation encoding="application/x-tex">x_9</annotation></semantics></math> 分别为地区生产总值、固定资产投资、农林牧渔业总产值、工业增加值、社会消费品零售总额。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>3</mn></msub><annotation encoding="application/x-tex">x_3</annotation></semantics></math> 至 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>6</mn></msub><annotation encoding="application/x-tex">x_6</annotation></semantics></math> 分别是城镇居民人均可支配收入、城镇居民人均消费性支出、农民人均纯收入、农民人均生活消费支出。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb679"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb679-1"><a href="factor-analysis.html#cb679-1" aria-hidden="true" tabindex="-1"></a>economy_cols <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;x&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">9</span>)</span>
+<span id="cb679-2"><a href="factor-analysis.html#cb679-2" aria-hidden="true" tabindex="-1"></a>economy_fit <span class="ot">&lt;-</span> <span class="fu">fit_case</span>(<span class="fu">as.matrix</span>(economy[economy_cols]))</span>
+<span id="cb679-3"><a href="factor-analysis.html#cb679-3" aria-hidden="true" tabindex="-1"></a><span class="fu">show_diagnostics</span>(economy_fit)</span></code></pre></div>
+</details>
+<pre><code>#&gt; [1] 0.80221
+#&gt;        卡方      自由度         p值 
+#&gt; 5.53549e+02 3.60000e+01 6.17673e-94</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="left">指标</th>
+<th align="right">MSA</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">x1</td>
+<td align="right">0.71956</td>
+</tr>
+<tr class="even">
+<td align="left">x2</td>
+<td align="right">0.83353</td>
+</tr>
+<tr class="odd">
+<td align="left">x3</td>
+<td align="right">0.80293</td>
+</tr>
+<tr class="even">
+<td align="left">x4</td>
+<td align="right">0.86298</td>
+</tr>
+<tr class="odd">
+<td align="left">x5</td>
+<td align="right">0.80668</td>
+</tr>
+<tr class="even">
+<td align="left">x6</td>
+<td align="right">0.84765</td>
+</tr>
+<tr class="odd">
+<td align="left">x7</td>
+<td align="right">0.83000</td>
+</tr>
+<tr class="even">
+<td align="left">x8</td>
+<td align="right">0.79265</td>
+</tr>
+<tr class="odd">
+<td align="left">x9</td>
+<td align="right">0.78285</td>
+</tr>
+</tbody>
+</table>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb681"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb681-1"><a href="factor-analysis.html#cb681-1" aria-hidden="true" tabindex="-1"></a>scree7 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb681-2"><a href="factor-analysis.html#cb681-2" aria-hidden="true" tabindex="-1"></a>  次序 <span class="ot">=</span> <span class="fu">seq_along</span>(economy_fit<span class="sc">$</span>eigenvalues),</span>
+<span id="cb681-3"><a href="factor-analysis.html#cb681-3" aria-hidden="true" tabindex="-1"></a>  特征值 <span class="ot">=</span> economy_fit<span class="sc">$</span>eigenvalues</span>
+<span id="cb681-4"><a href="factor-analysis.html#cb681-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb681-5"><a href="factor-analysis.html#cb681-5" aria-hidden="true" tabindex="-1"></a>scree7<span class="sc">$</span>解释率 <span class="ot">&lt;-</span> scree7<span class="sc">$</span>特征值 <span class="sc">/</span> <span class="fu">sum</span>(scree7<span class="sc">$</span>特征值)</span>
+<span id="cb681-6"><a href="factor-analysis.html#cb681-6" aria-hidden="true" tabindex="-1"></a>scree7<span class="sc">$</span>累计解释率 <span class="ot">&lt;-</span> <span class="fu">cumsum</span>(scree7<span class="sc">$</span>解释率)</span>
+<span id="cb681-7"><a href="factor-analysis.html#cb681-7" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(scree7, <span class="at">digits =</span> <span class="dv">6</span>)</span></code></pre></div>
+</details>
+<table>
+<thead>
+<tr class="header">
+<th align="right">次序</th>
+<th align="right">特征值</th>
+<th align="right">解释率</th>
+<th align="right">累计解释率</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="right">5.643996</td>
+<td align="right">0.627111</td>
+<td align="right">0.627111</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="right">2.898547</td>
+<td align="right">0.322061</td>
+<td align="right">0.949171</td>
+</tr>
+<tr class="odd">
+<td align="right">3</td>
+<td align="right">0.215200</td>
+<td align="right">0.023911</td>
+<td align="right">0.973083</td>
+</tr>
+<tr class="even">
+<td align="right">4</td>
+<td align="right">0.084601</td>
+<td align="right">0.009400</td>
+<td align="right">0.982483</td>
+</tr>
+<tr class="odd">
+<td align="right">5</td>
+<td align="right">0.076908</td>
+<td align="right">0.008545</td>
+<td align="right">0.991028</td>
+</tr>
+<tr class="even">
+<td align="right">6</td>
+<td align="right">0.039608</td>
+<td align="right">0.004401</td>
+<td align="right">0.995429</td>
+</tr>
+<tr class="odd">
+<td align="right">7</td>
+<td align="right">0.025264</td>
+<td align="right">0.002807</td>
+<td align="right">0.998236</td>
+</tr>
+<tr class="even">
+<td align="right">8</td>
+<td align="right">0.013827</td>
+<td align="right">0.001536</td>
+<td align="right">0.999772</td>
+</tr>
+<tr class="odd">
+<td align="right">9</td>
+<td align="right">0.002049</td>
+<td align="right">0.000228</td>
+<td align="right">1.000000</td>
+</tr>
+</tbody>
+</table>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb682"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb682-1"><a href="factor-analysis.html#cb682-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(scree7, <span class="fu">aes</span>(次序, 特征值)) <span class="sc">+</span></span>
+<span id="cb682-2"><a href="factor-analysis.html#cb682-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">1</span>, <span class="at">linetype =</span> <span class="st">&quot;dashed&quot;</span>, <span class="at">colour =</span> <span class="st">&quot;#A34B32&quot;</span>) <span class="sc">+</span></span>
+<span id="cb682-3"><a href="factor-analysis.html#cb682-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">colour =</span> <span class="st">&quot;#24577B&quot;</span>) <span class="sc">+</span></span>
+<span id="cb682-4"><a href="factor-analysis.html#cb682-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">colour =</span> <span class="st">&quot;#24577B&quot;</span>, <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
+<span id="cb682-5"><a href="factor-analysis.html#cb682-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">9</span>) <span class="sc">+</span></span>
+<span id="cb682-6"><a href="factor-analysis.html#cb682-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;特征值次序&quot;</span>, <span class="at">y =</span> <span class="st">&quot;特征值&quot;</span>) <span class="sc">+</span></span>
+<span id="cb682-7"><a href="factor-analysis.html#cb682-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div>
+</details>
+<div class="figure"><span style="display:block;" id="fig:ch07-r-economy-scree"></span>
+<img src="multivariate-labs_files/figure-html/ch07-r-economy-scree-1.png" alt="地区社会经济九指标的碎石图" width="845" />
+<p class="caption">
+图 7.2: 地区社会经济九指标的碎石图
+</p>
+</div>
+<p>总体 KMO 约为 0.8022。相关矩阵前两个特征值约为 5.6440 和 2.8985，合计约解释 94.92% 的标准化总方差。碎石图虚线是特征值为 1 的参考线。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb683"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb683-1"><a href="factor-analysis.html#cb683-1" aria-hidden="true" tabindex="-1"></a><span class="fu">show_loadings</span>(economy_fit)</span></code></pre></div>
+</details>
+<table>
+<colgroup>
+<col width="7%" />
+<col width="12%" />
+<col width="12%" />
+<col width="18%" />
+<col width="9%" />
+<col width="11%" />
+<col width="15%" />
+<col width="12%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">指标</th>
+<th align="right">主成分F1</th>
+<th align="right">主成分F2</th>
+<th align="right">主成分共同度</th>
+<th align="right">主轴F1</th>
+<th align="right">主轴F2</th>
+<th align="right">主轴共同度</th>
+<th align="right">独特方差</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">x1</td>
+<td align="right">0.9213</td>
+<td align="right">0.3570</td>
+<td align="right">0.9763</td>
+<td align="right">0.9257</td>
+<td align="right">0.3553</td>
+<td align="right">0.9832</td>
+<td align="right">0.0168</td>
+</tr>
+<tr class="even">
+<td align="left">x2</td>
+<td align="right">0.9618</td>
+<td align="right">0.0875</td>
+<td align="right">0.9327</td>
+<td align="right">0.9486</td>
+<td align="right">0.0892</td>
+<td align="right">0.9077</td>
+<td align="right">0.0923</td>
+</tr>
+<tr class="odd">
+<td align="left">x3</td>
+<td align="right">0.1706</td>
+<td align="right">0.9728</td>
+<td align="right">0.9755</td>
+<td align="right">0.1687</td>
+<td align="right">0.9769</td>
+<td align="right">0.9828</td>
+<td align="right">0.0172</td>
+</tr>
+<tr class="even">
+<td align="left">x4</td>
+<td align="right">0.1317</td>
+<td align="right">0.9644</td>
+<td align="right">0.9475</td>
+<td align="right">0.1323</td>
+<td align="right">0.9553</td>
+<td align="right">0.9300</td>
+<td align="right">0.0700</td>
+</tr>
+<tr class="odd">
+<td align="left">x5</td>
+<td align="right">0.1484</td>
+<td align="right">0.9612</td>
+<td align="right">0.9459</td>
+<td align="right">0.1485</td>
+<td align="right">0.9517</td>
+<td align="right">0.9277</td>
+<td align="right">0.0723</td>
+</tr>
+<tr class="even">
+<td align="left">x6</td>
+<td align="right">0.1257</td>
+<td align="right">0.9592</td>
+<td align="right">0.9359</td>
+<td align="right">0.1271</td>
+<td align="right">0.9449</td>
+<td align="right">0.9090</td>
+<td align="right">0.0910</td>
+</tr>
+<tr class="odd">
+<td align="left">x7</td>
+<td align="right">0.9247</td>
+<td align="right">-0.2187</td>
+<td align="right">0.9029</td>
+<td align="right">0.8944</td>
+<td align="right">-0.2034</td>
+<td align="right">0.8413</td>
+<td align="right">0.1587</td>
+</tr>
+<tr class="even">
+<td align="left">x8</td>
+<td align="right">0.9436</td>
+<td align="right">0.2683</td>
+<td align="right">0.9624</td>
+<td align="right">0.9437</td>
+<td align="right">0.2663</td>
+<td align="right">0.9615</td>
+<td align="right">0.0385</td>
+</tr>
+<tr class="odd">
+<td align="left">x9</td>
+<td align="right">0.9050</td>
+<td align="right">0.3801</td>
+<td align="right">0.9634</td>
+<td align="right">0.9049</td>
+<td align="right">0.3780</td>
+<td align="right">0.9617</td>
+<td align="right">0.0383</td>
+</tr>
+</tbody>
+</table>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb684"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb684-1"><a href="factor-analysis.html#cb684-1" aria-hidden="true" tabindex="-1"></a><span class="fu">show_residuals</span>(economy_fit)</span></code></pre></div>
+</details>
+<pre><code>#&gt;            RMS 最大绝对误差
+#&gt; 主成分 0.02177      0.04993
+#&gt; 主轴   0.01787      0.05232</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb686"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb686-1"><a href="factor-analysis.html#cb686-1" aria-hidden="true" tabindex="-1"></a>economy_fit<span class="sc">$</span>iterations</span></code></pre></div>
+</details>
+<pre><code>#&gt; [1] 21</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb688"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb688-1"><a href="factor-analysis.html#cb688-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(economy_fit<span class="sc">$</span>pc<span class="sc">$</span>ss, <span class="dv">5</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;      F1      F2 
+#&gt; 4.42263 4.11991</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb690"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb690-1"><a href="factor-analysis.html#cb690-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(economy_fit<span class="sc">$</span>pc<span class="sc">$</span>coef, <span class="at">digits =</span> <span class="dv">5</span>,</span>
+<span id="cb690-2"><a href="factor-analysis.html#cb690-2" aria-hidden="true" tabindex="-1"></a>              <span class="at">caption =</span> <span class="st">&quot;地区社会经济九指标的标准化得分系数&quot;</span>)</span></code></pre></div>
+</details>
+<table>
+<caption><span id="tab:ch07-r-economy-solutions">表 7.2: </span>地区社会经济九指标的标准化得分系数</caption>
+<thead>
+<tr class="header">
+<th align="left"></th>
+<th align="right">F1</th>
+<th align="right">F2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">x1</td>
+<td align="right">0.20225</td>
+<td align="right">0.01968</td>
+</tr>
+<tr class="even">
+<td align="left">x2</td>
+<td align="right">0.23491</td>
+<td align="right">-0.05655</td>
+</tr>
+<tr class="odd">
+<td align="left">x3</td>
+<td align="right">-0.03817</td>
+<td align="right">0.24877</td>
+</tr>
+<tr class="even">
+<td align="left">x4</td>
+<td align="right">-0.04726</td>
+<td align="right">0.24974</td>
+</tr>
+<tr class="odd">
+<td align="left">x5</td>
+<td align="right">-0.04279</td>
+<td align="right">0.24747</td>
+</tr>
+<tr class="even">
+<td align="left">x6</td>
+<td align="right">-0.04833</td>
+<td align="right">0.24883</td>
+</tr>
+<tr class="odd">
+<td align="left">x7</td>
+<td align="right">0.25112</td>
+<td align="right">-0.13624</td>
+</tr>
+<tr class="even">
+<td align="left">x8</td>
+<td align="right">0.21526</td>
+<td align="right">-0.00616</td>
+</tr>
+<tr class="odd">
+<td align="left">x9</td>
+<td align="right">0.19621</td>
+<td align="right">0.02728</td>
+</tr>
+</tbody>
+</table>
+<p>第一轴在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>1</mn></msub><annotation encoding="application/x-tex">x_1</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>2</mn></msub><annotation encoding="application/x-tex">x_2</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>7</mn></msub><annotation encoding="application/x-tex">x_7</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>8</mn></msub><annotation encoding="application/x-tex">x_8</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>9</mn></msub><annotation encoding="application/x-tex">x_9</annotation></semantics></math> 上载荷较高，简称产值与投资轴。第二轴在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>3</mn></msub><annotation encoding="application/x-tex">x_3</annotation></semantics></math> 至 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>6</mn></msub><annotation encoding="application/x-tex">x_6</annotation></semantics></math> 上载荷较高，简称居民收入与支出轴。原讲义把经济案的各变量共同度概括为 90% 以上，本节按表逐项读数，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>7</mn></msub><annotation encoding="application/x-tex">x_7</annotation></semantics></math> 的主成分共同度低于 0.9。主轴法迭代 21 轮，相关残差 RMS 由 0.0218 降为 0.0179，最大绝对残差由 0.0499 变为 0.0523。一个整体误差较低的解仍可能在个别变量对上有较大误差。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb691"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb691-1"><a href="factor-analysis.html#cb691-1" aria-hidden="true" tabindex="-1"></a>economy_scores <span class="ot">&lt;-</span> <span class="fu">score_table</span>(economy, economy_fit<span class="sc">$</span>pc)</span>
+<span id="cb691-2"><a href="factor-analysis.html#cb691-2" aria-hidden="true" tabindex="-1"></a><span class="fu">score_plot</span>(economy_scores, <span class="st">&quot;产值与投资轴得分&quot;</span>, <span class="st">&quot;居民收入与支出轴得分&quot;</span>,</span>
+<span id="cb691-3"><a href="factor-analysis.html#cb691-3" aria-hidden="true" tabindex="-1"></a>           <span class="fu">c</span>(<span class="st">&quot;山东&quot;</span>, <span class="st">&quot;上海&quot;</span>, <span class="st">&quot;广东&quot;</span>))</span></code></pre></div>
+</details>
+<div class="figure"><span style="display:block;" id="fig:ch07-r-economy-score-plot"></span>
+<img src="multivariate-labs_files/figure-html/ch07-r-economy-score-plot-1.png" alt="地区社会经济九指标的两轴地区得分" width="884" />
+<p class="caption">
+图 7.3: 地区社会经济九指标的两轴地区得分
+</p>
+</div>
+<p>原稿用 0.6607 和 0.3393 加权两个旋转得分，权重约来自旋转前两特征值的比例。下面复算这一约定，并与旋转后载荷列平方和比例、等权方案对照。先算连续得分，再排序。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb692"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb692-1"><a href="factor-analysis.html#cb692-1" aria-hidden="true" tabindex="-1"></a>score_matrix <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(economy_scores[<span class="fu">c</span>(<span class="st">&quot;F1&quot;</span>, <span class="st">&quot;F2&quot;</span>)])</span>
+<span id="cb692-2"><a href="factor-analysis.html#cb692-2" aria-hidden="true" tabindex="-1"></a>w_old <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.6607</span>, <span class="fl">0.3393</span>)</span>
+<span id="cb692-3"><a href="factor-analysis.html#cb692-3" aria-hidden="true" tabindex="-1"></a>w_rot <span class="ot">&lt;-</span> economy_fit<span class="sc">$</span>pc<span class="sc">$</span>ss <span class="sc">/</span> <span class="fu">sum</span>(economy_fit<span class="sc">$</span>pc<span class="sc">$</span>ss)</span>
+<span id="cb692-4"><a href="factor-analysis.html#cb692-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb692-5"><a href="factor-analysis.html#cb692-5" aria-hidden="true" tabindex="-1"></a>ranking <span class="ot">&lt;-</span> <span class="fu">transform</span>(</span>
+<span id="cb692-6"><a href="factor-analysis.html#cb692-6" aria-hidden="true" tabindex="-1"></a>  economy_scores,</span>
+<span id="cb692-7"><a href="factor-analysis.html#cb692-7" aria-hidden="true" tabindex="-1"></a>  原稿权重得分 <span class="ot">=</span> <span class="fu">drop</span>(score_matrix <span class="sc">%*%</span> w_old),</span>
+<span id="cb692-8"><a href="factor-analysis.html#cb692-8" aria-hidden="true" tabindex="-1"></a>  旋转权重得分 <span class="ot">=</span> <span class="fu">drop</span>(score_matrix <span class="sc">%*%</span> w_rot),</span>
+<span id="cb692-9"><a href="factor-analysis.html#cb692-9" aria-hidden="true" tabindex="-1"></a>  等权得分 <span class="ot">=</span> <span class="fu">rowMeans</span>(score_matrix)</span>
+<span id="cb692-10"><a href="factor-analysis.html#cb692-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb692-11"><a href="factor-analysis.html#cb692-11" aria-hidden="true" tabindex="-1"></a>ranking<span class="sc">$</span>原稿权重秩 <span class="ot">&lt;-</span> <span class="fu">rank</span>(<span class="sc">-</span>ranking<span class="sc">$</span>原稿权重得分)</span>
+<span id="cb692-12"><a href="factor-analysis.html#cb692-12" aria-hidden="true" tabindex="-1"></a>ranking<span class="sc">$</span>旋转权重秩 <span class="ot">&lt;-</span> <span class="fu">rank</span>(<span class="sc">-</span>ranking<span class="sc">$</span>旋转权重得分)</span>
+<span id="cb692-13"><a href="factor-analysis.html#cb692-13" aria-hidden="true" tabindex="-1"></a>ranking<span class="sc">$</span>等权秩 <span class="ot">&lt;-</span> <span class="fu">rank</span>(<span class="sc">-</span>ranking<span class="sc">$</span>等权得分)</span>
+<span id="cb692-14"><a href="factor-analysis.html#cb692-14" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(ranking[<span class="fu">order</span>(ranking<span class="sc">$</span>原稿权重秩), ], <span class="at">digits =</span> <span class="dv">5</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+</details>
+<table>
+<colgroup>
+<col width="7%" />
+<col width="10%" />
+<col width="10%" />
+<col width="14%" />
+<col width="14%" />
+<col width="10%" />
+<col width="12%" />
+<col width="12%" />
+<col width="7%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">地区</th>
+<th align="right">F1</th>
+<th align="right">F2</th>
+<th align="right">原稿权重得分</th>
+<th align="right">旋转权重得分</th>
+<th align="right">等权得分</th>
+<th align="right">原稿权重秩</th>
+<th align="right">旋转权重秩</th>
+<th align="right">等权秩</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">广东</td>
+<td align="right">2.05512</td>
+<td align="right">0.93733</td>
+<td align="right">1.67586</td>
+<td align="right">1.51603</td>
+<td align="right">1.49623</td>
+<td align="right">1</td>
+<td align="right">1</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">山东</td>
+<td align="right">2.60261</td>
+<td align="right">-0.18956</td>
+<td align="right">1.65523</td>
+<td align="right">1.25600</td>
+<td align="right">1.20652</td>
+<td align="right">2</td>
+<td align="right">3</td>
+<td align="right">4</td>
+</tr>
+<tr class="odd">
+<td align="left">江苏</td>
+<td align="right">2.11269</td>
+<td align="right">0.68296</td>
+<td align="right">1.62758</td>
+<td align="right">1.42316</td>
+<td align="right">1.39782</td>
+<td align="right">3</td>
+<td align="right">2</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">浙江</td>
+<td align="right">0.52011</td>
+<td align="right">1.94300</td>
+<td align="right">1.00290</td>
+<td align="right">1.20634</td>
+<td align="right">1.23156</td>
+<td align="right">4</td>
+<td align="right">4</td>
+<td align="right">3</td>
+</tr>
+<tr class="odd">
+<td align="left">河南</td>
+<td align="right">1.43855</td>
+<td align="right">-0.78559</td>
+<td align="right">0.68390</td>
+<td align="right">0.36589</td>
+<td align="right">0.32648</td>
+<td align="right">5</td>
+<td align="right">7</td>
+<td align="right">7</td>
+</tr>
+<tr class="even">
+<td align="left">上海</td>
+<td align="right">-0.85969</td>
+<td align="right">3.18853</td>
+<td align="right">0.51387</td>
+<td align="right">1.09269</td>
+<td align="right">1.16442</td>
+<td align="right">6</td>
+<td align="right">5</td>
+<td align="right">5</td>
+</tr>
+<tr class="odd">
+<td align="left">河北</td>
+<td align="right">0.96084</td>
+<td align="right">-0.62450</td>
+<td align="right">0.42293</td>
+<td align="right">0.19626</td>
+<td align="right">0.16817</td>
+<td align="right">7</td>
+<td align="right">10</td>
+<td align="right">11</td>
+</tr>
+<tr class="even">
+<td align="left">辽宁</td>
+<td align="right">0.66690</td>
+<td align="right">-0.06232</td>
+<td align="right">0.41948</td>
+<td align="right">0.31521</td>
+<td align="right">0.30229</td>
+<td align="right">8</td>
+<td align="right">8</td>
+<td align="right">8</td>
+</tr>
+<tr class="odd">
+<td align="left">四川</td>
+<td align="right">0.69560</td>
+<td align="right">-0.57079</td>
+<td align="right">0.26592</td>
+<td align="right">0.08484</td>
+<td align="right">0.06241</td>
+<td align="right">9</td>
+<td align="right">12</td>
+<td align="right">12</td>
+</tr>
+<tr class="even">
+<td align="left">北京</td>
+<td align="right">-0.93110</td>
+<td align="right">2.59449</td>
+<td align="right">0.26514</td>
+<td align="right">0.76923</td>
+<td align="right">0.83170</td>
+<td align="right">10</td>
+<td align="right">6</td>
+<td align="right">6</td>
+</tr>
+<tr class="odd">
+<td align="left">湖北</td>
+<td align="right">0.44935</td>
+<td align="right">-0.41911</td>
+<td align="right">0.15468</td>
+<td align="right">0.03051</td>
+<td align="right">0.01512</td>
+<td align="right">11</td>
+<td align="right">13</td>
+<td align="right">13</td>
+</tr>
+<tr class="even">
+<td align="left">福建</td>
+<td align="right">-0.09165</td>
+<td align="right">0.57223</td>
+<td align="right">0.13361</td>
+<td align="right">0.22853</td>
+<td align="right">0.24029</td>
+<td align="right">12</td>
+<td align="right">9</td>
+<td align="right">9</td>
+</tr>
+<tr class="odd">
+<td align="left">湖南</td>
+<td align="right">0.38603</td>
+<td align="right">-0.37830</td>
+<td align="right">0.12669</td>
+<td align="right">0.01741</td>
+<td align="right">0.00387</td>
+<td align="right">13</td>
+<td align="right">14</td>
+<td align="right">14</td>
+</tr>
+<tr class="even">
+<td align="left">安徽</td>
+<td align="right">0.18260</td>
+<td align="right">-0.48037</td>
+<td align="right">-0.04235</td>
+<td align="right">-0.13714</td>
+<td align="right">-0.14889</td>
+<td align="right">14</td>
+<td align="right">16</td>
+<td align="right">16</td>
+</tr>
+<tr class="odd">
+<td align="left">内蒙古</td>
+<td align="right">-0.19314</td>
+<td align="right">-0.00073</td>
+<td align="right">-0.12786</td>
+<td align="right">-0.10035</td>
+<td align="right">-0.09694</td>
+<td align="right">15</td>
+<td align="right">15</td>
+<td align="right">15</td>
+</tr>
+<tr class="even">
+<td align="left">天津</td>
+<td align="right">-0.81720</td>
+<td align="right">1.16585</td>
+<td align="right">-0.14435</td>
+<td align="right">0.13919</td>
+<td align="right">0.17433</td>
+<td align="right">16</td>
+<td align="right">11</td>
+<td align="right">10</td>
+</tr>
+<tr class="odd">
+<td align="left">黑龙江</td>
+<td align="right">-0.14266</td>
+<td align="right">-0.43047</td>
+<td align="right">-0.24032</td>
+<td align="right">-0.28147</td>
+<td align="right">-0.28657</td>
+<td align="right">17</td>
+<td align="right">17</td>
+<td align="right">18</td>
+</tr>
+<tr class="even">
+<td align="left">广西</td>
+<td align="right">-0.16295</td>
+<td align="right">-0.50767</td>
+<td align="right">-0.27991</td>
+<td align="right">-0.32920</td>
+<td align="right">-0.33531</td>
+<td align="right">18</td>
+<td align="right">20</td>
+<td align="right">21</td>
+</tr>
+<tr class="odd">
+<td align="left">吉林</td>
+<td align="right">-0.30503</td>
+<td align="right">-0.26507</td>
+<td align="right">-0.29147</td>
+<td align="right">-0.28576</td>
+<td align="right">-0.28505</td>
+<td align="right">19</td>
+<td align="right">18</td>
+<td align="right">17</td>
+</tr>
+<tr class="even">
+<td align="left">江西</td>
+<td align="right">-0.22315</td>
+<td align="right">-0.43075</td>
+<td align="right">-0.29359</td>
+<td align="right">-0.32327</td>
+<td align="right">-0.32695</td>
+<td align="right">20</td>
+<td align="right">19</td>
+<td align="right">20</td>
+</tr>
+<tr class="odd">
+<td align="left">陕西</td>
+<td align="right">-0.25153</td>
+<td align="right">-0.47150</td>
+<td align="right">-0.32617</td>
+<td align="right">-0.35762</td>
+<td align="right">-0.36152</td>
+<td align="right">21</td>
+<td align="right">22</td>
+<td align="right">22</td>
+</tr>
+<tr class="even">
+<td align="left">重庆</td>
+<td align="right">-0.53133</td>
+<td align="right">-0.11600</td>
+<td align="right">-0.39041</td>
+<td align="right">-0.33103</td>
+<td align="right">-0.32367</td>
+<td align="right">22</td>
+<td align="right">21</td>
+<td align="right">19</td>
+</tr>
+<tr class="odd">
+<td align="left">山西</td>
+<td align="right">-0.40519</td>
+<td align="right">-0.51904</td>
+<td align="right">-0.44382</td>
+<td align="right">-0.46010</td>
+<td align="right">-0.46212</td>
+<td align="right">23</td>
+<td align="right">23</td>
+<td align="right">23</td>
+</tr>
+<tr class="even">
+<td align="left">云南</td>
+<td align="right">-0.46290</td>
+<td align="right">-0.57281</td>
+<td align="right">-0.50019</td>
+<td align="right">-0.51591</td>
+<td align="right">-0.51785</td>
+<td align="right">24</td>
+<td align="right">24</td>
+<td align="right">24</td>
+</tr>
+<tr class="odd">
+<td align="left">新疆</td>
+<td align="right">-0.62110</td>
+<td align="right">-0.68707</td>
+<td align="right">-0.64349</td>
+<td align="right">-0.65292</td>
+<td align="right">-0.65409</td>
+<td align="right">25</td>
+<td align="right">25</td>
+<td align="right">25</td>
+</tr>
+<tr class="even">
+<td align="left">贵州</td>
+<td align="right">-0.76574</td>
+<td align="right">-0.78938</td>
+<td align="right">-0.77376</td>
+<td align="right">-0.77714</td>
+<td align="right">-0.77756</td>
+<td align="right">26</td>
+<td align="right">28</td>
+<td align="right">28</td>
+</tr>
+<tr class="odd">
+<td align="left">甘肃</td>
+<td align="right">-0.75564</td>
+<td align="right">-0.85030</td>
+<td align="right">-0.78776</td>
+<td align="right">-0.80129</td>
+<td align="right">-0.80297</td>
+<td align="right">27</td>
+<td align="right">29</td>
+<td align="right">29</td>
+</tr>
+<tr class="even">
+<td align="left">海南</td>
+<td align="right">-1.06077</td>
+<td align="right">-0.37784</td>
+<td align="right">-0.82905</td>
+<td align="right">-0.73141</td>
+<td align="right">-0.71931</td>
+<td align="right">28</td>
+<td align="right">26</td>
+<td align="right">26</td>
+</tr>
+<tr class="odd">
+<td align="left">宁夏</td>
+<td align="right">-1.15025</td>
+<td align="right">-0.29918</td>
+<td align="right">-0.86148</td>
+<td align="right">-0.73980</td>
+<td align="right">-0.72472</td>
+<td align="right">29</td>
+<td align="right">27</td>
+<td align="right">27</td>
+</tr>
+<tr class="even">
+<td align="left">青海</td>
+<td align="right">-1.13603</td>
+<td align="right">-0.60282</td>
+<td align="right">-0.95511</td>
+<td align="right">-0.87887</td>
+<td align="right">-0.86943</td>
+<td align="right">30</td>
+<td align="right">30</td>
+<td align="right">30</td>
+</tr>
+<tr class="odd">
+<td align="left">西藏</td>
+<td align="right">-1.20335</td>
+<td align="right">-0.65321</td>
+<td align="right">-1.01669</td>
+<td align="right">-0.93803</td>
+<td align="right">-0.92828</td>
+<td align="right">31</td>
+<td align="right">31</td>
+<td align="right">31</td>
+</tr>
+</tbody>
+</table>
+<p>三种方案的首位均为广东，其余靠前地区次序随权重而变。综合得分表达的是本例所选变量、旋转方向和权重下的排序。</p>
+</div>
+<div id="ch07-r-extension2022" class="section level3 hasAnchor" number="7.2.4">
+<h3><span class="header-section-number">7.2.4</span> 拓展：2022 年十项消费与收入指标<a href="factor-analysis.html#ch07-r-extension2022" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>这组数据对应讲义的 2022 年例表。十列顺序是食品支出、衣着消费、居住消费、生活消费、交通消费、文教消费、医保消费、工资收入、经营收入、财产收入。这里用主成分提取和两轴 Varimax 比较同年指标。本节的变量定义与两组历史案例不同，解读限于各自的同年数据。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb693"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb693-1"><a href="factor-analysis.html#cb693-1" aria-hidden="true" tabindex="-1"></a>cols2022 <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;x&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>)</span>
+<span id="cb693-2"><a href="factor-analysis.html#cb693-2" aria-hidden="true" tabindex="-1"></a>Z2022 <span class="ot">&lt;-</span> <span class="fu">scale</span>(<span class="fu">as.matrix</span>(extension2022[cols2022]))</span>
+<span id="cb693-3"><a href="factor-analysis.html#cb693-3" aria-hidden="true" tabindex="-1"></a>d2022 <span class="ot">&lt;-</span> <span class="fu">diagnose</span>(Z2022)</span>
+<span id="cb693-4"><a href="factor-analysis.html#cb693-4" aria-hidden="true" tabindex="-1"></a>e2022 <span class="ot">&lt;-</span> <span class="fu">eigen</span>(d2022<span class="sc">$</span>R, <span class="at">symmetric =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>values</span>
+<span id="cb693-5"><a href="factor-analysis.html#cb693-5" aria-hidden="true" tabindex="-1"></a>fit2022 <span class="ot">&lt;-</span> <span class="fu">summarize_factors</span>(Z2022, d2022<span class="sc">$</span>R, <span class="fu">leading_loadings</span>(d2022<span class="sc">$</span>R))</span>
+<span id="cb693-6"><a href="factor-analysis.html#cb693-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb693-7"><a href="factor-analysis.html#cb693-7" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(d2022<span class="sc">$</span>kmo, <span class="dv">6</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt; [1] 0.80357</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb695"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb695-1"><a href="factor-analysis.html#cb695-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(d2022<span class="sc">$</span>msa, <span class="dv">6</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;       x1       x2       x3       x4       x5       x6       x7       x8 
+#&gt; 0.939623 0.730122 0.780073 0.819098 0.838969 0.804217 0.736072 0.875761 
+#&gt;       x9      x10 
+#&gt; 0.396769 0.809819</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb697"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb697-1"><a href="factor-analysis.html#cb697-1" aria-hidden="true" tabindex="-1"></a><span class="fu">signif</span>(d2022<span class="sc">$</span>bartlett, <span class="dv">6</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;        卡方      自由度         p值 
+#&gt; 4.52374e+02 4.50000e+01 1.13583e-68</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb699"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb699-1"><a href="factor-analysis.html#cb699-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(e2022[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>], <span class="dv">6</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt; [1] 7.241827 1.268763</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb701"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb701-1"><a href="factor-analysis.html#cb701-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">sum</span>(e2022[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>]) <span class="sc">/</span> <span class="dv">10</span>, <span class="dv">6</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt; [1] 0.851059</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb703"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb703-1"><a href="factor-analysis.html#cb703-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(fit2022<span class="sc">$</span>loadings, <span class="at">digits =</span> <span class="dv">4</span>)</span></code></pre></div>
+</details>
+<table>
+<thead>
+<tr class="header">
+<th align="left"></th>
+<th align="right">F1</th>
+<th align="right">F2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">x1</td>
+<td align="right">0.8952</td>
+<td align="right">-0.0771</td>
+</tr>
+<tr class="even">
+<td align="left">x2</td>
+<td align="right">0.7943</td>
+<td align="right">-0.0116</td>
+</tr>
+<tr class="odd">
+<td align="left">x3</td>
+<td align="right">0.8493</td>
+<td align="right">-0.4650</td>
+</tr>
+<tr class="even">
+<td align="left">x4</td>
+<td align="right">0.9528</td>
+<td align="right">-0.0668</td>
+</tr>
+<tr class="odd">
+<td align="left">x5</td>
+<td align="right">0.9433</td>
+<td align="right">0.0477</td>
+</tr>
+<tr class="even">
+<td align="left">x6</td>
+<td align="right">0.8889</td>
+<td align="right">-0.1000</td>
+</tr>
+<tr class="odd">
+<td align="left">x7</td>
+<td align="right">0.7042</td>
+<td align="right">-0.4616</td>
+</tr>
+<tr class="even">
+<td align="left">x8</td>
+<td align="right">0.8915</td>
+<td align="right">-0.4070</td>
+</tr>
+<tr class="odd">
+<td align="left">x9</td>
+<td align="right">0.0128</td>
+<td align="right">0.9809</td>
+</tr>
+<tr class="even">
+<td align="left">x10</td>
+<td align="right">0.8679</td>
+<td align="right">-0.3812</td>
+</tr>
+</tbody>
+</table>
+<p>总体 KMO 约为 0.8036，前两个主成分合计约解释 85.11% 的标准化总方差。经营收入在第二轴上的载荷约为 0.9809，但其 MSA 约为 0.3968，第二轴主要集中在单项指标，宜谨慎命名或推广。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb704"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb704-1"><a href="factor-analysis.html#cb704-1" aria-hidden="true" tabindex="-1"></a>L2022 <span class="ot">&lt;-</span> fit2022<span class="sc">$</span>loadings</span>
+<span id="cb704-2"><a href="factor-analysis.html#cb704-2" aria-hidden="true" tabindex="-1"></a>load_cells <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">as.table</span>(L2022))</span>
+<span id="cb704-3"><a href="factor-analysis.html#cb704-3" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(load_cells) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;指标&quot;</span>, <span class="st">&quot;轴&quot;</span>, <span class="st">&quot;载荷&quot;</span>)</span>
+<span id="cb704-4"><a href="factor-analysis.html#cb704-4" aria-hidden="true" tabindex="-1"></a>load_cells<span class="sc">$</span>指标 <span class="ot">&lt;-</span> <span class="fu">factor</span>(load_cells<span class="sc">$</span>指标, <span class="at">levels =</span> <span class="fu">rev</span>(<span class="fu">rownames</span>(L2022)))</span>
+<span id="cb704-5"><a href="factor-analysis.html#cb704-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb704-6"><a href="factor-analysis.html#cb704-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(load_cells, <span class="fu">aes</span>(轴, 指标, <span class="at">fill =</span> 载荷)) <span class="sc">+</span></span>
+<span id="cb704-7"><a href="factor-analysis.html#cb704-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_tile</span>(<span class="at">colour =</span> <span class="st">&quot;white&quot;</span>, <span class="at">linewidth =</span> <span class="fl">0.55</span>) <span class="sc">+</span></span>
+<span id="cb704-8"><a href="factor-analysis.html#cb704-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">&quot;%.2f&quot;</span>, 载荷), <span class="at">colour =</span> <span class="fu">abs</span>(载荷) <span class="sc">&gt;=</span> <span class="fl">0.65</span>)) <span class="sc">+</span></span>
+<span id="cb704-9"><a href="factor-analysis.html#cb704-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">&quot;FALSE&quot;</span> <span class="ot">=</span> <span class="st">&quot;#263746&quot;</span>, <span class="st">&quot;TRUE&quot;</span> <span class="ot">=</span> <span class="st">&quot;white&quot;</span>), <span class="at">guide =</span> <span class="st">&quot;none&quot;</span>) <span class="sc">+</span></span>
+<span id="cb704-10"><a href="factor-analysis.html#cb704-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_gradient2</span>(<span class="at">low =</span> <span class="st">&quot;#A34B32&quot;</span>, <span class="at">mid =</span> <span class="st">&quot;#FAFCFD&quot;</span>, <span class="at">high =</span> <span class="st">&quot;#24577B&quot;</span>,</span>
+<span id="cb704-11"><a href="factor-analysis.html#cb704-11" aria-hidden="true" tabindex="-1"></a>                       <span class="at">limits =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>), <span class="at">midpoint =</span> <span class="dv">0</span>) <span class="sc">+</span></span>
+<span id="cb704-12"><a href="factor-analysis.html#cb704-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;旋转轴&quot;</span>, <span class="at">y =</span> <span class="st">&quot;指标代码&quot;</span>) <span class="sc">+</span></span>
+<span id="cb704-13"><a href="factor-analysis.html#cb704-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb704-14"><a href="factor-analysis.html#cb704-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">panel.grid =</span> <span class="fu">element_blank</span>())</span></code></pre></div>
+</details>
+<div class="figure"><span style="display:block;" id="fig:ch07-r-extension2022-plot"></span>
+<img src="multivariate-labs_files/figure-html/ch07-r-extension2022-plot-1.png" alt="2022 年十项指标的旋转载荷热图" width="676" />
+<p class="caption">
+图 7.4: 2022 年十项指标的旋转载荷热图
+</p>
+</div>
+<p>函数文档 <a href="https://ggplot2.tidyverse.org/reference/geom_tile.html">geom_tile()</a> · <a href="https://ggplot2.tidyverse.org/reference/scale_gradient.html">发散色阶</a></p>
+</div>
+</div>
+<div id="ch07-python" class="section level2 hasAnchor" number="7.3">
+<h2><span class="header-section-number">7.3</span> Python 实验<a href="factor-analysis.html#ch07-python" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="ch07-py-methods" class="section level3 hasAnchor" number="7.3.1">
+<h3><span class="header-section-number">7.3.1</span> 相关矩阵诊断与提取<a href="factor-analysis.html#ch07-py-methods" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>Python 使用同样的数据、样本标准差和提取步骤。绘图优先选择系统中已安装的中文字体，找不到时采用英文图标签。数值结果使用相同的变量编号和地区名称。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb705"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb705-1"><a href="factor-analysis.html#cb705-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb705-2"><a href="factor-analysis.html#cb705-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb705-3"><a href="factor-analysis.html#cb705-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> chi2</span>
+<span id="cb705-4"><a href="factor-analysis.html#cb705-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb705-5"><a href="factor-analysis.html#cb705-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> matplotlib <span class="im">import</span> font_manager</span>
+<span id="cb705-6"><a href="factor-analysis.html#cb705-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb705-7"><a href="factor-analysis.html#cb705-7" aria-hidden="true" tabindex="-1"></a>available <span class="op">=</span> <span class="bu">set</span>(font_manager.get_font_names())</span>
+<span id="cb705-8"><a href="factor-analysis.html#cb705-8" aria-hidden="true" tabindex="-1"></a>candidates <span class="op">=</span> (<span class="st">&quot;Noto Sans CJK SC&quot;</span>, <span class="st">&quot;Noto Sans SC&quot;</span>, <span class="st">&quot;Source Han Sans SC&quot;</span>,</span>
+<span id="cb705-9"><a href="factor-analysis.html#cb705-9" aria-hidden="true" tabindex="-1"></a>              <span class="st">&quot;Microsoft YaHei&quot;</span>, <span class="st">&quot;SimHei&quot;</span>, <span class="st">&quot;Heiti SC&quot;</span>, <span class="st">&quot;Arial Unicode MS&quot;</span>)</span>
+<span id="cb705-10"><a href="factor-analysis.html#cb705-10" aria-hidden="true" tabindex="-1"></a>cjk_font <span class="op">=</span> <span class="bu">next</span>((name <span class="cf">for</span> name <span class="kw">in</span> candidates <span class="cf">if</span> name <span class="kw">in</span> available), <span class="va">None</span>)</span>
+<span id="cb705-11"><a href="factor-analysis.html#cb705-11" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> cjk_font:</span>
+<span id="cb705-12"><a href="factor-analysis.html#cb705-12" aria-hidden="true" tabindex="-1"></a>    plt.rcParams[<span class="st">&quot;font.family&quot;</span>] <span class="op">=</span> [cjk_font, <span class="st">&quot;DejaVu Sans&quot;</span>]</span>
+<span id="cb705-13"><a href="factor-analysis.html#cb705-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb705-14"><a href="factor-analysis.html#cb705-14" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> plot_label(chinese, english):</span>
+<span id="cb705-15"><a href="factor-analysis.html#cb705-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> chinese <span class="cf">if</span> cjk_font <span class="cf">else</span> english</span>
+<span id="cb705-16"><a href="factor-analysis.html#cb705-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb705-17"><a href="factor-analysis.html#cb705-17" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> standardize(X):</span>
+<span id="cb705-18"><a href="factor-analysis.html#cb705-18" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 行是地区，列是变量。逐列计算样本标准差。</span></span>
+<span id="cb705-19"><a href="factor-analysis.html#cb705-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (X <span class="op">-</span> X.mean(axis<span class="op">=</span><span class="dv">0</span>)) <span class="op">/</span> X.std(axis<span class="op">=</span><span class="dv">0</span>, ddof<span class="op">=</span><span class="dv">1</span>)</span></code></pre></div>
+</details>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb706"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb706-1"><a href="factor-analysis.html#cb706-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> diagnose(Z):</span>
+<span id="cb706-2"><a href="factor-analysis.html#cb706-2" aria-hidden="true" tabindex="-1"></a>    n, p <span class="op">=</span> Z.shape</span>
+<span id="cb706-3"><a href="factor-analysis.html#cb706-3" aria-hidden="true" tabindex="-1"></a>    R <span class="op">=</span> (Z.T <span class="op">@</span> Z) <span class="op">/</span> (n <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb706-4"><a href="factor-analysis.html#cb706-4" aria-hidden="true" tabindex="-1"></a>    precision <span class="op">=</span> np.linalg.solve(R, np.eye(p))</span>
+<span id="cb706-5"><a href="factor-analysis.html#cb706-5" aria-hidden="true" tabindex="-1"></a>    diagonal <span class="op">=</span> np.diag(precision)</span>
+<span id="cb706-6"><a href="factor-analysis.html#cb706-6" aria-hidden="true" tabindex="-1"></a>    partial <span class="op">=</span> <span class="op">-</span>precision <span class="op">/</span> np.sqrt(np.outer(diagonal, diagonal))</span>
+<span id="cb706-7"><a href="factor-analysis.html#cb706-7" aria-hidden="true" tabindex="-1"></a>    off <span class="op">=</span> R.copy()</span>
+<span id="cb706-8"><a href="factor-analysis.html#cb706-8" aria-hidden="true" tabindex="-1"></a>    np.fill_diagonal(partial, <span class="dv">0</span>)</span>
+<span id="cb706-9"><a href="factor-analysis.html#cb706-9" aria-hidden="true" tabindex="-1"></a>    np.fill_diagonal(off, <span class="dv">0</span>)</span>
+<span id="cb706-10"><a href="factor-analysis.html#cb706-10" aria-hidden="true" tabindex="-1"></a>    r2 <span class="op">=</span> (off<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb706-11"><a href="factor-analysis.html#cb706-11" aria-hidden="true" tabindex="-1"></a>    p2 <span class="op">=</span> (partial<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb706-12"><a href="factor-analysis.html#cb706-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb706-13"><a href="factor-analysis.html#cb706-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># slogdet() 直接返回行列式符号和绝对值的对数。</span></span>
+<span id="cb706-14"><a href="factor-analysis.html#cb706-14" aria-hidden="true" tabindex="-1"></a>    sign, logdet <span class="op">=</span> np.linalg.slogdet(R)</span>
+<span id="cb706-15"><a href="factor-analysis.html#cb706-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> sign <span class="op">&gt;</span> <span class="dv">0</span></span>
+<span id="cb706-16"><a href="factor-analysis.html#cb706-16" aria-hidden="true" tabindex="-1"></a>    statistic <span class="op">=</span> <span class="op">-</span>(n <span class="op">-</span> <span class="dv">1</span> <span class="op">-</span> (<span class="dv">2</span> <span class="op">*</span> p <span class="op">+</span> <span class="dv">5</span>) <span class="op">/</span> <span class="dv">6</span>) <span class="op">*</span> logdet</span>
+<span id="cb706-17"><a href="factor-analysis.html#cb706-17" aria-hidden="true" tabindex="-1"></a>    df <span class="op">=</span> p <span class="op">*</span> (p <span class="op">-</span> <span class="dv">1</span>) <span class="op">//</span> <span class="dv">2</span></span>
+<span id="cb706-18"><a href="factor-analysis.html#cb706-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {</span>
+<span id="cb706-19"><a href="factor-analysis.html#cb706-19" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;R&quot;</span>: R, <span class="st">&quot;kmo&quot;</span>: r2.<span class="bu">sum</span>() <span class="op">/</span> (r2 <span class="op">+</span> p2).<span class="bu">sum</span>(), <span class="st">&quot;msa&quot;</span>: r2 <span class="op">/</span> (r2 <span class="op">+</span> p2),</span>
+<span id="cb706-20"><a href="factor-analysis.html#cb706-20" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;bartlett&quot;</span>: {<span class="st">&quot;卡方&quot;</span>: statistic, <span class="st">&quot;自由度&quot;</span>: df, <span class="st">&quot;p值&quot;</span>: chi2.sf(statistic, df)},</span>
+<span id="cb706-21"><a href="factor-analysis.html#cb706-21" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb706-22"><a href="factor-analysis.html#cb706-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb706-23"><a href="factor-analysis.html#cb706-23" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> leading_loadings(R, q<span class="op">=</span><span class="dv">2</span>):</span>
+<span id="cb706-24"><a href="factor-analysis.html#cb706-24" aria-hidden="true" tabindex="-1"></a>    values, V <span class="op">=</span> np.linalg.eigh(R)</span>
+<span id="cb706-25"><a href="factor-analysis.html#cb706-25" aria-hidden="true" tabindex="-1"></a>    <span class="co"># eigh() 从小到大返回，取最大的 q 个并倒序对齐各列。</span></span>
+<span id="cb706-26"><a href="factor-analysis.html#cb706-26" aria-hidden="true" tabindex="-1"></a>    values, V <span class="op">=</span> values[<span class="op">-</span>q:][::<span class="op">-</span><span class="dv">1</span>], V[:, <span class="op">-</span>q:][:, ::<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb706-27"><a href="factor-analysis.html#cb706-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> (values <span class="op">&gt;</span> <span class="dv">0</span>).<span class="bu">all</span>()</span>
+<span id="cb706-28"><a href="factor-analysis.html#cb706-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> V <span class="op">*</span> np.sqrt(values)</span>
+<span id="cb706-29"><a href="factor-analysis.html#cb706-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb706-30"><a href="factor-analysis.html#cb706-30" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> extract_pa(R, q<span class="op">=</span><span class="dv">2</span>, tol<span class="op">=</span><span class="fl">1e-8</span>):</span>
+<span id="cb706-31"><a href="factor-analysis.html#cb706-31" aria-hidden="true" tabindex="-1"></a>    h2 <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> <span class="dv">1</span> <span class="op">/</span> np.diag(np.linalg.solve(R, np.eye(<span class="bu">len</span>(R))))</span>
+<span id="cb706-32"><a href="factor-analysis.html#cb706-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> step <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">1001</span>):</span>
+<span id="cb706-33"><a href="factor-analysis.html#cb706-33" aria-hidden="true" tabindex="-1"></a>        reduced <span class="op">=</span> R.copy()</span>
+<span id="cb706-34"><a href="factor-analysis.html#cb706-34" aria-hidden="true" tabindex="-1"></a>        np.fill_diagonal(reduced, h2)</span>
+<span id="cb706-35"><a href="factor-analysis.html#cb706-35" aria-hidden="true" tabindex="-1"></a>        L <span class="op">=</span> leading_loadings(reduced, q)</span>
+<span id="cb706-36"><a href="factor-analysis.html#cb706-36" aria-hidden="true" tabindex="-1"></a>        updated <span class="op">=</span> (L<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb706-37"><a href="factor-analysis.html#cb706-37" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> np.<span class="bu">max</span>(np.<span class="bu">abs</span>(updated <span class="op">-</span> h2)) <span class="op">&lt;</span> tol:</span>
+<span id="cb706-38"><a href="factor-analysis.html#cb706-38" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> L, step</span>
+<span id="cb706-39"><a href="factor-analysis.html#cb706-39" aria-hidden="true" tabindex="-1"></a>        h2 <span class="op">=</span> updated</span>
+<span id="cb706-40"><a href="factor-analysis.html#cb706-40" aria-hidden="true" tabindex="-1"></a>    <span class="cf">raise</span> <span class="pp">RuntimeError</span>(<span class="st">&quot;主轴迭代在 1000 轮内未达到共同度收敛条件&quot;</span>)</span></code></pre></div>
+</details>
+<p>函数文档 <a href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.slogdet.html">slogdet()</a> · <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.chi2.html">卡方分布</a> · <a href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.eigh.html">eigh()</a></p>
+<p>下面显示 Varimax 的计算步骤，以便核对与 R 的 Kaiser 行归一化及收敛规则。每一轮的 SVD 只分解一个两列对应的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2\times2</annotation></semantics></math> 矩阵。旋转后再把各行乘回最初的模长。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb707"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb707-1"><a href="factor-analysis.html#cb707-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> varimax(L, tol<span class="op">=</span><span class="fl">1e-10</span>):</span>
+<span id="cb707-2"><a href="factor-analysis.html#cb707-2" aria-hidden="true" tabindex="-1"></a>    length <span class="op">=</span> np.sqrt((L<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>, keepdims<span class="op">=</span><span class="va">True</span>))</span>
+<span id="cb707-3"><a href="factor-analysis.html#cb707-3" aria-hidden="true" tabindex="-1"></a>    L_unit <span class="op">=</span> L <span class="op">/</span> length</span>
+<span id="cb707-4"><a href="factor-analysis.html#cb707-4" aria-hidden="true" tabindex="-1"></a>    Q <span class="op">=</span> np.eye(L.shape[<span class="dv">1</span>])</span>
+<span id="cb707-5"><a href="factor-analysis.html#cb707-5" aria-hidden="true" tabindex="-1"></a>    old <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb707-6"><a href="factor-analysis.html#cb707-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1000</span>):</span>
+<span id="cb707-7"><a href="factor-analysis.html#cb707-7" aria-hidden="true" tabindex="-1"></a>        rotated <span class="op">=</span> L_unit <span class="op">@</span> Q</span>
+<span id="cb707-8"><a href="factor-analysis.html#cb707-8" aria-hidden="true" tabindex="-1"></a>        update <span class="op">=</span> L_unit.T <span class="op">@</span> (rotated<span class="op">**</span><span class="dv">3</span> <span class="op">-</span> rotated <span class="op">*</span> (rotated<span class="op">**</span><span class="dv">2</span>).mean(axis<span class="op">=</span><span class="dv">0</span>))</span>
+<span id="cb707-9"><a href="factor-analysis.html#cb707-9" aria-hidden="true" tabindex="-1"></a>        U, s, Vt <span class="op">=</span> np.linalg.svd(update, full_matrices<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb707-10"><a href="factor-analysis.html#cb707-10" aria-hidden="true" tabindex="-1"></a>        Q <span class="op">=</span> U <span class="op">@</span> Vt</span>
+<span id="cb707-11"><a href="factor-analysis.html#cb707-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> s.<span class="bu">sum</span>() <span class="op">&lt;</span> old <span class="op">*</span> (<span class="dv">1</span> <span class="op">+</span> tol):</span>
+<span id="cb707-12"><a href="factor-analysis.html#cb707-12" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span></span>
+<span id="cb707-13"><a href="factor-analysis.html#cb707-13" aria-hidden="true" tabindex="-1"></a>        old <span class="op">=</span> s.<span class="bu">sum</span>()</span>
+<span id="cb707-14"><a href="factor-analysis.html#cb707-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (L_unit <span class="op">@</span> Q) <span class="op">*</span> length</span>
+<span id="cb707-15"><a href="factor-analysis.html#cb707-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb707-16"><a href="factor-analysis.html#cb707-16" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> summarize_factors(Z, R, L):</span>
+<span id="cb707-17"><a href="factor-analysis.html#cb707-17" aria-hidden="true" tabindex="-1"></a>    L_rot <span class="op">=</span> varimax(L)</span>
+<span id="cb707-18"><a href="factor-analysis.html#cb707-18" aria-hidden="true" tabindex="-1"></a>    order <span class="op">=</span> np.argsort(<span class="op">-</span>(L_rot<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">0</span>))</span>
+<span id="cb707-19"><a href="factor-analysis.html#cb707-19" aria-hidden="true" tabindex="-1"></a>    L_rot <span class="op">=</span> L_rot[:, order]</span>
+<span id="cb707-20"><a href="factor-analysis.html#cb707-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(L_rot.shape[<span class="dv">1</span>]):</span>
+<span id="cb707-21"><a href="factor-analysis.html#cb707-21" aria-hidden="true" tabindex="-1"></a>        i <span class="op">=</span> np.<span class="bu">abs</span>(L_rot[:, j]).argmax()</span>
+<span id="cb707-22"><a href="factor-analysis.html#cb707-22" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> L_rot[i, j] <span class="op">&lt;</span> <span class="dv">0</span>:</span>
+<span id="cb707-23"><a href="factor-analysis.html#cb707-23" aria-hidden="true" tabindex="-1"></a>            L_rot[:, j] <span class="op">*=</span> <span class="op">-</span><span class="dv">1</span></span>
+<span id="cb707-24"><a href="factor-analysis.html#cb707-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb707-25"><a href="factor-analysis.html#cb707-25" aria-hidden="true" tabindex="-1"></a>    h2 <span class="op">=</span> (L_rot<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb707-26"><a href="factor-analysis.html#cb707-26" aria-hidden="true" tabindex="-1"></a>    R_fit <span class="op">=</span> L_rot <span class="op">@</span> L_rot.T <span class="op">+</span> np.diag(<span class="dv">1</span> <span class="op">-</span> h2)</span>
+<span id="cb707-27"><a href="factor-analysis.html#cb707-27" aria-hidden="true" tabindex="-1"></a>    E <span class="op">=</span> R <span class="op">-</span> R_fit</span>
+<span id="cb707-28"><a href="factor-analysis.html#cb707-28" aria-hidden="true" tabindex="-1"></a>    off <span class="op">=</span> E[np.triu_indices_from(E, k<span class="op">=</span><span class="dv">1</span>)]</span>
+<span id="cb707-29"><a href="factor-analysis.html#cb707-29" aria-hidden="true" tabindex="-1"></a>    coef <span class="op">=</span> np.linalg.solve(R, L_rot)</span>
+<span id="cb707-30"><a href="factor-analysis.html#cb707-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {</span>
+<span id="cb707-31"><a href="factor-analysis.html#cb707-31" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;loadings&quot;</span>: L_rot, <span class="st">&quot;h2&quot;</span>: h2, <span class="st">&quot;uniqueness&quot;</span>: <span class="dv">1</span> <span class="op">-</span> h2,</span>
+<span id="cb707-32"><a href="factor-analysis.html#cb707-32" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;ss&quot;</span>: (L_rot<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">0</span>), <span class="st">&quot;coef&quot;</span>: coef, <span class="st">&quot;scores&quot;</span>: Z <span class="op">@</span> coef,</span>
+<span id="cb707-33"><a href="factor-analysis.html#cb707-33" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;rms&quot;</span>: np.sqrt((off<span class="op">**</span><span class="dv">2</span>).mean()), <span class="st">&quot;max_residual&quot;</span>: np.<span class="bu">abs</span>(off).<span class="bu">max</span>(),</span>
+<span id="cb707-34"><a href="factor-analysis.html#cb707-34" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb707-35"><a href="factor-analysis.html#cb707-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb707-36"><a href="factor-analysis.html#cb707-36" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> fit_case(X):</span>
+<span id="cb707-37"><a href="factor-analysis.html#cb707-37" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> np.isfinite(X).<span class="bu">all</span>() <span class="kw">and</span> (X.std(axis<span class="op">=</span><span class="dv">0</span>, ddof<span class="op">=</span><span class="dv">1</span>) <span class="op">&gt;</span> <span class="dv">0</span>).<span class="bu">all</span>()</span>
+<span id="cb707-38"><a href="factor-analysis.html#cb707-38" aria-hidden="true" tabindex="-1"></a>    Z <span class="op">=</span> standardize(X)</span>
+<span id="cb707-39"><a href="factor-analysis.html#cb707-39" aria-hidden="true" tabindex="-1"></a>    d <span class="op">=</span> diagnose(Z)</span>
+<span id="cb707-40"><a href="factor-analysis.html#cb707-40" aria-hidden="true" tabindex="-1"></a>    R <span class="op">=</span> d[<span class="st">&quot;R&quot;</span>]</span>
+<span id="cb707-41"><a href="factor-analysis.html#cb707-41" aria-hidden="true" tabindex="-1"></a>    pa, iterations <span class="op">=</span> extract_pa(R)</span>
+<span id="cb707-42"><a href="factor-analysis.html#cb707-42" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {</span>
+<span id="cb707-43"><a href="factor-analysis.html#cb707-43" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;diagnostics&quot;</span>: d, <span class="st">&quot;eigenvalues&quot;</span>: np.linalg.eigvalsh(R)[::<span class="op">-</span><span class="dv">1</span>],</span>
+<span id="cb707-44"><a href="factor-analysis.html#cb707-44" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;pc&quot;</span>: summarize_factors(Z, R, leading_loadings(R)),</span>
+<span id="cb707-45"><a href="factor-analysis.html#cb707-45" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;pa&quot;</span>: summarize_factors(Z, R, pa), <span class="st">&quot;iterations&quot;</span>: iterations,</span>
+<span id="cb707-46"><a href="factor-analysis.html#cb707-46" aria-hidden="true" tabindex="-1"></a>    }</span></code></pre></div>
+</details>
+<p>函数文档 <a href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.svd.html">svd()</a> · <a href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.solve.html">solve()</a> · <a href="https://numpy.org/doc/stable/reference/generated/numpy.triu_indices_from.html">上三角索引</a></p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb708"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb708-1"><a href="factor-analysis.html#cb708-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> show_diagnostics(fit, cols):</span>
+<span id="cb708-2"><a href="factor-analysis.html#cb708-2" aria-hidden="true" tabindex="-1"></a>    d <span class="op">=</span> fit[<span class="st">&quot;diagnostics&quot;</span>]</span>
+<span id="cb708-3"><a href="factor-analysis.html#cb708-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="bu">round</span>(d[<span class="st">&quot;kmo&quot;</span>], <span class="dv">5</span>))</span>
+<span id="cb708-4"><a href="factor-analysis.html#cb708-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(pd.Series(d[<span class="st">&quot;bartlett&quot;</span>]).to_string())</span>
+<span id="cb708-5"><a href="factor-analysis.html#cb708-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(pd.Series(d[<span class="st">&quot;msa&quot;</span>], index<span class="op">=</span>cols).<span class="bu">round</span>(<span class="dv">5</span>))</span>
+<span id="cb708-6"><a href="factor-analysis.html#cb708-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb708-7"><a href="factor-analysis.html#cb708-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> show_loadings(fit, cols):</span>
+<span id="cb708-8"><a href="factor-analysis.html#cb708-8" aria-hidden="true" tabindex="-1"></a>    pc, pa <span class="op">=</span> fit[<span class="st">&quot;pc&quot;</span>], fit[<span class="st">&quot;pa&quot;</span>]</span>
+<span id="cb708-9"><a href="factor-analysis.html#cb708-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(pd.DataFrame({</span>
+<span id="cb708-10"><a href="factor-analysis.html#cb708-10" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;主成分F1&quot;</span>: pc[<span class="st">&quot;loadings&quot;</span>][:, <span class="dv">0</span>], <span class="st">&quot;主成分F2&quot;</span>: pc[<span class="st">&quot;loadings&quot;</span>][:, <span class="dv">1</span>],</span>
+<span id="cb708-11"><a href="factor-analysis.html#cb708-11" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;主成分共同度&quot;</span>: pc[<span class="st">&quot;h2&quot;</span>], <span class="st">&quot;主轴F1&quot;</span>: pa[<span class="st">&quot;loadings&quot;</span>][:, <span class="dv">0</span>],</span>
+<span id="cb708-12"><a href="factor-analysis.html#cb708-12" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;主轴F2&quot;</span>: pa[<span class="st">&quot;loadings&quot;</span>][:, <span class="dv">1</span>], <span class="st">&quot;主轴共同度&quot;</span>: pa[<span class="st">&quot;h2&quot;</span>],</span>
+<span id="cb708-13"><a href="factor-analysis.html#cb708-13" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;独特方差&quot;</span>: pa[<span class="st">&quot;uniqueness&quot;</span>],</span>
+<span id="cb708-14"><a href="factor-analysis.html#cb708-14" aria-hidden="true" tabindex="-1"></a>    }, index<span class="op">=</span>cols).<span class="bu">round</span>(<span class="dv">4</span>))</span>
+<span id="cb708-15"><a href="factor-analysis.html#cb708-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(pd.DataFrame({</span>
+<span id="cb708-16"><a href="factor-analysis.html#cb708-16" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;RMS&quot;</span>: [pc[<span class="st">&quot;rms&quot;</span>], pa[<span class="st">&quot;rms&quot;</span>]],</span>
+<span id="cb708-17"><a href="factor-analysis.html#cb708-17" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;最大绝对误差&quot;</span>: [pc[<span class="st">&quot;max_residual&quot;</span>], pa[<span class="st">&quot;max_residual&quot;</span>]],</span>
+<span id="cb708-18"><a href="factor-analysis.html#cb708-18" aria-hidden="true" tabindex="-1"></a>    }, index<span class="op">=</span>[<span class="st">&quot;主成分&quot;</span>, <span class="st">&quot;主轴&quot;</span>]).<span class="bu">round</span>(<span class="dv">5</span>))</span></code></pre></div>
+</details>
+</div>
+<div id="ch07-py-consumption" class="section level3 hasAnchor" number="7.3.2">
+<h3><span class="header-section-number">7.3.2</span> 2010 年七项城镇居民消费支出<a href="factor-analysis.html#ch07-py-consumption" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb709"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb709-1"><a href="factor-analysis.html#cb709-1" aria-hidden="true" tabindex="-1"></a>consumption <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/chapter07_consumption.csv&quot;</span>)</span>
+<span id="cb709-2"><a href="factor-analysis.html#cb709-2" aria-hidden="true" tabindex="-1"></a>consume_cols <span class="op">=</span> [<span class="ss">f&quot;x</span><span class="sc">{</span>i<span class="sc">}</span><span class="ss">&quot;</span> <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">8</span>)]</span>
+<span id="cb709-3"><a href="factor-analysis.html#cb709-3" aria-hidden="true" tabindex="-1"></a>consume_fit <span class="op">=</span> fit_case(consumption[consume_cols].to_numpy())</span>
+<span id="cb709-4"><a href="factor-analysis.html#cb709-4" aria-hidden="true" tabindex="-1"></a>show_diagnostics(consume_fit, consume_cols)</span></code></pre></div>
+</details>
+<pre><code>#&gt; 0.72728
+#&gt; 卡方     1.721700e+02
+#&gt; 自由度    2.100000e+01
+#&gt; p值     9.802232e-26
+#&gt; x1    0.81261
+#&gt; x2    0.81765
+#&gt; x3    0.55968
+#&gt; x4    0.47360
+#&gt; x5    0.87478
+#&gt; x6    0.84417
+#&gt; x7    0.72293
+#&gt; dtype: float64</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb711"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb711-1"><a href="factor-analysis.html#cb711-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(consume_fit[<span class="st">&quot;eigenvalues&quot;</span>].<span class="bu">round</span>(<span class="dv">6</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; [3.793966 2.094332 0.434249 0.257932 0.221665 0.137662 0.060194]</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb713"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb713-1"><a href="factor-analysis.html#cb713-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">round</span>(consume_fit[<span class="st">&quot;eigenvalues&quot;</span>][:<span class="dv">2</span>].<span class="bu">sum</span>() <span class="op">/</span> <span class="dv">7</span>, <span class="dv">6</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; 0.841185</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb715"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb715-1"><a href="factor-analysis.html#cb715-1" aria-hidden="true" tabindex="-1"></a>show_loadings(consume_fit, consume_cols)</span></code></pre></div>
+</details>
+<pre><code>#&gt;      主成分F1   主成分F2  主成分共同度    主轴F1    主轴F2   主轴共同度    独特方差
+#&gt; x1  0.7302 -0.4365  0.7238  0.6577 -0.3428  0.5500  0.4500
+#&gt; x2  0.8734 -0.1330  0.7805  0.8309 -0.1087  0.7023  0.2977
+#&gt; x3  0.2279  0.9347  0.9256  0.2153  0.9289  0.9092  0.0908
+#&gt; x4 -0.0180  0.9572  0.9166 -0.0327  0.9469  0.8977  0.1023
+#&gt; x5  0.8353  0.3413  0.8141  0.8055  0.3203  0.7515  0.2485
+#&gt; x6  0.8711  0.3116  0.8558  0.8579  0.2999  0.8260  0.1740
+#&gt; x7  0.9164  0.1789  0.8719  0.9117  0.1781  0.8629  0.1371
+#&gt;          RMS   最大绝对误差
+#&gt; 主成分  0.05302  0.11624
+#&gt; 主轴   0.02662  0.05939</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb717"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb717-1"><a href="factor-analysis.html#cb717-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(consume_fit[<span class="st">&quot;iterations&quot;</span>])</span></code></pre></div>
+</details>
+<pre><code>#&gt; 58</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb719"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb719-1"><a href="factor-analysis.html#cb719-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(consume_fit[<span class="st">&quot;pc&quot;</span>][<span class="st">&quot;ss&quot;</span>].<span class="bu">round</span>(<span class="dv">5</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; [3.64455 2.24375]</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb721"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb721-1"><a href="factor-analysis.html#cb721-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.DataFrame(consume_fit[<span class="st">&quot;pc&quot;</span>][<span class="st">&quot;coef&quot;</span>], index<span class="op">=</span>consume_cols, columns<span class="op">=</span>[<span class="st">&quot;F1&quot;</span>, <span class="st">&quot;F2&quot;</span>]).<span class="bu">round</span>(<span class="dv">5</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt;          F1       F2
+#&gt; x1  0.23264 -0.24446
+#&gt; x2  0.25469 -0.11391
+#&gt; x3  0.00774  0.41492
+#&gt; x4 -0.06306  0.44014
+#&gt; x5  0.21519  0.10594
+#&gt; x6  0.22710  0.09015
+#&gt; x7  0.24794  0.02657</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb723"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb723-1"><a href="factor-analysis.html#cb723-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> score_table(data, solution):</span>
+<span id="cb723-2"><a href="factor-analysis.html#cb723-2" aria-hidden="true" tabindex="-1"></a>    scores <span class="op">=</span> solution[<span class="st">&quot;scores&quot;</span>]</span>
+<span id="cb723-3"><a href="factor-analysis.html#cb723-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.DataFrame({<span class="st">&quot;地区&quot;</span>: data[<span class="st">&quot;region&quot;</span>], <span class="st">&quot;F1&quot;</span>: scores[:, <span class="dv">0</span>], <span class="st">&quot;F2&quot;</span>: scores[:, <span class="dv">1</span>]})</span>
+<span id="cb723-4"><a href="factor-analysis.html#cb723-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb723-5"><a href="factor-analysis.html#cb723-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> score_plot(scores, xlabel, ylabel, labels):</span>
+<span id="cb723-6"><a href="factor-analysis.html#cb723-6" aria-hidden="true" tabindex="-1"></a>    fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="fl">6.3</span>, <span class="fl">4.6</span>), layout<span class="op">=</span><span class="st">&quot;constrained&quot;</span>)</span>
+<span id="cb723-7"><a href="factor-analysis.html#cb723-7" aria-hidden="true" tabindex="-1"></a>    ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">&quot;#DCE4EA&quot;</span>)</span>
+<span id="cb723-8"><a href="factor-analysis.html#cb723-8" aria-hidden="true" tabindex="-1"></a>    ax.axvline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">&quot;#DCE4EA&quot;</span>)</span>
+<span id="cb723-9"><a href="factor-analysis.html#cb723-9" aria-hidden="true" tabindex="-1"></a>    ax.scatter(scores[<span class="st">&quot;F1&quot;</span>], scores[<span class="st">&quot;F2&quot;</span>], s<span class="op">=</span><span class="dv">24</span>, color<span class="op">=</span><span class="st">&quot;#24577B&quot;</span>, alpha<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb723-10"><a href="factor-analysis.html#cb723-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> region, alias <span class="kw">in</span> labels:</span>
+<span id="cb723-11"><a href="factor-analysis.html#cb723-11" aria-hidden="true" tabindex="-1"></a>        point <span class="op">=</span> scores.loc[scores[<span class="st">&quot;地区&quot;</span>] <span class="op">==</span> region].iloc[<span class="dv">0</span>]</span>
+<span id="cb723-12"><a href="factor-analysis.html#cb723-12" aria-hidden="true" tabindex="-1"></a>        xy <span class="op">=</span> (point[<span class="st">&quot;F1&quot;</span>], point[<span class="st">&quot;F2&quot;</span>])</span>
+<span id="cb723-13"><a href="factor-analysis.html#cb723-13" aria-hidden="true" tabindex="-1"></a>        ax.scatter(<span class="op">*</span>xy, color<span class="op">=</span><span class="st">&quot;#A34B32&quot;</span>, s<span class="op">=</span><span class="dv">28</span>)</span>
+<span id="cb723-14"><a href="factor-analysis.html#cb723-14" aria-hidden="true" tabindex="-1"></a>        ax.annotate(plot_label(region, alias), xy, xytext<span class="op">=</span>(<span class="dv">4</span>, <span class="dv">6</span>), textcoords<span class="op">=</span><span class="st">&quot;offset points&quot;</span>)</span>
+<span id="cb723-15"><a href="factor-analysis.html#cb723-15" aria-hidden="true" tabindex="-1"></a>    ax.set_xlabel(plot_label(<span class="op">*</span>xlabel))</span>
+<span id="cb723-16"><a href="factor-analysis.html#cb723-16" aria-hidden="true" tabindex="-1"></a>    ax.set_ylabel(plot_label(<span class="op">*</span>ylabel))</span>
+<span id="cb723-17"><a href="factor-analysis.html#cb723-17" aria-hidden="true" tabindex="-1"></a>    ax.grid(alpha<span class="op">=</span><span class="fl">0.18</span>)</span>
+<span id="cb723-18"><a href="factor-analysis.html#cb723-18" aria-hidden="true" tabindex="-1"></a>    plt.show()</span>
+<span id="cb723-19"><a href="factor-analysis.html#cb723-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb723-20"><a href="factor-analysis.html#cb723-20" aria-hidden="true" tabindex="-1"></a>consume_scores <span class="op">=</span> score_table(consumption, consume_fit[<span class="st">&quot;pc&quot;</span>])</span>
+<span id="cb723-21"><a href="factor-analysis.html#cb723-21" aria-hidden="true" tabindex="-1"></a>score_plot(consume_scores, (<span class="st">&quot;食住行轴得分&quot;</span>, <span class="st">&quot;Food, housing and transport score&quot;</span>),</span>
+<span id="cb723-22"><a href="factor-analysis.html#cb723-22" aria-hidden="true" tabindex="-1"></a>           (<span class="st">&quot;衣着轴得分&quot;</span>, <span class="st">&quot;Clothing score&quot;</span>), [(<span class="st">&quot;上海&quot;</span>, <span class="st">&quot;Shanghai&quot;</span>), (<span class="st">&quot;北京&quot;</span>, <span class="st">&quot;Beijing&quot;</span>)])</span></code></pre></div>
+</details>
+<div class="figure"><span style="display:block;" id="fig:ch07-py-consumption-scores"></span>
+<img src="multivariate-labs_files/figure-html/ch07-py-consumption-scores-1.png" alt="2010 年七项消费支出的两轴地区得分" width="605" />
+<p class="caption">
+图 7.5: 2010 年七项消费支出的两轴地区得分
+</p>
+</div>
+<p>函数文档 <a href="https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.scatter.html">scatter()</a> · <a href="https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.annotate.html">annotate()</a></p>
+</div>
+<div id="ch07-py-economy" class="section level3 hasAnchor" number="7.3.3">
+<h3><span class="header-section-number">7.3.3</span> 地区社会经济九指标<a href="factor-analysis.html#ch07-py-economy" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb724"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb724-1"><a href="factor-analysis.html#cb724-1" aria-hidden="true" tabindex="-1"></a>economy <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/chapter07_economy.csv&quot;</span>)</span>
+<span id="cb724-2"><a href="factor-analysis.html#cb724-2" aria-hidden="true" tabindex="-1"></a>economy_cols <span class="op">=</span> [<span class="ss">f&quot;x</span><span class="sc">{</span>i<span class="sc">}</span><span class="ss">&quot;</span> <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">10</span>)]</span>
+<span id="cb724-3"><a href="factor-analysis.html#cb724-3" aria-hidden="true" tabindex="-1"></a>economy_fit <span class="op">=</span> fit_case(economy[economy_cols].to_numpy())</span>
+<span id="cb724-4"><a href="factor-analysis.html#cb724-4" aria-hidden="true" tabindex="-1"></a>show_diagnostics(economy_fit, economy_cols)</span></code></pre></div>
+</details>
+<pre><code>#&gt; 0.80221
+#&gt; 卡方     5.535495e+02
+#&gt; 自由度    3.600000e+01
+#&gt; p值     6.176733e-94
+#&gt; x1    0.71956
+#&gt; x2    0.83353
+#&gt; x3    0.80293
+#&gt; x4    0.86298
+#&gt; x5    0.80668
+#&gt; x6    0.84765
+#&gt; x7    0.83000
+#&gt; x8    0.79265
+#&gt; x9    0.78285
+#&gt; dtype: float64</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb726"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb726-1"><a href="factor-analysis.html#cb726-1" aria-hidden="true" tabindex="-1"></a>eig <span class="op">=</span> economy_fit[<span class="st">&quot;eigenvalues&quot;</span>]</span>
+<span id="cb726-2"><a href="factor-analysis.html#cb726-2" aria-hidden="true" tabindex="-1"></a>scree7 <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb726-3"><a href="factor-analysis.html#cb726-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;次序&quot;</span>: np.arange(<span class="dv">1</span>, eig.size <span class="op">+</span> <span class="dv">1</span>), <span class="st">&quot;特征值&quot;</span>: eig,</span>
+<span id="cb726-4"><a href="factor-analysis.html#cb726-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;解释率&quot;</span>: eig <span class="op">/</span> eig.<span class="bu">sum</span>(), <span class="st">&quot;累计解释率&quot;</span>: np.cumsum(eig <span class="op">/</span> eig.<span class="bu">sum</span>()),</span>
+<span id="cb726-5"><a href="factor-analysis.html#cb726-5" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb726-6"><a href="factor-analysis.html#cb726-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(scree7.<span class="bu">round</span>(<span class="dv">6</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt;  次序      特征值      解释率    累计解释率
+#&gt;   1 5.643996 0.627111 0.627111
+#&gt;   2 2.898547 0.322061 0.949171
+#&gt;   3 0.215200 0.023911 0.973083
+#&gt;   4 0.084601 0.009400 0.982483
+#&gt;   5 0.076908 0.008545 0.991028
+#&gt;   6 0.039608 0.004401 0.995429
+#&gt;   7 0.025264 0.002807 0.998236
+#&gt;   8 0.013827 0.001536 0.999772
+#&gt;   9 0.002049 0.000228 1.000000</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb728"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb728-1"><a href="factor-analysis.html#cb728-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="fl">6.1</span>, <span class="fl">4.1</span>), layout<span class="op">=</span><span class="st">&quot;constrained&quot;</span>)</span>
+<span id="cb728-2"><a href="factor-analysis.html#cb728-2" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">1</span>, color<span class="op">=</span><span class="st">&quot;#A34B32&quot;</span>, linestyle<span class="op">=</span><span class="st">&quot;--&quot;</span>)</span></code></pre></div>
+</details>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb729"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb729-1"><a href="factor-analysis.html#cb729-1" aria-hidden="true" tabindex="-1"></a>ax.plot(scree7[<span class="st">&quot;次序&quot;</span>], scree7[<span class="st">&quot;特征值&quot;</span>], marker<span class="op">=</span><span class="st">&quot;o&quot;</span>, color<span class="op">=</span><span class="st">&quot;#24577B&quot;</span>)</span></code></pre></div>
+</details>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb730"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb730-1"><a href="factor-analysis.html#cb730-1" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span>plot_label(<span class="st">&quot;特征值次序&quot;</span>, <span class="st">&quot;Eigenvalue index&quot;</span>),</span>
+<span id="cb730-2"><a href="factor-analysis.html#cb730-2" aria-hidden="true" tabindex="-1"></a>       ylabel<span class="op">=</span>plot_label(<span class="st">&quot;特征值&quot;</span>, <span class="st">&quot;Eigenvalue&quot;</span>), xticks<span class="op">=</span>scree7[<span class="st">&quot;次序&quot;</span>])</span></code></pre></div>
+</details>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb731"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb731-1"><a href="factor-analysis.html#cb731-1" aria-hidden="true" tabindex="-1"></a>ax.grid(alpha<span class="op">=</span><span class="fl">0.18</span>)</span>
+<span id="cb731-2"><a href="factor-analysis.html#cb731-2" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div>
+</details>
+<div class="figure"><span style="display:block;" id="fig:ch07-py-economy-scree"></span>
+<img src="multivariate-labs_files/figure-html/ch07-py-economy-scree-3.png" alt="地区社会经济九指标的碎石图" width="586" />
+<p class="caption">
+图 7.6: 地区社会经济九指标的碎石图
+</p>
+</div>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb732"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb732-1"><a href="factor-analysis.html#cb732-1" aria-hidden="true" tabindex="-1"></a>show_loadings(economy_fit, economy_cols)</span></code></pre></div>
+</details>
+<pre><code>#&gt;      主成分F1   主成分F2  主成分共同度    主轴F1    主轴F2   主轴共同度    独特方差
+#&gt; x1  0.9213  0.3570  0.9763  0.9257  0.3553  0.9832  0.0168
+#&gt; x2  0.9618  0.0875  0.9327  0.9486  0.0892  0.9077  0.0923
+#&gt; x3  0.1706  0.9728  0.9755  0.1687  0.9769  0.9828  0.0172
+#&gt; x4  0.1317  0.9644  0.9475  0.1323  0.9553  0.9300  0.0700
+#&gt; x5  0.1484  0.9612  0.9459  0.1485  0.9517  0.9277  0.0723
+#&gt; x6  0.1257  0.9592  0.9359  0.1271  0.9449  0.9090  0.0910
+#&gt; x7  0.9247 -0.2187  0.9029  0.8944 -0.2034  0.8413  0.1587
+#&gt; x8  0.9436  0.2683  0.9624  0.9437  0.2663  0.9615  0.0385
+#&gt; x9  0.9050  0.3801  0.9634  0.9049  0.3780  0.9617  0.0383
+#&gt;          RMS   最大绝对误差
+#&gt; 主成分  0.02177  0.04993
+#&gt; 主轴   0.01787  0.05232</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb734"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb734-1"><a href="factor-analysis.html#cb734-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(economy_fit[<span class="st">&quot;iterations&quot;</span>])</span></code></pre></div>
+</details>
+<pre><code>#&gt; 21</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb736"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb736-1"><a href="factor-analysis.html#cb736-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(economy_fit[<span class="st">&quot;pc&quot;</span>][<span class="st">&quot;ss&quot;</span>].<span class="bu">round</span>(<span class="dv">5</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; [4.42263 4.11991]</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb738"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb738-1"><a href="factor-analysis.html#cb738-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.DataFrame(economy_fit[<span class="st">&quot;pc&quot;</span>][<span class="st">&quot;coef&quot;</span>], index<span class="op">=</span>economy_cols, columns<span class="op">=</span>[<span class="st">&quot;F1&quot;</span>, <span class="st">&quot;F2&quot;</span>]).<span class="bu">round</span>(<span class="dv">5</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt;          F1       F2
+#&gt; x1  0.20225  0.01968
+#&gt; x2  0.23491 -0.05655
+#&gt; x3 -0.03817  0.24877
+#&gt; x4 -0.04726  0.24974
+#&gt; x5 -0.04279  0.24747
+#&gt; x6 -0.04833  0.24883
+#&gt; x7  0.25112 -0.13624
+#&gt; x8  0.21526 -0.00616
+#&gt; x9  0.19621  0.02728</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb740"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb740-1"><a href="factor-analysis.html#cb740-1" aria-hidden="true" tabindex="-1"></a>economy_scores <span class="op">=</span> score_table(economy, economy_fit[<span class="st">&quot;pc&quot;</span>])</span>
+<span id="cb740-2"><a href="factor-analysis.html#cb740-2" aria-hidden="true" tabindex="-1"></a>score_plot(economy_scores, (<span class="st">&quot;产值与投资轴得分&quot;</span>, <span class="st">&quot;Output and investment score&quot;</span>),</span>
+<span id="cb740-3"><a href="factor-analysis.html#cb740-3" aria-hidden="true" tabindex="-1"></a>           (<span class="st">&quot;居民收入与支出轴得分&quot;</span>, <span class="st">&quot;Household income and expenditure score&quot;</span>),</span>
+<span id="cb740-4"><a href="factor-analysis.html#cb740-4" aria-hidden="true" tabindex="-1"></a>           [(<span class="st">&quot;山东&quot;</span>, <span class="st">&quot;Shandong&quot;</span>), (<span class="st">&quot;上海&quot;</span>, <span class="st">&quot;Shanghai&quot;</span>), (<span class="st">&quot;广东&quot;</span>, <span class="st">&quot;Guangdong&quot;</span>)])</span></code></pre></div>
+</details>
+<div class="figure"><span style="display:block;" id="fig:ch07-py-economy-score-plot"></span>
+<img src="multivariate-labs_files/figure-html/ch07-py-economy-score-plot-5.png" alt="地区社会经济九指标的两轴地区得分" width="605" />
+<p class="caption">
+图 7.7: 地区社会经济九指标的两轴地区得分
+</p>
+</div>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb741"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb741-1"><a href="factor-analysis.html#cb741-1" aria-hidden="true" tabindex="-1"></a>scores <span class="op">=</span> economy_scores[[<span class="st">&quot;F1&quot;</span>, <span class="st">&quot;F2&quot;</span>]].to_numpy()</span>
+<span id="cb741-2"><a href="factor-analysis.html#cb741-2" aria-hidden="true" tabindex="-1"></a>w_old <span class="op">=</span> np.array([<span class="fl">0.6607</span>, <span class="fl">0.3393</span>])</span>
+<span id="cb741-3"><a href="factor-analysis.html#cb741-3" aria-hidden="true" tabindex="-1"></a>ss <span class="op">=</span> economy_fit[<span class="st">&quot;pc&quot;</span>][<span class="st">&quot;ss&quot;</span>]</span>
+<span id="cb741-4"><a href="factor-analysis.html#cb741-4" aria-hidden="true" tabindex="-1"></a>w_rot <span class="op">=</span> ss <span class="op">/</span> ss.<span class="bu">sum</span>()</span>
+<span id="cb741-5"><a href="factor-analysis.html#cb741-5" aria-hidden="true" tabindex="-1"></a>ranking <span class="op">=</span> economy_scores.assign(</span>
+<span id="cb741-6"><a href="factor-analysis.html#cb741-6" aria-hidden="true" tabindex="-1"></a>    原稿权重得分<span class="op">=</span>scores <span class="op">@</span> w_old, 旋转权重得分<span class="op">=</span>scores <span class="op">@</span> w_rot, 等权得分<span class="op">=</span>scores.mean(axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb741-7"><a href="factor-analysis.html#cb741-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb741-8"><a href="factor-analysis.html#cb741-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> score, rank_name <span class="kw">in</span> [(<span class="st">&quot;原稿权重得分&quot;</span>, <span class="st">&quot;原稿权重秩&quot;</span>),</span>
+<span id="cb741-9"><a href="factor-analysis.html#cb741-9" aria-hidden="true" tabindex="-1"></a>                         (<span class="st">&quot;旋转权重得分&quot;</span>, <span class="st">&quot;旋转权重秩&quot;</span>), (<span class="st">&quot;等权得分&quot;</span>, <span class="st">&quot;等权秩&quot;</span>)]:</span>
+<span id="cb741-10"><a href="factor-analysis.html#cb741-10" aria-hidden="true" tabindex="-1"></a>    ranking[rank_name] <span class="op">=</span> ranking[score].rank(ascending<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb741-11"><a href="factor-analysis.html#cb741-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb741-12"><a href="factor-analysis.html#cb741-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(ranking.sort_values(<span class="st">&quot;原稿权重秩&quot;</span>).<span class="bu">round</span>(<span class="dv">5</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt;  地区       F1       F2   原稿权重得分   旋转权重得分     等权得分  原稿权重秩  旋转权重秩  等权秩
+#&gt;  广东  2.05512  0.93733  1.67586  1.51603  1.49623    1.0    1.0  1.0
+#&gt;  山东  2.60261 -0.18956  1.65523  1.25600  1.20652    2.0    3.0  4.0
+#&gt;  江苏  2.11269  0.68296  1.62758  1.42316  1.39782    3.0    2.0  2.0
+#&gt;  浙江  0.52011  1.94300  1.00290  1.20634  1.23156    4.0    4.0  3.0
+#&gt;  河南  1.43855 -0.78559  0.68390  0.36589  0.32648    5.0    7.0  7.0
+#&gt;  上海 -0.85969  3.18853  0.51387  1.09269  1.16442    6.0    5.0  5.0
+#&gt;  河北  0.96084 -0.62450  0.42293  0.19626  0.16817    7.0   10.0 11.0
+#&gt;  辽宁  0.66690 -0.06232  0.41948  0.31521  0.30229    8.0    8.0  8.0
+#&gt;  四川  0.69560 -0.57079  0.26592  0.08484  0.06241    9.0   12.0 12.0
+#&gt;  北京 -0.93110  2.59449  0.26514  0.76923  0.83170   10.0    6.0  6.0
+#&gt;  湖北  0.44935 -0.41911  0.15468  0.03051  0.01512   11.0   13.0 13.0
+#&gt;  福建 -0.09165  0.57223  0.13361  0.22853  0.24029   12.0    9.0  9.0
+#&gt;  湖南  0.38603 -0.37830  0.12669  0.01741  0.00387   13.0   14.0 14.0
+#&gt;  安徽  0.18260 -0.48037 -0.04235 -0.13714 -0.14889   14.0   16.0 16.0
+#&gt; 内蒙古 -0.19314 -0.00073 -0.12786 -0.10035 -0.09694   15.0   15.0 15.0
+#&gt;  天津 -0.81720  1.16585 -0.14435  0.13919  0.17433   16.0   11.0 10.0
+#&gt; 黑龙江 -0.14266 -0.43047 -0.24032 -0.28147 -0.28657   17.0   17.0 18.0
+#&gt;  广西 -0.16295 -0.50767 -0.27991 -0.32920 -0.33531   18.0   20.0 21.0
+#&gt;  吉林 -0.30503 -0.26507 -0.29147 -0.28576 -0.28505   19.0   18.0 17.0
+#&gt;  江西 -0.22315 -0.43075 -0.29359 -0.32327 -0.32695   20.0   19.0 20.0
+#&gt;  陕西 -0.25153 -0.47150 -0.32617 -0.35762 -0.36152   21.0   22.0 22.0
+#&gt;  重庆 -0.53133 -0.11600 -0.39041 -0.33103 -0.32367   22.0   21.0 19.0
+#&gt;  山西 -0.40519 -0.51904 -0.44382 -0.46010 -0.46212   23.0   23.0 23.0
+#&gt;  云南 -0.46290 -0.57281 -0.50019 -0.51591 -0.51785   24.0   24.0 24.0
+#&gt;  新疆 -0.62110 -0.68707 -0.64349 -0.65292 -0.65409   25.0   25.0 25.0
+#&gt;  贵州 -0.76574 -0.78938 -0.77376 -0.77714 -0.77756   26.0   28.0 28.0
+#&gt;  甘肃 -0.75564 -0.85030 -0.78776 -0.80129 -0.80297   27.0   29.0 29.0
+#&gt;  海南 -1.06077 -0.37784 -0.82905 -0.73141 -0.71931   28.0   26.0 26.0
+#&gt;  宁夏 -1.15025 -0.29918 -0.86148 -0.73980 -0.72472   29.0   27.0 27.0
+#&gt;  青海 -1.13603 -0.60282 -0.95511 -0.87887 -0.86943   30.0   30.0 30.0
+#&gt;  西藏 -1.20335 -0.65321 -1.01669 -0.93803 -0.92828   31.0   31.0 31.0</code></pre>
+<p>函数文档 <a href="https://pandas.pydata.org/docs/reference/api/pandas.Series.rank.html">排序名次</a></p>
+</div>
+<div id="ch07-py-extension2022" class="section level3 hasAnchor" number="7.3.4">
+<h3><span class="header-section-number">7.3.4</span> 拓展：2022 年十项消费与收入指标<a href="factor-analysis.html#ch07-py-extension2022" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb743"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb743-1"><a href="factor-analysis.html#cb743-1" aria-hidden="true" tabindex="-1"></a>extension2022 <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/chapter07_extension2022.csv&quot;</span>)</span>
+<span id="cb743-2"><a href="factor-analysis.html#cb743-2" aria-hidden="true" tabindex="-1"></a>cols2022 <span class="op">=</span> [<span class="ss">f&quot;x</span><span class="sc">{</span>i<span class="sc">}</span><span class="ss">&quot;</span> <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">11</span>)]</span>
+<span id="cb743-3"><a href="factor-analysis.html#cb743-3" aria-hidden="true" tabindex="-1"></a>Z2022 <span class="op">=</span> standardize(extension2022[cols2022].to_numpy())</span>
+<span id="cb743-4"><a href="factor-analysis.html#cb743-4" aria-hidden="true" tabindex="-1"></a>d2022 <span class="op">=</span> diagnose(Z2022)</span>
+<span id="cb743-5"><a href="factor-analysis.html#cb743-5" aria-hidden="true" tabindex="-1"></a>R2022 <span class="op">=</span> d2022[<span class="st">&quot;R&quot;</span>]</span>
+<span id="cb743-6"><a href="factor-analysis.html#cb743-6" aria-hidden="true" tabindex="-1"></a>e2022 <span class="op">=</span> np.linalg.eigvalsh(R2022)[::<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb743-7"><a href="factor-analysis.html#cb743-7" aria-hidden="true" tabindex="-1"></a>fit2022 <span class="op">=</span> summarize_factors(Z2022, R2022, leading_loadings(R2022))</span>
+<span id="cb743-8"><a href="factor-analysis.html#cb743-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb743-9"><a href="factor-analysis.html#cb743-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">round</span>(d2022[<span class="st">&quot;kmo&quot;</span>], <span class="dv">6</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; 0.80357</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb745"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb745-1"><a href="factor-analysis.html#cb745-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.Series(d2022[<span class="st">&quot;msa&quot;</span>], index<span class="op">=</span>cols2022).<span class="bu">round</span>(<span class="dv">6</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; x1     0.939623
+#&gt; x2     0.730122
+#&gt; x3     0.780073
+#&gt; x4     0.819098
+#&gt; x5     0.838969
+#&gt; x6     0.804217
+#&gt; x7     0.736072
+#&gt; x8     0.875761
+#&gt; x9     0.396769
+#&gt; x10    0.809819
+#&gt; dtype: float64</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb747"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb747-1"><a href="factor-analysis.html#cb747-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.Series(d2022[<span class="st">&quot;bartlett&quot;</span>]).to_string())</span></code></pre></div>
+</details>
+<pre><code>#&gt; 卡方     4.523742e+02
+#&gt; 自由度    4.500000e+01
+#&gt; p值     1.135832e-68</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb749"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb749-1"><a href="factor-analysis.html#cb749-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(e2022[:<span class="dv">2</span>].<span class="bu">round</span>(<span class="dv">6</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; [7.241827 1.268763]</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb751"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb751-1"><a href="factor-analysis.html#cb751-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">round</span>(e2022[:<span class="dv">2</span>].<span class="bu">sum</span>() <span class="op">/</span> <span class="dv">10</span>, <span class="dv">6</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; 0.851059</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb753"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb753-1"><a href="factor-analysis.html#cb753-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.DataFrame(fit2022[<span class="st">&quot;loadings&quot;</span>], index<span class="op">=</span>cols2022, columns<span class="op">=</span>[<span class="st">&quot;F1&quot;</span>, <span class="st">&quot;F2&quot;</span>]).<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt;          F1      F2
+#&gt; x1   0.8952 -0.0771
+#&gt; x2   0.7943 -0.0116
+#&gt; x3   0.8493 -0.4650
+#&gt; x4   0.9528 -0.0668
+#&gt; x5   0.9433  0.0477
+#&gt; x6   0.8889 -0.1000
+#&gt; x7   0.7042 -0.4616
+#&gt; x8   0.8915 -0.4070
+#&gt; x9   0.0128  0.9809
+#&gt; x10  0.8679 -0.3812</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb755"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb755-1"><a href="factor-analysis.html#cb755-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> matplotlib.colors <span class="im">import</span> LinearSegmentedColormap</span>
+<span id="cb755-2"><a href="factor-analysis.html#cb755-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb755-3"><a href="factor-analysis.html#cb755-3" aria-hidden="true" tabindex="-1"></a>L2022 <span class="op">=</span> fit2022[<span class="st">&quot;loadings&quot;</span>]</span>
+<span id="cb755-4"><a href="factor-analysis.html#cb755-4" aria-hidden="true" tabindex="-1"></a>colours <span class="op">=</span> LinearSegmentedColormap.from_list(<span class="st">&quot;loadings&quot;</span>, [<span class="st">&quot;#A34B32&quot;</span>, <span class="st">&quot;#FAFCFD&quot;</span>, <span class="st">&quot;#24577B&quot;</span>])</span>
+<span id="cb755-5"><a href="factor-analysis.html#cb755-5" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="fl">4.8</span>, <span class="fl">6.0</span>), layout<span class="op">=</span><span class="st">&quot;constrained&quot;</span>)</span>
+<span id="cb755-6"><a href="factor-analysis.html#cb755-6" aria-hidden="true" tabindex="-1"></a>tiles <span class="op">=</span> ax.imshow(L2022, cmap<span class="op">=</span>colours, vmin<span class="op">=-</span><span class="dv">1</span>, vmax<span class="op">=</span><span class="dv">1</span>, aspect<span class="op">=</span><span class="st">&quot;auto&quot;</span>)</span>
+<span id="cb755-7"><a href="factor-analysis.html#cb755-7" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xticks<span class="op">=</span>[<span class="dv">0</span>, <span class="dv">1</span>], xticklabels<span class="op">=</span>[<span class="st">&quot;F1&quot;</span>, <span class="st">&quot;F2&quot;</span>], yticks<span class="op">=</span>np.arange(<span class="bu">len</span>(cols2022)),</span>
+<span id="cb755-8"><a href="factor-analysis.html#cb755-8" aria-hidden="true" tabindex="-1"></a>       yticklabels<span class="op">=</span>cols2022, xlabel<span class="op">=</span>plot_label(<span class="st">&quot;旋转轴&quot;</span>, <span class="st">&quot;Rotated axis&quot;</span>),</span>
+<span id="cb755-9"><a href="factor-analysis.html#cb755-9" aria-hidden="true" tabindex="-1"></a>       ylabel<span class="op">=</span>plot_label(<span class="st">&quot;指标代码&quot;</span>, <span class="st">&quot;Indicator&quot;</span>))</span></code></pre></div>
+</details>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb756"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb756-1"><a href="factor-analysis.html#cb756-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, row <span class="kw">in</span> <span class="bu">enumerate</span>(L2022):</span>
+<span id="cb756-2"><a href="factor-analysis.html#cb756-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> j, value <span class="kw">in</span> <span class="bu">enumerate</span>(row):</span>
+<span id="cb756-3"><a href="factor-analysis.html#cb756-3" aria-hidden="true" tabindex="-1"></a>        text_colour <span class="op">=</span> <span class="st">&quot;white&quot;</span> <span class="cf">if</span> <span class="bu">abs</span>(value) <span class="op">&gt;=</span> <span class="fl">0.65</span> <span class="cf">else</span> <span class="st">&quot;#263746&quot;</span></span>
+<span id="cb756-4"><a href="factor-analysis.html#cb756-4" aria-hidden="true" tabindex="-1"></a>        ax.text(j, i, <span class="ss">f&quot;</span><span class="sc">{</span>value<span class="sc">:.2f}</span><span class="ss">&quot;</span>, ha<span class="op">=</span><span class="st">&quot;center&quot;</span>, va<span class="op">=</span><span class="st">&quot;center&quot;</span>, color<span class="op">=</span>text_colour)</span></code></pre></div>
+</details>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb757"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb757-1"><a href="factor-analysis.html#cb757-1" aria-hidden="true" tabindex="-1"></a>fig.colorbar(tiles, ax<span class="op">=</span>ax, label<span class="op">=</span>plot_label(<span class="st">&quot;载荷&quot;</span>, <span class="st">&quot;Loading&quot;</span>))</span></code></pre></div>
+</details>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb758"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb758-1"><a href="factor-analysis.html#cb758-1" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div>
+</details>
+<div class="figure"><span style="display:block;" id="fig:ch07-py-extension2022-plot"></span>
+<img src="multivariate-labs_files/figure-html/ch07-py-extension2022-plot-7.png" alt="2022 年十项指标的旋转载荷热图" width="461" />
+<p class="caption">
+图 7.8: 2022 年十项指标的旋转载荷热图
+</p>
+</div>
+<p>2022 年数据用于同年指标探索。历史案例的变量与尺度不同，得分依各自的样本与载荷构造。函数文档 <a href="https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.imshow.html">imshow()</a> · <a href="https://matplotlib.org/stable/api/_as_gen/matplotlib.figure.Figure.colorbar.html">色条</a></p>
+
+</div>
+</div>
+</div>
+            </section>
+
+          </div>
+        </div>
+      </div>
+<a href="principal-component-analysis.html" class="navigation navigation-prev navigation-unique" aria-label="Previous page"><i class="fa fa-angle-left"></i></a>
+
+    </div>
+  </div>
+<script src="libs/gitbook-2.6.7/js/app.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/clipboard.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-search.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-sharing.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-fontsettings.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-bookdown.js"></script>
+<script src="libs/gitbook-2.6.7/js/jquery.highlight.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-clipboard.js"></script>
+<script>
+gitbook.require(["gitbook"], function(gitbook) {
+gitbook.start({
+  "sharing": null,
+  "fontsettings": {
+    "theme": "white",
+    "family": "sans",
+    "size": 2
+  },
+  "edit": {
+    "link": null,
+    "text": null
+  },
+  "history": {
+    "link": null,
+    "text": null
+  },
+  "view": {
+    "link": null,
+    "text": null
+  },
+  "download": null,
+  "search": {
+    "engine": "fuse",
+    "options": null
+  },
+  "toc": {
+    "collapse": "section"
+  },
+  "toolbar": {
+    "position": "fixed"
+  }
+});
+});
+</script>
+
+</body>
+
+</html>

@@ -7,6 +7,7 @@ rmd_files:
   - chapter04.Rmd
   - chapter05.Rmd
   - chapter06.Rmd
+  - chapter07.Rmd
 output_dir: _book
 language:
   label:
