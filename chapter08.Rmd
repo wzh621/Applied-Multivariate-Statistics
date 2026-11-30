@@ -1,0 +1,533 @@
+# 对应分析 {#correspondence-analysis}
+
+本章用电影偏好小表走一遍矩阵计算，再分析匿名教学表、行业与学历、学历与收入、年份与商品购买量。R 和 Python 独立完成计算与绘图。从项目根目录启动相应环境，顺序运行代码。
+
+## 计算口径 {#ch08-formulas}
+
+令 $\mathbfit{N}$ 为有 $I$ 行、$J$ 列的非负表，$n$ 是全部单元格之和。用 $\mathbfit{P}=\mathbfit{N}/n$ 表示联合比例表，$\mathbfit{r}$、$\mathbfit{c}$ 分别为 $\mathbfit{P}$ 的行和及列和，也称行质量和列质量。它们各自合计为 1。若行、列独立，则联合比例的期望为 $\mathbfit{r}\mathbfit{c}^{\mathsf T}$。取 $\mathbfit{D}_r=\operatorname{diag}(\mathbfit{r})$、$\mathbfit{D}_c=\operatorname{diag}(\mathbfit{c})$，先中心化并按边际质量加权，再做奇异值分解。
+
+$$
+\mathbfit{Z}=\mathbfit{D}_r^{-1/2}
+(\mathbfit{P}-\mathbfit{r}\mathbfit{c}^{\mathsf T})
+\mathbfit{D}_c^{-1/2}
+=\mathbfit{U}\mathbfit{D}_{\sigma}\mathbfit{V}^{\mathsf T}.
+$$
+
+其中 $\mathbfit{D}_{\sigma}$ 的对角线为奇异值 $\sigma_\alpha$，各轴的惯量是 $\lambda_\alpha=\sigma_\alpha^2$。行、列标准坐标分别为 $\mathbfit{D}_r^{-1/2}\mathbfit{U}$ 和 $\mathbfit{D}_c^{-1/2}\mathbfit{V}$。各列再乘对应的奇异值，得到行主坐标 $\mathbfit{F}$ 及列主坐标 $\mathbfit{G}$。本章联合图用主坐标表示两类点，即对称图。完整主坐标中，同类点的距离反映对应轮廓的卡方距离。二维图保留前两轴，跨类关系宜结合原表、期望比例或观察量与期望量的比值核对。
+
+轴贡献回答“某一轴主要由哪些点形成”。以行为例，第 $i$ 行对第 $\alpha$ 轴的贡献是 $r_i f_{i\alpha}^2/\lambda_\alpha$，同一轴所有行贡献之和为 1。坐标余弦平方回答“某个点在这条轴上显示得怎样”，公式是 $f_{i\alpha}^2/\sum_{\beta=1}^{d}f_{i\beta}^2$，其中 $d$ 为非零轴数。二维图的显示质量可把前两轴的 $\cos^2$ 相加。位于原点的轮廓与平均轮廓相同，余弦平方缺少方向定义。
+
+对于独立个体构成的常规列联频数表，Pearson 卡方统计量等于 $n$ 乘总惯量，自由度为 $(I-1)(J-1)$，解释时还需检查期望频数和抽样设计。同一批记录的重复汇总、比例或实物量也可描述其轮廓差异，频数检验需另有适用的计数与独立性依据。
+
+## R 实验 {#ch08-r}
+
+### 从电影小表走一遍计算 {#ch08-r-movies}
+
+下面的函数保留联合比例、期望表、惯量和坐标。任一行或列边际为零时，先检查它是否为空类别或数据问题，再决定是否移除该行或列。
+
+```{r ch08-r-ca}
+fit_ca <- function(N) {
+  stopifnot(all(is.finite(N)), all(N >= 0), sum(N) > 0)
+  total <- sum(N)
+  P <- N / total
+  r <- rowSums(P)
+  c <- colSums(P)
+  stopifnot(all(r > 0), all(c > 0))
+
+  # 外积的第 (i,j) 项为 r[i]*c[j]。将公式中的 Z 保存为 S。
+  expected <- outer(r, c)
+  S <- sweep(P - expected, 1, sqrt(r), "/")
+  S <- sweep(S, 2, sqrt(c), "/")
+
+  decomposition <- svd(S)
+  # R 的 u 和 v 都按列储存奇异向量。去掉零轴与舍入噪声。
+  keep <- which(decomposition$d > 1e-12)
+  stopifnot(length(keep) > 0)
+  d <- decomposition$d[keep]
+  U <- decomposition$u[, keep, drop = FALSE]
+  V <- decomposition$v[, keep, drop = FALSE]
+
+  for (k in seq_along(d)) {
+    # 以绝对值最大的行主坐标为符号参照，U、V 的同一轴同步改号。
+    row_scale <- U[, k] / sqrt(r)
+    anchor <- which(abs(row_scale) >= max(abs(row_scale)) - 1e-12)[1]
+    if (row_scale[anchor] < 0) {
+      U[, k] <- -U[, k]
+      V[, k] <- -V[, k]
+    }
+  }
+
+  row_standard <- sweep(U, 1, sqrt(r), "/")
+  col_standard <- sweep(V, 1, sqrt(c), "/")
+  F <- sweep(row_standard, 2, d, "*")
+  G <- sweep(col_standard, 2, d, "*")
+  list(total = total, P = P, r = r, c = c, expected = expected,
+       S = S, singular = d, lambda = d^2,
+       row_standard = row_standard, col_standard = col_standard, F = F, G = G)
+}
+```
+
+函数文档 [outer()][ch08-r-outer] · [sweep()][ch08-r-sweep] · [svd()][ch08-r-svd]
+
+```{r ch08-r-movies}
+load("data/chapter08.rda")
+movie_N <- as.matrix(movies[c("action", "comedy", "romance", "horror", "mystery", "scifi")])
+rownames(movie_N) <- movies$age
+movie <- fit_ca(movie_N)
+
+round(movie$P, 4)                         # 联合比例，整张表加总为 1
+round(movie$r, 4)                         # 各年龄行占表中总量的比例
+round(movie$c, 4)                         # 各电影类型列占表中总量的比例
+round(movie$expected * movie$total, 2)    # 乘回总量才是原频数尺度的期望
+round(sweep(movie$P, 1, movie$r, "/"), 4) # 行轮廓，每行加总为 1
+round(movie$lambda, 6)
+```
+
+上面的联合比例是除以全表总数，行轮廓则对每一行单独归一化。前者用于计算边际质量，后者描述某个年龄组在六类电影中的构成。中心化所用的是独立情形下的联合比例。
+
+### 读取惯量、贡献与对称图 {#ch08-r-display}
+
+下面把同一套摘要与图用于后面的四例。贡献使用点的质量，余弦平方使用该点到原点的完整平方距离。作图时只取前两列主坐标。
+
+```{r ch08-r-display}
+inertia_table <- function(fit) {
+  proportion <- fit$lambda / sum(fit$lambda)
+  data.frame(轴 = seq_along(fit$lambda), 奇异值 = fit$singular,
+             惯量 = fit$lambda, 解释百分比 = 100 * proportion,
+             累计百分比 = 100 * cumsum(proportion))
+}
+
+axis_points <- function(coords, mass, labels, lambda) {
+  contribution <- sweep(sweep(coords^2, 1, mass, "*"), 2, lambda, "/")
+  distance2 <- rowSums(coords^2)
+  cos2 <- sweep(coords^2, 1, ifelse(distance2 > 0, distance2, NA_real_), "/")
+  data.frame(类别 = labels, 质量 = mass,
+             轴1 = coords[, 1], 轴2 = coords[, 2],
+             轴1贡献百分比 = 100 * contribution[, 1],
+             轴2贡献百分比 = 100 * contribution[, 2],
+             轴1cos2 = cos2[, 1], 轴2cos2 = cos2[, 2])
+}
+
+library(ggplot2)
+
+ca_plot <- function(fit, row_labels, col_labels, mark = c(row_labels, col_labels)) {
+  points <- rbind(
+    data.frame(标签 = row_labels, 轴1 = fit$F[, 1], 轴2 = fit$F[, 2], 类型 = "行"),
+    data.frame(标签 = col_labels, 轴1 = fit$G[, 1], 轴2 = fit$G[, 2], 类型 = "列")
+  )
+  points$图中文字 <- ifelse(points$标签 %in% mark, points$标签, "")
+  ratio <- 100 * fit$lambda / sum(fit$lambda)
+
+  ggplot(points, aes(轴1, 轴2, colour = 类型, shape = 类型)) +
+    geom_hline(yintercept = 0, colour = "#CFDAE1") +
+    geom_vline(xintercept = 0, colour = "#CFDAE1") +
+    geom_point(size = 2.45) +
+    ggrepel::geom_text_repel(aes(label = 图中文字), seed = 8,
+                            max.overlaps = Inf, size = 3.25, show.legend = FALSE) +
+    scale_colour_manual(values = c("行" = "#24577B", "列" = "#A34B32")) +
+    scale_shape_manual(values = c("行" = 16, "列" = 17)) +
+    scale_x_continuous(expand = expansion(mult = 0.10)) +
+    scale_y_continuous(expand = expansion(mult = 0.13)) +
+    coord_equal() +
+    labs(x = sprintf("第一轴（%.1f%%）", ratio[1]),
+         y = sprintf("第二轴（%.1f%%）", ratio[2])) +
+    theme_minimal() + theme(legend.position = "bottom")
+}
+```
+
+函数文档 [coord_equal()][ch08-r-coord] · [geom_text_repel()][ch08-r-text]
+
+### 匿名教学频数表 {#ch08-r-anonymous}
+
+为练习读图，行仅用 A–F 表示，列仅用 1–10 表示。以原稿正文表的数值为准。画图之前，先核对总惯量是否等于加权中心化矩阵的元素平方和。
+
+```{r ch08-r-anonymous}
+anonymous_cols <- paste0("group", 1:10)
+anon_N <- as.matrix(anonymous[anonymous_cols])
+anon <- fit_ca(anon_N)
+anon_cols <- as.character(1:10)
+
+print(c(总量 = anon$total, 总惯量 = sum(anon$lambda),
+        加权矩阵平方和 = sum(anon$S^2)))
+knitr::kable(inertia_table(anon), digits = 5)
+knitr::kable(axis_points(anon$F, anon$r, anonymous$category, anon$lambda), digits = 4)
+```
+
+```{r ch08-r-anonymous-plot, fig.cap="匿名聚合频数表的对称对应图", fig.width=6.8, fig.height=4.8, dev.args=list(type="cairo")}
+ca_plot(anon, anonymous$category, anon_cols)
+```
+
+相近的两个行点表示它们的列构成较接近。若某点的前两轴余弦平方合计偏低，应谨慎从二维图读出距离。原表的抽样与观测过程未交代，本节以描述性读图练习为主。
+
+### 行业与学历 {#ch08-r-industry}
+
+原表各行业行合计均为 2000，题意讨论学历占比。这里先得到各行业的学历轮廓，再将六个行业等权。由此得到的惯量描述行业构成差异，适用的频数检验还需有可核验的原始个体计数与抽样信息。
+
+```{r ch08-r-industry}
+education_cols <- c("no_school", "primary", "middle", "high_vocational",
+                    "college", "bachelor_plus")
+education_names <- c("未上过学", "小学", "初中", "高中或中专", "大专", "本科及以上")
+industry_N <- as.matrix(industry[education_cols])
+
+# 每一行除以自己的合计，各行业的行轮廓都加总为 1。
+industry_profiles <- sweep(industry_N, 1, rowSums(industry_N), "/")
+industry_ca <- fit_ca(industry_profiles)
+knitr::kable(inertia_table(industry_ca), digits = 5)
+knitr::kable(axis_points(industry_ca$F, industry_ca$r, industry$industry, industry_ca$lambda), digits = 4)
+knitr::kable(axis_points(industry_ca$G, industry_ca$c, education_names, industry_ca$lambda), digits = 4)
+```
+
+```{r ch08-r-industry-plot, fig.cap="六个行业与六档学历的对称对应图", fig.width=7.5, fig.height=5.0, dev.args=list(type="cairo")}
+ca_plot(industry_ca, industry$industry, education_names)
+```
+
+前两轴合计刻画约 99.41% 的惯量。为了核对跨类关系，可将各行业的学历比重除以相应的平均学历比重。比值大于 1，表示该行业这一学历档的比重高于等权平均。下表抽取两个学历档以便比较。
+
+```{r ch08-r-industry-ratio}
+industry_ratio <- industry_ca$P / industry_ca$expected
+rownames(industry_ratio) <- industry$industry
+colnames(industry_ratio) <- education_names
+knitr::kable(industry_ratio[, c("小学", "本科及以上")], digits = 3)
+```
+
+### 学历与收入 {#ch08-r-income}
+
+原稿的九行由性别、年龄、学历三组类别叠合。每一组内部合计 2515，叠合表合计 7545，并且三个区块给出的收入边际并不一致。对叠合表可复算描述性惯量。常规独立性检验只在单独的三档学历与三档收入频数表上演示，假设每名观察对象在该表中只计一次，且观测满足独立性。
+
+```{r ch08-r-income}
+income_cols <- c("low", "middle", "high")
+income_names <- c("低收入", "一般收入", "高收入")
+all_income_N <- as.matrix(income[income_cols])
+aggregate(income[income_cols], list(区块 = income$block), sum)
+round(fit_ca(all_income_N)$lambda, 6)
+
+edu_rows <- income$block == "education"
+edu_N <- all_income_N[edu_rows, , drop = FALSE]
+dimnames(edu_N) <- list(income$category[edu_rows], income_names)
+edu_ca <- fit_ca(edu_N)
+
+# Pearson 独立性检验从期望频数开始。三行三列的自由度是 4。
+test <- chisq.test(edu_N, correct = FALSE)
+print(round(test$expected, 2))
+print(c(卡方 = unname(test$statistic), 自由度 = unname(test$parameter), p值 = test$p.value))
+print(c(总惯量乘总数 = edu_ca$total * sum(edu_ca$lambda),
+        最小期望频数 = min(test$expected)))
+print(round(edu_ca$P / edu_ca$expected, 3))
+knitr::kable(inertia_table(edu_ca), digits = 5)
+```
+
+```{r ch08-r-income-plot, fig.cap="单独学历与收入三乘三频数表的对称对应图", fig.width=7.0, fig.height=4.8, dev.args=list(type="cairo")}
+ca_plot(edu_ca, income$category[edu_rows], income_names)
+```
+
+两个非零轴刻画这张三乘三表的全部惯量。学历与收入的关系可再查看单元格观察频数和期望频数之比。图和检验均描述这张表的关联。函数文档 [chisq.test()][ch08-r-chi]
+
+### 年份与九类商品购买量 {#ch08-r-goods}
+
+表内数字是不同年份的城镇居民家庭人均购买量，统一用千克。将非负实物量作为质量做描述性对应分析。不同年份的购买结构可以通过行轮廓比较，表中总数没有个体样本量的含义。
+
+```{r ch08-r-goods}
+goods_cols <- c("grain", "vegetables", "oil", "meat", "poultry",
+                "eggs", "milk", "fruit", "coal")
+goods_names <- c("粮食", "鲜菜", "食用植物油", "肉", "禽类", "鲜蛋", "鲜奶", "鲜瓜果", "煤炭")
+goods_N <- as.matrix(year_goods[goods_cols])
+goods <- fit_ca(goods_N)
+knitr::kable(inertia_table(goods), digits = 5)
+
+# 同一列对各年的行轮廓进行比较，检查变化是否有原表支持。
+coal_share <- goods$P[, "coal"] / goods$r
+knitr::kable(data.frame(年份 = year_goods$year, 煤炭质量占比 = coal_share), digits = 4)
+```
+
+```{r ch08-r-goods-plot, fig.cap="统一以千克计量的年份与商品购买量对称对应图", fig.width=7.3, fig.height=5.0, dev.args=list(type="cairo")}
+ca_plot(goods, as.character(year_goods$year), goods_names,
+        c(as.character(year_goods$year), "粮食", "鲜菜", "鲜奶", "煤炭"))
+```
+
+原尺度下前两轴解释约 98.44% 的惯量。煤炭在早期年份的购买量构成中占比较高，后期占比下降。下面故意只把煤炭列由千克改成吨，其余各列仍用千克，检查混用单位会怎样影响结果。另给出只考察八类食品的对照。
+
+```{r ch08-r-goods-sensitivity}
+mixed <- goods_N
+mixed[, "coal"] <- mixed[, "coal"] / 1000
+mixed_fit <- fit_ca(mixed)
+food_fit <- fit_ca(goods_N[, goods_cols != "coal", drop = FALSE])
+
+summary_share <- function(fit) {
+  pct <- 100 * fit$lambda / sum(fit$lambda)
+  c(总惯量 = sum(fit$lambda), 第一轴百分比 = pct[1], 前两轴百分比 = sum(pct[1:2]))
+}
+
+round(rbind(统一千克 = summary_share(goods),
+            混用单位 = summary_share(mixed_fit),
+            仅八类食品 = summary_share(food_fit)), 4)
+round(c(统一千克 = goods$c["coal"], 混用单位 = mixed_fit$c["coal"]), 6)
+```
+
+整张表乘同一个单位换算因子时，联合比例保持不变。只改变一列会重新分配质量，所以以上三个结果用于展示单位和指标选择的影响。正式读图采用统一千克的结果。
+
+## Python 实验 {#ch08-python}
+
+### 从电影小表走一遍计算 {#ch08-py-movies}
+
+NumPy 从 0 起编号。对二维数组使用 `sum(axis=1)`，沿列加总得到每行的质量；使用 `sum(axis=0)`，沿行加总得到每列的质量。`r[:, None]` 是列向量形状，可以给矩阵每一行分别乘除一个值；`c[None, :]` 是行向量形状，用于按列乘除。
+
+```{python ch08-py-ca}
+import numpy as np
+import pandas as pd
+from scipy.stats import chi2_contingency
+import matplotlib.pyplot as plt
+from matplotlib import font_manager
+
+available = set(font_manager.get_font_names())
+candidates = ("Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC",
+              "Microsoft YaHei", "SimHei", "Heiti SC", "Arial Unicode MS")
+cjk_font = next((name for name in candidates if name in available), None)
+if cjk_font:
+    plt.rcParams["font.family"] = [cjk_font, "DejaVu Sans"]
+
+def plot_label(chinese, english):
+    return chinese if cjk_font else english
+
+def fit_ca(N):
+    assert np.isfinite(N).all() and (N >= 0).all() and N.sum() > 0
+    total = N.sum()
+    P = N / total
+    r, c = P.sum(axis=1), P.sum(axis=0)
+    assert (r > 0).all() and (c > 0).all()
+
+    # 先减独立期望，再按行和列的质量做缩放。将公式中的 Z 保存为 S。
+    expected = np.outer(r, c)
+    S = (P - expected) / np.sqrt(r[:, None]) / np.sqrt(c[None, :])
+
+    U, d, Vt = np.linalg.svd(S, full_matrices=False)
+    # Vt 已转置，奇异向量放在它的行内；筛选后转回按列放置的 V。
+    keep = d > 1e-12
+    assert keep.any()
+    U, d, V = U[:, keep], d[keep], Vt[keep, :].T
+
+    for k in range(len(d)):
+        row_scale = U[:, k] / np.sqrt(r)
+        anchor = np.flatnonzero(np.abs(row_scale) >= np.abs(row_scale).max() - 1e-12)[0]
+        if row_scale[anchor] < 0:
+            U[:, k] *= -1
+            V[:, k] *= -1
+
+    row_standard = U / np.sqrt(r[:, None])
+    col_standard = V / np.sqrt(c[:, None])
+    # d 是每轴的缩放倍数，按列相乘。对称图两类点各使用自己的主坐标。
+    F, G = row_standard * d[None, :], col_standard * d[None, :]
+    return {
+        "total": total, "P": P, "r": r, "c": c, "expected": expected,
+        "S": S, "singular": d, "lambda": d**2,
+        "row_standard": row_standard, "col_standard": col_standard, "F": F, "G": G,
+    }
+```
+
+函数文档 [广播规则][ch08-py-broadcast] · [outer()][ch08-py-outer] · [svd()][ch08-py-svd]
+
+```{python ch08-py-movies}
+movies = pd.read_csv("data/chapter08_movies.csv")
+movie_cols = ["action", "comedy", "romance", "horror", "mystery", "scifi"]
+movie_N = movies[movie_cols].to_numpy()
+movie = fit_ca(movie_N)
+
+print(movie["P"].round(4))
+print(movie["r"].round(4))
+print(movie["c"].round(4))
+print((movie["expected"] * movie["total"]).round(2))
+print((movie["P"] / movie["r"][:, None]).round(4))
+print(movie["lambda"].round(6))
+```
+
+### 读取惯量、贡献与对称图 {#ch08-py-display}
+
+贡献和余弦平方共用坐标的平方，但分母不同。`np.divide()` 的 `where` 参数指定在哪些位置做除法；对距离为零的轮廓保留空值。
+
+```{python ch08-py-display}
+def inertia_table(fit):
+    lam = fit["lambda"]
+    percent = 100 * lam / lam.sum()
+    return pd.DataFrame({
+        "轴": np.arange(1, len(lam) + 1), "奇异值": fit["singular"],
+        "惯量": lam, "解释百分比": percent, "累计百分比": percent.cumsum(),
+    })
+
+def axis_points(coords, mass, labels, lam):
+    contribution = mass[:, None] * coords**2 / lam[None, :]
+    distance2 = (coords**2).sum(axis=1, keepdims=True)
+    cos2 = np.divide(coords**2, distance2, out=np.full_like(coords, np.nan), where=distance2 > 0)
+    return pd.DataFrame({
+        "类别": labels, "质量": mass, "轴1": coords[:, 0], "轴2": coords[:, 1],
+        "轴1贡献百分比": 100 * contribution[:, 0], "轴2贡献百分比": 100 * contribution[:, 1],
+        "轴1cos2": cos2[:, 0], "轴2cos2": cos2[:, 1],
+    })
+
+def ca_plot(fit, row_labels, col_labels, mark=None, label_offsets=None):
+    fig, ax = plt.subplots(figsize=(7.1, 4.9), layout="constrained")
+    ax.axhline(0, color="#CFDAE1")
+    ax.axvline(0, color="#CFDAE1")
+    for key, labels, chinese, english, colour, marker, offset in (
+        ("F", row_labels, "行", "Rows", "#24577B", "o", 6),
+        ("G", col_labels, "列", "Columns", "#A34B32", "^", -9),
+    ):
+        coords = fit[key]
+        ax.scatter(coords[:, 0], coords[:, 1], c=colour, marker=marker,
+                   label=plot_label(chinese, english))
+        for i, label in enumerate(labels):
+            if mark is None or label in mark:
+                short = f"{key}{i + 1}"
+                shown = label if cjk_font or label.isascii() else short
+                moved = (label_offsets or {}).get(label)
+                dx, dy = moved or (4, offset)
+                arrow = {"arrowstyle": "-", "color": colour, "lw": 0.55} if moved else None
+                ax.annotate(shown, coords[i, :2], xytext=(dx, dy),
+                            textcoords="offset points", color=colour, fontsize=8,
+                            ha="right" if dx < 0 else "left", va="center",
+                            arrowprops=arrow)
+    ratio = 100 * fit["lambda"] / fit["lambda"].sum()
+    ax.set_xlabel(plot_label(f"第一轴（{ratio[0]:.1f}%）", f"Axis 1 ({ratio[0]:.1f}%)"))
+    ax.set_ylabel(plot_label(f"第二轴（{ratio[1]:.1f}%）", f"Axis 2 ({ratio[1]:.1f}%)"))
+    ax.set_aspect("equal", adjustable="box")
+    ax.margins(x=0.16, y=0.16)
+    ax.legend(loc="best", frameon=False)
+    plt.show()
+```
+
+绘图优先使用系统中文字体。使用替代标签时，F1、F2 等标出表的行序，G1、G2 等标出列序。函数文档 [divide()][ch08-py-divide] · [等比例坐标][ch08-py-aspect] · [annotate()][ch08-py-annotate]
+
+### 匿名教学频数表 {#ch08-py-anonymous}
+
+```{python ch08-py-anonymous}
+anonymous = pd.read_csv("data/chapter08_anonymous.csv")
+anonymous_cols = [f"group{i}" for i in range(1, 11)]
+anon_N = anonymous[anonymous_cols].to_numpy()
+anon = fit_ca(anon_N)
+anon_cols = [str(i) for i in range(1, 11)]
+
+print(anon["total"], anon["lambda"].sum(), (anon["S"]**2).sum())
+print(inertia_table(anon).round(5).to_string(index=False))
+print(axis_points(anon["F"], anon["r"], anonymous["category"], anon["lambda"])
+      .round(4).to_string(index=False))
+```
+
+```{python ch08-py-anonymous-plot, fig.cap="匿名聚合频数表的对称对应图"}
+ca_plot(anon, anonymous["category"].tolist(), anon_cols,
+        label_offsets={"C": (-9, -4), "5": (-10, -8), "6": (10, -8)})
+```
+
+### 行业与学历 {#ch08-py-industry}
+
+```{python ch08-py-industry}
+industry = pd.read_csv("data/chapter08_industry.csv")
+education_cols = ["no_school", "primary", "middle", "high_vocational", "college", "bachelor_plus"]
+education_names = ["未上过学", "小学", "初中", "高中或中专", "大专", "本科及以上"]
+industry_N = industry[education_cols].to_numpy()
+industry_profiles = industry_N / industry_N.sum(axis=1, keepdims=True)
+industry_ca = fit_ca(industry_profiles)
+print(inertia_table(industry_ca).round(5).to_string(index=False))
+print(axis_points(industry_ca["F"], industry_ca["r"], industry["industry"], industry_ca["lambda"])
+      .round(4).to_string(index=False))
+print(axis_points(industry_ca["G"], industry_ca["c"], education_names, industry_ca["lambda"])
+      .round(4).to_string(index=False))
+```
+
+```{python ch08-py-industry-plot, fig.cap="六个行业与六档学历的对称对应图"}
+# 给密集点单独安排文字偏移，保持图中坐标原值。
+industry_offsets = {
+    "本科及以上": (-13, 22), "信息技术服务业": (20, 28),
+    "金融业": (-12, -5), "教育行业": (25, -1), "大专": (-8, -23),
+    "农林牧渔业": (-14, 12), "小学": (10, -11),
+    "建筑业": (-13, -9), "初中": (10, 7), "未上过学": (-5, 9),
+}
+ca_plot(industry_ca, industry["industry"].tolist(), education_names,
+        label_offsets=industry_offsets)
+```
+
+```{python ch08-py-industry-ratio}
+industry_ratio = pd.DataFrame(industry_ca["P"] / industry_ca["expected"],
+                              index=industry["industry"], columns=education_names)
+print(industry_ratio[["小学", "本科及以上"]].round(3))
+```
+
+行业的输入按行转成轮廓，再让各行业等权进入计算。学历占比用于比较构成。
+
+### 学历与收入 {#ch08-py-income}
+
+```{python ch08-py-income}
+income = pd.read_csv("data/chapter08_income.csv")
+income_cols = ["low", "middle", "high"]
+income_names = ["低收入", "一般收入", "高收入"]
+
+# 先检查三个区块的收入边际，再从原表取出学历区块。
+print(income.groupby("block")[income_cols].sum())
+combined = fit_ca(income[income_cols].to_numpy())
+print(combined["lambda"].round(6))
+edu_rows = income["block"] == "education"
+edu_labels = income.loc[edu_rows, "category"].tolist()
+edu_N = income.loc[edu_rows, income_cols].to_numpy()
+edu_ca = fit_ca(edu_N)
+
+test = chi2_contingency(edu_N, correction=False)
+print(test.expected_freq.round(2))
+print(test.statistic, test.dof, test.pvalue)
+print(edu_ca["total"] * edu_ca["lambda"].sum(), test.expected_freq.min())
+print(inertia_table(edu_ca).round(5).to_string(index=False))
+edu_ratio = pd.DataFrame(edu_ca["P"] / edu_ca["expected"],
+                         index=edu_labels, columns=income_names)
+print(edu_ratio.round(3))
+```
+
+```{python ch08-py-income-plot, fig.cap="单独学历与收入三乘三频数表的对称对应图"}
+ca_plot(edu_ca, edu_labels, income_names, label_offsets={"硕士及以上": (-8, 10)})
+```
+
+卡方检验只用于学历区块，并以个体计数与独立性成立为条件。函数文档 [chi2_contingency()][ch08-py-chi]
+
+### 年份与九类商品购买量 {#ch08-py-goods}
+
+```{python ch08-py-goods}
+year_goods = pd.read_csv("data/chapter08_year_goods.csv")
+goods_cols = ["grain", "vegetables", "oil", "meat", "poultry", "eggs", "milk", "fruit", "coal"]
+goods_names = ["粮食", "鲜菜", "食用植物油", "肉", "禽类", "鲜蛋", "鲜奶", "鲜瓜果", "煤炭"]
+year_names = year_goods["year"].astype(str).tolist()
+goods_N = year_goods[goods_cols].to_numpy()
+goods = fit_ca(goods_N)
+print(inertia_table(goods).round(5).to_string(index=False))
+coal_index = goods_cols.index("coal")
+print((goods["P"][:, coal_index] / goods["r"]).round(4))
+```
+
+```{python ch08-py-goods-plot, fig.cap="统一以千克计量的年份与商品购买量对称对应图"}
+ca_plot(goods, year_names, goods_names, year_names + ["粮食", "鲜菜", "鲜奶", "煤炭"],
+        label_offsets={"粮食": (-9, -3)})
+```
+
+```{python ch08-py-goods-sensitivity}
+mixed = goods_N.copy()
+mixed[:, coal_index] /= 1000
+mixed_fit = fit_ca(mixed)
+keep_food = [i for i, name in enumerate(goods_cols) if name != "coal"]
+food_fit = fit_ca(goods_N[:, keep_food])
+
+for name, fit in [("统一千克", goods), ("混用单位", mixed_fit), ("仅八类食品", food_fit)]:
+    total_inertia = fit["lambda"].sum()
+    percent = 100 * fit["lambda"] / total_inertia
+    print(name, np.round([total_inertia, percent[0], percent[:2].sum()], 4))
+print(np.round([goods["c"][coal_index], mixed_fit["c"][coal_index]], 6))
+```
+
+三个结果用于分析计量单位和变量选择对轮廓的影响。正式分析依据统一千克的原表。
+
+[ch08-r-outer]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/outer.html
+[ch08-r-sweep]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/sweep.html
+[ch08-r-svd]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/svd.html
+[ch08-r-coord]: https://ggplot2.tidyverse.org/reference/coord_fixed.html
+[ch08-r-text]: https://ggrepel.slowkow.com/reference/geom_text_repel.html
+[ch08-r-chi]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/chisq.test.html
+[ch08-py-broadcast]: https://numpy.org/doc/stable/user/basics.broadcasting.html
+[ch08-py-outer]: https://numpy.org/doc/stable/reference/generated/numpy.outer.html
+[ch08-py-svd]: https://numpy.org/doc/stable/reference/generated/numpy.linalg.svd.html
+[ch08-py-divide]: https://numpy.org/doc/stable/reference/generated/numpy.divide.html
+[ch08-py-aspect]: https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.set_aspect.html
+[ch08-py-annotate]: https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.annotate.html
+[ch08-py-chi]: https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.chi2_contingency.html

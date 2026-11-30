@@ -32,3 +32,7 @@ chapter03.rda 与六份 chapter03_*.csv 同源。直辖市产业产值与东、�
 ## 第七章配套数据
 
 `chapter07.rda` 包含 consumption、economy、extension2022，Python 读取三份同源 `chapter07_*.csv`。前两份取自 L7.docx 的两张历史案例原表。2022 年拓展用《讲义7.docx》和 ch7-R1.csv 核对过的 31 地区表。列字典和分析口径见第七章实验。
+
+## 第 8 章数据
+
+第八章 R 实验读取 `chapter08.rda`，Python 实验使用同源 CSV。各表来源、字段和数据重建方法见 [第八章数据字典](chapter08_dictionary.md)。

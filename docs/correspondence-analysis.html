@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xml:lang="zh-CN">
+<head>
+
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>8 对应分析 | 实用多元统计分析案例</title>
+  <meta name="description" content="《实用多元统计分析案例》的 R 与 Python 代码讲义。" />
+  <meta name="generator" content="bookdown 0.47 and GitBook 2.6.7" />
+
+  <meta property="og:title" content="8 对应分析 | 实用多元统计分析案例" />
+  <meta property="og:type" content="book" />
+  
+  <meta property="og:description" content="《实用多元统计分析案例》的 R 与 Python 代码讲义。" />
+  
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="8 对应分析 | 实用多元统计分析案例" />
+  
+  <meta name="twitter:description" content="《实用多元统计分析案例》的 R 与 Python 代码讲义。" />
+  
+
+<meta name="author" content="王建军、王芝皓、刘茜" />
+
+
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  
+  
+<link rel="prev" href="factor-analysis.html"/>
+
+<script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fuse.js@6.4.6/dist/fuse.min.js"></script>
+<link href="libs/gitbook-2.6.7/css/style.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-table.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-bookdown.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-highlight.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-search.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-fontsettings.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-clipboard.css" rel="stylesheet" />
+
+
+
+
+
+
+
+
+<link href="libs/codefolding-lua-1.1/codefolding-lua.css" rel="stylesheet" />
+<link href="libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet" />
+<script src="libs/pagedtable-1.1/js/pagedtable.js"></script>
+<link href="libs/anchor-sections-1.1.0/anchor-sections.css" rel="stylesheet" />
+<link href="libs/anchor-sections-1.1.0/anchor-sections-hash.css" rel="stylesheet" />
+<script src="libs/anchor-sections-1.1.0/anchor-sections.js"></script>
+
+
+<style type="text/css">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  background-color: #f8f8f8; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ef2929; } /* Alert */
+code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #c4a000; } /* Attribute */
+code span.bn { color: #0000cf; } /* BaseN */
+code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4e9a06; } /* Char */
+code span.cn { color: #000000; } /* Constant */
+code span.co { color: #8f5902; font-style: italic; } /* Comment */
+code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+code span.dt { color: #204a87; } /* DataType */
+code span.dv { color: #0000cf; } /* DecVal */
+code span.er { color: #a40000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #0000cf; } /* Float */
+code span.fu { color: #000000; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+code span.ot { color: #8f5902; } /* Other */
+code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+code span.sc { color: #000000; } /* SpecialChar */
+code span.ss { color: #4e9a06; } /* SpecialString */
+code span.st { color: #4e9a06; } /* String */
+code span.va { color: #000000; } /* Variable */
+code span.vs { color: #4e9a06; } /* VerbatimString */
+code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */
+</style>
+
+<style type="text/css">
+  
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+</style>
+
+<link rel="stylesheet" href="styles.css" type="text/css" />
+</head>
+
+<body>
+
+
+
+  <div class="book without-animation with-summary font-size-2 font-family-1" data-basepath=".">
+
+    <div class="book-summary">
+      <nav role="navigation">
+
+<ul class="summary">
+<li class="course-brand"><a href="./">实用多元统计分析案例</a></li>
+
+<li class="divider"></li>
+<li class="chapter" data-level="" data-path="index.html"><a href="index.html"><i class="fa fa-check"></i>使用说明</a></li>
+<li class="chapter" data-level="1" data-path="multivariate-overview.html"><a href="multivariate-overview.html"><i class="fa fa-check"></i><b>1</b> 多元统计概述</a>
+<ul>
+<li class="chapter" data-level="1.1" data-path="multivariate-overview.html"><a href="multivariate-overview.html#计算口径"><i class="fa fa-check"></i><b>1.1</b> 计算口径</a></li>
+<li class="chapter" data-level="1.2" data-path="multivariate-overview.html"><a href="multivariate-overview.html#r-实验"><i class="fa fa-check"></i><b>1.2</b> R 实验</a>
+<ul>
+<li class="chapter" data-level="1.2.1" data-path="multivariate-overview.html"><a href="multivariate-overview.html#读取数据"><i class="fa fa-check"></i><b>1.2.1</b> 读取数据</a></li>
+<li class="chapter" data-level="1.2.2" data-path="multivariate-overview.html"><a href="multivariate-overview.html#学生身高与体重"><i class="fa fa-check"></i><b>1.2.2</b> 学生身高与体重</a></li>
+<li class="chapter" data-level="1.2.3" data-path="multivariate-overview.html"><a href="multivariate-overview.html#各地区家庭电脑拥有量"><i class="fa fa-check"></i><b>1.2.3</b> 各地区家庭电脑拥有量</a></li>
+</ul></li>
+<li class="chapter" data-level="1.3" data-path="multivariate-overview.html"><a href="multivariate-overview.html#python-实验"><i class="fa fa-check"></i><b>1.3</b> Python 实验</a>
+<ul>
+<li class="chapter" data-level="1.3.1" data-path="multivariate-overview.html"><a href="multivariate-overview.html#读取数据与选择变量"><i class="fa fa-check"></i><b>1.3.1</b> 读取数据与选择变量</a></li>
+<li class="chapter" data-level="1.3.2" data-path="multivariate-overview.html"><a href="multivariate-overview.html#学生身高与体重-1"><i class="fa fa-check"></i><b>1.3.2</b> 学生身高与体重</a></li>
+<li class="chapter" data-level="1.3.3" data-path="multivariate-overview.html"><a href="multivariate-overview.html#各地区家庭电脑拥有量-1"><i class="fa fa-check"></i><b>1.3.3</b> 各地区家庭电脑拥有量</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="2" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html"><i class="fa fa-check"></i><b>2</b> 多元数据的矩阵分析</a>
+<ul>
+<li class="chapter" data-level="2.1" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-formulas"><i class="fa fa-check"></i><b>2.1</b> 计算口径</a></li>
+<li class="chapter" data-level="2.2" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-r"><i class="fa fa-check"></i><b>2.2</b> R 实验</a>
+<ul>
+<li class="chapter" data-level="2.2.1" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-r-basic"><i class="fa fa-check"></i><b>2.2.1</b> 创建矩阵与基本运算</a></li>
+<li class="chapter" data-level="2.2.2" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-r-moments"><i class="fa fa-check"></i><b>2.2.2</b> 由观测矩阵得到统计矩阵</a></li>
+<li class="chapter" data-level="2.2.3" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-r-rank"><i class="fa fa-check"></i><b>2.2.3</b> 可逆矩阵与奇异的相关矩阵</a></li>
+<li class="chapter" data-level="2.2.4" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-r-income"><i class="fa fa-check"></i><b>2.2.4</b> 地区收入例题</a></li>
+<li class="chapter" data-level="2.2.5" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-r-agriculture"><i class="fa fa-check"></i><b>2.2.5</b> 地区农业生产指标案例</a></li>
+</ul></li>
+<li class="chapter" data-level="2.3" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-python"><i class="fa fa-check"></i><b>2.3</b> Python 实验</a>
+<ul>
+<li class="chapter" data-level="2.3.1" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-py-basic"><i class="fa fa-check"></i><b>2.3.1</b> 创建矩阵与基本运算</a></li>
+<li class="chapter" data-level="2.3.2" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-py-moments"><i class="fa fa-check"></i><b>2.3.2</b> 由观测矩阵得到统计矩阵</a></li>
+<li class="chapter" data-level="2.3.3" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-py-rank"><i class="fa fa-check"></i><b>2.3.3</b> 可逆矩阵与奇异的相关矩阵</a></li>
+<li class="chapter" data-level="2.3.4" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-py-income"><i class="fa fa-check"></i><b>2.3.4</b> 地区收入例题</a></li>
+<li class="chapter" data-level="2.3.5" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-py-agriculture"><i class="fa fa-check"></i><b>2.3.5</b> 地区农业生产指标案例</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="3" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html"><i class="fa fa-check"></i><b>3</b> 多元统计的距离与相关</a>
+<ul>
+<li class="chapter" data-level="3.1" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-formulas"><i class="fa fa-check"></i><b>3.1</b> 计算口径</a></li>
+<li class="chapter" data-level="3.2" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r"><i class="fa fa-check"></i><b>3.2</b> R 实验</a>
+<ul>
+<li class="chapter" data-level="3.2.1" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r-municipal"><i class="fa fa-check"></i><b>3.2.1</b> 直辖市距离与产业相似性</a></li>
+<li class="chapter" data-level="3.2.2" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r-countries"><i class="fa fa-check"></i><b>3.2.2</b> 五国距离与标准化</a></li>
+<li class="chapter" data-level="3.2.3" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r-correlation"><i class="fa fa-check"></i><b>3.2.3</b> 相关与偏相关</a></li>
+<li class="chapter" data-level="3.2.4" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r-one"><i class="fa fa-check"></i><b>3.2.4</b> 单样本均值向量检验</a></li>
+<li class="chapter" data-level="3.2.5" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r-two"><i class="fa fa-check"></i><b>3.2.5</b> 两个独立样本的均值向量检验</a></li>
+</ul></li>
+<li class="chapter" data-level="3.3" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-python"><i class="fa fa-check"></i><b>3.3</b> Python 实验</a>
+<ul>
+<li class="chapter" data-level="3.3.1" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-py-municipal"><i class="fa fa-check"></i><b>3.3.1</b> 直辖市距离与产业相似性</a></li>
+<li class="chapter" data-level="3.3.2" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-py-countries"><i class="fa fa-check"></i><b>3.3.2</b> 五国距离与标准化</a></li>
+<li class="chapter" data-level="3.3.3" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-py-correlation"><i class="fa fa-check"></i><b>3.3.3</b> 相关与偏相关</a></li>
+<li class="chapter" data-level="3.3.4" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-py-one"><i class="fa fa-check"></i><b>3.3.4</b> 单样本均值向量检验</a></li>
+<li class="chapter" data-level="3.3.5" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-py-two"><i class="fa fa-check"></i><b>3.3.5</b> 两个独立样本的均值向量检验</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="4" data-path="cluster-analysis.html"><a href="cluster-analysis.html"><i class="fa fa-check"></i><b>4</b> 聚类分析</a>
+<ul>
+<li class="chapter" data-level="4.1" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-formulas"><i class="fa fa-check"></i><b>4.1</b> 计算口径</a></li>
+<li class="chapter" data-level="4.2" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-r"><i class="fa fa-check"></i><b>4.2</b> R 实验</a>
+<ul>
+<li class="chapter" data-level="4.2.1" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-r-toy"><i class="fa fa-check"></i><b>4.2.1</b> 六点 K-means 的两轮迭代</a></li>
+<li class="chapter" data-level="4.2.2" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-r-consumption"><i class="fa fa-check"></i><b>4.2.2</b> 四地区消费的类平均法</a></li>
+<li class="chapter" data-level="4.2.3" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-r-industry"><i class="fa fa-check"></i><b>4.2.3</b> 产业结构和人均 GDP 的 K-means</a></li>
+<li class="chapter" data-level="4.2.4" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-r-agriculture"><i class="fa fa-check"></i><b>4.2.4</b> 农林牧渔结构的 Ward 与 K-means</a></li>
+</ul></li>
+<li class="chapter" data-level="4.3" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-python"><i class="fa fa-check"></i><b>4.3</b> Python 实验</a>
+<ul>
+<li class="chapter" data-level="4.3.1" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-py-toy"><i class="fa fa-check"></i><b>4.3.1</b> 六点 K-means 的两轮迭代</a></li>
+<li class="chapter" data-level="4.3.2" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-py-consumption"><i class="fa fa-check"></i><b>4.3.2</b> 四地区消费的类平均法</a></li>
+<li class="chapter" data-level="4.3.3" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-py-industry"><i class="fa fa-check"></i><b>4.3.3</b> 产业结构和人均 GDP 的 K-means</a></li>
+<li class="chapter" data-level="4.3.4" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-py-agriculture"><i class="fa fa-check"></i><b>4.3.4</b> 农林牧渔结构的 Ward 与 K-means</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="5" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html"><i class="fa fa-check"></i><b>5</b> 判别分析</a>
+<ul>
+<li class="chapter" data-level="5.1" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html#ch05-formulas"><i class="fa fa-check"></i><b>5.1</b> 计算口径</a></li>
+<li class="chapter" data-level="5.2" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html#ch05-r"><i class="fa fa-check"></i><b>5.2</b> R 实验</a>
+<ul>
+<li class="chapter" data-level="5.2.1" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html#ch05-r-enterprise"><i class="fa fa-check"></i><b>5.2.1</b> 企业例的最近重心</a></li>
+<li class="chapter" data-level="5.2.2" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html#ch05-r-students"><i class="fa fa-check"></i><b>5.2.2</b> 学生成绩的距离与 Fisher 判别</a></li>
+<li class="chapter" data-level="5.2.3" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html#ch05-r-lda"><i class="fa fa-check"></i><b>5.2.3</b> 用线性得分得到后验概率</a></li>
+<li class="chapter" data-level="5.2.4" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html#ch05-r-agriculture"><i class="fa fa-check"></i><b>5.2.4</b> 地区农业数据的模型与敏感性</a></li>
+</ul></li>
+<li class="chapter" data-level="5.3" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html#ch05-python"><i class="fa fa-check"></i><b>5.3</b> Python 实验</a>
+<ul>
+<li class="chapter" data-level="5.3.1" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html#ch05-py-enterprise"><i class="fa fa-check"></i><b>5.3.1</b> 企业例的最近重心</a></li>
+<li class="chapter" data-level="5.3.2" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html#ch05-py-students"><i class="fa fa-check"></i><b>5.3.2</b> 学生成绩的距离与 Fisher 判别</a></li>
+<li class="chapter" data-level="5.3.3" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html#ch05-py-lda"><i class="fa fa-check"></i><b>5.3.3</b> 用线性得分得到后验概率</a></li>
+<li class="chapter" data-level="5.3.4" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html#ch05-py-agriculture"><i class="fa fa-check"></i><b>5.3.4</b> 地区农业数据的模型与敏感性</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="6" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html"><i class="fa fa-check"></i><b>6</b> 主成分分析</a>
+<ul>
+<li class="chapter" data-level="6.1" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-formulas"><i class="fa fa-check"></i><b>6.1</b> 计算口径</a>
+<ul>
+<li class="chapter" data-level="6.1.1" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-spectrum-truncation"><i class="fa fa-check"></i><b>6.1.1</b> 协方差矩阵的谱截断</a></li>
+</ul></li>
+<li class="chapter" data-level="6.2" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-r"><i class="fa fa-check"></i><b>6.2</b> R 实验</a>
+<ul>
+<li class="chapter" data-level="6.2.1" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-r-toy"><i class="fa fa-check"></i><b>6.2.1</b> 二维例的轴、得分与重构</a></li>
+<li class="chapter" data-level="6.2.2" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-r-production"><i class="fa fa-check"></i><b>6.2.2</b> 九项农业生产指标</a></li>
+<li class="chapter" data-level="6.2.3" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-r-input-output"><i class="fa fa-check"></i><b>6.2.3</b> 农业投入和产出的分别评分</a></li>
+<li class="chapter" data-level="6.2.4" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-r-image-svd"><i class="fa fa-check"></i><b>6.2.4</b> 拓展：方形灰度图的低秩重构</a></li>
+</ul></li>
+<li class="chapter" data-level="6.3" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-python"><i class="fa fa-check"></i><b>6.3</b> Python 实验</a>
+<ul>
+<li class="chapter" data-level="6.3.1" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-py-toy"><i class="fa fa-check"></i><b>6.3.1</b> 二维例的轴、得分与重构</a></li>
+<li class="chapter" data-level="6.3.2" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-py-production"><i class="fa fa-check"></i><b>6.3.2</b> 九项农业生产指标</a></li>
+<li class="chapter" data-level="6.3.3" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-py-input-output"><i class="fa fa-check"></i><b>6.3.3</b> 农业投入和产出的分别评分</a></li>
+<li class="chapter" data-level="6.3.4" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-py-image-svd"><i class="fa fa-check"></i><b>6.3.4</b> 拓展：方形灰度图的低秩重构</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="7" data-path="factor-analysis.html"><a href="factor-analysis.html"><i class="fa fa-check"></i><b>7</b> 因子分析</a>
+<ul>
+<li class="chapter" data-level="7.1" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-formulas"><i class="fa fa-check"></i><b>7.1</b> 计算口径</a></li>
+<li class="chapter" data-level="7.2" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-r"><i class="fa fa-check"></i><b>7.2</b> R 实验</a>
+<ul>
+<li class="chapter" data-level="7.2.1" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-r-methods"><i class="fa fa-check"></i><b>7.2.1</b> 相关矩阵诊断与提取</a></li>
+<li class="chapter" data-level="7.2.2" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-r-consumption"><i class="fa fa-check"></i><b>7.2.2</b> 2010 年七项城镇居民消费支出</a></li>
+<li class="chapter" data-level="7.2.3" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-r-economy"><i class="fa fa-check"></i><b>7.2.3</b> 地区社会经济九指标</a></li>
+<li class="chapter" data-level="7.2.4" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-r-extension2022"><i class="fa fa-check"></i><b>7.2.4</b> 拓展：2022 年十项消费与收入指标</a></li>
+</ul></li>
+<li class="chapter" data-level="7.3" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-python"><i class="fa fa-check"></i><b>7.3</b> Python 实验</a>
+<ul>
+<li class="chapter" data-level="7.3.1" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-py-methods"><i class="fa fa-check"></i><b>7.3.1</b> 相关矩阵诊断与提取</a></li>
+<li class="chapter" data-level="7.3.2" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-py-consumption"><i class="fa fa-check"></i><b>7.3.2</b> 2010 年七项城镇居民消费支出</a></li>
+<li class="chapter" data-level="7.3.3" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-py-economy"><i class="fa fa-check"></i><b>7.3.3</b> 地区社会经济九指标</a></li>
+<li class="chapter" data-level="7.3.4" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-py-extension2022"><i class="fa fa-check"></i><b>7.3.4</b> 拓展：2022 年十项消费与收入指标</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="8" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html"><i class="fa fa-check"></i><b>8</b> 对应分析</a>
+<ul>
+<li class="chapter" data-level="8.1" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-formulas"><i class="fa fa-check"></i><b>8.1</b> 计算口径</a></li>
+<li class="chapter" data-level="8.2" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-r"><i class="fa fa-check"></i><b>8.2</b> R 实验</a>
+<ul>
+<li class="chapter" data-level="8.2.1" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-r-movies"><i class="fa fa-check"></i><b>8.2.1</b> 从电影小表走一遍计算</a></li>
+<li class="chapter" data-level="8.2.2" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-r-display"><i class="fa fa-check"></i><b>8.2.2</b> 读取惯量、贡献与对称图</a></li>
+<li class="chapter" data-level="8.2.3" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-r-anonymous"><i class="fa fa-check"></i><b>8.2.3</b> 匿名教学频数表</a></li>
+<li class="chapter" data-level="8.2.4" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-r-industry"><i class="fa fa-check"></i><b>8.2.4</b> 行业与学历</a></li>
+<li class="chapter" data-level="8.2.5" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-r-income"><i class="fa fa-check"></i><b>8.2.5</b> 学历与收入</a></li>
+<li class="chapter" data-level="8.2.6" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-r-goods"><i class="fa fa-check"></i><b>8.2.6</b> 年份与九类商品购买量</a></li>
+</ul></li>
+<li class="chapter" data-level="8.3" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-python"><i class="fa fa-check"></i><b>8.3</b> Python 实验</a>
+<ul>
+<li class="chapter" data-level="8.3.1" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-py-movies"><i class="fa fa-check"></i><b>8.3.1</b> 从电影小表走一遍计算</a></li>
+<li class="chapter" data-level="8.3.2" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-py-display"><i class="fa fa-check"></i><b>8.3.2</b> 读取惯量、贡献与对称图</a></li>
+<li class="chapter" data-level="8.3.3" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-py-anonymous"><i class="fa fa-check"></i><b>8.3.3</b> 匿名教学频数表</a></li>
+<li class="chapter" data-level="8.3.4" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-py-industry"><i class="fa fa-check"></i><b>8.3.4</b> 行业与学历</a></li>
+<li class="chapter" data-level="8.3.5" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-py-income"><i class="fa fa-check"></i><b>8.3.5</b> 学历与收入</a></li>
+<li class="chapter" data-level="8.3.6" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-py-goods"><i class="fa fa-check"></i><b>8.3.6</b> 年份与九类商品购买量</a></li>
+</ul></li>
+</ul></li>
+<li class="divider"></li>
+<li class="course-meta">王建军、王芝皓、刘茜</li>
+
+</ul>
+
+      </nav>
+    </div>
+
+    <div class="book-body">
+      <div class="body-inner">
+        <div class="book-header" role="navigation">
+          <h1>
+            <i class="fa fa-circle-o-notch fa-spin"></i><a href="./">实用多元统计分析案例</a>
+          </h1>
+        </div>
+
+        <div class="page-wrapper" tabindex="-1" role="main">
+          <div class="page-inner">
+
+            <section class="normal" id="section-">
+<div id="correspondence-analysis" class="section level1 hasAnchor" number="8">
+<h1><span class="header-section-number">8</span> 对应分析<a href="correspondence-analysis.html#correspondence-analysis" class="anchor-section" aria-label="Anchor link to header"></a></h1>
+<p>本章用电影偏好小表走一遍矩阵计算，再分析匿名教学表、行业与学历、学历与收入、年份与商品购买量。R 和 Python 独立完成计算与绘图。从项目根目录启动相应环境，顺序运行代码。</p>
+<div id="ch08-formulas" class="section level2 hasAnchor" number="8.1">
+<h2><span class="header-section-number">8.1</span> 计算口径<a href="correspondence-analysis.html#ch08-formulas" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝑵</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{N}</annotation></semantics></math> 为有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>I</mi><annotation encoding="application/x-tex">I</annotation></semantics></math> 行、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math> 列的非负表，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 是全部单元格之和。用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="bold-italic"><mi>𝑷</mi></mstyle><mo>=</mo><mstyle mathvariant="bold-italic"><mi>𝑵</mi></mstyle><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">\mathbfit{P}=\mathbfit{N}/n</annotation></semantics></math> 表示联合比例表，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝒓</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{r}</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝒄</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{c}</annotation></semantics></math> 分别为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝑷</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{P}</annotation></semantics></math> 的行和及列和，也称行质量和列质量。它们各自合计为 1。若行、列独立，则联合比例的期望为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="bold-italic"><mi>𝒓</mi></mstyle><msup><mstyle mathvariant="bold-italic"><mi>𝒄</mi></mstyle><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup></mrow><annotation encoding="application/x-tex">\mathbfit{r}\mathbfit{c}^{\mathsf T}</annotation></semantics></math>。取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mstyle mathvariant="bold-italic"><mi>𝑫</mi></mstyle><mi>r</mi></msub><mo>=</mo><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><mstyle mathvariant="bold-italic"><mi>𝒓</mi></mstyle><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbfit{D}_r=\operatorname{diag}(\mathbfit{r})</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mstyle mathvariant="bold-italic"><mi>𝑫</mi></mstyle><mi>c</mi></msub><mo>=</mo><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><mstyle mathvariant="bold-italic"><mi>𝒄</mi></mstyle><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbfit{D}_c=\operatorname{diag}(\mathbfit{c})</annotation></semantics></math>，先中心化并按边际质量加权，再做奇异值分解。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="bold-italic"><mi>𝒁</mi></mstyle><mo>=</mo><msubsup><mstyle mathvariant="bold-italic"><mi>𝑫</mi></mstyle><mi>r</mi><mrow><mo>−</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><mstyle mathvariant="bold-italic"><mi>𝑷</mi></mstyle><mo>−</mo><mstyle mathvariant="bold-italic"><mi>𝒓</mi></mstyle><msup><mstyle mathvariant="bold-italic"><mi>𝒄</mi></mstyle><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup><mo stretchy="true" form="postfix">)</mo></mrow><msubsup><mstyle mathvariant="bold-italic"><mi>𝑫</mi></mstyle><mi>c</mi><mrow><mo>−</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msubsup><mo>=</mo><mstyle mathvariant="bold-italic"><mi>𝑼</mi></mstyle><msub><mstyle mathvariant="bold-italic"><mi>𝑫</mi></mstyle><mi>σ</mi></msub><msup><mstyle mathvariant="bold-italic"><mi>𝑽</mi></mstyle><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbfit{Z}=\mathbfit{D}_r^{-1/2}
+(\mathbfit{P}-\mathbfit{r}\mathbfit{c}^{\mathsf T})
+\mathbfit{D}_c^{-1/2}
+=\mathbfit{U}\mathbfit{D}_{\sigma}\mathbfit{V}^{\mathsf T}.
+</annotation></semantics></math></p>
+<p>其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mstyle mathvariant="bold-italic"><mi>𝑫</mi></mstyle><mi>σ</mi></msub><annotation encoding="application/x-tex">\mathbfit{D}_{\sigma}</annotation></semantics></math> 的对角线为奇异值 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>α</mi></msub><annotation encoding="application/x-tex">\sigma_\alpha</annotation></semantics></math>，各轴的惯量是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mi>α</mi></msub><mo>=</mo><msubsup><mi>σ</mi><mi>α</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\lambda_\alpha=\sigma_\alpha^2</annotation></semantics></math>。行、列标准坐标分别为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mstyle mathvariant="bold-italic"><mi>𝑫</mi></mstyle><mi>r</mi><mrow><mo>−</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msubsup><mstyle mathvariant="bold-italic"><mi>𝑼</mi></mstyle></mrow><annotation encoding="application/x-tex">\mathbfit{D}_r^{-1/2}\mathbfit{U}</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mstyle mathvariant="bold-italic"><mi>𝑫</mi></mstyle><mi>c</mi><mrow><mo>−</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msubsup><mstyle mathvariant="bold-italic"><mi>𝑽</mi></mstyle></mrow><annotation encoding="application/x-tex">\mathbfit{D}_c^{-1/2}\mathbfit{V}</annotation></semantics></math>。各列再乘对应的奇异值，得到行主坐标 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝑭</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{F}</annotation></semantics></math> 及列主坐标 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝑮</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{G}</annotation></semantics></math>。本章联合图用主坐标表示两类点，即对称图。完整主坐标中，同类点的距离反映对应轮廓的卡方距离。二维图保留前两轴，跨类关系宜结合原表、期望比例或观察量与期望量的比值核对。</p>
+<p>轴贡献回答“某一轴主要由哪些点形成”。以行为例，第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 行对第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> 轴的贡献是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>i</mi></msub><msubsup><mi>f</mi><mrow><mi>i</mi><mi>α</mi></mrow><mn>2</mn></msubsup><mi>/</mi><msub><mi>λ</mi><mi>α</mi></msub></mrow><annotation encoding="application/x-tex">r_i f_{i\alpha}^2/\lambda_\alpha</annotation></semantics></math>，同一轴所有行贡献之和为 1。坐标余弦平方回答“某个点在这条轴上显示得怎样”，公式是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>f</mi><mrow><mi>i</mi><mi>α</mi></mrow><mn>2</mn></msubsup><mi>/</mi><msubsup><mo>∑</mo><mrow><mi>β</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></msubsup><msubsup><mi>f</mi><mrow><mi>i</mi><mi>β</mi></mrow><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">f_{i\alpha}^2/\sum_{\beta=1}^{d}f_{i\beta}^2</annotation></semantics></math>，其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> 为非零轴数。二维图的显示质量可把前两轴的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mo>cos</mo><mn>2</mn></msup><annotation encoding="application/x-tex">\cos^2</annotation></semantics></math> 相加。位于原点的轮廓与平均轮廓相同，余弦平方缺少方向定义。</p>
+<p>对于独立个体构成的常规列联频数表，Pearson 卡方统计量等于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 乘总惯量，自由度为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>I</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>J</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(I-1)(J-1)</annotation></semantics></math>，解释时还需检查期望频数和抽样设计。同一批记录的重复汇总、比例或实物量也可描述其轮廓差异，频数检验需另有适用的计数与独立性依据。</p>
+</div>
+<div id="ch08-r" class="section level2 hasAnchor" number="8.2">
+<h2><span class="header-section-number">8.2</span> R 实验<a href="correspondence-analysis.html#ch08-r" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="ch08-r-movies" class="section level3 hasAnchor" number="8.2.1">
+<h3><span class="header-section-number">8.2.1</span> 从电影小表走一遍计算<a href="correspondence-analysis.html#ch08-r-movies" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>下面的函数保留联合比例、期望表、惯量和坐标。任一行或列边际为零时，先检查它是否为空类别或数据问题，再决定是否移除该行或列。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb761"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb761-1"><a href="correspondence-analysis.html#cb761-1" aria-hidden="true" tabindex="-1"></a>fit_ca <span class="ot">&lt;-</span> <span class="cf">function</span>(N) {</span>
+<span id="cb761-2"><a href="correspondence-analysis.html#cb761-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">is.finite</span>(N)), <span class="fu">all</span>(N <span class="sc">&gt;=</span> <span class="dv">0</span>), <span class="fu">sum</span>(N) <span class="sc">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb761-3"><a href="correspondence-analysis.html#cb761-3" aria-hidden="true" tabindex="-1"></a>  total <span class="ot">&lt;-</span> <span class="fu">sum</span>(N)</span>
+<span id="cb761-4"><a href="correspondence-analysis.html#cb761-4" aria-hidden="true" tabindex="-1"></a>  P <span class="ot">&lt;-</span> N <span class="sc">/</span> total</span>
+<span id="cb761-5"><a href="correspondence-analysis.html#cb761-5" aria-hidden="true" tabindex="-1"></a>  r <span class="ot">&lt;-</span> <span class="fu">rowSums</span>(P)</span>
+<span id="cb761-6"><a href="correspondence-analysis.html#cb761-6" aria-hidden="true" tabindex="-1"></a>  c <span class="ot">&lt;-</span> <span class="fu">colSums</span>(P)</span>
+<span id="cb761-7"><a href="correspondence-analysis.html#cb761-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">all</span>(r <span class="sc">&gt;</span> <span class="dv">0</span>), <span class="fu">all</span>(c <span class="sc">&gt;</span> <span class="dv">0</span>))</span>
+<span id="cb761-8"><a href="correspondence-analysis.html#cb761-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb761-9"><a href="correspondence-analysis.html#cb761-9" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 外积的第 (i,j) 项为 r[i]*c[j]。将公式中的 Z 保存为 S。</span></span>
+<span id="cb761-10"><a href="correspondence-analysis.html#cb761-10" aria-hidden="true" tabindex="-1"></a>  expected <span class="ot">&lt;-</span> <span class="fu">outer</span>(r, c)</span>
+<span id="cb761-11"><a href="correspondence-analysis.html#cb761-11" aria-hidden="true" tabindex="-1"></a>  S <span class="ot">&lt;-</span> <span class="fu">sweep</span>(P <span class="sc">-</span> expected, <span class="dv">1</span>, <span class="fu">sqrt</span>(r), <span class="st">&quot;/&quot;</span>)</span>
+<span id="cb761-12"><a href="correspondence-analysis.html#cb761-12" aria-hidden="true" tabindex="-1"></a>  S <span class="ot">&lt;-</span> <span class="fu">sweep</span>(S, <span class="dv">2</span>, <span class="fu">sqrt</span>(c), <span class="st">&quot;/&quot;</span>)</span>
+<span id="cb761-13"><a href="correspondence-analysis.html#cb761-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb761-14"><a href="correspondence-analysis.html#cb761-14" aria-hidden="true" tabindex="-1"></a>  decomposition <span class="ot">&lt;-</span> <span class="fu">svd</span>(S)</span>
+<span id="cb761-15"><a href="correspondence-analysis.html#cb761-15" aria-hidden="true" tabindex="-1"></a>  <span class="co"># R 的 u 和 v 都按列储存奇异向量。去掉零轴与舍入噪声。</span></span>
+<span id="cb761-16"><a href="correspondence-analysis.html#cb761-16" aria-hidden="true" tabindex="-1"></a>  keep <span class="ot">&lt;-</span> <span class="fu">which</span>(decomposition<span class="sc">$</span>d <span class="sc">&gt;</span> <span class="fl">1e-12</span>)</span>
+<span id="cb761-17"><a href="correspondence-analysis.html#cb761-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">length</span>(keep) <span class="sc">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb761-18"><a href="correspondence-analysis.html#cb761-18" aria-hidden="true" tabindex="-1"></a>  d <span class="ot">&lt;-</span> decomposition<span class="sc">$</span>d[keep]</span>
+<span id="cb761-19"><a href="correspondence-analysis.html#cb761-19" aria-hidden="true" tabindex="-1"></a>  U <span class="ot">&lt;-</span> decomposition<span class="sc">$</span>u[, keep, drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
+<span id="cb761-20"><a href="correspondence-analysis.html#cb761-20" aria-hidden="true" tabindex="-1"></a>  V <span class="ot">&lt;-</span> decomposition<span class="sc">$</span>v[, keep, drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
+<span id="cb761-21"><a href="correspondence-analysis.html#cb761-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb761-22"><a href="correspondence-analysis.html#cb761-22" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (k <span class="cf">in</span> <span class="fu">seq_along</span>(d)) {</span>
+<span id="cb761-23"><a href="correspondence-analysis.html#cb761-23" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 以绝对值最大的行主坐标为符号参照，U、V 的同一轴同步改号。</span></span>
+<span id="cb761-24"><a href="correspondence-analysis.html#cb761-24" aria-hidden="true" tabindex="-1"></a>    row_scale <span class="ot">&lt;-</span> U[, k] <span class="sc">/</span> <span class="fu">sqrt</span>(r)</span>
+<span id="cb761-25"><a href="correspondence-analysis.html#cb761-25" aria-hidden="true" tabindex="-1"></a>    anchor <span class="ot">&lt;-</span> <span class="fu">which</span>(<span class="fu">abs</span>(row_scale) <span class="sc">&gt;=</span> <span class="fu">max</span>(<span class="fu">abs</span>(row_scale)) <span class="sc">-</span> <span class="fl">1e-12</span>)[<span class="dv">1</span>]</span>
+<span id="cb761-26"><a href="correspondence-analysis.html#cb761-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (row_scale[anchor] <span class="sc">&lt;</span> <span class="dv">0</span>) {</span>
+<span id="cb761-27"><a href="correspondence-analysis.html#cb761-27" aria-hidden="true" tabindex="-1"></a>      U[, k] <span class="ot">&lt;-</span> <span class="sc">-</span>U[, k]</span>
+<span id="cb761-28"><a href="correspondence-analysis.html#cb761-28" aria-hidden="true" tabindex="-1"></a>      V[, k] <span class="ot">&lt;-</span> <span class="sc">-</span>V[, k]</span>
+<span id="cb761-29"><a href="correspondence-analysis.html#cb761-29" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb761-30"><a href="correspondence-analysis.html#cb761-30" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb761-31"><a href="correspondence-analysis.html#cb761-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb761-32"><a href="correspondence-analysis.html#cb761-32" aria-hidden="true" tabindex="-1"></a>  row_standard <span class="ot">&lt;-</span> <span class="fu">sweep</span>(U, <span class="dv">1</span>, <span class="fu">sqrt</span>(r), <span class="st">&quot;/&quot;</span>)</span>
+<span id="cb761-33"><a href="correspondence-analysis.html#cb761-33" aria-hidden="true" tabindex="-1"></a>  col_standard <span class="ot">&lt;-</span> <span class="fu">sweep</span>(V, <span class="dv">1</span>, <span class="fu">sqrt</span>(c), <span class="st">&quot;/&quot;</span>)</span>
+<span id="cb761-34"><a href="correspondence-analysis.html#cb761-34" aria-hidden="true" tabindex="-1"></a>  F <span class="ot">&lt;-</span> <span class="fu">sweep</span>(row_standard, <span class="dv">2</span>, d, <span class="st">&quot;*&quot;</span>)</span>
+<span id="cb761-35"><a href="correspondence-analysis.html#cb761-35" aria-hidden="true" tabindex="-1"></a>  G <span class="ot">&lt;-</span> <span class="fu">sweep</span>(col_standard, <span class="dv">2</span>, d, <span class="st">&quot;*&quot;</span>)</span>
+<span id="cb761-36"><a href="correspondence-analysis.html#cb761-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">total =</span> total, <span class="at">P =</span> P, <span class="at">r =</span> r, <span class="at">c =</span> c, <span class="at">expected =</span> expected,</span>
+<span id="cb761-37"><a href="correspondence-analysis.html#cb761-37" aria-hidden="true" tabindex="-1"></a>       <span class="at">S =</span> S, <span class="at">singular =</span> d, <span class="at">lambda =</span> d<span class="sc">^</span><span class="dv">2</span>,</span>
+<span id="cb761-38"><a href="correspondence-analysis.html#cb761-38" aria-hidden="true" tabindex="-1"></a>       <span class="at">row_standard =</span> row_standard, <span class="at">col_standard =</span> col_standard, <span class="at">F =</span> F, <span class="at">G =</span> G)</span>
+<span id="cb761-39"><a href="correspondence-analysis.html#cb761-39" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+</details>
+<p>函数文档 <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/outer.html">outer()</a> · <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/sweep.html">sweep()</a> · <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/svd.html">svd()</a></p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb762"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb762-1"><a href="correspondence-analysis.html#cb762-1" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="st">&quot;data/chapter08.rda&quot;</span>)</span>
+<span id="cb762-2"><a href="correspondence-analysis.html#cb762-2" aria-hidden="true" tabindex="-1"></a>movie_N <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(movies[<span class="fu">c</span>(<span class="st">&quot;action&quot;</span>, <span class="st">&quot;comedy&quot;</span>, <span class="st">&quot;romance&quot;</span>, <span class="st">&quot;horror&quot;</span>, <span class="st">&quot;mystery&quot;</span>, <span class="st">&quot;scifi&quot;</span>)])</span>
+<span id="cb762-3"><a href="correspondence-analysis.html#cb762-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(movie_N) <span class="ot">&lt;-</span> movies<span class="sc">$</span>age</span>
+<span id="cb762-4"><a href="correspondence-analysis.html#cb762-4" aria-hidden="true" tabindex="-1"></a>movie <span class="ot">&lt;-</span> <span class="fu">fit_ca</span>(movie_N)</span>
+<span id="cb762-5"><a href="correspondence-analysis.html#cb762-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb762-6"><a href="correspondence-analysis.html#cb762-6" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(movie<span class="sc">$</span>P, <span class="dv">4</span>)                         <span class="co"># 联合比例，整张表加总为 1</span></span></code></pre></div>
+</details>
+<pre><code>#&gt;          action comedy romance horror mystery  scifi
+#&gt; 18-29岁  0.1160 0.0318  0.0524 0.0402  0.0477 0.0299
+#&gt; 30-39岁  0.0627 0.0196  0.0393 0.0299  0.0702 0.0140
+#&gt; 40-49岁  0.0421 0.0571  0.0094 0.0430  0.0440 0.0440
+#&gt; 50岁以上 0.0589 0.0112  0.0112 0.0337  0.0627 0.0290</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb764"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb764-1"><a href="correspondence-analysis.html#cb764-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(movie<span class="sc">$</span>r, <span class="dv">4</span>)                         <span class="co"># 各年龄行占表中总量的比例</span></span></code></pre></div>
+</details>
+<pre><code>#&gt;  18-29岁  30-39岁  40-49岁 50岁以上 
+#&gt;   0.3181   0.2357   0.2395   0.2067</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb766"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb766-1"><a href="correspondence-analysis.html#cb766-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(movie<span class="sc">$</span>c, <span class="dv">4</span>)                         <span class="co"># 各电影类型列占表中总量的比例</span></span></code></pre></div>
+</details>
+<pre><code>#&gt;  action  comedy romance  horror mystery   scifi 
+#&gt;  0.2797  0.1197  0.1123  0.1469  0.2245  0.1169</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb768"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb768-1"><a href="correspondence-analysis.html#cb768-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(movie<span class="sc">$</span>expected <span class="sc">*</span> movie<span class="sc">$</span>total, <span class="dv">2</span>)    <span class="co"># 乘回总量才是原频数尺度的期望</span></span></code></pre></div>
+</details>
+<pre><code>#&gt;          action comedy romance horror mystery scifi
+#&gt; 18-29岁   95.10  40.71   38.17  49.93   76.33 39.76
+#&gt; 30-39岁   70.48  30.17   28.29  37.01   56.58 29.47
+#&gt; 40-49岁   71.60  30.65   28.74  37.60   57.47 29.93
+#&gt; 50岁以上  61.81  26.46   24.81  32.46   49.62 25.84</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb770"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb770-1"><a href="correspondence-analysis.html#cb770-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">sweep</span>(movie<span class="sc">$</span>P, <span class="dv">1</span>, movie<span class="sc">$</span>r, <span class="st">&quot;/&quot;</span>), <span class="dv">4</span>) <span class="co"># 行轮廓，每行加总为 1</span></span></code></pre></div>
+</details>
+<pre><code>#&gt;          action comedy romance horror mystery  scifi
+#&gt; 18-29岁  0.3647 0.1000  0.1647 0.1265  0.1500 0.0941
+#&gt; 30-39岁  0.2659 0.0833  0.1667 0.1270  0.2976 0.0595
+#&gt; 40-49岁  0.1758 0.2383  0.0391 0.1797  0.1836 0.1836
+#&gt; 50岁以上 0.2851 0.0543  0.0543 0.1629  0.3032 0.1403</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb772"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb772-1"><a href="correspondence-analysis.html#cb772-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(movie<span class="sc">$</span>lambda, <span class="dv">6</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt; [1] 0.085729 0.032834 0.012589</code></pre>
+<p>上面的联合比例是除以全表总数，行轮廓则对每一行单独归一化。前者用于计算边际质量，后者描述某个年龄组在六类电影中的构成。中心化所用的是独立情形下的联合比例。</p>
+</div>
+<div id="ch08-r-display" class="section level3 hasAnchor" number="8.2.2">
+<h3><span class="header-section-number">8.2.2</span> 读取惯量、贡献与对称图<a href="correspondence-analysis.html#ch08-r-display" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>下面把同一套摘要与图用于后面的四例。贡献使用点的质量，余弦平方使用该点到原点的完整平方距离。作图时只取前两列主坐标。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb774"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb774-1"><a href="correspondence-analysis.html#cb774-1" aria-hidden="true" tabindex="-1"></a>inertia_table <span class="ot">&lt;-</span> <span class="cf">function</span>(fit) {</span>
+<span id="cb774-2"><a href="correspondence-analysis.html#cb774-2" aria-hidden="true" tabindex="-1"></a>  proportion <span class="ot">&lt;-</span> fit<span class="sc">$</span>lambda <span class="sc">/</span> <span class="fu">sum</span>(fit<span class="sc">$</span>lambda)</span>
+<span id="cb774-3"><a href="correspondence-analysis.html#cb774-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(轴 <span class="ot">=</span> <span class="fu">seq_along</span>(fit<span class="sc">$</span>lambda), 奇异值 <span class="ot">=</span> fit<span class="sc">$</span>singular,</span>
+<span id="cb774-4"><a href="correspondence-analysis.html#cb774-4" aria-hidden="true" tabindex="-1"></a>             惯量 <span class="ot">=</span> fit<span class="sc">$</span>lambda, 解释百分比 <span class="ot">=</span> <span class="dv">100</span> <span class="sc">*</span> proportion,</span>
+<span id="cb774-5"><a href="correspondence-analysis.html#cb774-5" aria-hidden="true" tabindex="-1"></a>             累计百分比 <span class="ot">=</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">cumsum</span>(proportion))</span>
+<span id="cb774-6"><a href="correspondence-analysis.html#cb774-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb774-7"><a href="correspondence-analysis.html#cb774-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb774-8"><a href="correspondence-analysis.html#cb774-8" aria-hidden="true" tabindex="-1"></a>axis_points <span class="ot">&lt;-</span> <span class="cf">function</span>(coords, mass, labels, lambda) {</span>
+<span id="cb774-9"><a href="correspondence-analysis.html#cb774-9" aria-hidden="true" tabindex="-1"></a>  contribution <span class="ot">&lt;-</span> <span class="fu">sweep</span>(<span class="fu">sweep</span>(coords<span class="sc">^</span><span class="dv">2</span>, <span class="dv">1</span>, mass, <span class="st">&quot;*&quot;</span>), <span class="dv">2</span>, lambda, <span class="st">&quot;/&quot;</span>)</span>
+<span id="cb774-10"><a href="correspondence-analysis.html#cb774-10" aria-hidden="true" tabindex="-1"></a>  distance2 <span class="ot">&lt;-</span> <span class="fu">rowSums</span>(coords<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb774-11"><a href="correspondence-analysis.html#cb774-11" aria-hidden="true" tabindex="-1"></a>  cos2 <span class="ot">&lt;-</span> <span class="fu">sweep</span>(coords<span class="sc">^</span><span class="dv">2</span>, <span class="dv">1</span>, <span class="fu">ifelse</span>(distance2 <span class="sc">&gt;</span> <span class="dv">0</span>, distance2, <span class="cn">NA_real_</span>), <span class="st">&quot;/&quot;</span>)</span>
+<span id="cb774-12"><a href="correspondence-analysis.html#cb774-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(类别 <span class="ot">=</span> labels, 质量 <span class="ot">=</span> mass,</span>
+<span id="cb774-13"><a href="correspondence-analysis.html#cb774-13" aria-hidden="true" tabindex="-1"></a>             轴1 <span class="ot">=</span> coords[, <span class="dv">1</span>], 轴2 <span class="ot">=</span> coords[, <span class="dv">2</span>],</span>
+<span id="cb774-14"><a href="correspondence-analysis.html#cb774-14" aria-hidden="true" tabindex="-1"></a>             轴1贡献百分比 <span class="ot">=</span> <span class="dv">100</span> <span class="sc">*</span> contribution[, <span class="dv">1</span>],</span>
+<span id="cb774-15"><a href="correspondence-analysis.html#cb774-15" aria-hidden="true" tabindex="-1"></a>             轴2贡献百分比 <span class="ot">=</span> <span class="dv">100</span> <span class="sc">*</span> contribution[, <span class="dv">2</span>],</span>
+<span id="cb774-16"><a href="correspondence-analysis.html#cb774-16" aria-hidden="true" tabindex="-1"></a>             轴1cos2 <span class="ot">=</span> cos2[, <span class="dv">1</span>], 轴2cos2 <span class="ot">=</span> cos2[, <span class="dv">2</span>])</span>
+<span id="cb774-17"><a href="correspondence-analysis.html#cb774-17" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb774-18"><a href="correspondence-analysis.html#cb774-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb774-19"><a href="correspondence-analysis.html#cb774-19" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb774-20"><a href="correspondence-analysis.html#cb774-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb774-21"><a href="correspondence-analysis.html#cb774-21" aria-hidden="true" tabindex="-1"></a>ca_plot <span class="ot">&lt;-</span> <span class="cf">function</span>(fit, row_labels, col_labels, <span class="at">mark =</span> <span class="fu">c</span>(row_labels, col_labels)) {</span>
+<span id="cb774-22"><a href="correspondence-analysis.html#cb774-22" aria-hidden="true" tabindex="-1"></a>  points <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
+<span id="cb774-23"><a href="correspondence-analysis.html#cb774-23" aria-hidden="true" tabindex="-1"></a>    <span class="fu">data.frame</span>(标签 <span class="ot">=</span> row_labels, 轴1 <span class="ot">=</span> fit<span class="sc">$</span>F[, <span class="dv">1</span>], 轴2 <span class="ot">=</span> fit<span class="sc">$</span>F[, <span class="dv">2</span>], 类型 <span class="ot">=</span> <span class="st">&quot;行&quot;</span>),</span>
+<span id="cb774-24"><a href="correspondence-analysis.html#cb774-24" aria-hidden="true" tabindex="-1"></a>    <span class="fu">data.frame</span>(标签 <span class="ot">=</span> col_labels, 轴1 <span class="ot">=</span> fit<span class="sc">$</span>G[, <span class="dv">1</span>], 轴2 <span class="ot">=</span> fit<span class="sc">$</span>G[, <span class="dv">2</span>], 类型 <span class="ot">=</span> <span class="st">&quot;列&quot;</span>)</span>
+<span id="cb774-25"><a href="correspondence-analysis.html#cb774-25" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb774-26"><a href="correspondence-analysis.html#cb774-26" aria-hidden="true" tabindex="-1"></a>  points<span class="sc">$</span>图中文字 <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(points<span class="sc">$</span>标签 <span class="sc">%in%</span> mark, points<span class="sc">$</span>标签, <span class="st">&quot;&quot;</span>)</span>
+<span id="cb774-27"><a href="correspondence-analysis.html#cb774-27" aria-hidden="true" tabindex="-1"></a>  ratio <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">*</span> fit<span class="sc">$</span>lambda <span class="sc">/</span> <span class="fu">sum</span>(fit<span class="sc">$</span>lambda)</span>
+<span id="cb774-28"><a href="correspondence-analysis.html#cb774-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb774-29"><a href="correspondence-analysis.html#cb774-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(points, <span class="fu">aes</span>(轴1, 轴2, <span class="at">colour =</span> 类型, <span class="at">shape =</span> 类型)) <span class="sc">+</span></span>
+<span id="cb774-30"><a href="correspondence-analysis.html#cb774-30" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">colour =</span> <span class="st">&quot;#CFDAE1&quot;</span>) <span class="sc">+</span></span>
+<span id="cb774-31"><a href="correspondence-analysis.html#cb774-31" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>, <span class="at">colour =</span> <span class="st">&quot;#CFDAE1&quot;</span>) <span class="sc">+</span></span>
+<span id="cb774-32"><a href="correspondence-analysis.html#cb774-32" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">2.45</span>) <span class="sc">+</span></span>
+<span id="cb774-33"><a href="correspondence-analysis.html#cb774-33" aria-hidden="true" tabindex="-1"></a>    ggrepel<span class="sc">::</span><span class="fu">geom_text_repel</span>(<span class="fu">aes</span>(<span class="at">label =</span> 图中文字), <span class="at">seed =</span> <span class="dv">8</span>,</span>
+<span id="cb774-34"><a href="correspondence-analysis.html#cb774-34" aria-hidden="true" tabindex="-1"></a>                            <span class="at">max.overlaps =</span> <span class="cn">Inf</span>, <span class="at">size =</span> <span class="fl">3.25</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb774-35"><a href="correspondence-analysis.html#cb774-35" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">&quot;行&quot;</span> <span class="ot">=</span> <span class="st">&quot;#24577B&quot;</span>, <span class="st">&quot;列&quot;</span> <span class="ot">=</span> <span class="st">&quot;#A34B32&quot;</span>)) <span class="sc">+</span></span>
+<span id="cb774-36"><a href="correspondence-analysis.html#cb774-36" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_shape_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">&quot;行&quot;</span> <span class="ot">=</span> <span class="dv">16</span>, <span class="st">&quot;列&quot;</span> <span class="ot">=</span> <span class="dv">17</span>)) <span class="sc">+</span></span>
+<span id="cb774-37"><a href="correspondence-analysis.html#cb774-37" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_x_continuous</span>(<span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">mult =</span> <span class="fl">0.10</span>)) <span class="sc">+</span></span>
+<span id="cb774-38"><a href="correspondence-analysis.html#cb774-38" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_y_continuous</span>(<span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">mult =</span> <span class="fl">0.13</span>)) <span class="sc">+</span></span>
+<span id="cb774-39"><a href="correspondence-analysis.html#cb774-39" aria-hidden="true" tabindex="-1"></a>    <span class="fu">coord_equal</span>() <span class="sc">+</span></span>
+<span id="cb774-40"><a href="correspondence-analysis.html#cb774-40" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">x =</span> <span class="fu">sprintf</span>(<span class="st">&quot;第一轴（%.1f%%）&quot;</span>, ratio[<span class="dv">1</span>]),</span>
+<span id="cb774-41"><a href="correspondence-analysis.html#cb774-41" aria-hidden="true" tabindex="-1"></a>         <span class="at">y =</span> <span class="fu">sprintf</span>(<span class="st">&quot;第二轴（%.1f%%）&quot;</span>, ratio[<span class="dv">2</span>])) <span class="sc">+</span></span>
+<span id="cb774-42"><a href="correspondence-analysis.html#cb774-42" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_minimal</span>() <span class="sc">+</span> <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">&quot;bottom&quot;</span>)</span>
+<span id="cb774-43"><a href="correspondence-analysis.html#cb774-43" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+</details>
+<p>函数文档 <a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html">coord_equal()</a> · <a href="https://ggrepel.slowkow.com/reference/geom_text_repel.html">geom_text_repel()</a></p>
+</div>
+<div id="ch08-r-anonymous" class="section level3 hasAnchor" number="8.2.3">
+<h3><span class="header-section-number">8.2.3</span> 匿名教学频数表<a href="correspondence-analysis.html#ch08-r-anonymous" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>为练习读图，行仅用 A–F 表示，列仅用 1–10 表示。以原稿正文表的数值为准。画图之前，先核对总惯量是否等于加权中心化矩阵的元素平方和。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb775"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb775-1"><a href="correspondence-analysis.html#cb775-1" aria-hidden="true" tabindex="-1"></a>anonymous_cols <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;group&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>)</span>
+<span id="cb775-2"><a href="correspondence-analysis.html#cb775-2" aria-hidden="true" tabindex="-1"></a>anon_N <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(anonymous[anonymous_cols])</span>
+<span id="cb775-3"><a href="correspondence-analysis.html#cb775-3" aria-hidden="true" tabindex="-1"></a>anon <span class="ot">&lt;-</span> <span class="fu">fit_ca</span>(anon_N)</span>
+<span id="cb775-4"><a href="correspondence-analysis.html#cb775-4" aria-hidden="true" tabindex="-1"></a>anon_cols <span class="ot">&lt;-</span> <span class="fu">as.character</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>)</span>
+<span id="cb775-5"><a href="correspondence-analysis.html#cb775-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb775-6"><a href="correspondence-analysis.html#cb775-6" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">c</span>(总量 <span class="ot">=</span> anon<span class="sc">$</span>total, 总惯量 <span class="ot">=</span> <span class="fu">sum</span>(anon<span class="sc">$</span>lambda),</span>
+<span id="cb775-7"><a href="correspondence-analysis.html#cb775-7" aria-hidden="true" tabindex="-1"></a>        加权矩阵平方和 <span class="ot">=</span> <span class="fu">sum</span>(anon<span class="sc">$</span>S<span class="sc">^</span><span class="dv">2</span>)))</span></code></pre></div>
+</details>
+<pre><code>#&gt;           总量         总惯量 加权矩阵平方和 
+#&gt;   5.223800e+04   1.651796e-01   1.651796e-01</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb777"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb777-1"><a href="correspondence-analysis.html#cb777-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">inertia_table</span>(anon), <span class="at">digits =</span> <span class="dv">5</span>)</span></code></pre></div>
+</details>
+<table>
+<thead>
+<tr class="header">
+<th align="right">轴</th>
+<th align="right">奇异值</th>
+<th align="right">惯量</th>
+<th align="right">解释百分比</th>
+<th align="right">累计百分比</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="right">0.30547</td>
+<td align="right">0.09331</td>
+<td align="right">56.49069</td>
+<td align="right">56.49069</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="right">0.25176</td>
+<td align="right">0.06338</td>
+<td align="right">38.37260</td>
+<td align="right">94.86330</td>
+</tr>
+<tr class="odd">
+<td align="right">3</td>
+<td align="right">0.07630</td>
+<td align="right">0.00582</td>
+<td align="right">3.52440</td>
+<td align="right">98.38770</td>
+</tr>
+<tr class="even">
+<td align="right">4</td>
+<td align="right">0.04304</td>
+<td align="right">0.00185</td>
+<td align="right">1.12147</td>
+<td align="right">99.50917</td>
+</tr>
+<tr class="odd">
+<td align="right">5</td>
+<td align="right">0.02847</td>
+<td align="right">0.00081</td>
+<td align="right">0.49083</td>
+<td align="right">100.00000</td>
+</tr>
+</tbody>
+</table>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb778"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb778-1"><a href="correspondence-analysis.html#cb778-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">axis_points</span>(anon<span class="sc">$</span>F, anon<span class="sc">$</span>r, anonymous<span class="sc">$</span>category, anon<span class="sc">$</span>lambda), <span class="at">digits =</span> <span class="dv">4</span>)</span></code></pre></div>
+</details>
+<table>
+<colgroup>
+<col width="6%" />
+<col width="9%" />
+<col width="11%" />
+<col width="11%" />
+<col width="19%" />
+<col width="19%" />
+<col width="11%" />
+<col width="11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">类别</th>
+<th align="right">质量</th>
+<th align="right">轴1</th>
+<th align="right">轴2</th>
+<th align="right">轴1贡献百分比</th>
+<th align="right">轴2贡献百分比</th>
+<th align="right">轴1cos2</th>
+<th align="right">轴2cos2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">A</td>
+<td align="right">0.3362</td>
+<td align="right">-0.2426</td>
+<td align="right">0.1962</td>
+<td align="right">21.2133</td>
+<td align="right">20.4197</td>
+<td align="right">0.5867</td>
+<td align="right">0.3836</td>
+</tr>
+<tr class="even">
+<td align="left">B</td>
+<td align="right">0.0461</td>
+<td align="right">0.5003</td>
+<td align="right">0.6586</td>
+<td align="right">12.3584</td>
+<td align="right">31.5288</td>
+<td align="right">0.3547</td>
+<td align="right">0.6146</td>
+</tr>
+<tr class="odd">
+<td align="left">C</td>
+<td align="right">0.4424</td>
+<td align="right">0.1572</td>
+<td align="right">-0.2333</td>
+<td align="right">11.7193</td>
+<td align="right">37.9867</td>
+<td align="right">0.3114</td>
+<td align="right">0.6857</td>
+</tr>
+<tr class="even">
+<td align="left">D</td>
+<td align="right">0.0542</td>
+<td align="right">-0.6060</td>
+<td align="right">-0.1652</td>
+<td align="right">21.3305</td>
+<td align="right">2.3343</td>
+<td align="right">0.7828</td>
+<td align="right">0.0582</td>
+</tr>
+<tr class="odd">
+<td align="left">E</td>
+<td align="right">0.0636</td>
+<td align="right">0.6310</td>
+<td align="right">0.2761</td>
+<td align="right">27.1324</td>
+<td align="right">7.6500</td>
+<td align="right">0.8220</td>
+<td align="right">0.1574</td>
+</tr>
+<tr class="even">
+<td align="left">F</td>
+<td align="right">0.0575</td>
+<td align="right">-0.3184</td>
+<td align="right">-0.0298</td>
+<td align="right">6.2461</td>
+<td align="right">0.0805</td>
+<td align="right">0.7683</td>
+<td align="right">0.0067</td>
+</tr>
+</tbody>
+</table>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb779"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb779-1"><a href="correspondence-analysis.html#cb779-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ca_plot</span>(anon, anonymous<span class="sc">$</span>category, anon_cols)</span></code></pre></div>
+</details>
+<div class="figure"><span style="display:block;" id="fig:ch08-r-anonymous-plot"></span>
+<img src="multivariate-labs_files/figure-html/ch08-r-anonymous-plot-1.png" alt="匿名聚合频数表的对称对应图" width="884" />
+<p class="caption">
+图 8.1: 匿名聚合频数表的对称对应图
+</p>
+</div>
+<p>相近的两个行点表示它们的列构成较接近。若某点的前两轴余弦平方合计偏低，应谨慎从二维图读出距离。原表的抽样与观测过程未交代，本节以描述性读图练习为主。</p>
+</div>
+<div id="ch08-r-industry" class="section level3 hasAnchor" number="8.2.4">
+<h3><span class="header-section-number">8.2.4</span> 行业与学历<a href="correspondence-analysis.html#ch08-r-industry" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>原表各行业行合计均为 2000，题意讨论学历占比。这里先得到各行业的学历轮廓，再将六个行业等权。由此得到的惯量描述行业构成差异，适用的频数检验还需有可核验的原始个体计数与抽样信息。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb780"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb780-1"><a href="correspondence-analysis.html#cb780-1" aria-hidden="true" tabindex="-1"></a>education_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;no_school&quot;</span>, <span class="st">&quot;primary&quot;</span>, <span class="st">&quot;middle&quot;</span>, <span class="st">&quot;high_vocational&quot;</span>,</span>
+<span id="cb780-2"><a href="correspondence-analysis.html#cb780-2" aria-hidden="true" tabindex="-1"></a>                    <span class="st">&quot;college&quot;</span>, <span class="st">&quot;bachelor_plus&quot;</span>)</span>
+<span id="cb780-3"><a href="correspondence-analysis.html#cb780-3" aria-hidden="true" tabindex="-1"></a>education_names <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;未上过学&quot;</span>, <span class="st">&quot;小学&quot;</span>, <span class="st">&quot;初中&quot;</span>, <span class="st">&quot;高中或中专&quot;</span>, <span class="st">&quot;大专&quot;</span>, <span class="st">&quot;本科及以上&quot;</span>)</span>
+<span id="cb780-4"><a href="correspondence-analysis.html#cb780-4" aria-hidden="true" tabindex="-1"></a>industry_N <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(industry[education_cols])</span>
+<span id="cb780-5"><a href="correspondence-analysis.html#cb780-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb780-6"><a href="correspondence-analysis.html#cb780-6" aria-hidden="true" tabindex="-1"></a><span class="co"># 每一行除以自己的合计，各行业的行轮廓都加总为 1。</span></span>
+<span id="cb780-7"><a href="correspondence-analysis.html#cb780-7" aria-hidden="true" tabindex="-1"></a>industry_profiles <span class="ot">&lt;-</span> <span class="fu">sweep</span>(industry_N, <span class="dv">1</span>, <span class="fu">rowSums</span>(industry_N), <span class="st">&quot;/&quot;</span>)</span>
+<span id="cb780-8"><a href="correspondence-analysis.html#cb780-8" aria-hidden="true" tabindex="-1"></a>industry_ca <span class="ot">&lt;-</span> <span class="fu">fit_ca</span>(industry_profiles)</span>
+<span id="cb780-9"><a href="correspondence-analysis.html#cb780-9" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">inertia_table</span>(industry_ca), <span class="at">digits =</span> <span class="dv">5</span>)</span></code></pre></div>
+</details>
+<table>
+<thead>
+<tr class="header">
+<th align="right">轴</th>
+<th align="right">奇异值</th>
+<th align="right">惯量</th>
+<th align="right">解释百分比</th>
+<th align="right">累计百分比</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="right">0.78809</td>
+<td align="right">0.62109</td>
+<td align="right">88.86776</td>
+<td align="right">88.86776</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="right">0.27142</td>
+<td align="right">0.07367</td>
+<td align="right">10.54104</td>
+<td align="right">99.40880</td>
+</tr>
+<tr class="odd">
+<td align="right">3</td>
+<td align="right">0.06266</td>
+<td align="right">0.00393</td>
+<td align="right">0.56175</td>
+<td align="right">99.97056</td>
+</tr>
+<tr class="even">
+<td align="right">4</td>
+<td align="right">0.01382</td>
+<td align="right">0.00019</td>
+<td align="right">0.02731</td>
+<td align="right">99.99787</td>
+</tr>
+<tr class="odd">
+<td align="right">5</td>
+<td align="right">0.00386</td>
+<td align="right">0.00001</td>
+<td align="right">0.00213</td>
+<td align="right">100.00000</td>
+</tr>
+</tbody>
+</table>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb781"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb781-1"><a href="correspondence-analysis.html#cb781-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">axis_points</span>(industry_ca<span class="sc">$</span>F, industry_ca<span class="sc">$</span>r, industry<span class="sc">$</span>industry, industry_ca<span class="sc">$</span>lambda), <span class="at">digits =</span> <span class="dv">4</span>)</span></code></pre></div>
+</details>
+<table>
+<colgroup>
+<col width="18%" />
+<col width="8%" />
+<col width="9%" />
+<col width="9%" />
+<col width="17%" />
+<col width="17%" />
+<col width="9%" />
+<col width="9%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">类别</th>
+<th align="right">质量</th>
+<th align="right">轴1</th>
+<th align="right">轴2</th>
+<th align="right">轴1贡献百分比</th>
+<th align="right">轴2贡献百分比</th>
+<th align="right">轴1cos2</th>
+<th align="right">轴2cos2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">农林牧渔业</td>
+<td align="right">0.1667</td>
+<td align="right">1.0404</td>
+<td align="right">0.4785</td>
+<td align="right">29.0467</td>
+<td align="right">51.8023</td>
+<td align="right">0.8253</td>
+<td align="right">0.1746</td>
+</tr>
+<tr class="even">
+<td align="left">制造业</td>
+<td align="right">0.1667</td>
+<td align="right">0.5485</td>
+<td align="right">-0.3824</td>
+<td align="right">8.0745</td>
+<td align="right">33.0861</td>
+<td align="right">0.6718</td>
+<td align="right">0.3265</td>
+</tr>
+<tr class="odd">
+<td align="left">金融业</td>
+<td align="right">0.1667</td>
+<td align="right">-0.8067</td>
+<td align="right">0.0538</td>
+<td align="right">17.4612</td>
+<td align="right">0.6537</td>
+<td align="right">0.9953</td>
+<td align="right">0.0044</td>
+</tr>
+<tr class="even">
+<td align="left">教育行业</td>
+<td align="right">0.1667</td>
+<td align="right">-0.7164</td>
+<td align="right">0.0020</td>
+<td align="right">13.7719</td>
+<td align="right">0.0009</td>
+<td align="right">0.9764</td>
+<td align="right">0.0000</td>
+</tr>
+<tr class="odd">
+<td align="left">信息技术服务业</td>
+<td align="right">0.1667</td>
+<td align="right">-0.8001</td>
+<td align="right">0.0859</td>
+<td align="right">17.1794</td>
+<td align="right">1.6706</td>
+<td align="right">0.9744</td>
+<td align="right">0.0112</td>
+</tr>
+<tr class="even">
+<td align="left">建筑业</td>
+<td align="right">0.1667</td>
+<td align="right">0.7342</td>
+<td align="right">-0.2377</td>
+<td align="right">14.4662</td>
+<td align="right">12.7864</td>
+<td align="right">0.9023</td>
+<td align="right">0.0946</td>
+</tr>
+</tbody>
+</table>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb782"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb782-1"><a href="correspondence-analysis.html#cb782-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">axis_points</span>(industry_ca<span class="sc">$</span>G, industry_ca<span class="sc">$</span>c, education_names, industry_ca<span class="sc">$</span>lambda), <span class="at">digits =</span> <span class="dv">4</span>)</span></code></pre></div>
+</details>
+<table>
+<colgroup>
+<col width="17%" />
+<col width="11%" />
+<col width="7%" />
+<col width="8%" />
+<col width="8%" />
+<col width="14%" />
+<col width="14%" />
+<col width="8%" />
+<col width="8%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left"></th>
+<th align="left">类别</th>
+<th align="right">质量</th>
+<th align="right">轴1</th>
+<th align="right">轴2</th>
+<th align="right">轴1贡献百分比</th>
+<th align="right">轴2贡献百分比</th>
+<th align="right">轴1cos2</th>
+<th align="right">轴2cos2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">no_school</td>
+<td align="left">未上过学</td>
+<td align="right">0.0153</td>
+<td align="right">1.1032</td>
+<td align="right">0.9860</td>
+<td align="right">3.0047</td>
+<td align="right">20.2353</td>
+<td align="right">0.5522</td>
+<td align="right">0.4411</td>
+</tr>
+<tr class="even">
+<td align="left">primary</td>
+<td align="left">小学</td>
+<td align="right">0.1197</td>
+<td align="right">1.0313</td>
+<td align="right">0.4708</td>
+<td align="right">20.4904</td>
+<td align="right">36.0045</td>
+<td align="right">0.8272</td>
+<td align="right">0.1724</td>
+</tr>
+<tr class="odd">
+<td align="left">middle</td>
+<td align="left">初中</td>
+<td align="right">0.2920</td>
+<td align="right">0.7600</td>
+<td align="right">-0.1973</td>
+<td align="right">27.1574</td>
+<td align="right">15.4279</td>
+<td align="right">0.9352</td>
+<td align="right">0.0630</td>
+</tr>
+<tr class="even">
+<td align="left">high_vocational</td>
+<td align="left">高中或中专</td>
+<td align="right">0.1510</td>
+<td align="right">-0.0286</td>
+<td align="right">-0.3288</td>
+<td align="right">0.0199</td>
+<td align="right">22.1615</td>
+<td align="right">0.0074</td>
+<td align="right">0.9726</td>
+</tr>
+<tr class="odd">
+<td align="left">college</td>
+<td align="left">大专</td>
+<td align="right">0.1857</td>
+<td align="right">-0.7565</td>
+<td align="right">0.0174</td>
+<td align="right">17.1083</td>
+<td align="right">0.0762</td>
+<td align="right">0.9833</td>
+<td align="right">0.0005</td>
+</tr>
+<tr class="even">
+<td align="left">bachelor_plus</td>
+<td align="left">本科及以上</td>
+<td align="right">0.2363</td>
+<td align="right">-0.9202</td>
+<td align="right">0.1378</td>
+<td align="right">32.2193</td>
+<td align="right">6.0945</td>
+<td align="right">0.9712</td>
+<td align="right">0.0218</td>
+</tr>
+</tbody>
+</table>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb783"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb783-1"><a href="correspondence-analysis.html#cb783-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ca_plot</span>(industry_ca, industry<span class="sc">$</span>industry, education_names)</span></code></pre></div>
+</details>
+<div class="figure"><span style="display:block;" id="fig:ch08-r-industry-plot"></span>
+<img src="multivariate-labs_files/figure-html/ch08-r-industry-plot-1.png" alt="六个行业与六档学历的对称对应图" width="975" />
+<p class="caption">
+图 8.2: 六个行业与六档学历的对称对应图
+</p>
+</div>
+<p>前两轴合计刻画约 99.41% 的惯量。为了核对跨类关系，可将各行业的学历比重除以相应的平均学历比重。比值大于 1，表示该行业这一学历档的比重高于等权平均。下表抽取两个学历档以便比较。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb784"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb784-1"><a href="correspondence-analysis.html#cb784-1" aria-hidden="true" tabindex="-1"></a>industry_ratio <span class="ot">&lt;-</span> industry_ca<span class="sc">$</span>P <span class="sc">/</span> industry_ca<span class="sc">$</span>expected</span>
+<span id="cb784-2"><a href="correspondence-analysis.html#cb784-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(industry_ratio) <span class="ot">&lt;-</span> industry<span class="sc">$</span>industry</span>
+<span id="cb784-3"><a href="correspondence-analysis.html#cb784-3" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(industry_ratio) <span class="ot">&lt;-</span> education_names</span>
+<span id="cb784-4"><a href="correspondence-analysis.html#cb784-4" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(industry_ratio[, <span class="fu">c</span>(<span class="st">&quot;小学&quot;</span>, <span class="st">&quot;本科及以上&quot;</span>)], <span class="at">digits =</span> <span class="dv">3</span>)</span></code></pre></div>
+</details>
+<table>
+<thead>
+<tr class="header">
+<th align="left"></th>
+<th align="right">小学</th>
+<th align="right">本科及以上</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">农林牧渔业</td>
+<td align="right">3.192</td>
+<td align="right">0.013</td>
+</tr>
+<tr class="even">
+<td align="left">制造业</td>
+<td align="right">1.045</td>
+<td align="right">0.148</td>
+</tr>
+<tr class="odd">
+<td align="left">金融业</td>
+<td align="right">0.042</td>
+<td align="right">1.980</td>
+</tr>
+<tr class="even">
+<td align="left">教育行业</td>
+<td align="right">0.100</td>
+<td align="right">1.697</td>
+</tr>
+<tr class="odd">
+<td align="left">信息技术服务业</td>
+<td align="right">0.067</td>
+<td align="right">2.099</td>
+</tr>
+<tr class="even">
+<td align="left">建筑业</td>
+<td align="right">1.554</td>
+<td align="right">0.063</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="ch08-r-income" class="section level3 hasAnchor" number="8.2.5">
+<h3><span class="header-section-number">8.2.5</span> 学历与收入<a href="correspondence-analysis.html#ch08-r-income" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>原稿的九行由性别、年龄、学历三组类别叠合。每一组内部合计 2515，叠合表合计 7545，并且三个区块给出的收入边际并不一致。对叠合表可复算描述性惯量。常规独立性检验只在单独的三档学历与三档收入频数表上演示，假设每名观察对象在该表中只计一次，且观测满足独立性。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb785"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb785-1"><a href="correspondence-analysis.html#cb785-1" aria-hidden="true" tabindex="-1"></a>income_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;low&quot;</span>, <span class="st">&quot;middle&quot;</span>, <span class="st">&quot;high&quot;</span>)</span>
+<span id="cb785-2"><a href="correspondence-analysis.html#cb785-2" aria-hidden="true" tabindex="-1"></a>income_names <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;低收入&quot;</span>, <span class="st">&quot;一般收入&quot;</span>, <span class="st">&quot;高收入&quot;</span>)</span>
+<span id="cb785-3"><a href="correspondence-analysis.html#cb785-3" aria-hidden="true" tabindex="-1"></a>all_income_N <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(income[income_cols])</span>
+<span id="cb785-4"><a href="correspondence-analysis.html#cb785-4" aria-hidden="true" tabindex="-1"></a><span class="fu">aggregate</span>(income[income_cols], <span class="fu">list</span>(区块 <span class="ot">=</span> income<span class="sc">$</span>block), sum)</span></code></pre></div>
+</details>
+<div data-pagedtable="false">
+<script data-pagedtable-source type="application/json">
+{"columns":[{"label":["区块"],"name":[1],"type":["chr"],"align":["left"]},{"label":["low"],"name":[2],"type":["int"],"align":["right"]},{"label":["middle"],"name":[3],"type":["int"],"align":["right"]},{"label":["high"],"name":[4],"type":["int"],"align":["right"]}],"data":[{"1":"age","2":"694","3":"1580","4":"241"},{"1":"education","2":"862","3":"1307","4":"346"},{"1":"sex","2":"728","3":"1560","4":"227"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb786"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb786-1"><a href="correspondence-analysis.html#cb786-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">fit_ca</span>(all_income_N)<span class="sc">$</span>lambda, <span class="dv">6</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt; [1] 0.105536 0.067733</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb788"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb788-1"><a href="correspondence-analysis.html#cb788-1" aria-hidden="true" tabindex="-1"></a>edu_rows <span class="ot">&lt;-</span> income<span class="sc">$</span>block <span class="sc">==</span> <span class="st">&quot;education&quot;</span></span>
+<span id="cb788-2"><a href="correspondence-analysis.html#cb788-2" aria-hidden="true" tabindex="-1"></a>edu_N <span class="ot">&lt;-</span> all_income_N[edu_rows, , drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
+<span id="cb788-3"><a href="correspondence-analysis.html#cb788-3" aria-hidden="true" tabindex="-1"></a><span class="fu">dimnames</span>(edu_N) <span class="ot">&lt;-</span> <span class="fu">list</span>(income<span class="sc">$</span>category[edu_rows], income_names)</span>
+<span id="cb788-4"><a href="correspondence-analysis.html#cb788-4" aria-hidden="true" tabindex="-1"></a>edu_ca <span class="ot">&lt;-</span> <span class="fu">fit_ca</span>(edu_N)</span>
+<span id="cb788-5"><a href="correspondence-analysis.html#cb788-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb788-6"><a href="correspondence-analysis.html#cb788-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Pearson 独立性检验从期望频数开始。三行三列的自由度是 4。</span></span>
+<span id="cb788-7"><a href="correspondence-analysis.html#cb788-7" aria-hidden="true" tabindex="-1"></a>test <span class="ot">&lt;-</span> <span class="fu">chisq.test</span>(edu_N, <span class="at">correct =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb788-8"><a href="correspondence-analysis.html#cb788-8" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">round</span>(test<span class="sc">$</span>expected, <span class="dv">2</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt;            低收入 一般收入 高收入
+#&gt; 大专及以下 271.80   412.11 109.10
+#&gt; 本科       489.10   741.59 196.32
+#&gt; 硕士及以上 101.11   153.31  40.58</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb790"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb790-1"><a href="correspondence-analysis.html#cb790-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">c</span>(卡方 <span class="ot">=</span> <span class="fu">unname</span>(test<span class="sc">$</span>statistic), 自由度 <span class="ot">=</span> <span class="fu">unname</span>(test<span class="sc">$</span>parameter), p值 <span class="ot">=</span> test<span class="sc">$</span>p.value))</span></code></pre></div>
+</details>
+<pre><code>#&gt;          卡方        自由度           p值 
+#&gt;  9.920296e+02  4.000000e+00 1.904954e-213</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb792"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb792-1"><a href="correspondence-analysis.html#cb792-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">c</span>(总惯量乘总数 <span class="ot">=</span> edu_ca<span class="sc">$</span>total <span class="sc">*</span> <span class="fu">sum</span>(edu_ca<span class="sc">$</span>lambda),</span>
+<span id="cb792-2"><a href="correspondence-analysis.html#cb792-2" aria-hidden="true" tabindex="-1"></a>        最小期望频数 <span class="ot">=</span> <span class="fu">min</span>(test<span class="sc">$</span>expected)))</span></code></pre></div>
+</details>
+<pre><code>#&gt; 总惯量乘总数 最小期望频数 
+#&gt;    992.02957     40.58449</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb794"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb794-1"><a href="correspondence-analysis.html#cb794-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">round</span>(edu_ca<span class="sc">$</span>P <span class="sc">/</span> edu_ca<span class="sc">$</span>expected, <span class="dv">3</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt;            低收入 一般收入 高收入
+#&gt; 大专及以下  1.954    0.527  0.412
+#&gt; 本科        0.599    1.343  0.703
+#&gt; 硕士及以上  0.376    0.613  4.016</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb796"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb796-1"><a href="correspondence-analysis.html#cb796-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">inertia_table</span>(edu_ca), <span class="at">digits =</span> <span class="dv">5</span>)</span></code></pre></div>
+</details>
+<table>
+<thead>
+<tr class="header">
+<th align="right">轴</th>
+<th align="right">奇异值</th>
+<th align="right">惯量</th>
+<th align="right">解释百分比</th>
+<th align="right">累计百分比</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="right">0.48757</td>
+<td align="right">0.23772</td>
+<td align="right">60.2671</td>
+<td align="right">60.2671</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="right">0.39588</td>
+<td align="right">0.15672</td>
+<td align="right">39.7329</td>
+<td align="right">100.0000</td>
+</tr>
+</tbody>
+</table>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb797"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb797-1"><a href="correspondence-analysis.html#cb797-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ca_plot</span>(edu_ca, income<span class="sc">$</span>category[edu_rows], income_names)</span></code></pre></div>
+</details>
+<div class="figure"><span style="display:block;" id="fig:ch08-r-income-plot"></span>
+<img src="multivariate-labs_files/figure-html/ch08-r-income-plot-1.png" alt="单独学历与收入三乘三频数表的对称对应图" width="910" />
+<p class="caption">
+图 8.3: 单独学历与收入三乘三频数表的对称对应图
+</p>
+</div>
+<p>两个非零轴刻画这张三乘三表的全部惯量。学历与收入的关系可再查看单元格观察频数和期望频数之比。图和检验均描述这张表的关联。函数文档 <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/chisq.test.html">chisq.test()</a></p>
+</div>
+<div id="ch08-r-goods" class="section level3 hasAnchor" number="8.2.6">
+<h3><span class="header-section-number">8.2.6</span> 年份与九类商品购买量<a href="correspondence-analysis.html#ch08-r-goods" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>表内数字是不同年份的城镇居民家庭人均购买量，统一用千克。将非负实物量作为质量做描述性对应分析。不同年份的购买结构可以通过行轮廓比较，表中总数没有个体样本量的含义。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb798"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb798-1"><a href="correspondence-analysis.html#cb798-1" aria-hidden="true" tabindex="-1"></a>goods_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;grain&quot;</span>, <span class="st">&quot;vegetables&quot;</span>, <span class="st">&quot;oil&quot;</span>, <span class="st">&quot;meat&quot;</span>, <span class="st">&quot;poultry&quot;</span>,</span>
+<span id="cb798-2"><a href="correspondence-analysis.html#cb798-2" aria-hidden="true" tabindex="-1"></a>                <span class="st">&quot;eggs&quot;</span>, <span class="st">&quot;milk&quot;</span>, <span class="st">&quot;fruit&quot;</span>, <span class="st">&quot;coal&quot;</span>)</span>
+<span id="cb798-3"><a href="correspondence-analysis.html#cb798-3" aria-hidden="true" tabindex="-1"></a>goods_names <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;粮食&quot;</span>, <span class="st">&quot;鲜菜&quot;</span>, <span class="st">&quot;食用植物油&quot;</span>, <span class="st">&quot;肉&quot;</span>, <span class="st">&quot;禽类&quot;</span>, <span class="st">&quot;鲜蛋&quot;</span>, <span class="st">&quot;鲜奶&quot;</span>, <span class="st">&quot;鲜瓜果&quot;</span>, <span class="st">&quot;煤炭&quot;</span>)</span>
+<span id="cb798-4"><a href="correspondence-analysis.html#cb798-4" aria-hidden="true" tabindex="-1"></a>goods_N <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(year_goods[goods_cols])</span>
+<span id="cb798-5"><a href="correspondence-analysis.html#cb798-5" aria-hidden="true" tabindex="-1"></a>goods <span class="ot">&lt;-</span> <span class="fu">fit_ca</span>(goods_N)</span>
+<span id="cb798-6"><a href="correspondence-analysis.html#cb798-6" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">inertia_table</span>(goods), <span class="at">digits =</span> <span class="dv">5</span>)</span></code></pre></div>
+</details>
+<table>
+<thead>
+<tr class="header">
+<th align="right">轴</th>
+<th align="right">奇异值</th>
+<th align="right">惯量</th>
+<th align="right">解释百分比</th>
+<th align="right">累计百分比</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="right">0.25768</td>
+<td align="right">0.06640</td>
+<td align="right">93.36660</td>
+<td align="right">93.36660</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="right">0.06006</td>
+<td align="right">0.00361</td>
+<td align="right">5.07246</td>
+<td align="right">98.43906</td>
+</tr>
+<tr class="odd">
+<td align="right">3</td>
+<td align="right">0.03239</td>
+<td align="right">0.00105</td>
+<td align="right">1.47504</td>
+<td align="right">99.91410</td>
+</tr>
+<tr class="even">
+<td align="right">4</td>
+<td align="right">0.00643</td>
+<td align="right">0.00004</td>
+<td align="right">0.05813</td>
+<td align="right">99.97223</td>
+</tr>
+<tr class="odd">
+<td align="right">5</td>
+<td align="right">0.00444</td>
+<td align="right">0.00002</td>
+<td align="right">0.02777</td>
+<td align="right">100.00000</td>
+</tr>
+</tbody>
+</table>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb799"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb799-1"><a href="correspondence-analysis.html#cb799-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 同一列对各年的行轮廓进行比较，检查变化是否有原表支持。</span></span>
+<span id="cb799-2"><a href="correspondence-analysis.html#cb799-2" aria-hidden="true" tabindex="-1"></a>coal_share <span class="ot">&lt;-</span> goods<span class="sc">$</span>P[, <span class="st">&quot;coal&quot;</span>] <span class="sc">/</span> goods<span class="sc">$</span>r</span>
+<span id="cb799-3"><a href="correspondence-analysis.html#cb799-3" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">data.frame</span>(年份 <span class="ot">=</span> year_goods<span class="sc">$</span>year, 煤炭质量占比 <span class="ot">=</span> coal_share), <span class="at">digits =</span> <span class="dv">4</span>)</span></code></pre></div>
+</details>
+<table>
+<thead>
+<tr class="header">
+<th align="right">年份</th>
+<th align="right">煤炭质量占比</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">1990</td>
+<td align="right">0.3679</td>
+</tr>
+<tr class="even">
+<td align="right">1995</td>
+<td align="right">0.2991</td>
+</tr>
+<tr class="odd">
+<td align="right">2000</td>
+<td align="right">0.2928</td>
+</tr>
+<tr class="even">
+<td align="right">2005</td>
+<td align="right">0.2066</td>
+</tr>
+<tr class="odd">
+<td align="right">2009</td>
+<td align="right">0.1166</td>
+</tr>
+<tr class="even">
+<td align="right">2010</td>
+<td align="right">0.0972</td>
+</tr>
+</tbody>
+</table>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb800"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb800-1"><a href="correspondence-analysis.html#cb800-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ca_plot</span>(goods, <span class="fu">as.character</span>(year_goods<span class="sc">$</span>year), goods_names,</span>
+<span id="cb800-2"><a href="correspondence-analysis.html#cb800-2" aria-hidden="true" tabindex="-1"></a>        <span class="fu">c</span>(<span class="fu">as.character</span>(year_goods<span class="sc">$</span>year), <span class="st">&quot;粮食&quot;</span>, <span class="st">&quot;鲜菜&quot;</span>, <span class="st">&quot;鲜奶&quot;</span>, <span class="st">&quot;煤炭&quot;</span>))</span></code></pre></div>
+</details>
+<div class="figure"><span style="display:block;" id="fig:ch08-r-goods-plot"></span>
+<img src="multivariate-labs_files/figure-html/ch08-r-goods-plot-1.png" alt="统一以千克计量的年份与商品购买量对称对应图" width="949" />
+<p class="caption">
+图 8.4: 统一以千克计量的年份与商品购买量对称对应图
+</p>
+</div>
+<p>原尺度下前两轴解释约 98.44% 的惯量。煤炭在早期年份的购买量构成中占比较高，后期占比下降。下面故意只把煤炭列由千克改成吨，其余各列仍用千克，检查混用单位会怎样影响结果。另给出只考察八类食品的对照。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb801"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb801-1"><a href="correspondence-analysis.html#cb801-1" aria-hidden="true" tabindex="-1"></a>mixed <span class="ot">&lt;-</span> goods_N</span>
+<span id="cb801-2"><a href="correspondence-analysis.html#cb801-2" aria-hidden="true" tabindex="-1"></a>mixed[, <span class="st">&quot;coal&quot;</span>] <span class="ot">&lt;-</span> mixed[, <span class="st">&quot;coal&quot;</span>] <span class="sc">/</span> <span class="dv">1000</span></span>
+<span id="cb801-3"><a href="correspondence-analysis.html#cb801-3" aria-hidden="true" tabindex="-1"></a>mixed_fit <span class="ot">&lt;-</span> <span class="fu">fit_ca</span>(mixed)</span>
+<span id="cb801-4"><a href="correspondence-analysis.html#cb801-4" aria-hidden="true" tabindex="-1"></a>food_fit <span class="ot">&lt;-</span> <span class="fu">fit_ca</span>(goods_N[, goods_cols <span class="sc">!=</span> <span class="st">&quot;coal&quot;</span>, <span class="at">drop =</span> <span class="cn">FALSE</span>])</span>
+<span id="cb801-5"><a href="correspondence-analysis.html#cb801-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb801-6"><a href="correspondence-analysis.html#cb801-6" aria-hidden="true" tabindex="-1"></a>summary_share <span class="ot">&lt;-</span> <span class="cf">function</span>(fit) {</span>
+<span id="cb801-7"><a href="correspondence-analysis.html#cb801-7" aria-hidden="true" tabindex="-1"></a>  pct <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">*</span> fit<span class="sc">$</span>lambda <span class="sc">/</span> <span class="fu">sum</span>(fit<span class="sc">$</span>lambda)</span>
+<span id="cb801-8"><a href="correspondence-analysis.html#cb801-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(总惯量 <span class="ot">=</span> <span class="fu">sum</span>(fit<span class="sc">$</span>lambda), 第一轴百分比 <span class="ot">=</span> pct[<span class="dv">1</span>], 前两轴百分比 <span class="ot">=</span> <span class="fu">sum</span>(pct[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>]))</span>
+<span id="cb801-9"><a href="correspondence-analysis.html#cb801-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb801-10"><a href="correspondence-analysis.html#cb801-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb801-11"><a href="correspondence-analysis.html#cb801-11" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(统一千克 <span class="ot">=</span> <span class="fu">summary_share</span>(goods),</span>
+<span id="cb801-12"><a href="correspondence-analysis.html#cb801-12" aria-hidden="true" tabindex="-1"></a>            混用单位 <span class="ot">=</span> <span class="fu">summary_share</span>(mixed_fit),</span>
+<span id="cb801-13"><a href="correspondence-analysis.html#cb801-13" aria-hidden="true" tabindex="-1"></a>            仅八类食品 <span class="ot">=</span> <span class="fu">summary_share</span>(food_fit)), <span class="dv">4</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;            总惯量 第一轴百分比 前两轴百分比
+#&gt; 统一千克   0.0711      93.3666      98.4391
+#&gt; 混用单位   0.0249      90.2124      97.7495
+#&gt; 仅八类食品 0.0249      90.2601      97.8059</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb803"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb803-1"><a href="correspondence-analysis.html#cb803-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(统一千克 <span class="ot">=</span> goods<span class="sc">$</span>c[<span class="st">&quot;coal&quot;</span>], 混用单位 <span class="ot">=</span> mixed_fit<span class="sc">$</span>c[<span class="st">&quot;coal&quot;</span>]), <span class="dv">6</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt; 统一千克.coal 混用单位.coal 
+#&gt;      0.244047      0.000323</code></pre>
+<p>整张表乘同一个单位换算因子时，联合比例保持不变。只改变一列会重新分配质量，所以以上三个结果用于展示单位和指标选择的影响。正式读图采用统一千克的结果。</p>
+</div>
+</div>
+<div id="ch08-python" class="section level2 hasAnchor" number="8.3">
+<h2><span class="header-section-number">8.3</span> Python 实验<a href="correspondence-analysis.html#ch08-python" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="ch08-py-movies" class="section level3 hasAnchor" number="8.3.1">
+<h3><span class="header-section-number">8.3.1</span> 从电影小表走一遍计算<a href="correspondence-analysis.html#ch08-py-movies" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>NumPy 从 0 起编号。对二维数组使用 <code>sum(axis=1)</code>，沿列加总得到每行的质量；使用 <code>sum(axis=0)</code>，沿行加总得到每列的质量。<code>r[:, None]</code> 是列向量形状，可以给矩阵每一行分别乘除一个值；<code>c[None, :]</code> 是行向量形状，用于按列乘除。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb805"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb805-1"><a href="correspondence-analysis.html#cb805-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb805-2"><a href="correspondence-analysis.html#cb805-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb805-3"><a href="correspondence-analysis.html#cb805-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> chi2_contingency</span>
+<span id="cb805-4"><a href="correspondence-analysis.html#cb805-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb805-5"><a href="correspondence-analysis.html#cb805-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> matplotlib <span class="im">import</span> font_manager</span>
+<span id="cb805-6"><a href="correspondence-analysis.html#cb805-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb805-7"><a href="correspondence-analysis.html#cb805-7" aria-hidden="true" tabindex="-1"></a>available <span class="op">=</span> <span class="bu">set</span>(font_manager.get_font_names())</span>
+<span id="cb805-8"><a href="correspondence-analysis.html#cb805-8" aria-hidden="true" tabindex="-1"></a>candidates <span class="op">=</span> (<span class="st">&quot;Noto Sans CJK SC&quot;</span>, <span class="st">&quot;Noto Sans SC&quot;</span>, <span class="st">&quot;Source Han Sans SC&quot;</span>,</span>
+<span id="cb805-9"><a href="correspondence-analysis.html#cb805-9" aria-hidden="true" tabindex="-1"></a>              <span class="st">&quot;Microsoft YaHei&quot;</span>, <span class="st">&quot;SimHei&quot;</span>, <span class="st">&quot;Heiti SC&quot;</span>, <span class="st">&quot;Arial Unicode MS&quot;</span>)</span>
+<span id="cb805-10"><a href="correspondence-analysis.html#cb805-10" aria-hidden="true" tabindex="-1"></a>cjk_font <span class="op">=</span> <span class="bu">next</span>((name <span class="cf">for</span> name <span class="kw">in</span> candidates <span class="cf">if</span> name <span class="kw">in</span> available), <span class="va">None</span>)</span>
+<span id="cb805-11"><a href="correspondence-analysis.html#cb805-11" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> cjk_font:</span>
+<span id="cb805-12"><a href="correspondence-analysis.html#cb805-12" aria-hidden="true" tabindex="-1"></a>    plt.rcParams[<span class="st">&quot;font.family&quot;</span>] <span class="op">=</span> [cjk_font, <span class="st">&quot;DejaVu Sans&quot;</span>]</span>
+<span id="cb805-13"><a href="correspondence-analysis.html#cb805-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb805-14"><a href="correspondence-analysis.html#cb805-14" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> plot_label(chinese, english):</span>
+<span id="cb805-15"><a href="correspondence-analysis.html#cb805-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> chinese <span class="cf">if</span> cjk_font <span class="cf">else</span> english</span>
+<span id="cb805-16"><a href="correspondence-analysis.html#cb805-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb805-17"><a href="correspondence-analysis.html#cb805-17" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> fit_ca(N):</span>
+<span id="cb805-18"><a href="correspondence-analysis.html#cb805-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> np.isfinite(N).<span class="bu">all</span>() <span class="kw">and</span> (N <span class="op">&gt;=</span> <span class="dv">0</span>).<span class="bu">all</span>() <span class="kw">and</span> N.<span class="bu">sum</span>() <span class="op">&gt;</span> <span class="dv">0</span></span>
+<span id="cb805-19"><a href="correspondence-analysis.html#cb805-19" aria-hidden="true" tabindex="-1"></a>    total <span class="op">=</span> N.<span class="bu">sum</span>()</span>
+<span id="cb805-20"><a href="correspondence-analysis.html#cb805-20" aria-hidden="true" tabindex="-1"></a>    P <span class="op">=</span> N <span class="op">/</span> total</span>
+<span id="cb805-21"><a href="correspondence-analysis.html#cb805-21" aria-hidden="true" tabindex="-1"></a>    r, c <span class="op">=</span> P.<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>), P.<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb805-22"><a href="correspondence-analysis.html#cb805-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> (r <span class="op">&gt;</span> <span class="dv">0</span>).<span class="bu">all</span>() <span class="kw">and</span> (c <span class="op">&gt;</span> <span class="dv">0</span>).<span class="bu">all</span>()</span>
+<span id="cb805-23"><a href="correspondence-analysis.html#cb805-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb805-24"><a href="correspondence-analysis.html#cb805-24" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 先减独立期望，再按行和列的质量做缩放。将公式中的 Z 保存为 S。</span></span>
+<span id="cb805-25"><a href="correspondence-analysis.html#cb805-25" aria-hidden="true" tabindex="-1"></a>    expected <span class="op">=</span> np.outer(r, c)</span>
+<span id="cb805-26"><a href="correspondence-analysis.html#cb805-26" aria-hidden="true" tabindex="-1"></a>    S <span class="op">=</span> (P <span class="op">-</span> expected) <span class="op">/</span> np.sqrt(r[:, <span class="va">None</span>]) <span class="op">/</span> np.sqrt(c[<span class="va">None</span>, :])</span>
+<span id="cb805-27"><a href="correspondence-analysis.html#cb805-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb805-28"><a href="correspondence-analysis.html#cb805-28" aria-hidden="true" tabindex="-1"></a>    U, d, Vt <span class="op">=</span> np.linalg.svd(S, full_matrices<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb805-29"><a href="correspondence-analysis.html#cb805-29" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Vt 已转置，奇异向量放在它的行内；筛选后转回按列放置的 V。</span></span>
+<span id="cb805-30"><a href="correspondence-analysis.html#cb805-30" aria-hidden="true" tabindex="-1"></a>    keep <span class="op">=</span> d <span class="op">&gt;</span> <span class="fl">1e-12</span></span>
+<span id="cb805-31"><a href="correspondence-analysis.html#cb805-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> keep.<span class="bu">any</span>()</span>
+<span id="cb805-32"><a href="correspondence-analysis.html#cb805-32" aria-hidden="true" tabindex="-1"></a>    U, d, V <span class="op">=</span> U[:, keep], d[keep], Vt[keep, :].T</span>
+<span id="cb805-33"><a href="correspondence-analysis.html#cb805-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb805-34"><a href="correspondence-analysis.html#cb805-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(d)):</span>
+<span id="cb805-35"><a href="correspondence-analysis.html#cb805-35" aria-hidden="true" tabindex="-1"></a>        row_scale <span class="op">=</span> U[:, k] <span class="op">/</span> np.sqrt(r)</span>
+<span id="cb805-36"><a href="correspondence-analysis.html#cb805-36" aria-hidden="true" tabindex="-1"></a>        anchor <span class="op">=</span> np.flatnonzero(np.<span class="bu">abs</span>(row_scale) <span class="op">&gt;=</span> np.<span class="bu">abs</span>(row_scale).<span class="bu">max</span>() <span class="op">-</span> <span class="fl">1e-12</span>)[<span class="dv">0</span>]</span>
+<span id="cb805-37"><a href="correspondence-analysis.html#cb805-37" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> row_scale[anchor] <span class="op">&lt;</span> <span class="dv">0</span>:</span>
+<span id="cb805-38"><a href="correspondence-analysis.html#cb805-38" aria-hidden="true" tabindex="-1"></a>            U[:, k] <span class="op">*=</span> <span class="op">-</span><span class="dv">1</span></span>
+<span id="cb805-39"><a href="correspondence-analysis.html#cb805-39" aria-hidden="true" tabindex="-1"></a>            V[:, k] <span class="op">*=</span> <span class="op">-</span><span class="dv">1</span></span>
+<span id="cb805-40"><a href="correspondence-analysis.html#cb805-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb805-41"><a href="correspondence-analysis.html#cb805-41" aria-hidden="true" tabindex="-1"></a>    row_standard <span class="op">=</span> U <span class="op">/</span> np.sqrt(r[:, <span class="va">None</span>])</span>
+<span id="cb805-42"><a href="correspondence-analysis.html#cb805-42" aria-hidden="true" tabindex="-1"></a>    col_standard <span class="op">=</span> V <span class="op">/</span> np.sqrt(c[:, <span class="va">None</span>])</span>
+<span id="cb805-43"><a href="correspondence-analysis.html#cb805-43" aria-hidden="true" tabindex="-1"></a>    <span class="co"># d 是每轴的缩放倍数，按列相乘。对称图两类点各使用自己的主坐标。</span></span>
+<span id="cb805-44"><a href="correspondence-analysis.html#cb805-44" aria-hidden="true" tabindex="-1"></a>    F, G <span class="op">=</span> row_standard <span class="op">*</span> d[<span class="va">None</span>, :], col_standard <span class="op">*</span> d[<span class="va">None</span>, :]</span>
+<span id="cb805-45"><a href="correspondence-analysis.html#cb805-45" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {</span>
+<span id="cb805-46"><a href="correspondence-analysis.html#cb805-46" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;total&quot;</span>: total, <span class="st">&quot;P&quot;</span>: P, <span class="st">&quot;r&quot;</span>: r, <span class="st">&quot;c&quot;</span>: c, <span class="st">&quot;expected&quot;</span>: expected,</span>
+<span id="cb805-47"><a href="correspondence-analysis.html#cb805-47" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;S&quot;</span>: S, <span class="st">&quot;singular&quot;</span>: d, <span class="st">&quot;lambda&quot;</span>: d<span class="op">**</span><span class="dv">2</span>,</span>
+<span id="cb805-48"><a href="correspondence-analysis.html#cb805-48" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;row_standard&quot;</span>: row_standard, <span class="st">&quot;col_standard&quot;</span>: col_standard, <span class="st">&quot;F&quot;</span>: F, <span class="st">&quot;G&quot;</span>: G,</span>
+<span id="cb805-49"><a href="correspondence-analysis.html#cb805-49" aria-hidden="true" tabindex="-1"></a>    }</span></code></pre></div>
+</details>
+<p>函数文档 <a href="https://numpy.org/doc/stable/user/basics.broadcasting.html">广播规则</a> · <a href="https://numpy.org/doc/stable/reference/generated/numpy.outer.html">outer()</a> · <a href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.svd.html">svd()</a></p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb806"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb806-1"><a href="correspondence-analysis.html#cb806-1" aria-hidden="true" tabindex="-1"></a>movies <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/chapter08_movies.csv&quot;</span>)</span>
+<span id="cb806-2"><a href="correspondence-analysis.html#cb806-2" aria-hidden="true" tabindex="-1"></a>movie_cols <span class="op">=</span> [<span class="st">&quot;action&quot;</span>, <span class="st">&quot;comedy&quot;</span>, <span class="st">&quot;romance&quot;</span>, <span class="st">&quot;horror&quot;</span>, <span class="st">&quot;mystery&quot;</span>, <span class="st">&quot;scifi&quot;</span>]</span>
+<span id="cb806-3"><a href="correspondence-analysis.html#cb806-3" aria-hidden="true" tabindex="-1"></a>movie_N <span class="op">=</span> movies[movie_cols].to_numpy()</span>
+<span id="cb806-4"><a href="correspondence-analysis.html#cb806-4" aria-hidden="true" tabindex="-1"></a>movie <span class="op">=</span> fit_ca(movie_N)</span>
+<span id="cb806-5"><a href="correspondence-analysis.html#cb806-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb806-6"><a href="correspondence-analysis.html#cb806-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(movie[<span class="st">&quot;P&quot;</span>].<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; [[0.116  0.0318 0.0524 0.0402 0.0477 0.0299]
+#&gt;  [0.0627 0.0196 0.0393 0.0299 0.0702 0.014 ]
+#&gt;  [0.0421 0.0571 0.0094 0.043  0.044  0.044 ]
+#&gt;  [0.0589 0.0112 0.0112 0.0337 0.0627 0.029 ]]</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb808"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb808-1"><a href="correspondence-analysis.html#cb808-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(movie[<span class="st">&quot;r&quot;</span>].<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; [0.3181 0.2357 0.2395 0.2067]</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb810"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb810-1"><a href="correspondence-analysis.html#cb810-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(movie[<span class="st">&quot;c&quot;</span>].<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; [0.2797 0.1197 0.1123 0.1469 0.2245 0.1169]</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb812"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb812-1"><a href="correspondence-analysis.html#cb812-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>((movie[<span class="st">&quot;expected&quot;</span>] <span class="op">*</span> movie[<span class="st">&quot;total&quot;</span>]).<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; [[95.1  40.71 38.17 49.93 76.33 39.76]
+#&gt;  [70.48 30.17 28.29 37.01 56.58 29.47]
+#&gt;  [71.6  30.65 28.74 37.6  57.47 29.93]
+#&gt;  [61.81 26.46 24.81 32.46 49.62 25.84]]</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb814"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb814-1"><a href="correspondence-analysis.html#cb814-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>((movie[<span class="st">&quot;P&quot;</span>] <span class="op">/</span> movie[<span class="st">&quot;r&quot;</span>][:, <span class="va">None</span>]).<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; [[0.3647 0.1    0.1647 0.1265 0.15   0.0941]
+#&gt;  [0.2659 0.0833 0.1667 0.127  0.2976 0.0595]
+#&gt;  [0.1758 0.2383 0.0391 0.1797 0.1836 0.1836]
+#&gt;  [0.2851 0.0543 0.0543 0.1629 0.3032 0.1403]]</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb816"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb816-1"><a href="correspondence-analysis.html#cb816-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(movie[<span class="st">&quot;lambda&quot;</span>].<span class="bu">round</span>(<span class="dv">6</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; [0.085729 0.032834 0.012589]</code></pre>
+</div>
+<div id="ch08-py-display" class="section level3 hasAnchor" number="8.3.2">
+<h3><span class="header-section-number">8.3.2</span> 读取惯量、贡献与对称图<a href="correspondence-analysis.html#ch08-py-display" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>贡献和余弦平方共用坐标的平方，但分母不同。<code>np.divide()</code> 的 <code>where</code> 参数指定在哪些位置做除法；对距离为零的轮廓保留空值。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb818"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb818-1"><a href="correspondence-analysis.html#cb818-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> inertia_table(fit):</span>
+<span id="cb818-2"><a href="correspondence-analysis.html#cb818-2" aria-hidden="true" tabindex="-1"></a>    lam <span class="op">=</span> fit[<span class="st">&quot;lambda&quot;</span>]</span>
+<span id="cb818-3"><a href="correspondence-analysis.html#cb818-3" aria-hidden="true" tabindex="-1"></a>    percent <span class="op">=</span> <span class="dv">100</span> <span class="op">*</span> lam <span class="op">/</span> lam.<span class="bu">sum</span>()</span>
+<span id="cb818-4"><a href="correspondence-analysis.html#cb818-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.DataFrame({</span>
+<span id="cb818-5"><a href="correspondence-analysis.html#cb818-5" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;轴&quot;</span>: np.arange(<span class="dv">1</span>, <span class="bu">len</span>(lam) <span class="op">+</span> <span class="dv">1</span>), <span class="st">&quot;奇异值&quot;</span>: fit[<span class="st">&quot;singular&quot;</span>],</span>
+<span id="cb818-6"><a href="correspondence-analysis.html#cb818-6" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;惯量&quot;</span>: lam, <span class="st">&quot;解释百分比&quot;</span>: percent, <span class="st">&quot;累计百分比&quot;</span>: percent.cumsum(),</span>
+<span id="cb818-7"><a href="correspondence-analysis.html#cb818-7" aria-hidden="true" tabindex="-1"></a>    })</span>
+<span id="cb818-8"><a href="correspondence-analysis.html#cb818-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb818-9"><a href="correspondence-analysis.html#cb818-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> axis_points(coords, mass, labels, lam):</span>
+<span id="cb818-10"><a href="correspondence-analysis.html#cb818-10" aria-hidden="true" tabindex="-1"></a>    contribution <span class="op">=</span> mass[:, <span class="va">None</span>] <span class="op">*</span> coords<span class="op">**</span><span class="dv">2</span> <span class="op">/</span> lam[<span class="va">None</span>, :]</span>
+<span id="cb818-11"><a href="correspondence-analysis.html#cb818-11" aria-hidden="true" tabindex="-1"></a>    distance2 <span class="op">=</span> (coords<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>, keepdims<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb818-12"><a href="correspondence-analysis.html#cb818-12" aria-hidden="true" tabindex="-1"></a>    cos2 <span class="op">=</span> np.divide(coords<span class="op">**</span><span class="dv">2</span>, distance2, out<span class="op">=</span>np.full_like(coords, np.nan), where<span class="op">=</span>distance2 <span class="op">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb818-13"><a href="correspondence-analysis.html#cb818-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.DataFrame({</span>
+<span id="cb818-14"><a href="correspondence-analysis.html#cb818-14" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;类别&quot;</span>: labels, <span class="st">&quot;质量&quot;</span>: mass, <span class="st">&quot;轴1&quot;</span>: coords[:, <span class="dv">0</span>], <span class="st">&quot;轴2&quot;</span>: coords[:, <span class="dv">1</span>],</span>
+<span id="cb818-15"><a href="correspondence-analysis.html#cb818-15" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;轴1贡献百分比&quot;</span>: <span class="dv">100</span> <span class="op">*</span> contribution[:, <span class="dv">0</span>], <span class="st">&quot;轴2贡献百分比&quot;</span>: <span class="dv">100</span> <span class="op">*</span> contribution[:, <span class="dv">1</span>],</span>
+<span id="cb818-16"><a href="correspondence-analysis.html#cb818-16" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;轴1cos2&quot;</span>: cos2[:, <span class="dv">0</span>], <span class="st">&quot;轴2cos2&quot;</span>: cos2[:, <span class="dv">1</span>],</span>
+<span id="cb818-17"><a href="correspondence-analysis.html#cb818-17" aria-hidden="true" tabindex="-1"></a>    })</span>
+<span id="cb818-18"><a href="correspondence-analysis.html#cb818-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb818-19"><a href="correspondence-analysis.html#cb818-19" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> ca_plot(fit, row_labels, col_labels, mark<span class="op">=</span><span class="va">None</span>, label_offsets<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb818-20"><a href="correspondence-analysis.html#cb818-20" aria-hidden="true" tabindex="-1"></a>    fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="fl">7.1</span>, <span class="fl">4.9</span>), layout<span class="op">=</span><span class="st">&quot;constrained&quot;</span>)</span>
+<span id="cb818-21"><a href="correspondence-analysis.html#cb818-21" aria-hidden="true" tabindex="-1"></a>    ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">&quot;#CFDAE1&quot;</span>)</span>
+<span id="cb818-22"><a href="correspondence-analysis.html#cb818-22" aria-hidden="true" tabindex="-1"></a>    ax.axvline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">&quot;#CFDAE1&quot;</span>)</span>
+<span id="cb818-23"><a href="correspondence-analysis.html#cb818-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> key, labels, chinese, english, colour, marker, offset <span class="kw">in</span> (</span>
+<span id="cb818-24"><a href="correspondence-analysis.html#cb818-24" aria-hidden="true" tabindex="-1"></a>        (<span class="st">&quot;F&quot;</span>, row_labels, <span class="st">&quot;行&quot;</span>, <span class="st">&quot;Rows&quot;</span>, <span class="st">&quot;#24577B&quot;</span>, <span class="st">&quot;o&quot;</span>, <span class="dv">6</span>),</span>
+<span id="cb818-25"><a href="correspondence-analysis.html#cb818-25" aria-hidden="true" tabindex="-1"></a>        (<span class="st">&quot;G&quot;</span>, col_labels, <span class="st">&quot;列&quot;</span>, <span class="st">&quot;Columns&quot;</span>, <span class="st">&quot;#A34B32&quot;</span>, <span class="st">&quot;^&quot;</span>, <span class="op">-</span><span class="dv">9</span>),</span>
+<span id="cb818-26"><a href="correspondence-analysis.html#cb818-26" aria-hidden="true" tabindex="-1"></a>    ):</span>
+<span id="cb818-27"><a href="correspondence-analysis.html#cb818-27" aria-hidden="true" tabindex="-1"></a>        coords <span class="op">=</span> fit[key]</span>
+<span id="cb818-28"><a href="correspondence-analysis.html#cb818-28" aria-hidden="true" tabindex="-1"></a>        ax.scatter(coords[:, <span class="dv">0</span>], coords[:, <span class="dv">1</span>], c<span class="op">=</span>colour, marker<span class="op">=</span>marker,</span>
+<span id="cb818-29"><a href="correspondence-analysis.html#cb818-29" aria-hidden="true" tabindex="-1"></a>                   label<span class="op">=</span>plot_label(chinese, english))</span>
+<span id="cb818-30"><a href="correspondence-analysis.html#cb818-30" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> i, label <span class="kw">in</span> <span class="bu">enumerate</span>(labels):</span>
+<span id="cb818-31"><a href="correspondence-analysis.html#cb818-31" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> mark <span class="kw">is</span> <span class="va">None</span> <span class="kw">or</span> label <span class="kw">in</span> mark:</span>
+<span id="cb818-32"><a href="correspondence-analysis.html#cb818-32" aria-hidden="true" tabindex="-1"></a>                short <span class="op">=</span> <span class="ss">f&quot;</span><span class="sc">{</span>key<span class="sc">}{</span>i <span class="op">+</span> <span class="dv">1</span><span class="sc">}</span><span class="ss">&quot;</span></span>
+<span id="cb818-33"><a href="correspondence-analysis.html#cb818-33" aria-hidden="true" tabindex="-1"></a>                shown <span class="op">=</span> label <span class="cf">if</span> cjk_font <span class="kw">or</span> label.isascii() <span class="cf">else</span> short</span>
+<span id="cb818-34"><a href="correspondence-analysis.html#cb818-34" aria-hidden="true" tabindex="-1"></a>                moved <span class="op">=</span> (label_offsets <span class="kw">or</span> {}).get(label)</span>
+<span id="cb818-35"><a href="correspondence-analysis.html#cb818-35" aria-hidden="true" tabindex="-1"></a>                dx, dy <span class="op">=</span> moved <span class="kw">or</span> (<span class="dv">4</span>, offset)</span>
+<span id="cb818-36"><a href="correspondence-analysis.html#cb818-36" aria-hidden="true" tabindex="-1"></a>                arrow <span class="op">=</span> {<span class="st">&quot;arrowstyle&quot;</span>: <span class="st">&quot;-&quot;</span>, <span class="st">&quot;color&quot;</span>: colour, <span class="st">&quot;lw&quot;</span>: <span class="fl">0.55</span>} <span class="cf">if</span> moved <span class="cf">else</span> <span class="va">None</span></span>
+<span id="cb818-37"><a href="correspondence-analysis.html#cb818-37" aria-hidden="true" tabindex="-1"></a>                ax.annotate(shown, coords[i, :<span class="dv">2</span>], xytext<span class="op">=</span>(dx, dy),</span>
+<span id="cb818-38"><a href="correspondence-analysis.html#cb818-38" aria-hidden="true" tabindex="-1"></a>                            textcoords<span class="op">=</span><span class="st">&quot;offset points&quot;</span>, color<span class="op">=</span>colour, fontsize<span class="op">=</span><span class="dv">8</span>,</span>
+<span id="cb818-39"><a href="correspondence-analysis.html#cb818-39" aria-hidden="true" tabindex="-1"></a>                            ha<span class="op">=</span><span class="st">&quot;right&quot;</span> <span class="cf">if</span> dx <span class="op">&lt;</span> <span class="dv">0</span> <span class="cf">else</span> <span class="st">&quot;left&quot;</span>, va<span class="op">=</span><span class="st">&quot;center&quot;</span>,</span>
+<span id="cb818-40"><a href="correspondence-analysis.html#cb818-40" aria-hidden="true" tabindex="-1"></a>                            arrowprops<span class="op">=</span>arrow)</span>
+<span id="cb818-41"><a href="correspondence-analysis.html#cb818-41" aria-hidden="true" tabindex="-1"></a>    ratio <span class="op">=</span> <span class="dv">100</span> <span class="op">*</span> fit[<span class="st">&quot;lambda&quot;</span>] <span class="op">/</span> fit[<span class="st">&quot;lambda&quot;</span>].<span class="bu">sum</span>()</span>
+<span id="cb818-42"><a href="correspondence-analysis.html#cb818-42" aria-hidden="true" tabindex="-1"></a>    ax.set_xlabel(plot_label(<span class="ss">f&quot;第一轴（</span><span class="sc">{</span>ratio[<span class="dv">0</span>]<span class="sc">:.1f}</span><span class="ss">%）&quot;</span>, <span class="ss">f&quot;Axis 1 (</span><span class="sc">{</span>ratio[<span class="dv">0</span>]<span class="sc">:.1f}</span><span class="ss">%)&quot;</span>))</span>
+<span id="cb818-43"><a href="correspondence-analysis.html#cb818-43" aria-hidden="true" tabindex="-1"></a>    ax.set_ylabel(plot_label(<span class="ss">f&quot;第二轴（</span><span class="sc">{</span>ratio[<span class="dv">1</span>]<span class="sc">:.1f}</span><span class="ss">%）&quot;</span>, <span class="ss">f&quot;Axis 2 (</span><span class="sc">{</span>ratio[<span class="dv">1</span>]<span class="sc">:.1f}</span><span class="ss">%)&quot;</span>))</span>
+<span id="cb818-44"><a href="correspondence-analysis.html#cb818-44" aria-hidden="true" tabindex="-1"></a>    ax.set_aspect(<span class="st">&quot;equal&quot;</span>, adjustable<span class="op">=</span><span class="st">&quot;box&quot;</span>)</span>
+<span id="cb818-45"><a href="correspondence-analysis.html#cb818-45" aria-hidden="true" tabindex="-1"></a>    ax.margins(x<span class="op">=</span><span class="fl">0.16</span>, y<span class="op">=</span><span class="fl">0.16</span>)</span>
+<span id="cb818-46"><a href="correspondence-analysis.html#cb818-46" aria-hidden="true" tabindex="-1"></a>    ax.legend(loc<span class="op">=</span><span class="st">&quot;best&quot;</span>, frameon<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb818-47"><a href="correspondence-analysis.html#cb818-47" aria-hidden="true" tabindex="-1"></a>    plt.show()</span></code></pre></div>
+</details>
+<p>绘图优先使用系统中文字体。使用替代标签时，F1、F2 等标出表的行序，G1、G2 等标出列序。函数文档 <a href="https://numpy.org/doc/stable/reference/generated/numpy.divide.html">divide()</a> · <a href="https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.set_aspect.html">等比例坐标</a> · <a href="https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.annotate.html">annotate()</a></p>
+</div>
+<div id="ch08-py-anonymous" class="section level3 hasAnchor" number="8.3.3">
+<h3><span class="header-section-number">8.3.3</span> 匿名教学频数表<a href="correspondence-analysis.html#ch08-py-anonymous" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb819"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb819-1"><a href="correspondence-analysis.html#cb819-1" aria-hidden="true" tabindex="-1"></a>anonymous <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/chapter08_anonymous.csv&quot;</span>)</span>
+<span id="cb819-2"><a href="correspondence-analysis.html#cb819-2" aria-hidden="true" tabindex="-1"></a>anonymous_cols <span class="op">=</span> [<span class="ss">f&quot;group</span><span class="sc">{</span>i<span class="sc">}</span><span class="ss">&quot;</span> <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">11</span>)]</span>
+<span id="cb819-3"><a href="correspondence-analysis.html#cb819-3" aria-hidden="true" tabindex="-1"></a>anon_N <span class="op">=</span> anonymous[anonymous_cols].to_numpy()</span>
+<span id="cb819-4"><a href="correspondence-analysis.html#cb819-4" aria-hidden="true" tabindex="-1"></a>anon <span class="op">=</span> fit_ca(anon_N)</span>
+<span id="cb819-5"><a href="correspondence-analysis.html#cb819-5" aria-hidden="true" tabindex="-1"></a>anon_cols <span class="op">=</span> [<span class="bu">str</span>(i) <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">11</span>)]</span>
+<span id="cb819-6"><a href="correspondence-analysis.html#cb819-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb819-7"><a href="correspondence-analysis.html#cb819-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(anon[<span class="st">&quot;total&quot;</span>], anon[<span class="st">&quot;lambda&quot;</span>].<span class="bu">sum</span>(), (anon[<span class="st">&quot;S&quot;</span>]<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>())</span></code></pre></div>
+</details>
+<pre><code>#&gt; 52238 0.1651795635402746 0.1651795635402746</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb821"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb821-1"><a href="correspondence-analysis.html#cb821-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(inertia_table(anon).<span class="bu">round</span>(<span class="dv">5</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt;  轴     奇异值      惯量    解释百分比     累计百分比
+#&gt;  1 0.30547 0.09331 56.49069  56.49069
+#&gt;  2 0.25176 0.06338 38.37260  94.86330
+#&gt;  3 0.07630 0.00582  3.52440  98.38770
+#&gt;  4 0.04304 0.00185  1.12147  99.50917
+#&gt;  5 0.02847 0.00081  0.49083 100.00000</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb823"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb823-1"><a href="correspondence-analysis.html#cb823-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(axis_points(anon[<span class="st">&quot;F&quot;</span>], anon[<span class="st">&quot;r&quot;</span>], anonymous[<span class="st">&quot;category&quot;</span>], anon[<span class="st">&quot;lambda&quot;</span>])</span>
+<span id="cb823-2"><a href="correspondence-analysis.html#cb823-2" aria-hidden="true" tabindex="-1"></a>      .<span class="bu">round</span>(<span class="dv">4</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; 类别     质量      轴1      轴2  轴1贡献百分比  轴2贡献百分比  轴1cos2  轴2cos2
+#&gt;  A 0.3362 -0.2426  0.1962  21.2133  20.4197  0.5867  0.3836
+#&gt;  B 0.0461  0.5003  0.6586  12.3584  31.5288  0.3547  0.6146
+#&gt;  C 0.4424  0.1572 -0.2333  11.7193  37.9867  0.3114  0.6857
+#&gt;  D 0.0542 -0.6060 -0.1652  21.3305   2.3343  0.7828  0.0582
+#&gt;  E 0.0636  0.6310  0.2761  27.1324   7.6500  0.8220  0.1574
+#&gt;  F 0.0575 -0.3184 -0.0298   6.2461   0.0805  0.7683  0.0067</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb825"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb825-1"><a href="correspondence-analysis.html#cb825-1" aria-hidden="true" tabindex="-1"></a>ca_plot(anon, anonymous[<span class="st">&quot;category&quot;</span>].tolist(), anon_cols,</span>
+<span id="cb825-2"><a href="correspondence-analysis.html#cb825-2" aria-hidden="true" tabindex="-1"></a>        label_offsets<span class="op">=</span>{<span class="st">&quot;C&quot;</span>: (<span class="op">-</span><span class="dv">9</span>, <span class="op">-</span><span class="dv">4</span>), <span class="st">&quot;5&quot;</span>: (<span class="op">-</span><span class="dv">10</span>, <span class="op">-</span><span class="dv">8</span>), <span class="st">&quot;6&quot;</span>: (<span class="dv">10</span>, <span class="op">-</span><span class="dv">8</span>)})</span></code></pre></div>
+</details>
+<div class="figure"><span style="display:block;" id="fig:ch08-py-anonymous-plot"></span>
+<img src="multivariate-labs_files/figure-html/ch08-py-anonymous-plot-1.png" alt="匿名聚合频数表的对称对应图" width="682" />
+<p class="caption">
+图 8.5: 匿名聚合频数表的对称对应图
+</p>
+</div>
+</div>
+<div id="ch08-py-industry" class="section level3 hasAnchor" number="8.3.4">
+<h3><span class="header-section-number">8.3.4</span> 行业与学历<a href="correspondence-analysis.html#ch08-py-industry" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb826"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb826-1"><a href="correspondence-analysis.html#cb826-1" aria-hidden="true" tabindex="-1"></a>industry <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/chapter08_industry.csv&quot;</span>)</span>
+<span id="cb826-2"><a href="correspondence-analysis.html#cb826-2" aria-hidden="true" tabindex="-1"></a>education_cols <span class="op">=</span> [<span class="st">&quot;no_school&quot;</span>, <span class="st">&quot;primary&quot;</span>, <span class="st">&quot;middle&quot;</span>, <span class="st">&quot;high_vocational&quot;</span>, <span class="st">&quot;college&quot;</span>, <span class="st">&quot;bachelor_plus&quot;</span>]</span>
+<span id="cb826-3"><a href="correspondence-analysis.html#cb826-3" aria-hidden="true" tabindex="-1"></a>education_names <span class="op">=</span> [<span class="st">&quot;未上过学&quot;</span>, <span class="st">&quot;小学&quot;</span>, <span class="st">&quot;初中&quot;</span>, <span class="st">&quot;高中或中专&quot;</span>, <span class="st">&quot;大专&quot;</span>, <span class="st">&quot;本科及以上&quot;</span>]</span>
+<span id="cb826-4"><a href="correspondence-analysis.html#cb826-4" aria-hidden="true" tabindex="-1"></a>industry_N <span class="op">=</span> industry[education_cols].to_numpy()</span>
+<span id="cb826-5"><a href="correspondence-analysis.html#cb826-5" aria-hidden="true" tabindex="-1"></a>industry_profiles <span class="op">=</span> industry_N <span class="op">/</span> industry_N.<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>, keepdims<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb826-6"><a href="correspondence-analysis.html#cb826-6" aria-hidden="true" tabindex="-1"></a>industry_ca <span class="op">=</span> fit_ca(industry_profiles)</span>
+<span id="cb826-7"><a href="correspondence-analysis.html#cb826-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(inertia_table(industry_ca).<span class="bu">round</span>(<span class="dv">5</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt;  轴     奇异值      惯量    解释百分比     累计百分比
+#&gt;  1 0.78809 0.62109 88.86776  88.86776
+#&gt;  2 0.27142 0.07367 10.54104  99.40880
+#&gt;  3 0.06266 0.00393  0.56175  99.97056
+#&gt;  4 0.01382 0.00019  0.02731  99.99787
+#&gt;  5 0.00386 0.00001  0.00213 100.00000</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb828"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb828-1"><a href="correspondence-analysis.html#cb828-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(axis_points(industry_ca[<span class="st">&quot;F&quot;</span>], industry_ca[<span class="st">&quot;r&quot;</span>], industry[<span class="st">&quot;industry&quot;</span>], industry_ca[<span class="st">&quot;lambda&quot;</span>])</span>
+<span id="cb828-2"><a href="correspondence-analysis.html#cb828-2" aria-hidden="true" tabindex="-1"></a>      .<span class="bu">round</span>(<span class="dv">4</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt;      类别     质量      轴1      轴2  轴1贡献百分比  轴2贡献百分比  轴1cos2  轴2cos2
+#&gt;   农林牧渔业 0.1667  1.0404  0.4785  29.0467  51.8023  0.8253  0.1746
+#&gt;     制造业 0.1667  0.5485 -0.3824   8.0745  33.0861  0.6718  0.3265
+#&gt;     金融业 0.1667 -0.8067  0.0538  17.4612   0.6537  0.9953  0.0044
+#&gt;    教育行业 0.1667 -0.7164  0.0020  13.7719   0.0009  0.9764  0.0000
+#&gt; 信息技术服务业 0.1667 -0.8001  0.0859  17.1794   1.6706  0.9744  0.0112
+#&gt;     建筑业 0.1667  0.7342 -0.2377  14.4662  12.7864  0.9023  0.0946</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb830"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb830-1"><a href="correspondence-analysis.html#cb830-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(axis_points(industry_ca[<span class="st">&quot;G&quot;</span>], industry_ca[<span class="st">&quot;c&quot;</span>], education_names, industry_ca[<span class="st">&quot;lambda&quot;</span>])</span>
+<span id="cb830-2"><a href="correspondence-analysis.html#cb830-2" aria-hidden="true" tabindex="-1"></a>      .<span class="bu">round</span>(<span class="dv">4</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt;    类别     质量      轴1      轴2  轴1贡献百分比  轴2贡献百分比  轴1cos2  轴2cos2
+#&gt;  未上过学 0.0153  1.1032  0.9860   3.0047  20.2353  0.5522  0.4411
+#&gt;    小学 0.1197  1.0313  0.4708  20.4904  36.0045  0.8272  0.1724
+#&gt;    初中 0.2920  0.7600 -0.1973  27.1574  15.4279  0.9352  0.0630
+#&gt; 高中或中专 0.1510 -0.0286 -0.3288   0.0199  22.1615  0.0074  0.9726
+#&gt;    大专 0.1857 -0.7565  0.0174  17.1083   0.0762  0.9833  0.0005
+#&gt; 本科及以上 0.2363 -0.9202  0.1378  32.2193   6.0945  0.9712  0.0218</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb832"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb832-1"><a href="correspondence-analysis.html#cb832-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 给密集点单独安排文字偏移，保持图中坐标原值。</span></span>
+<span id="cb832-2"><a href="correspondence-analysis.html#cb832-2" aria-hidden="true" tabindex="-1"></a>industry_offsets <span class="op">=</span> {</span>
+<span id="cb832-3"><a href="correspondence-analysis.html#cb832-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;本科及以上&quot;</span>: (<span class="op">-</span><span class="dv">13</span>, <span class="dv">22</span>), <span class="st">&quot;信息技术服务业&quot;</span>: (<span class="dv">20</span>, <span class="dv">28</span>),</span>
+<span id="cb832-4"><a href="correspondence-analysis.html#cb832-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;金融业&quot;</span>: (<span class="op">-</span><span class="dv">12</span>, <span class="op">-</span><span class="dv">5</span>), <span class="st">&quot;教育行业&quot;</span>: (<span class="dv">25</span>, <span class="op">-</span><span class="dv">1</span>), <span class="st">&quot;大专&quot;</span>: (<span class="op">-</span><span class="dv">8</span>, <span class="op">-</span><span class="dv">23</span>),</span>
+<span id="cb832-5"><a href="correspondence-analysis.html#cb832-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;农林牧渔业&quot;</span>: (<span class="op">-</span><span class="dv">14</span>, <span class="dv">12</span>), <span class="st">&quot;小学&quot;</span>: (<span class="dv">10</span>, <span class="op">-</span><span class="dv">11</span>),</span>
+<span id="cb832-6"><a href="correspondence-analysis.html#cb832-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;建筑业&quot;</span>: (<span class="op">-</span><span class="dv">13</span>, <span class="op">-</span><span class="dv">9</span>), <span class="st">&quot;初中&quot;</span>: (<span class="dv">10</span>, <span class="dv">7</span>), <span class="st">&quot;未上过学&quot;</span>: (<span class="op">-</span><span class="dv">5</span>, <span class="dv">9</span>),</span>
+<span id="cb832-7"><a href="correspondence-analysis.html#cb832-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb832-8"><a href="correspondence-analysis.html#cb832-8" aria-hidden="true" tabindex="-1"></a>ca_plot(industry_ca, industry[<span class="st">&quot;industry&quot;</span>].tolist(), education_names,</span>
+<span id="cb832-9"><a href="correspondence-analysis.html#cb832-9" aria-hidden="true" tabindex="-1"></a>        label_offsets<span class="op">=</span>industry_offsets)</span></code></pre></div>
+</details>
+<div class="figure"><span style="display:block;" id="fig:ch08-py-industry-plot"></span>
+<img src="multivariate-labs_files/figure-html/ch08-py-industry-plot-3.png" alt="六个行业与六档学历的对称对应图" width="682" />
+<p class="caption">
+图 8.6: 六个行业与六档学历的对称对应图
+</p>
+</div>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb833"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb833-1"><a href="correspondence-analysis.html#cb833-1" aria-hidden="true" tabindex="-1"></a>industry_ratio <span class="op">=</span> pd.DataFrame(industry_ca[<span class="st">&quot;P&quot;</span>] <span class="op">/</span> industry_ca[<span class="st">&quot;expected&quot;</span>],</span>
+<span id="cb833-2"><a href="correspondence-analysis.html#cb833-2" aria-hidden="true" tabindex="-1"></a>                              index<span class="op">=</span>industry[<span class="st">&quot;industry&quot;</span>], columns<span class="op">=</span>education_names)</span>
+<span id="cb833-3"><a href="correspondence-analysis.html#cb833-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(industry_ratio[[<span class="st">&quot;小学&quot;</span>, <span class="st">&quot;本科及以上&quot;</span>]].<span class="bu">round</span>(<span class="dv">3</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt;              小学  本科及以上
+#&gt; industry              
+#&gt; 农林牧渔业     3.192  0.013
+#&gt; 制造业       1.045  0.148
+#&gt; 金融业       0.042  1.980
+#&gt; 教育行业      0.100  1.697
+#&gt; 信息技术服务业   0.067  2.099
+#&gt; 建筑业       1.554  0.063</code></pre>
+<p>行业的输入按行转成轮廓，再让各行业等权进入计算。学历占比用于比较构成。</p>
+</div>
+<div id="ch08-py-income" class="section level3 hasAnchor" number="8.3.5">
+<h3><span class="header-section-number">8.3.5</span> 学历与收入<a href="correspondence-analysis.html#ch08-py-income" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb835"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb835-1"><a href="correspondence-analysis.html#cb835-1" aria-hidden="true" tabindex="-1"></a>income <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/chapter08_income.csv&quot;</span>)</span>
+<span id="cb835-2"><a href="correspondence-analysis.html#cb835-2" aria-hidden="true" tabindex="-1"></a>income_cols <span class="op">=</span> [<span class="st">&quot;low&quot;</span>, <span class="st">&quot;middle&quot;</span>, <span class="st">&quot;high&quot;</span>]</span>
+<span id="cb835-3"><a href="correspondence-analysis.html#cb835-3" aria-hidden="true" tabindex="-1"></a>income_names <span class="op">=</span> [<span class="st">&quot;低收入&quot;</span>, <span class="st">&quot;一般收入&quot;</span>, <span class="st">&quot;高收入&quot;</span>]</span>
+<span id="cb835-4"><a href="correspondence-analysis.html#cb835-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb835-5"><a href="correspondence-analysis.html#cb835-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 先检查三个区块的收入边际，再从原表取出学历区块。</span></span>
+<span id="cb835-6"><a href="correspondence-analysis.html#cb835-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(income.groupby(<span class="st">&quot;block&quot;</span>)[income_cols].<span class="bu">sum</span>())</span></code></pre></div>
+</details>
+<pre><code>#&gt;            low  middle  high
+#&gt; block                       
+#&gt; age        694    1580   241
+#&gt; education  862    1307   346
+#&gt; sex        728    1560   227</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb837"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb837-1"><a href="correspondence-analysis.html#cb837-1" aria-hidden="true" tabindex="-1"></a>combined <span class="op">=</span> fit_ca(income[income_cols].to_numpy())</span>
+<span id="cb837-2"><a href="correspondence-analysis.html#cb837-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(combined[<span class="st">&quot;lambda&quot;</span>].<span class="bu">round</span>(<span class="dv">6</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; [0.105536 0.067733]</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb839"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb839-1"><a href="correspondence-analysis.html#cb839-1" aria-hidden="true" tabindex="-1"></a>edu_rows <span class="op">=</span> income[<span class="st">&quot;block&quot;</span>] <span class="op">==</span> <span class="st">&quot;education&quot;</span></span>
+<span id="cb839-2"><a href="correspondence-analysis.html#cb839-2" aria-hidden="true" tabindex="-1"></a>edu_labels <span class="op">=</span> income.loc[edu_rows, <span class="st">&quot;category&quot;</span>].tolist()</span>
+<span id="cb839-3"><a href="correspondence-analysis.html#cb839-3" aria-hidden="true" tabindex="-1"></a>edu_N <span class="op">=</span> income.loc[edu_rows, income_cols].to_numpy()</span>
+<span id="cb839-4"><a href="correspondence-analysis.html#cb839-4" aria-hidden="true" tabindex="-1"></a>edu_ca <span class="op">=</span> fit_ca(edu_N)</span>
+<span id="cb839-5"><a href="correspondence-analysis.html#cb839-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb839-6"><a href="correspondence-analysis.html#cb839-6" aria-hidden="true" tabindex="-1"></a>test <span class="op">=</span> chi2_contingency(edu_N, correction<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb839-7"><a href="correspondence-analysis.html#cb839-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(test.expected_freq.<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; [[271.8  412.11 109.1 ]
+#&gt;  [489.1  741.59 196.32]
+#&gt;  [101.11 153.31  40.58]]</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb841"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb841-1"><a href="correspondence-analysis.html#cb841-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(test.statistic, test.dof, test.pvalue)</span></code></pre></div>
+</details>
+<pre><code>#&gt; 992.0295735808302 4 1.9049538738131587e-213</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb843"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb843-1"><a href="correspondence-analysis.html#cb843-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(edu_ca[<span class="st">&quot;total&quot;</span>] <span class="op">*</span> edu_ca[<span class="st">&quot;lambda&quot;</span>].<span class="bu">sum</span>(), test.expected_freq.<span class="bu">min</span>())</span></code></pre></div>
+</details>
+<pre><code>#&gt; 992.0295735808303 40.584493041749504</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb845"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb845-1"><a href="correspondence-analysis.html#cb845-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(inertia_table(edu_ca).<span class="bu">round</span>(<span class="dv">5</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt;  轴     奇异值      惯量   解释百分比    累计百分比
+#&gt;  1 0.48757 0.23772 60.2671  60.2671
+#&gt;  2 0.39588 0.15672 39.7329 100.0000</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb847"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb847-1"><a href="correspondence-analysis.html#cb847-1" aria-hidden="true" tabindex="-1"></a>edu_ratio <span class="op">=</span> pd.DataFrame(edu_ca[<span class="st">&quot;P&quot;</span>] <span class="op">/</span> edu_ca[<span class="st">&quot;expected&quot;</span>],</span>
+<span id="cb847-2"><a href="correspondence-analysis.html#cb847-2" aria-hidden="true" tabindex="-1"></a>                         index<span class="op">=</span>edu_labels, columns<span class="op">=</span>income_names)</span>
+<span id="cb847-3"><a href="correspondence-analysis.html#cb847-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(edu_ratio.<span class="bu">round</span>(<span class="dv">3</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt;          低收入   一般收入    高收入
+#&gt; 大专及以下  1.954  0.527  0.412
+#&gt; 本科     0.599  1.343  0.703
+#&gt; 硕士及以上  0.376  0.613  4.016</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb849"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb849-1"><a href="correspondence-analysis.html#cb849-1" aria-hidden="true" tabindex="-1"></a>ca_plot(edu_ca, edu_labels, income_names, label_offsets<span class="op">=</span>{<span class="st">&quot;硕士及以上&quot;</span>: (<span class="op">-</span><span class="dv">8</span>, <span class="dv">10</span>)})</span></code></pre></div>
+</details>
+<div class="figure"><span style="display:block;" id="fig:ch08-py-income-plot"></span>
+<img src="multivariate-labs_files/figure-html/ch08-py-income-plot-5.png" alt="单独学历与收入三乘三频数表的对称对应图" width="682" />
+<p class="caption">
+图 8.7: 单独学历与收入三乘三频数表的对称对应图
+</p>
+</div>
+<p>卡方检验只用于学历区块，并以个体计数与独立性成立为条件。函数文档 <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.chi2_contingency.html">chi2_contingency()</a></p>
+</div>
+<div id="ch08-py-goods" class="section level3 hasAnchor" number="8.3.6">
+<h3><span class="header-section-number">8.3.6</span> 年份与九类商品购买量<a href="correspondence-analysis.html#ch08-py-goods" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb850"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb850-1"><a href="correspondence-analysis.html#cb850-1" aria-hidden="true" tabindex="-1"></a>year_goods <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/chapter08_year_goods.csv&quot;</span>)</span>
+<span id="cb850-2"><a href="correspondence-analysis.html#cb850-2" aria-hidden="true" tabindex="-1"></a>goods_cols <span class="op">=</span> [<span class="st">&quot;grain&quot;</span>, <span class="st">&quot;vegetables&quot;</span>, <span class="st">&quot;oil&quot;</span>, <span class="st">&quot;meat&quot;</span>, <span class="st">&quot;poultry&quot;</span>, <span class="st">&quot;eggs&quot;</span>, <span class="st">&quot;milk&quot;</span>, <span class="st">&quot;fruit&quot;</span>, <span class="st">&quot;coal&quot;</span>]</span>
+<span id="cb850-3"><a href="correspondence-analysis.html#cb850-3" aria-hidden="true" tabindex="-1"></a>goods_names <span class="op">=</span> [<span class="st">&quot;粮食&quot;</span>, <span class="st">&quot;鲜菜&quot;</span>, <span class="st">&quot;食用植物油&quot;</span>, <span class="st">&quot;肉&quot;</span>, <span class="st">&quot;禽类&quot;</span>, <span class="st">&quot;鲜蛋&quot;</span>, <span class="st">&quot;鲜奶&quot;</span>, <span class="st">&quot;鲜瓜果&quot;</span>, <span class="st">&quot;煤炭&quot;</span>]</span>
+<span id="cb850-4"><a href="correspondence-analysis.html#cb850-4" aria-hidden="true" tabindex="-1"></a>year_names <span class="op">=</span> year_goods[<span class="st">&quot;year&quot;</span>].astype(<span class="bu">str</span>).tolist()</span>
+<span id="cb850-5"><a href="correspondence-analysis.html#cb850-5" aria-hidden="true" tabindex="-1"></a>goods_N <span class="op">=</span> year_goods[goods_cols].to_numpy()</span>
+<span id="cb850-6"><a href="correspondence-analysis.html#cb850-6" aria-hidden="true" tabindex="-1"></a>goods <span class="op">=</span> fit_ca(goods_N)</span>
+<span id="cb850-7"><a href="correspondence-analysis.html#cb850-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(inertia_table(goods).<span class="bu">round</span>(<span class="dv">5</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt;  轴     奇异值      惯量    解释百分比     累计百分比
+#&gt;  1 0.25768 0.06640 93.36660  93.36660
+#&gt;  2 0.06006 0.00361  5.07246  98.43906
+#&gt;  3 0.03239 0.00105  1.47504  99.91410
+#&gt;  4 0.00643 0.00004  0.05813  99.97223
+#&gt;  5 0.00444 0.00002  0.02777 100.00000</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb852"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb852-1"><a href="correspondence-analysis.html#cb852-1" aria-hidden="true" tabindex="-1"></a>coal_index <span class="op">=</span> goods_cols.index(<span class="st">&quot;coal&quot;</span>)</span>
+<span id="cb852-2"><a href="correspondence-analysis.html#cb852-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>((goods[<span class="st">&quot;P&quot;</span>][:, coal_index] <span class="op">/</span> goods[<span class="st">&quot;r&quot;</span>]).<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; [0.3679 0.2991 0.2928 0.2066 0.1166 0.0972]</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb854"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb854-1"><a href="correspondence-analysis.html#cb854-1" aria-hidden="true" tabindex="-1"></a>ca_plot(goods, year_names, goods_names, year_names <span class="op">+</span> [<span class="st">&quot;粮食&quot;</span>, <span class="st">&quot;鲜菜&quot;</span>, <span class="st">&quot;鲜奶&quot;</span>, <span class="st">&quot;煤炭&quot;</span>],</span>
+<span id="cb854-2"><a href="correspondence-analysis.html#cb854-2" aria-hidden="true" tabindex="-1"></a>        label_offsets<span class="op">=</span>{<span class="st">&quot;粮食&quot;</span>: (<span class="op">-</span><span class="dv">9</span>, <span class="op">-</span><span class="dv">3</span>)})</span></code></pre></div>
+</details>
+<div class="figure"><span style="display:block;" id="fig:ch08-py-goods-plot"></span>
+<img src="multivariate-labs_files/figure-html/ch08-py-goods-plot-7.png" alt="统一以千克计量的年份与商品购买量对称对应图" width="682" />
+<p class="caption">
+图 8.8: 统一以千克计量的年份与商品购买量对称对应图
+</p>
+</div>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb855"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb855-1"><a href="correspondence-analysis.html#cb855-1" aria-hidden="true" tabindex="-1"></a>mixed <span class="op">=</span> goods_N.copy()</span>
+<span id="cb855-2"><a href="correspondence-analysis.html#cb855-2" aria-hidden="true" tabindex="-1"></a>mixed[:, coal_index] <span class="op">/=</span> <span class="dv">1000</span></span>
+<span id="cb855-3"><a href="correspondence-analysis.html#cb855-3" aria-hidden="true" tabindex="-1"></a>mixed_fit <span class="op">=</span> fit_ca(mixed)</span>
+<span id="cb855-4"><a href="correspondence-analysis.html#cb855-4" aria-hidden="true" tabindex="-1"></a>keep_food <span class="op">=</span> [i <span class="cf">for</span> i, name <span class="kw">in</span> <span class="bu">enumerate</span>(goods_cols) <span class="cf">if</span> name <span class="op">!=</span> <span class="st">&quot;coal&quot;</span>]</span>
+<span id="cb855-5"><a href="correspondence-analysis.html#cb855-5" aria-hidden="true" tabindex="-1"></a>food_fit <span class="op">=</span> fit_ca(goods_N[:, keep_food])</span>
+<span id="cb855-6"><a href="correspondence-analysis.html#cb855-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb855-7"><a href="correspondence-analysis.html#cb855-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, fit <span class="kw">in</span> [(<span class="st">&quot;统一千克&quot;</span>, goods), (<span class="st">&quot;混用单位&quot;</span>, mixed_fit), (<span class="st">&quot;仅八类食品&quot;</span>, food_fit)]:</span>
+<span id="cb855-8"><a href="correspondence-analysis.html#cb855-8" aria-hidden="true" tabindex="-1"></a>    total_inertia <span class="op">=</span> fit[<span class="st">&quot;lambda&quot;</span>].<span class="bu">sum</span>()</span>
+<span id="cb855-9"><a href="correspondence-analysis.html#cb855-9" aria-hidden="true" tabindex="-1"></a>    percent <span class="op">=</span> <span class="dv">100</span> <span class="op">*</span> fit[<span class="st">&quot;lambda&quot;</span>] <span class="op">/</span> total_inertia</span>
+<span id="cb855-10"><a href="correspondence-analysis.html#cb855-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(name, np.<span class="bu">round</span>([total_inertia, percent[<span class="dv">0</span>], percent[:<span class="dv">2</span>].<span class="bu">sum</span>()], <span class="dv">4</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; 统一千克 [7.11000e-02 9.33666e+01 9.84391e+01]
+#&gt; 混用单位 [2.49000e-02 9.02124e+01 9.77495e+01]
+#&gt; 仅八类食品 [2.49000e-02 9.02601e+01 9.78059e+01]</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb857"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb857-1"><a href="correspondence-analysis.html#cb857-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.<span class="bu">round</span>([goods[<span class="st">&quot;c&quot;</span>][coal_index], mixed_fit[<span class="st">&quot;c&quot;</span>][coal_index]], <span class="dv">6</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; [0.244047 0.000323]</code></pre>
+<p>三个结果用于分析计量单位和变量选择对轮廓的影响。正式分析依据统一千克的原表。</p>
+
+</div>
+</div>
+</div>
+            </section>
+
+          </div>
+        </div>
+      </div>
+<a href="factor-analysis.html" class="navigation navigation-prev navigation-unique" aria-label="Previous page"><i class="fa fa-angle-left"></i></a>
+
+    </div>
+  </div>
+<script src="libs/gitbook-2.6.7/js/app.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/clipboard.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-search.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-sharing.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-fontsettings.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-bookdown.js"></script>
+<script src="libs/gitbook-2.6.7/js/jquery.highlight.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-clipboard.js"></script>
+<script>
+gitbook.require(["gitbook"], function(gitbook) {
+gitbook.start({
+  "sharing": null,
+  "fontsettings": {
+    "theme": "white",
+    "family": "sans",
+    "size": 2
+  },
+  "edit": {
+    "link": null,
+    "text": null
+  },
+  "history": {
+    "link": null,
+    "text": null
+  },
+  "view": {
+    "link": null,
+    "text": null
+  },
+  "download": null,
+  "search": {
+    "engine": "fuse",
+    "options": null
+  },
+  "toc": {
+    "collapse": "section"
+  },
+  "toolbar": {
+    "position": "fixed"
+  }
+});
+});
+</script>
+
+</body>
+
+</html>

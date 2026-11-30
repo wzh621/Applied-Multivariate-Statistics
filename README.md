@@ -8,11 +8,11 @@ R 与 Python 配套实验
 
 [在线代码讲义](https://wzh621.github.io/Applied-Multivariate-Statistics/)
 
-目前提供第一章《多元统计概述》、第二章《多元数据的矩阵分析》、第三章《多元统计的距离与相关》、第四章《聚类分析》、第五章《判别分析》、第六章《主成分分析》和第七章《因子分析》。每章的 R Markdown 文件包含统计公式、可按顺序运行的 R 与 Python 代码块、中文注释和官方函数文档链接。R 实验使用 ggplot2 绘图。第六、七章 Python 实验另有独立的 Matplotlib 图形。
+目前提供第一章《多元统计概述》、第二章《多元数据的矩阵分析》、第三章《多元统计的距离与相关》、第四章《聚类分析》、第五章《判别分析》、第六章《主成分分析》、第七章《因子分析》和第八章《对应分析》。每章的 R Markdown 文件包含统计公式、可按顺序运行的 R 与 Python 代码块、中文注释和官方函数文档链接。R 实验使用 ggplot2 绘图。第六至八章 Python 实验另有独立的 Matplotlib 图形。
 
 ## 本地构建
 
-需要 R 4.1 或更新版本、Pandoc，以及 R 包 bookdown、rmarkdown、knitr、reticulate、MASS、dplyr 和 ggplot2（4.0.3 或更新版本）。Python 实验依赖 requirements.txt 中的软件包。
+需要 R 4.1 或更新版本、Pandoc，以及 R 包 bookdown、rmarkdown、knitr、reticulate、MASS、dplyr、ggplot2（4.0.3 或更新版本）和 ggrepel。Python 实验依赖 requirements.txt 中的软件包。
 
 在项目根目录运行以下命令。使用多套 Python 环境时，可用 RETICULATE_PYTHON 指定已安装依赖的解释器。
 
