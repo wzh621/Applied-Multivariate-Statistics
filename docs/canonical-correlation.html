@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xml:lang="zh-CN">
+<head>
+
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>9 典型相关分析 | 实用多元统计分析案例</title>
+  <meta name="description" content="《实用多元统计分析案例》的 R 与 Python 代码讲义。" />
+  <meta name="generator" content="bookdown 0.47 and GitBook 2.6.7" />
+
+  <meta property="og:title" content="9 典型相关分析 | 实用多元统计分析案例" />
+  <meta property="og:type" content="book" />
+  
+  <meta property="og:description" content="《实用多元统计分析案例》的 R 与 Python 代码讲义。" />
+  
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="9 典型相关分析 | 实用多元统计分析案例" />
+  
+  <meta name="twitter:description" content="《实用多元统计分析案例》的 R 与 Python 代码讲义。" />
+  
+
+<meta name="author" content="王建军、王芝皓、刘茜" />
+
+
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  
+  
+<link rel="prev" href="correspondence-analysis.html"/>
+
+<script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fuse.js@6.4.6/dist/fuse.min.js"></script>
+<link href="libs/gitbook-2.6.7/css/style.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-table.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-bookdown.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-highlight.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-search.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-fontsettings.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-clipboard.css" rel="stylesheet" />
+
+
+
+
+
+
+
+
+<link href="libs/codefolding-lua-1.1/codefolding-lua.css" rel="stylesheet" />
+<link href="libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet" />
+<script src="libs/pagedtable-1.1/js/pagedtable.js"></script>
+<link href="libs/anchor-sections-1.1.0/anchor-sections.css" rel="stylesheet" />
+<link href="libs/anchor-sections-1.1.0/anchor-sections-hash.css" rel="stylesheet" />
+<script src="libs/anchor-sections-1.1.0/anchor-sections.js"></script>
+
+
+<style type="text/css">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  background-color: #f8f8f8; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ef2929; } /* Alert */
+code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #c4a000; } /* Attribute */
+code span.bn { color: #0000cf; } /* BaseN */
+code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4e9a06; } /* Char */
+code span.cn { color: #000000; } /* Constant */
+code span.co { color: #8f5902; font-style: italic; } /* Comment */
+code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+code span.dt { color: #204a87; } /* DataType */
+code span.dv { color: #0000cf; } /* DecVal */
+code span.er { color: #a40000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #0000cf; } /* Float */
+code span.fu { color: #000000; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+code span.ot { color: #8f5902; } /* Other */
+code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+code span.sc { color: #000000; } /* SpecialChar */
+code span.ss { color: #4e9a06; } /* SpecialString */
+code span.st { color: #4e9a06; } /* String */
+code span.va { color: #000000; } /* Variable */
+code span.vs { color: #4e9a06; } /* VerbatimString */
+code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */
+</style>
+
+<style type="text/css">
+  
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+</style>
+
+<link rel="stylesheet" href="styles.css" type="text/css" />
+</head>
+
+<body>
+
+
+
+  <div class="book without-animation with-summary font-size-2 font-family-1" data-basepath=".">
+
+    <div class="book-summary">
+      <nav role="navigation">
+
+<ul class="summary">
+<li class="course-brand"><a href="./">实用多元统计分析案例</a></li>
+
+<li class="divider"></li>
+<li class="chapter" data-level="" data-path="index.html"><a href="index.html"><i class="fa fa-check"></i>使用说明</a></li>
+<li class="chapter" data-level="1" data-path="multivariate-overview.html"><a href="multivariate-overview.html"><i class="fa fa-check"></i><b>1</b> 多元统计概述</a>
+<ul>
+<li class="chapter" data-level="1.1" data-path="multivariate-overview.html"><a href="multivariate-overview.html#计算口径"><i class="fa fa-check"></i><b>1.1</b> 计算口径</a></li>
+<li class="chapter" data-level="1.2" data-path="multivariate-overview.html"><a href="multivariate-overview.html#r-实验"><i class="fa fa-check"></i><b>1.2</b> R 实验</a>
+<ul>
+<li class="chapter" data-level="1.2.1" data-path="multivariate-overview.html"><a href="multivariate-overview.html#读取数据"><i class="fa fa-check"></i><b>1.2.1</b> 读取数据</a></li>
+<li class="chapter" data-level="1.2.2" data-path="multivariate-overview.html"><a href="multivariate-overview.html#学生身高与体重"><i class="fa fa-check"></i><b>1.2.2</b> 学生身高与体重</a></li>
+<li class="chapter" data-level="1.2.3" data-path="multivariate-overview.html"><a href="multivariate-overview.html#各地区家庭电脑拥有量"><i class="fa fa-check"></i><b>1.2.3</b> 各地区家庭电脑拥有量</a></li>
+</ul></li>
+<li class="chapter" data-level="1.3" data-path="multivariate-overview.html"><a href="multivariate-overview.html#python-实验"><i class="fa fa-check"></i><b>1.3</b> Python 实验</a>
+<ul>
+<li class="chapter" data-level="1.3.1" data-path="multivariate-overview.html"><a href="multivariate-overview.html#读取数据与选择变量"><i class="fa fa-check"></i><b>1.3.1</b> 读取数据与选择变量</a></li>
+<li class="chapter" data-level="1.3.2" data-path="multivariate-overview.html"><a href="multivariate-overview.html#学生身高与体重-1"><i class="fa fa-check"></i><b>1.3.2</b> 学生身高与体重</a></li>
+<li class="chapter" data-level="1.3.3" data-path="multivariate-overview.html"><a href="multivariate-overview.html#各地区家庭电脑拥有量-1"><i class="fa fa-check"></i><b>1.3.3</b> 各地区家庭电脑拥有量</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="2" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html"><i class="fa fa-check"></i><b>2</b> 多元数据的矩阵分析</a>
+<ul>
+<li class="chapter" data-level="2.1" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-formulas"><i class="fa fa-check"></i><b>2.1</b> 计算口径</a>
+<ul>
+<li class="chapter" data-level="2.1.1" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-spectral-intro"><i class="fa fa-check"></i><b>2.1.1</b> 实对称矩阵的谱分解</a></li>
+<li class="chapter" data-level="2.1.2" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-svd-intro"><i class="fa fa-check"></i><b>2.1.2</b> 一般矩阵的奇异值分解</a></li>
+</ul></li>
+<li class="chapter" data-level="2.2" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-r"><i class="fa fa-check"></i><b>2.2</b> R 实验</a>
+<ul>
+<li class="chapter" data-level="2.2.1" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-r-basic"><i class="fa fa-check"></i><b>2.2.1</b> 创建矩阵与基本运算</a></li>
+<li class="chapter" data-level="2.2.2" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-r-decompositions"><i class="fa fa-check"></i><b>2.2.2</b> 两个小矩阵的分解与重建</a></li>
+<li class="chapter" data-level="2.2.3" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-r-moments"><i class="fa fa-check"></i><b>2.2.3</b> 由观测矩阵得到统计矩阵</a></li>
+<li class="chapter" data-level="2.2.4" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-r-rank"><i class="fa fa-check"></i><b>2.2.4</b> 可逆矩阵与奇异的相关矩阵</a></li>
+<li class="chapter" data-level="2.2.5" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-r-income"><i class="fa fa-check"></i><b>2.2.5</b> 地区收入例题</a></li>
+<li class="chapter" data-level="2.2.6" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-r-agriculture"><i class="fa fa-check"></i><b>2.2.6</b> 地区农业生产指标案例</a></li>
+</ul></li>
+<li class="chapter" data-level="2.3" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-python"><i class="fa fa-check"></i><b>2.3</b> Python 实验</a>
+<ul>
+<li class="chapter" data-level="2.3.1" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-py-basic"><i class="fa fa-check"></i><b>2.3.1</b> 创建矩阵与基本运算</a></li>
+<li class="chapter" data-level="2.3.2" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-py-decompositions"><i class="fa fa-check"></i><b>2.3.2</b> 两个小矩阵的分解与重建</a></li>
+<li class="chapter" data-level="2.3.3" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-py-moments"><i class="fa fa-check"></i><b>2.3.3</b> 由观测矩阵得到统计矩阵</a></li>
+<li class="chapter" data-level="2.3.4" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-py-rank"><i class="fa fa-check"></i><b>2.3.4</b> 可逆矩阵与奇异的相关矩阵</a></li>
+<li class="chapter" data-level="2.3.5" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-py-income"><i class="fa fa-check"></i><b>2.3.5</b> 地区收入例题</a></li>
+<li class="chapter" data-level="2.3.6" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-py-agriculture"><i class="fa fa-check"></i><b>2.3.6</b> 地区农业生产指标案例</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="3" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html"><i class="fa fa-check"></i><b>3</b> 多元统计的距离与相关</a>
+<ul>
+<li class="chapter" data-level="3.1" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-formulas"><i class="fa fa-check"></i><b>3.1</b> 计算口径</a></li>
+<li class="chapter" data-level="3.2" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r"><i class="fa fa-check"></i><b>3.2</b> R 实验</a>
+<ul>
+<li class="chapter" data-level="3.2.1" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r-municipal"><i class="fa fa-check"></i><b>3.2.1</b> 直辖市距离与产业相似性</a></li>
+<li class="chapter" data-level="3.2.2" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r-countries"><i class="fa fa-check"></i><b>3.2.2</b> 五国距离与标准化</a></li>
+<li class="chapter" data-level="3.2.3" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r-correlation"><i class="fa fa-check"></i><b>3.2.3</b> 相关与偏相关</a></li>
+<li class="chapter" data-level="3.2.4" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r-one"><i class="fa fa-check"></i><b>3.2.4</b> 单样本均值向量检验</a></li>
+<li class="chapter" data-level="3.2.5" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r-two"><i class="fa fa-check"></i><b>3.2.5</b> 两个独立样本的均值向量检验</a></li>
+</ul></li>
+<li class="chapter" data-level="3.3" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-python"><i class="fa fa-check"></i><b>3.3</b> Python 实验</a>
+<ul>
+<li class="chapter" data-level="3.3.1" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-py-municipal"><i class="fa fa-check"></i><b>3.3.1</b> 直辖市距离与产业相似性</a></li>
+<li class="chapter" data-level="3.3.2" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-py-countries"><i class="fa fa-check"></i><b>3.3.2</b> 五国距离与标准化</a></li>
+<li class="chapter" data-level="3.3.3" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-py-correlation"><i class="fa fa-check"></i><b>3.3.3</b> 相关与偏相关</a></li>
+<li class="chapter" data-level="3.3.4" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-py-one"><i class="fa fa-check"></i><b>3.3.4</b> 单样本均值向量检验</a></li>
+<li class="chapter" data-level="3.3.5" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-py-two"><i class="fa fa-check"></i><b>3.3.5</b> 两个独立样本的均值向量检验</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="4" data-path="cluster-analysis.html"><a href="cluster-analysis.html"><i class="fa fa-check"></i><b>4</b> 聚类分析</a>
+<ul>
+<li class="chapter" data-level="4.1" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-formulas"><i class="fa fa-check"></i><b>4.1</b> 计算口径</a></li>
+<li class="chapter" data-level="4.2" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-r"><i class="fa fa-check"></i><b>4.2</b> R 实验</a>
+<ul>
+<li class="chapter" data-level="4.2.1" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-r-toy"><i class="fa fa-check"></i><b>4.2.1</b> 六点 K-means 的两轮迭代</a></li>
+<li class="chapter" data-level="4.2.2" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-r-consumption"><i class="fa fa-check"></i><b>4.2.2</b> 四地区消费的类平均法</a></li>
+<li class="chapter" data-level="4.2.3" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-r-industry"><i class="fa fa-check"></i><b>4.2.3</b> 产业结构和人均 GDP 的 K-means</a></li>
+<li class="chapter" data-level="4.2.4" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-r-agriculture"><i class="fa fa-check"></i><b>4.2.4</b> 农林牧渔结构的 Ward 与 K-means</a></li>
+</ul></li>
+<li class="chapter" data-level="4.3" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-python"><i class="fa fa-check"></i><b>4.3</b> Python 实验</a>
+<ul>
+<li class="chapter" data-level="4.3.1" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-py-toy"><i class="fa fa-check"></i><b>4.3.1</b> 六点 K-means 的两轮迭代</a></li>
+<li class="chapter" data-level="4.3.2" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-py-consumption"><i class="fa fa-check"></i><b>4.3.2</b> 四地区消费的类平均法</a></li>
+<li class="chapter" data-level="4.3.3" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-py-industry"><i class="fa fa-check"></i><b>4.3.3</b> 产业结构和人均 GDP 的 K-means</a></li>
+<li class="chapter" data-level="4.3.4" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-py-agriculture"><i class="fa fa-check"></i><b>4.3.4</b> 农林牧渔结构的 Ward 与 K-means</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="5" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html"><i class="fa fa-check"></i><b>5</b> 判别分析</a>
+<ul>
+<li class="chapter" data-level="5.1" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html#ch05-formulas"><i class="fa fa-check"></i><b>5.1</b> 计算口径</a></li>
+<li class="chapter" data-level="5.2" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html#ch05-r"><i class="fa fa-check"></i><b>5.2</b> R 实验</a>
+<ul>
+<li class="chapter" data-level="5.2.1" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html#ch05-r-enterprise"><i class="fa fa-check"></i><b>5.2.1</b> 企业例的最近重心</a></li>
+<li class="chapter" data-level="5.2.2" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html#ch05-r-students"><i class="fa fa-check"></i><b>5.2.2</b> 学生成绩的距离与 Fisher 判别</a></li>
+<li class="chapter" data-level="5.2.3" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html#ch05-r-lda"><i class="fa fa-check"></i><b>5.2.3</b> 用线性得分得到后验概率</a></li>
+<li class="chapter" data-level="5.2.4" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html#ch05-r-agriculture"><i class="fa fa-check"></i><b>5.2.4</b> 地区农业数据的模型与敏感性</a></li>
+</ul></li>
+<li class="chapter" data-level="5.3" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html#ch05-python"><i class="fa fa-check"></i><b>5.3</b> Python 实验</a>
+<ul>
+<li class="chapter" data-level="5.3.1" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html#ch05-py-enterprise"><i class="fa fa-check"></i><b>5.3.1</b> 企业例的最近重心</a></li>
+<li class="chapter" data-level="5.3.2" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html#ch05-py-students"><i class="fa fa-check"></i><b>5.3.2</b> 学生成绩的距离与 Fisher 判别</a></li>
+<li class="chapter" data-level="5.3.3" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html#ch05-py-lda"><i class="fa fa-check"></i><b>5.3.3</b> 用线性得分得到后验概率</a></li>
+<li class="chapter" data-level="5.3.4" data-path="discriminant-analysis.html"><a href="discriminant-analysis.html#ch05-py-agriculture"><i class="fa fa-check"></i><b>5.3.4</b> 地区农业数据的模型与敏感性</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="6" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html"><i class="fa fa-check"></i><b>6</b> 主成分分析</a>
+<ul>
+<li class="chapter" data-level="6.1" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-formulas"><i class="fa fa-check"></i><b>6.1</b> 计算口径</a>
+<ul>
+<li class="chapter" data-level="6.1.1" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-spectrum-truncation"><i class="fa fa-check"></i><b>6.1.1</b> 协方差矩阵的谱截断</a></li>
+</ul></li>
+<li class="chapter" data-level="6.2" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-r"><i class="fa fa-check"></i><b>6.2</b> R 实验</a>
+<ul>
+<li class="chapter" data-level="6.2.1" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-r-toy"><i class="fa fa-check"></i><b>6.2.1</b> 二维例的轴、得分与重构</a></li>
+<li class="chapter" data-level="6.2.2" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-r-production"><i class="fa fa-check"></i><b>6.2.2</b> 九项农业生产指标</a></li>
+<li class="chapter" data-level="6.2.3" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-r-input-output"><i class="fa fa-check"></i><b>6.2.3</b> 农业投入和产出的分别评分</a></li>
+<li class="chapter" data-level="6.2.4" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-r-image-svd"><i class="fa fa-check"></i><b>6.2.4</b> 拓展：方形灰度图的低秩重构</a></li>
+</ul></li>
+<li class="chapter" data-level="6.3" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-python"><i class="fa fa-check"></i><b>6.3</b> Python 实验</a>
+<ul>
+<li class="chapter" data-level="6.3.1" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-py-toy"><i class="fa fa-check"></i><b>6.3.1</b> 二维例的轴、得分与重构</a></li>
+<li class="chapter" data-level="6.3.2" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-py-production"><i class="fa fa-check"></i><b>6.3.2</b> 九项农业生产指标</a></li>
+<li class="chapter" data-level="6.3.3" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-py-input-output"><i class="fa fa-check"></i><b>6.3.3</b> 农业投入和产出的分别评分</a></li>
+<li class="chapter" data-level="6.3.4" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-py-image-svd"><i class="fa fa-check"></i><b>6.3.4</b> 拓展：方形灰度图的低秩重构</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="7" data-path="factor-analysis.html"><a href="factor-analysis.html"><i class="fa fa-check"></i><b>7</b> 因子分析</a>
+<ul>
+<li class="chapter" data-level="7.1" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-formulas"><i class="fa fa-check"></i><b>7.1</b> 计算口径</a></li>
+<li class="chapter" data-level="7.2" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-r"><i class="fa fa-check"></i><b>7.2</b> R 实验</a>
+<ul>
+<li class="chapter" data-level="7.2.1" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-r-methods"><i class="fa fa-check"></i><b>7.2.1</b> 相关矩阵诊断与提取</a></li>
+<li class="chapter" data-level="7.2.2" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-r-consumption"><i class="fa fa-check"></i><b>7.2.2</b> 2010 年七项城镇居民消费支出</a></li>
+<li class="chapter" data-level="7.2.3" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-r-economy"><i class="fa fa-check"></i><b>7.2.3</b> 地区社会经济九指标</a></li>
+<li class="chapter" data-level="7.2.4" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-r-extension2022"><i class="fa fa-check"></i><b>7.2.4</b> 拓展：2022 年十项消费与收入指标</a></li>
+</ul></li>
+<li class="chapter" data-level="7.3" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-python"><i class="fa fa-check"></i><b>7.3</b> Python 实验</a>
+<ul>
+<li class="chapter" data-level="7.3.1" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-py-methods"><i class="fa fa-check"></i><b>7.3.1</b> 相关矩阵诊断与提取</a></li>
+<li class="chapter" data-level="7.3.2" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-py-consumption"><i class="fa fa-check"></i><b>7.3.2</b> 2010 年七项城镇居民消费支出</a></li>
+<li class="chapter" data-level="7.3.3" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-py-economy"><i class="fa fa-check"></i><b>7.3.3</b> 地区社会经济九指标</a></li>
+<li class="chapter" data-level="7.3.4" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-py-extension2022"><i class="fa fa-check"></i><b>7.3.4</b> 拓展：2022 年十项消费与收入指标</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="8" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html"><i class="fa fa-check"></i><b>8</b> 对应分析</a>
+<ul>
+<li class="chapter" data-level="8.1" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-formulas"><i class="fa fa-check"></i><b>8.1</b> 计算口径</a></li>
+<li class="chapter" data-level="8.2" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-r"><i class="fa fa-check"></i><b>8.2</b> R 实验</a>
+<ul>
+<li class="chapter" data-level="8.2.1" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-r-movies"><i class="fa fa-check"></i><b>8.2.1</b> 从电影小表走一遍计算</a></li>
+<li class="chapter" data-level="8.2.2" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-r-display"><i class="fa fa-check"></i><b>8.2.2</b> 读取惯量、贡献与对称图</a></li>
+<li class="chapter" data-level="8.2.3" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-r-anonymous"><i class="fa fa-check"></i><b>8.2.3</b> 匿名教学频数表</a></li>
+<li class="chapter" data-level="8.2.4" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-r-industry"><i class="fa fa-check"></i><b>8.2.4</b> 行业与学历</a></li>
+<li class="chapter" data-level="8.2.5" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-r-income"><i class="fa fa-check"></i><b>8.2.5</b> 学历与收入</a></li>
+<li class="chapter" data-level="8.2.6" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-r-goods"><i class="fa fa-check"></i><b>8.2.6</b> 年份与九类商品购买量</a></li>
+</ul></li>
+<li class="chapter" data-level="8.3" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-python"><i class="fa fa-check"></i><b>8.3</b> Python 实验</a>
+<ul>
+<li class="chapter" data-level="8.3.1" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-py-movies"><i class="fa fa-check"></i><b>8.3.1</b> 从电影小表走一遍计算</a></li>
+<li class="chapter" data-level="8.3.2" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-py-display"><i class="fa fa-check"></i><b>8.3.2</b> 读取惯量、贡献与对称图</a></li>
+<li class="chapter" data-level="8.3.3" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-py-anonymous"><i class="fa fa-check"></i><b>8.3.3</b> 匿名教学频数表</a></li>
+<li class="chapter" data-level="8.3.4" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-py-industry"><i class="fa fa-check"></i><b>8.3.4</b> 行业与学历</a></li>
+<li class="chapter" data-level="8.3.5" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-py-income"><i class="fa fa-check"></i><b>8.3.5</b> 学历与收入</a></li>
+<li class="chapter" data-level="8.3.6" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-py-goods"><i class="fa fa-check"></i><b>8.3.6</b> 年份与九类商品购买量</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="9" data-path="canonical-correlation.html"><a href="canonical-correlation.html"><i class="fa fa-check"></i><b>9</b> 典型相关分析</a>
+<ul>
+<li class="chapter" data-level="9.1" data-path="canonical-correlation.html"><a href="canonical-correlation.html#ch09-formulas"><i class="fa fa-check"></i><b>9.1</b> 计算口径</a>
+<ul>
+<li class="chapter" data-level="9.1.1" data-path="canonical-correlation.html"><a href="canonical-correlation.html#ch09-worked"><i class="fa fa-check"></i><b>9.1.1</b> 两组各两个指标</a></li>
+<li class="chapter" data-level="9.1.2" data-path="canonical-correlation.html"><a href="canonical-correlation.html#ch09-data"><i class="fa fa-check"></i><b>9.1.2</b> 三张地区表的指标</a></li>
+</ul></li>
+<li class="chapter" data-level="9.2" data-path="canonical-correlation.html"><a href="canonical-correlation.html#ch09-r"><i class="fa fa-check"></i><b>9.2</b> R 实验</a>
+<ul>
+<li class="chapter" data-level="9.2.1" data-path="canonical-correlation.html"><a href="canonical-correlation.html#ch09-r-fit"><i class="fa fa-check"></i><b>9.2.1</b> 读入数据与提取典型变量</a></li>
+<li class="chapter" data-level="9.2.2" data-path="canonical-correlation.html"><a href="canonical-correlation.html#ch09-r-results"><i class="fa fa-check"></i><b>9.2.2</b> 原始数据与主要结果</a></li>
+<li class="chapter" data-level="9.2.3" data-path="canonical-correlation.html"><a href="canonical-correlation.html#ch09-r-plots"><i class="fa fa-check"></i><b>9.2.3</b> 绘制典型得分并比较模型</a></li>
+</ul></li>
+<li class="chapter" data-level="9.3" data-path="canonical-correlation.html"><a href="canonical-correlation.html#ch09-python"><i class="fa fa-check"></i><b>9.3</b> Python 实验</a>
+<ul>
+<li class="chapter" data-level="9.3.1" data-path="canonical-correlation.html"><a href="canonical-correlation.html#ch09-py-fit"><i class="fa fa-check"></i><b>9.3.1</b> 读入数据与提取典型变量</a></li>
+<li class="chapter" data-level="9.3.2" data-path="canonical-correlation.html"><a href="canonical-correlation.html#ch09-py-results"><i class="fa fa-check"></i><b>9.3.2</b> 原始数据与主要结果</a></li>
+<li class="chapter" data-level="9.3.3" data-path="canonical-correlation.html"><a href="canonical-correlation.html#ch09-py-plots"><i class="fa fa-check"></i><b>9.3.3</b> 绘制典型得分并比较模型</a></li>
+</ul></li>
+</ul></li>
+<li class="divider"></li>
+<li class="course-meta">王建军、王芝皓、刘茜</li>
+
+</ul>
+
+      </nav>
+    </div>
+
+    <div class="book-body">
+      <div class="body-inner">
+        <div class="book-header" role="navigation">
+          <h1>
+            <i class="fa fa-circle-o-notch fa-spin"></i><a href="./">实用多元统计分析案例</a>
+          </h1>
+        </div>
+
+        <div class="page-wrapper" tabindex="-1" role="main">
+          <div class="page-inner">
+
+            <section class="normal" id="section-">
+<div id="canonical-correlation" class="section level1 hasAnchor" number="9">
+<h1><span class="header-section-number">9</span> 典型相关分析<a href="canonical-correlation.html#canonical-correlation" class="anchor-section" aria-label="Anchor link to header"></a></h1>
+<p>典型相关分析把同一批观测的两组变量分别做线性组合，再考察这两个组合能达到多大的相关。本章用一个可手算的例子和三张地区表练习。R 和 Python 实验分别从读取数据开始，可以独立运行。案例中的一行是同一个地区，两组变量按行配对。</p>
+<div id="ch09-formulas" class="section level2 hasAnchor" number="9.1">
+<h2><span class="header-section-number">9.1</span> 计算口径<a href="canonical-correlation.html#ch09-formulas" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>设 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 个观测的两组变量分别有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> 列，标准化数据为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mstyle mathvariant="bold-italic"><mi>𝒁</mi></mstyle><mi>X</mi></msub><annotation encoding="application/x-tex">\mathbfit{Z}_X</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mstyle mathvariant="bold-italic"><mi>𝒁</mi></mstyle><mi>Y</mi></msub><annotation encoding="application/x-tex">\mathbfit{Z}_Y</annotation></semantics></math>。记 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mstyle mathvariant="bold-italic"><mi>𝑹</mi></mstyle><mrow><mi>X</mi><mi>X</mi></mrow></msub><annotation encoding="application/x-tex">\mathbfit{R}_{XX}</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mstyle mathvariant="bold-italic"><mi>𝑹</mi></mstyle><mrow><mi>Y</mi><mi>Y</mi></mrow></msub><annotation encoding="application/x-tex">\mathbfit{R}_{YY}</annotation></semantics></math> 为组内样本相关矩阵，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mstyle mathvariant="bold-italic"><mi>𝑹</mi></mstyle><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>=</mo><msubsup><mstyle mathvariant="bold-italic"><mi>𝒁</mi></mstyle><mi>X</mi><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msubsup><msub><mstyle mathvariant="bold-italic"><mi>𝒁</mi></mstyle><mi>Y</mi></msub><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbfit{R}_{XY}=\mathbfit{Z}_X^{\mathsf T}\mathbfit{Z}_Y/(n-1)</annotation></semantics></math> 为组间样本相关矩阵。组内相关矩阵正定时，可以先按组白化，再做奇异值分解。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="bold-italic"><mi>𝑲</mi></mstyle><mo>=</mo><msubsup><mstyle mathvariant="bold-italic"><mi>𝑹</mi></mstyle><mrow><mi>X</mi><mi>X</mi></mrow><mrow><mo>−</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msubsup><msub><mstyle mathvariant="bold-italic"><mi>𝑹</mi></mstyle><mrow><mi>X</mi><mi>Y</mi></mrow></msub><msubsup><mstyle mathvariant="bold-italic"><mi>𝑹</mi></mstyle><mrow><mi>Y</mi><mi>Y</mi></mrow><mrow><mo>−</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msubsup><mo>=</mo><mstyle mathvariant="bold-italic"><mi>𝑳</mi></mstyle><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>ρ</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>ρ</mi><mi>s</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><msup><mstyle mathvariant="bold-italic"><mi>𝑴</mi></mstyle><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>s</mi><mo>=</mo><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>,</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbfit{K}
+=\mathbfit{R}_{XX}^{-1/2}\mathbfit{R}_{XY}\mathbfit{R}_{YY}^{-1/2}
+=\mathbfit{L}\operatorname{diag}(\rho_1,\ldots,\rho_s)\mathbfit{M}^{\mathsf T},
+\qquad s=\min(p,q).
+</annotation></semantics></math></p>
+<p>记 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mstyle mathvariant="bold-italic"><mi>𝒍</mi></mstyle><mi>k</mi></msub><annotation encoding="application/x-tex">\mathbfit{l}_k</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mstyle mathvariant="bold-italic"><mi>𝒎</mi></mstyle><mi>k</mi></msub><annotation encoding="application/x-tex">\mathbfit{m}_k</annotation></semantics></math> 分别为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝑳</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{L}</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝑴</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{M}</annotation></semantics></math> 的第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 列。第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 对的系数为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mstyle mathvariant="bold-italic"><mi>𝒂</mi></mstyle><mi>k</mi></msub><mo>=</mo><msubsup><mstyle mathvariant="bold-italic"><mi>𝑹</mi></mstyle><mrow><mi>X</mi><mi>X</mi></mrow><mrow><mo>−</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msubsup><msub><mstyle mathvariant="bold-italic"><mi>𝒍</mi></mstyle><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\mathbfit{a}_k=\mathbfit{R}_{XX}^{-1/2}\mathbfit{l}_k</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mstyle mathvariant="bold-italic"><mi>𝒃</mi></mstyle><mi>k</mi></msub><mo>=</mo><msubsup><mstyle mathvariant="bold-italic"><mi>𝑹</mi></mstyle><mrow><mi>Y</mi><mi>Y</mi></mrow><mrow><mo>−</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msubsup><msub><mstyle mathvariant="bold-italic"><mi>𝒎</mi></mstyle><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\mathbfit{b}_k=\mathbfit{R}_{YY}^{-1/2}\mathbfit{m}_k</annotation></semantics></math>。把这些系数分别乘回标准化数据，得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>U</mi><mi>k</mi></msub><mo>,</mo><msub><mi>V</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">U_k,V_k</annotation></semantics></math> 的两列样本典型得分。每列得分的样本方差为 1，同组不同轴互不相关，两组得分的交叉相关矩阵为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>ρ</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>ρ</mi><mi>s</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{diag}(\rho_1,\ldots,\rho_s)</annotation></semantics></math>。本章将每对轴同时定向，使 X 组绝对值最大的组内载荷为正。</p>
+<p>系数给出计算典型得分时各变量的权重。组内载荷是原变量与本组典型得分的相关，跨组载荷是原变量与另一组典型得分的相关。以 Y 组为例，若将第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 对 X 组的典型得分记为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>U</mi><mi>k</mi></msub><annotation encoding="application/x-tex">U_k</annotation></semantics></math>，则</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>Red</mo><mrow><mi>Y</mi><mo>←</mo><mi>X</mi><mo>,</mo><mi>k</mi></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mi>q</mi></mfrac><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>q</mi></munderover><msup><mo>cor</mo><mn>2</mn></msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>Y</mi><mi>j</mi></msub><mo>,</mo><msub><mi>U</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msubsup><mi>ρ</mi><mi>k</mi><mn>2</mn></msubsup><mfrac><mn>1</mn><mi>q</mi></mfrac><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>q</mi></munderover><msup><mo>cor</mo><mn>2</mn></msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>Y</mi><mi>j</mi></msub><mo>,</mo><msub><mi>V</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{Red}_{Y\gets X,k}
+=\frac1q\sum_{j=1}^q\operatorname{cor}^2(Y_j,U_k)
+=\rho_k^2\frac1q\sum_{j=1}^q\operatorname{cor}^2(Y_j,V_k).
+</annotation></semantics></math></p>
+<p>这个方向性的冗余指数衡量一对典型变量能从 X 组概括多少 Y 组变量的平均方差。交换 X、Y 后可能得到不同数值。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>ρ</mi><mi>k</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">\rho_k^2</annotation></semantics></math> 本身衡量的是两项典型得分之间的关联。</p>
+<p>从第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 对开始的 Wilks 统计量为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Λ</mi><mi>k</mi></msub><mo>=</mo><msubsup><mo>∏</mo><mrow><mi>j</mi><mo>=</mo><mi>k</mi></mrow><mi>s</mi></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msubsup><mi>ρ</mi><mi>j</mi><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\Lambda_k=\prod_{j=k}^s(1-\rho_j^2)</annotation></semantics></math>，检验的是第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 对到最后一对的总体典型相关是否全为零。在观测独立、两组联合近似多元正态且矩阵条件良好时，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>+</mo><mi>q</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo>log</mo><msub><mi>Λ</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">-[n-1-(p+q+1)/2]\log\Lambda_k</annotation></semantics></math> 可用自由度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>−</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo>−</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(p-k+1)(q-k+1)</annotation></semantics></math> 的卡方分布近似。地区案例用于描述这些表的样本结构，抽样独立性缺少直接依据。近乎完美的样本相关也可能来自指标在定义上的联系、共线性或变量过多，需要另外检查模型的灵敏度和样本外表现。每组去均值后的列空间至多有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math> 维。若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>+</mo><mi>q</mi><mo>&gt;</mo><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p+q&gt;n-1</annotation></semantics></math> 且两组均满列秩，两个列空间必有非零交集，因而会出现样本典型相关等于 1。</p>
+<div id="ch09-worked" class="section level3 hasAnchor" number="9.1.1">
+<h3><span class="header-section-number">9.1.1</span> 两组各两个指标<a href="canonical-correlation.html#ch09-worked" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mstyle mathvariant="bold-italic"><mi>𝑹</mi></mstyle><mrow><mi>X</mi><mi>X</mi></mrow></msub><mo>=</mo><msub><mstyle mathvariant="bold-italic"><mi>𝑹</mi></mstyle><mrow><mi>Y</mi><mi>Y</mi></mrow></msub><mo>=</mo><msub><mstyle mathvariant="bold-italic"><mi>𝑰</mi></mstyle><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\mathbfit{R}_{XX}=\mathbfit{R}_{YY}=\mathbfit{I}_2</annotation></semantics></math>，白化不改变组间相关矩阵。取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mstyle mathvariant="bold-italic"><mi>𝑹</mi></mstyle><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>=</mo><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><mtable><mtr><mtd columnalign="center"><mn>0.6</mn></mtd><mtd columnalign="center"><mn>0.2</mn></mtd></mtr><mtr><mtd columnalign="center"><mn>0.2</mn></mtd><mtd columnalign="center"><mn>0.6</mn></mtd></mtr></mtable><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbfit{R}_{XY}=\bigl(\begin{smallmatrix}0.6&amp;0.2\\0.2&amp;0.6\end{smallmatrix}\bigr)</annotation></semantics></math>。将它乘以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup><mi>/</mi><msqrt><mn>2</mn></msqrt></mrow><annotation encoding="application/x-tex">(1,1)^{\mathsf T}/\sqrt2</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup><mi>/</mi><msqrt><mn>2</mn></msqrt></mrow><annotation encoding="application/x-tex">(1,-1)^{\mathsf T}/\sqrt2</annotation></semantics></math>，分别得到原向量的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.8</mn><annotation encoding="application/x-tex">0.8</annotation></semantics></math> 倍和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.4</mn><annotation encoding="application/x-tex">0.4</annotation></semantics></math> 倍。这两个正交单位向量可同时作为左右奇异向量。第一对得分用两组各自的标准化和，第二对用标准化差，典型相关分别是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.8</mn><annotation encoding="application/x-tex">0.8</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.4</mn><annotation encoding="application/x-tex">0.4</annotation></semantics></math>。第一轴 Y 组内两个载荷均为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msqrt><mn>2</mn></msqrt></mrow><annotation encoding="application/x-tex">1/\sqrt2</annotation></semantics></math>，所以该轴从 X 到 Y 的冗余指数为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>0.8</mn><mn>2</mn></msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.32</mn></mrow><annotation encoding="application/x-tex">0.8^2(1/2)=0.32</annotation></semantics></math>。</p>
+</div>
+<div id="ch09-data" class="section level3 hasAnchor" number="9.1.2">
+<h3><span class="header-section-number">9.1.2</span> 三张地区表的指标<a href="canonical-correlation.html#ch09-data" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>每张地区表各有 31 行。各组短名的编号按本表列顺序读取，完整数据和口径见项目内的数据字典。</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">案例</th>
+<th align="left">X 组，按列顺序</th>
+<th align="left">Y 组，按列顺序</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">2022 年规模以上工业企业</td>
+<td align="left">资产总计、平均用工人数、营业成本、销售费用、管理费用、财务费用</td>
+<td align="left">利润总额、营业收入</td>
+</tr>
+<tr class="even">
+<td align="left">农业投入与产出</td>
+<td align="left">人均耕地、单位面积化肥施用量、单位面积农用机械动力</td>
+<td align="left">农业产值、农村居民家庭人均经营纯收入、谷物单产</td>
+</tr>
+<tr class="odd">
+<td align="left">2010 年行业投资与产值</td>
+<td align="left">建筑业、批发和零售业、金融业、房地产业的固定资产投资</td>
+<td align="left">同序四行业的生产总值</td>
+</tr>
+</tbody>
+</table>
+<p>工业表的平均用工人数单位为万人，其他指标单位为亿元。农业和行业投资表的变量单位见数据字典。<a href="https://www.stats.gov.cn/sj/ndsj/2023/html/C13-03.jpg">《中国统计年鉴 2023》表 13-3</a> · <a href="https://www.stats.gov.cn/sj/ndsj/2011/html/J1022C.HTM">《中国统计年鉴 2011》表 10-22</a> · <a href="https://www.stats.gov.cn/sj/ndsj/2011/html/C0215C.HTM">表 2-15</a></p>
+</div>
+</div>
+<div id="ch09-r" class="section level2 hasAnchor" number="9.2">
+<h2><span class="header-section-number">9.2</span> R 实验<a href="canonical-correlation.html#ch09-r" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="ch09-r-fit" class="section level3 hasAnchor" number="9.2.1">
+<h3><span class="header-section-number">9.2.1</span> 读入数据与提取典型变量<a href="canonical-correlation.html#ch09-r-fit" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>先加载三个数据框。每张表有地区字段、以 <code>x</code> 开头的一组指标和以 <code>y</code> 开头的另一组指标。以下函数先从相关矩阵算白化矩阵，再对 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝑲</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{K}</annotation></semantics></math> 作奇异值分解。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb901"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb901-1"><a href="canonical-correlation.html#cb901-1" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="st">&quot;data/chapter09.rda&quot;</span>)</span>
+<span id="cb901-2"><a href="canonical-correlation.html#cb901-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb901-3"><a href="canonical-correlation.html#cb901-3" aria-hidden="true" tabindex="-1"></a>inverse_sqrt <span class="ot">&lt;-</span> <span class="cf">function</span>(r) {</span>
+<span id="cb901-4"><a href="canonical-correlation.html#cb901-4" aria-hidden="true" tabindex="-1"></a>  <span class="co"># R = Q diag(d) Q^T，因此 R^(-1/2) = Q diag(1/sqrt(d)) Q^T。</span></span>
+<span id="cb901-5"><a href="canonical-correlation.html#cb901-5" aria-hidden="true" tabindex="-1"></a>  e <span class="ot">&lt;-</span> <span class="fu">eigen</span>(r, <span class="at">symmetric =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb901-6"><a href="canonical-correlation.html#cb901-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">min</span>(e<span class="sc">$</span>values) <span class="sc">&gt;</span> <span class="fl">1e-12</span> <span class="sc">*</span> <span class="fu">max</span>(e<span class="sc">$</span>values))</span>
+<span id="cb901-7"><a href="canonical-correlation.html#cb901-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sweep</span>(e<span class="sc">$</span>vectors, <span class="dv">2</span>, <span class="fu">sqrt</span>(e<span class="sc">$</span>values), <span class="st">&quot;/&quot;</span>) <span class="sc">%*%</span> <span class="fu">t</span>(e<span class="sc">$</span>vectors)</span>
+<span id="cb901-8"><a href="canonical-correlation.html#cb901-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb901-9"><a href="canonical-correlation.html#cb901-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb901-10"><a href="canonical-correlation.html#cb901-10" aria-hidden="true" tabindex="-1"></a>fit_cca <span class="ot">&lt;-</span> <span class="cf">function</span>(data) {</span>
+<span id="cb901-11"><a href="canonical-correlation.html#cb901-11" aria-hidden="true" tabindex="-1"></a>  x <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(data[<span class="fu">grep</span>(<span class="st">&quot;^x[0-9]+$&quot;</span>, <span class="fu">names</span>(data))])</span>
+<span id="cb901-12"><a href="canonical-correlation.html#cb901-12" aria-hidden="true" tabindex="-1"></a>  y <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(data[<span class="fu">grep</span>(<span class="st">&quot;^y[0-9]+$&quot;</span>, <span class="fu">names</span>(data))])</span>
+<span id="cb901-13"><a href="canonical-correlation.html#cb901-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">is.finite</span>(x)), <span class="fu">all</span>(<span class="fu">is.finite</span>(y)),</span>
+<span id="cb901-14"><a href="canonical-correlation.html#cb901-14" aria-hidden="true" tabindex="-1"></a>            <span class="fu">all</span>(<span class="fu">apply</span>(x, <span class="dv">2</span>, sd) <span class="sc">&gt;</span> <span class="dv">0</span>), <span class="fu">all</span>(<span class="fu">apply</span>(y, <span class="dv">2</span>, sd) <span class="sc">&gt;</span> <span class="dv">0</span>))</span>
+<span id="cb901-15"><a href="canonical-correlation.html#cb901-15" aria-hidden="true" tabindex="-1"></a>  zx <span class="ot">&lt;-</span> <span class="fu">scale</span>(x)</span>
+<span id="cb901-16"><a href="canonical-correlation.html#cb901-16" aria-hidden="true" tabindex="-1"></a>  zy <span class="ot">&lt;-</span> <span class="fu">scale</span>(y)</span>
+<span id="cb901-17"><a href="canonical-correlation.html#cb901-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb901-18"><a href="canonical-correlation.html#cb901-18" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="fu">nrow</span>(zx)</span>
+<span id="cb901-19"><a href="canonical-correlation.html#cb901-19" aria-hidden="true" tabindex="-1"></a>  wx <span class="ot">&lt;-</span> <span class="fu">inverse_sqrt</span>(<span class="fu">crossprod</span>(zx) <span class="sc">/</span> (n <span class="sc">-</span> <span class="dv">1</span>))</span>
+<span id="cb901-20"><a href="canonical-correlation.html#cb901-20" aria-hidden="true" tabindex="-1"></a>  wy <span class="ot">&lt;-</span> <span class="fu">inverse_sqrt</span>(<span class="fu">crossprod</span>(zy) <span class="sc">/</span> (n <span class="sc">-</span> <span class="dv">1</span>))</span>
+<span id="cb901-21"><a href="canonical-correlation.html#cb901-21" aria-hidden="true" tabindex="-1"></a>  fit <span class="ot">&lt;-</span> <span class="fu">svd</span>(wx <span class="sc">%*%</span> (<span class="fu">crossprod</span>(zx, zy) <span class="sc">/</span> (n <span class="sc">-</span> <span class="dv">1</span>)) <span class="sc">%*%</span> wy)</span>
+<span id="cb901-22"><a href="canonical-correlation.html#cb901-22" aria-hidden="true" tabindex="-1"></a>  a <span class="ot">&lt;-</span> wx <span class="sc">%*%</span> fit<span class="sc">$</span>u</span>
+<span id="cb901-23"><a href="canonical-correlation.html#cb901-23" aria-hidden="true" tabindex="-1"></a>  b <span class="ot">&lt;-</span> wy <span class="sc">%*%</span> fit<span class="sc">$</span>v</span>
+<span id="cb901-24"><a href="canonical-correlation.html#cb901-24" aria-hidden="true" tabindex="-1"></a>  u <span class="ot">&lt;-</span> zx <span class="sc">%*%</span> a</span>
+<span id="cb901-25"><a href="canonical-correlation.html#cb901-25" aria-hidden="true" tabindex="-1"></a>  v <span class="ot">&lt;-</span> zy <span class="sc">%*%</span> b</span>
+<span id="cb901-26"><a href="canonical-correlation.html#cb901-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb901-27"><a href="canonical-correlation.html#cb901-27" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 取 X 组绝对载荷最大的变量定向。同一对的两组系数必须一起改号。</span></span>
+<span id="cb901-28"><a href="canonical-correlation.html#cb901-28" aria-hidden="true" tabindex="-1"></a>  lx <span class="ot">&lt;-</span> <span class="fu">cor</span>(zx, u)</span>
+<span id="cb901-29"><a href="canonical-correlation.html#cb901-29" aria-hidden="true" tabindex="-1"></a>  anchor <span class="ot">&lt;-</span> <span class="fu">apply</span>(<span class="fu">abs</span>(lx), <span class="dv">2</span>, which.max)</span>
+<span id="cb901-30"><a href="canonical-correlation.html#cb901-30" aria-hidden="true" tabindex="-1"></a>  axis <span class="ot">&lt;-</span> <span class="fu">seq_along</span>(fit<span class="sc">$</span>d)</span>
+<span id="cb901-31"><a href="canonical-correlation.html#cb901-31" aria-hidden="true" tabindex="-1"></a>  direction <span class="ot">&lt;-</span> <span class="fu">sign</span>(lx[<span class="fu">cbind</span>(anchor, axis)])</span>
+<span id="cb901-32"><a href="canonical-correlation.html#cb901-32" aria-hidden="true" tabindex="-1"></a>  a <span class="ot">&lt;-</span> <span class="fu">sweep</span>(a, <span class="dv">2</span>, direction, <span class="st">&quot;*&quot;</span>)</span>
+<span id="cb901-33"><a href="canonical-correlation.html#cb901-33" aria-hidden="true" tabindex="-1"></a>  b <span class="ot">&lt;-</span> <span class="fu">sweep</span>(b, <span class="dv">2</span>, direction, <span class="st">&quot;*&quot;</span>)</span>
+<span id="cb901-34"><a href="canonical-correlation.html#cb901-34" aria-hidden="true" tabindex="-1"></a>  u <span class="ot">&lt;-</span> <span class="fu">sweep</span>(u, <span class="dv">2</span>, direction, <span class="st">&quot;*&quot;</span>)</span>
+<span id="cb901-35"><a href="canonical-correlation.html#cb901-35" aria-hidden="true" tabindex="-1"></a>  v <span class="ot">&lt;-</span> <span class="fu">sweep</span>(v, <span class="dv">2</span>, direction, <span class="st">&quot;*&quot;</span>)</span>
+<span id="cb901-36"><a href="canonical-correlation.html#cb901-36" aria-hidden="true" tabindex="-1"></a>  lx <span class="ot">&lt;-</span> <span class="fu">cor</span>(zx, u)</span>
+<span id="cb901-37"><a href="canonical-correlation.html#cb901-37" aria-hidden="true" tabindex="-1"></a>  ly <span class="ot">&lt;-</span> <span class="fu">cor</span>(zy, v)</span>
+<span id="cb901-38"><a href="canonical-correlation.html#cb901-38" aria-hidden="true" tabindex="-1"></a>  cx <span class="ot">&lt;-</span> <span class="fu">cor</span>(zx, v)</span>
+<span id="cb901-39"><a href="canonical-correlation.html#cb901-39" aria-hidden="true" tabindex="-1"></a>  cy <span class="ot">&lt;-</span> <span class="fu">cor</span>(zy, u)</span>
+<span id="cb901-40"><a href="canonical-correlation.html#cb901-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb901-41"><a href="canonical-correlation.html#cb901-41" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 用内置 CCA 校核典型相关，并用原数据核查得分的单位方差及载荷关系。</span></span>
+<span id="cb901-42"><a href="canonical-correlation.html#cb901-42" aria-hidden="true" tabindex="-1"></a>  rho <span class="ot">&lt;-</span> <span class="fu">pmin</span>(fit<span class="sc">$</span>d, <span class="dv">1</span>)</span>
+<span id="cb901-43"><a href="canonical-correlation.html#cb901-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">max</span>(<span class="fu">abs</span>(rho <span class="sc">-</span> <span class="fu">cancor</span>(x, y)<span class="sc">$</span>cor)) <span class="sc">&lt;</span> <span class="fl">1e-9</span>,</span>
+<span id="cb901-44"><a href="canonical-correlation.html#cb901-44" aria-hidden="true" tabindex="-1"></a>            <span class="fu">max</span>(<span class="fu">abs</span>(<span class="fu">cov</span>(u) <span class="sc">-</span> <span class="fu">diag</span>(<span class="fu">length</span>(rho)))) <span class="sc">&lt;</span> <span class="fl">1e-9</span>,</span>
+<span id="cb901-45"><a href="canonical-correlation.html#cb901-45" aria-hidden="true" tabindex="-1"></a>            <span class="fu">max</span>(<span class="fu">abs</span>(<span class="fu">cov</span>(v) <span class="sc">-</span> <span class="fu">diag</span>(<span class="fu">length</span>(rho)))) <span class="sc">&lt;</span> <span class="fl">1e-9</span>,</span>
+<span id="cb901-46"><a href="canonical-correlation.html#cb901-46" aria-hidden="true" tabindex="-1"></a>            <span class="fu">max</span>(<span class="fu">abs</span>(<span class="fu">cor</span>(u, v) <span class="sc">-</span> <span class="fu">diag</span>(rho, <span class="fu">length</span>(rho)))) <span class="sc">&lt;</span> <span class="fl">1e-9</span>,</span>
+<span id="cb901-47"><a href="canonical-correlation.html#cb901-47" aria-hidden="true" tabindex="-1"></a>            <span class="fu">max</span>(<span class="fu">abs</span>(cx <span class="sc">-</span> <span class="fu">sweep</span>(lx, <span class="dv">2</span>, rho, <span class="st">&quot;*&quot;</span>))) <span class="sc">&lt;</span> <span class="fl">1e-9</span>,</span>
+<span id="cb901-48"><a href="canonical-correlation.html#cb901-48" aria-hidden="true" tabindex="-1"></a>            <span class="fu">max</span>(<span class="fu">abs</span>(cy <span class="sc">-</span> <span class="fu">sweep</span>(ly, <span class="dv">2</span>, rho, <span class="st">&quot;*&quot;</span>))) <span class="sc">&lt;</span> <span class="fl">1e-9</span>)</span>
+<span id="cb901-49"><a href="canonical-correlation.html#cb901-49" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">n =</span> n, <span class="at">rho =</span> rho, <span class="at">a =</span> a, <span class="at">b =</span> b, <span class="at">u =</span> u, <span class="at">v =</span> v,</span>
+<span id="cb901-50"><a href="canonical-correlation.html#cb901-50" aria-hidden="true" tabindex="-1"></a>       <span class="at">lx =</span> lx, <span class="at">ly =</span> ly, <span class="at">cx =</span> cx, <span class="at">cy =</span> cy, <span class="at">region =</span> data<span class="sc">$</span>region)</span>
+<span id="cb901-51"><a href="canonical-correlation.html#cb901-51" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb901-52"><a href="canonical-correlation.html#cb901-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb901-53"><a href="canonical-correlation.html#cb901-53" aria-hidden="true" tabindex="-1"></a><span class="co"># 同一个方法依次用于工业、农业、行业投资三张表。</span></span>
+<span id="cb901-54"><a href="canonical-correlation.html#cb901-54" aria-hidden="true" tabindex="-1"></a>tables_cca <span class="ot">&lt;-</span> <span class="fu">list</span>(工业 <span class="ot">=</span> industry, 农业 <span class="ot">=</span> agriculture, 行业投资 <span class="ot">=</span> investment)</span>
+<span id="cb901-55"><a href="canonical-correlation.html#cb901-55" aria-hidden="true" tabindex="-1"></a>fits_cca <span class="ot">&lt;-</span> <span class="fu">lapply</span>(tables_cca, fit_cca)</span></code></pre></div>
+</details>
+<p>若组内相关矩阵奇异或接近奇异，函数会在白化阶段停止。应检查常数列、重复指标和样本规模，再决定如何处理。函数文档见 <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/scale.html">scale()</a>、<a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/eigen.html">eigen()</a>、<a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/svd.html">svd()</a> 和 <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/cancor.html">cancor()</a>。</p>
+</div>
+<div id="ch09-r-results" class="section level3 hasAnchor" number="9.2.2">
+<h3><span class="header-section-number">9.2.2</span> 原始数据与主要结果<a href="canonical-correlation.html#ch09-r-results" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>表中 <code>x1</code>、<code>y1</code> 等是本案例内的短名。使用数据字典核对字段的含义及原稿所列口径。下面各取前三行预览，拟合使用每张表的全部 31 行。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb902"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb902-1"><a href="canonical-correlation.html#cb902-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (case <span class="cf">in</span> <span class="fu">names</span>(tables_cca)) {</span>
+<span id="cb902-2"><a href="canonical-correlation.html#cb902-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n\n</span><span class="st">**&quot;</span>, case, <span class="st">&quot;**</span><span class="sc">\n\n</span><span class="st">&quot;</span>, <span class="at">sep =</span> <span class="st">&quot;&quot;</span>)</span>
+<span id="cb902-3"><a href="canonical-correlation.html#cb902-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">head</span>(tables_cca[[case]], <span class="dv">3</span>)))</span>
+<span id="cb902-4"><a href="canonical-correlation.html#cb902-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n\n</span><span class="st">&quot;</span>)</span>
+<span id="cb902-5"><a href="canonical-correlation.html#cb902-5" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+</details>
+<p><strong>工业</strong></p>
+<table>
+<colgroup>
+<col width="10%" />
+<col width="12%" />
+<col width="9%" />
+<col width="12%" />
+<col width="10%" />
+<col width="10%" />
+<col width="9%" />
+<col width="10%" />
+<col width="12%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">region</th>
+<th align="right">x1</th>
+<th align="right">x2</th>
+<th align="right">x3</th>
+<th align="right">x4</th>
+<th align="right">x5</th>
+<th align="right">x6</th>
+<th align="right">y1</th>
+<th align="right">y2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">北京</td>
+<td align="right">66052.5</td>
+<td align="right">81.7</td>
+<td align="right">23090.6</td>
+<td align="right">1273.4</td>
+<td align="right">1667.6</td>
+<td align="right">134.5</td>
+<td align="right">1998.7</td>
+<td align="right">27713.6</td>
+</tr>
+<tr class="even">
+<td align="left">天津</td>
+<td align="right">25797.4</td>
+<td align="right">95.9</td>
+<td align="right">20580.6</td>
+<td align="right">466.0</td>
+<td align="right">1093.3</td>
+<td align="right">123.3</td>
+<td align="right">1685.6</td>
+<td align="right">24203.6</td>
+</tr>
+<tr class="odd">
+<td align="left">河北</td>
+<td align="right">61482.5</td>
+<td align="right">260.3</td>
+<td align="right">44739.5</td>
+<td align="right">910.6</td>
+<td align="right">2164.9</td>
+<td align="right">511.1</td>
+<td align="right">1210.4</td>
+<td align="right">50877.4</td>
+</tr>
+</tbody>
+</table>
+<p><strong>农业</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th align="left">region</th>
+<th align="right">x1</th>
+<th align="right">x2</th>
+<th align="right">x3</th>
+<th align="right">y1</th>
+<th align="right">y2</th>
+<th align="right">y3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">北京</td>
+<td align="right">0.5335</td>
+<td align="right">0.4309</td>
+<td align="right">8.6992</td>
+<td align="right">154.2</td>
+<td align="right">1816.84</td>
+<td align="right">5296.9</td>
+</tr>
+<tr class="even">
+<td align="left">天津</td>
+<td align="right">1.4862</td>
+<td align="right">0.5561</td>
+<td align="right">12.7980</td>
+<td align="right">168.3</td>
+<td align="right">3895.19</td>
+<td align="right">5310.8</td>
+</tr>
+<tr class="odd">
+<td align="left">河北</td>
+<td align="right">1.9810</td>
+<td align="right">0.3703</td>
+<td align="right">11.6440</td>
+<td align="right">2470.1</td>
+<td align="right">2729.80</td>
+<td align="right">4877.2</td>
+</tr>
+</tbody>
+</table>
+<p><strong>行业投资</strong></p>
+<table>
+<colgroup>
+<col width="10%" />
+<col width="9%" />
+<col width="10%" />
+<col width="9%" />
+<col width="12%" />
+<col width="12%" />
+<col width="12%" />
+<col width="12%" />
+<col width="12%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">region</th>
+<th align="right">x1</th>
+<th align="right">x2</th>
+<th align="right">x3</th>
+<th align="right">x4</th>
+<th align="right">y1</th>
+<th align="right">y2</th>
+<th align="right">y3</th>
+<th align="right">y4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">北京</td>
+<td align="right">5.74</td>
+<td align="right">30.80</td>
+<td align="right">30.31</td>
+<td align="right">3196.23</td>
+<td align="right">624.39</td>
+<td align="right">1888.51</td>
+<td align="right">1863.61</td>
+<td align="right">1006.52</td>
+</tr>
+<tr class="even">
+<td align="left">天津</td>
+<td align="right">26.60</td>
+<td align="right">91.24</td>
+<td align="right">2.93</td>
+<td align="right">1143.24</td>
+<td align="right">429.38</td>
+<td align="right">1090.68</td>
+<td align="right">572.99</td>
+<td align="right">377.59</td>
+</tr>
+<tr class="odd">
+<td align="left">河北</td>
+<td align="right">53.79</td>
+<td align="right">464.40</td>
+<td align="right">12.83</td>
+<td align="right">3549.58</td>
+<td align="right">1153.65</td>
+<td align="right">1529.26</td>
+<td align="right">615.42</td>
+<td align="right">697.79</td>
+</tr>
+</tbody>
+</table>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb903"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb903-1"><a href="canonical-correlation.html#cb903-1" aria-hidden="true" tabindex="-1"></a>roots_cca <span class="ot">&lt;-</span> <span class="cf">function</span>(fit) {</span>
+<span id="cb903-2"><a href="canonical-correlation.html#cb903-2" aria-hidden="true" tabindex="-1"></a>  p <span class="ot">&lt;-</span> <span class="fu">nrow</span>(fit<span class="sc">$</span>a)</span>
+<span id="cb903-3"><a href="canonical-correlation.html#cb903-3" aria-hidden="true" tabindex="-1"></a>  q <span class="ot">&lt;-</span> <span class="fu">nrow</span>(fit<span class="sc">$</span>b)</span>
+<span id="cb903-4"><a href="canonical-correlation.html#cb903-4" aria-hidden="true" tabindex="-1"></a>  k <span class="ot">&lt;-</span> <span class="fu">seq_along</span>(fit<span class="sc">$</span>rho)</span>
+<span id="cb903-5"><a href="canonical-correlation.html#cb903-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb903-6"><a href="canonical-correlation.html#cb903-6" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 反向累加对数，依次得到“从第 k 对到最后一对”的 Wilks 统计量。</span></span>
+<span id="cb903-7"><a href="canonical-correlation.html#cb903-7" aria-hidden="true" tabindex="-1"></a>  log_wilks <span class="ot">&lt;-</span> <span class="fu">rev</span>(<span class="fu">cumsum</span>(<span class="fu">rev</span>(<span class="fu">log1p</span>(<span class="sc">-</span>fit<span class="sc">$</span>rho<span class="sc">^</span><span class="dv">2</span>))))</span>
+<span id="cb903-8"><a href="canonical-correlation.html#cb903-8" aria-hidden="true" tabindex="-1"></a>  statistic <span class="ot">&lt;-</span> <span class="sc">-</span>(fit<span class="sc">$</span>n <span class="sc">-</span> <span class="dv">1</span> <span class="sc">-</span> (p <span class="sc">+</span> q <span class="sc">+</span> <span class="dv">1</span>) <span class="sc">/</span> <span class="dv">2</span>) <span class="sc">*</span> log_wilks</span>
+<span id="cb903-9"><a href="canonical-correlation.html#cb903-9" aria-hidden="true" tabindex="-1"></a>  df <span class="ot">&lt;-</span> (p <span class="sc">-</span> k <span class="sc">+</span> <span class="dv">1</span>) <span class="sc">*</span> (q <span class="sc">-</span> k <span class="sc">+</span> <span class="dv">1</span>)</span>
+<span id="cb903-10"><a href="canonical-correlation.html#cb903-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(轴 <span class="ot">=</span> k, 典型相关 <span class="ot">=</span> fit<span class="sc">$</span>rho, 典型相关平方 <span class="ot">=</span> fit<span class="sc">$</span>rho<span class="sc">^</span><span class="dv">2</span>,</span>
+<span id="cb903-11"><a href="canonical-correlation.html#cb903-11" aria-hidden="true" tabindex="-1"></a>             冗余_X由Y <span class="ot">=</span> <span class="fu">colMeans</span>(fit<span class="sc">$</span>cx<span class="sc">^</span><span class="dv">2</span>), 冗余_Y由X <span class="ot">=</span> <span class="fu">colMeans</span>(fit<span class="sc">$</span>cy<span class="sc">^</span><span class="dv">2</span>),</span>
+<span id="cb903-12"><a href="canonical-correlation.html#cb903-12" aria-hidden="true" tabindex="-1"></a>             <span class="at">Wilks =</span> <span class="fu">exp</span>(log_wilks), 卡方近似 <span class="ot">=</span> statistic, 自由度 <span class="ot">=</span> df,</span>
+<span id="cb903-13"><a href="canonical-correlation.html#cb903-13" aria-hidden="true" tabindex="-1"></a>             参考p值 <span class="ot">=</span> <span class="fu">format.pval</span>(<span class="fu">pchisq</span>(statistic, df, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>), <span class="at">digits =</span> <span class="dv">3</span>, <span class="at">eps =</span> <span class="dv">0</span>))</span>
+<span id="cb903-14"><a href="canonical-correlation.html#cb903-14" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb903-15"><a href="canonical-correlation.html#cb903-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb903-16"><a href="canonical-correlation.html#cb903-16" aria-hidden="true" tabindex="-1"></a>root_rows <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">bind_rows</span>(<span class="fu">lapply</span>(fits_cca, roots_cca), <span class="at">.id =</span> <span class="st">&quot;案例&quot;</span>)</span>
+<span id="cb903-17"><a href="canonical-correlation.html#cb903-17" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(root_rows, <span class="at">digits =</span> <span class="dv">6</span>)</span></code></pre></div>
+</details>
+<table style="width:100%;">
+<colgroup>
+<col width="10%" />
+<col width="3%" />
+<col width="10%" />
+<col width="14%" />
+<col width="11%" />
+<col width="11%" />
+<col width="10%" />
+<col width="12%" />
+<col width="7%" />
+<col width="10%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">案例</th>
+<th align="right">轴</th>
+<th align="right">典型相关</th>
+<th align="right">典型相关平方</th>
+<th align="right">冗余_X由Y</th>
+<th align="right">冗余_Y由X</th>
+<th align="right">Wilks</th>
+<th align="right">卡方近似</th>
+<th align="right">自由度</th>
+<th align="left">参考p值</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">工业</td>
+<td align="right">1</td>
+<td align="right">0.999976</td>
+<td align="right">0.999952</td>
+<td align="right">0.890299</td>
+<td align="right">0.919739</td>
+<td align="right">0.000039</td>
+<td align="right">259.195308</td>
+<td align="right">12</td>
+<td align="left">1.65e-48</td>
+</tr>
+<tr class="even">
+<td align="left">工业</td>
+<td align="right">2</td>
+<td align="right">0.453270</td>
+<td align="right">0.205454</td>
+<td align="right">0.003430</td>
+<td align="right">0.016481</td>
+<td align="right">0.794546</td>
+<td align="right">5.864591</td>
+<td align="right">5</td>
+<td align="left">0.32</td>
+</tr>
+<tr class="odd">
+<td align="left">农业</td>
+<td align="right">1</td>
+<td align="right">0.730216</td>
+<td align="right">0.533216</td>
+<td align="right">0.111971</td>
+<td align="right">0.184228</td>
+<td align="right">0.433190</td>
+<td align="right">22.169337</td>
+<td align="right">9</td>
+<td align="left">0.00836</td>
+</tr>
+<tr class="even">
+<td align="left">农业</td>
+<td align="right">2</td>
+<td align="right">0.255365</td>
+<td align="right">0.065211</td>
+<td align="right">0.024997</td>
+<td align="right">0.024966</td>
+<td align="right">0.928031</td>
+<td align="right">1.979302</td>
+<td align="right">4</td>
+<td align="left">0.73957</td>
+</tr>
+<tr class="odd">
+<td align="left">农业</td>
+<td align="right">3</td>
+<td align="right">0.085027</td>
+<td align="right">0.007230</td>
+<td align="right">0.002940</td>
+<td align="right">0.001964</td>
+<td align="right">0.992770</td>
+<td align="right">0.192282</td>
+<td align="right">1</td>
+<td align="left">0.66102</td>
+</tr>
+<tr class="even">
+<td align="left">行业投资</td>
+<td align="right">1</td>
+<td align="right">0.955172</td>
+<td align="right">0.912353</td>
+<td align="right">0.545421</td>
+<td align="right">0.690636</td>
+<td align="right">0.014950</td>
+<td align="right">107.177525</td>
+<td align="right">16</td>
+<td align="left">1.54e-15</td>
+</tr>
+<tr class="odd">
+<td align="left">行业投资</td>
+<td align="right">2</td>
+<td align="right">0.906821</td>
+<td align="right">0.822325</td>
+<td align="right">0.121552</td>
+<td align="right">0.119733</td>
+<td align="right">0.170571</td>
+<td align="right">45.099458</td>
+<td align="right">9</td>
+<td align="left">8.84e-07</td>
+</tr>
+<tr class="even">
+<td align="left">行业投资</td>
+<td align="right">3</td>
+<td align="right">0.185030</td>
+<td align="right">0.034236</td>
+<td align="right">0.004307</td>
+<td align="right">0.002884</td>
+<td align="right">0.960015</td>
+<td align="right">1.040570</td>
+<td align="right">4</td>
+<td align="left">0.904</td>
+</tr>
+<tr class="odd">
+<td align="left">行业投资</td>
+<td align="right">4</td>
+<td align="right">0.077155</td>
+<td align="right">0.005953</td>
+<td align="right">0.000765</td>
+<td align="right">0.000078</td>
+<td align="right">0.994047</td>
+<td align="right">0.152254</td>
+<td align="right">1</td>
+<td align="left">0.696</td>
+</tr>
+</tbody>
+</table>
+<p>每个案例的系数、组内载荷和跨组载荷用同一张表并列展示。表中 X 行的组内载荷对应 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>U</mi><mi>k</mi></msub><annotation encoding="application/x-tex">U_k</annotation></semantics></math>，跨组载荷对应 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>k</mi></msub><annotation encoding="application/x-tex">V_k</annotation></semantics></math>，Y 行则相反。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb904"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb904-1"><a href="canonical-correlation.html#cb904-1" aria-hidden="true" tabindex="-1"></a>loadings_cca <span class="ot">&lt;-</span> <span class="cf">function</span>(fit) {</span>
+<span id="cb904-2"><a href="canonical-correlation.html#cb904-2" aria-hidden="true" tabindex="-1"></a>  k <span class="ot">&lt;-</span> <span class="fu">seq_along</span>(fit<span class="sc">$</span>rho)</span>
+<span id="cb904-3"><a href="canonical-correlation.html#cb904-3" aria-hidden="true" tabindex="-1"></a>  result <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="fu">rbind</span>(fit<span class="sc">$</span>a, fit<span class="sc">$</span>b),</span>
+<span id="cb904-4"><a href="canonical-correlation.html#cb904-4" aria-hidden="true" tabindex="-1"></a>                  <span class="fu">rbind</span>(fit<span class="sc">$</span>lx, fit<span class="sc">$</span>ly), <span class="fu">rbind</span>(fit<span class="sc">$</span>cx, fit<span class="sc">$</span>cy))</span>
+<span id="cb904-5"><a href="canonical-correlation.html#cb904-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rownames</span>(result) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">rownames</span>(fit<span class="sc">$</span>lx), <span class="fu">rownames</span>(fit<span class="sc">$</span>ly))</span>
+<span id="cb904-6"><a href="canonical-correlation.html#cb904-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">colnames</span>(result) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">paste0</span>(<span class="st">&quot;系数&quot;</span>, k), <span class="fu">paste0</span>(<span class="st">&quot;组内&quot;</span>, k), <span class="fu">paste0</span>(<span class="st">&quot;跨组&quot;</span>, k))</span>
+<span id="cb904-7"><a href="canonical-correlation.html#cb904-7" aria-hidden="true" tabindex="-1"></a>  result</span>
+<span id="cb904-8"><a href="canonical-correlation.html#cb904-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb904-9"><a href="canonical-correlation.html#cb904-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb904-10"><a href="canonical-correlation.html#cb904-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (case <span class="cf">in</span> <span class="fu">names</span>(fits_cca)) {</span>
+<span id="cb904-11"><a href="canonical-correlation.html#cb904-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n\n</span><span class="st">**&quot;</span>, case, <span class="st">&quot;**</span><span class="sc">\n\n</span><span class="st">&quot;</span>, <span class="at">sep =</span> <span class="st">&quot;&quot;</span>)</span>
+<span id="cb904-12"><a href="canonical-correlation.html#cb904-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">loadings_cca</span>(fits_cca[[case]]), <span class="at">digits =</span> <span class="dv">4</span>))</span>
+<span id="cb904-13"><a href="canonical-correlation.html#cb904-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n\n</span><span class="st">&quot;</span>)</span>
+<span id="cb904-14"><a href="canonical-correlation.html#cb904-14" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+</details>
+<p><strong>工业</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th align="left"></th>
+<th align="right">系数1</th>
+<th align="right">系数2</th>
+<th align="right">组内1</th>
+<th align="right">组内2</th>
+<th align="right">跨组1</th>
+<th align="right">跨组2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">x1</td>
+<td align="right">-0.0494</td>
+<td align="right">2.9971</td>
+<td align="right">0.9822</td>
+<td align="right">0.1571</td>
+<td align="right">0.9822</td>
+<td align="right">0.0712</td>
+</tr>
+<tr class="even">
+<td align="left">x2</td>
+<td align="right">-0.0342</td>
+<td align="right">-0.9494</td>
+<td align="right">0.9808</td>
+<td align="right">0.0182</td>
+<td align="right">0.9808</td>
+<td align="right">0.0082</td>
+</tr>
+<tr class="odd">
+<td align="left">x3</td>
+<td align="right">0.9333</td>
+<td align="right">-6.1043</td>
+<td align="right">0.9999</td>
+<td align="right">-0.0103</td>
+<td align="right">0.9998</td>
+<td align="right">-0.0047</td>
+</tr>
+<tr class="even">
+<td align="left">x4</td>
+<td align="right">0.0652</td>
+<td align="right">-0.6441</td>
+<td align="right">0.9630</td>
+<td align="right">0.0934</td>
+<td align="right">0.9630</td>
+<td align="right">0.0423</td>
+</tr>
+<tr class="odd">
+<td align="left">x5</td>
+<td align="right">0.0687</td>
+<td align="right">4.1948</td>
+<td align="right">0.9780</td>
+<td align="right">0.0810</td>
+<td align="right">0.9780</td>
+<td align="right">0.0367</td>
+</tr>
+<tr class="even">
+<td align="left">x6</td>
+<td align="right">0.0259</td>
+<td align="right">0.8345</td>
+<td align="right">0.7292</td>
+<td align="right">0.2445</td>
+<td align="right">0.7292</td>
+<td align="right">0.1108</td>
+</tr>
+<tr class="odd">
+<td align="left">y1</td>
+<td align="right">-0.0624</td>
+<td align="right">2.6440</td>
+<td align="right">0.9166</td>
+<td align="right">0.3998</td>
+<td align="right">0.9166</td>
+<td align="right">0.1812</td>
+</tr>
+<tr class="even">
+<td align="left">y2</td>
+<td align="right">1.0575</td>
+<td align="right">-2.4241</td>
+<td align="right">0.9997</td>
+<td align="right">0.0236</td>
+<td align="right">0.9997</td>
+<td align="right">0.0107</td>
+</tr>
+</tbody>
+</table>
+<p><strong>农业</strong></p>
+<table>
+<colgroup>
+<col width="4%" />
+<col width="10%" />
+<col width="10%" />
+<col width="10%" />
+<col width="9%" />
+<col width="10%" />
+<col width="10%" />
+<col width="9%" />
+<col width="10%" />
+<col width="10%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left"></th>
+<th align="right">系数1</th>
+<th align="right">系数2</th>
+<th align="right">系数3</th>
+<th align="right">组内1</th>
+<th align="right">组内2</th>
+<th align="right">组内3</th>
+<th align="right">跨组1</th>
+<th align="right">跨组2</th>
+<th align="right">跨组3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">x1</td>
+<td align="right">0.9701</td>
+<td align="right">-0.4055</td>
+<td align="right">-0.2973</td>
+<td align="right">0.6291</td>
+<td align="right">-0.5902</td>
+<td align="right">-0.5058</td>
+<td align="right">0.4594</td>
+<td align="right">-0.1507</td>
+<td align="right">-0.0430</td>
+</tr>
+<tr class="even">
+<td align="left">x2</td>
+<td align="right">0.7239</td>
+<td align="right">0.7887</td>
+<td align="right">-0.0200</td>
+<td align="right">0.4311</td>
+<td align="right">0.8776</td>
+<td align="right">0.2099</td>
+<td align="right">0.3148</td>
+<td align="right">0.2241</td>
+<td align="right">0.0178</td>
+</tr>
+<tr class="odd">
+<td align="left">x3</td>
+<td align="right">0.3531</td>
+<td align="right">-0.3863</td>
+<td align="right">0.8901</td>
+<td align="right">0.2198</td>
+<td align="right">-0.1774</td>
+<td align="right">0.9593</td>
+<td align="right">0.1605</td>
+<td align="right">-0.0453</td>
+<td align="right">0.0816</td>
+</tr>
+<tr class="even">
+<td align="left">y1</td>
+<td align="right">-0.0367</td>
+<td align="right">0.9351</td>
+<td align="right">0.5101</td>
+<td align="right">0.2007</td>
+<td align="right">0.9526</td>
+<td align="right">0.2285</td>
+<td align="right">0.1466</td>
+<td align="right">0.2433</td>
+<td align="right">0.0194</td>
+</tr>
+<tr class="odd">
+<td align="left">y2</td>
+<td align="right">1.0585</td>
+<td align="right">-0.2425</td>
+<td align="right">0.0811</td>
+<td align="right">0.9826</td>
+<td align="right">0.1172</td>
+<td align="right">-0.1441</td>
+<td align="right">0.7175</td>
+<td align="right">0.0299</td>
+<td align="right">-0.0122</td>
+</tr>
+<tr class="even">
+<td align="left">y3</td>
+<td align="right">-0.1868</td>
+<td align="right">0.2886</td>
+<td align="right">-1.0392</td>
+<td align="right">0.1752</td>
+<td align="right">0.4768</td>
+<td align="right">-0.8614</td>
+<td align="right">0.1280</td>
+<td align="right">0.1218</td>
+<td align="right">-0.0732</td>
+</tr>
+</tbody>
+</table>
+<p><strong>行业投资</strong></p>
+<table style="width:100%;">
+<colgroup>
+<col width="3%" />
+<col width="8%" />
+<col width="8%" />
+<col width="8%" />
+<col width="8%" />
+<col width="7%" />
+<col width="8%" />
+<col width="8%" />
+<col width="8%" />
+<col width="7%" />
+<col width="8%" />
+<col width="8%" />
+<col width="8%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left"></th>
+<th align="right">系数1</th>
+<th align="right">系数2</th>
+<th align="right">系数3</th>
+<th align="right">系数4</th>
+<th align="right">组内1</th>
+<th align="right">组内2</th>
+<th align="right">组内3</th>
+<th align="right">组内4</th>
+<th align="right">跨组1</th>
+<th align="right">跨组2</th>
+<th align="right">跨组3</th>
+<th align="right">跨组4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">x1</td>
+<td align="right">0.0221</td>
+<td align="right">0.3219</td>
+<td align="right">0.4804</td>
+<td align="right">0.9674</td>
+<td align="right">0.3713</td>
+<td align="right">0.4810</td>
+<td align="right">0.5004</td>
+<td align="right">0.6167</td>
+<td align="right">0.3547</td>
+<td align="right">0.4362</td>
+<td align="right">0.0926</td>
+<td align="right">0.0476</td>
+</tr>
+<tr class="even">
+<td align="left">x2</td>
+<td align="right">0.3527</td>
+<td align="right">1.2879</td>
+<td align="right">-0.8891</td>
+<td align="right">-0.4953</td>
+<td align="right">0.8956</td>
+<td align="right">0.4191</td>
+<td align="right">-0.1013</td>
+<td align="right">-0.1096</td>
+<td align="right">0.8554</td>
+<td align="right">0.3800</td>
+<td align="right">-0.0187</td>
+<td align="right">-0.0085</td>
+</tr>
+<tr class="odd">
+<td align="left">x3</td>
+<td align="right">0.1201</td>
+<td align="right">-0.2539</td>
+<td align="right">-1.0216</td>
+<td align="right">0.9548</td>
+<td align="right">0.7100</td>
+<td align="right">-0.3877</td>
+<td align="right">-0.4738</td>
+<td align="right">0.3481</td>
+<td align="right">0.6782</td>
+<td align="right">-0.3515</td>
+<td align="right">-0.0877</td>
+<td align="right">0.0269</td>
+</tr>
+<tr class="even">
+<td align="left">x4</td>
+<td align="right">0.6069</td>
+<td align="right">-1.1227</td>
+<td align="right">1.3802</td>
+<td align="right">-0.6098</td>
+<td align="right">0.9732</td>
+<td align="right">-0.1844</td>
+<td align="right">0.1344</td>
+<td align="right">-0.0276</td>
+<td align="right">0.9296</td>
+<td align="right">-0.1672</td>
+<td align="right">0.0249</td>
+<td align="right">-0.0021</td>
+</tr>
+<tr class="odd">
+<td align="left">y1</td>
+<td align="right">0.8755</td>
+<td align="right">0.1469</td>
+<td align="right">2.0042</td>
+<td align="right">0.0864</td>
+<td align="right">0.9967</td>
+<td align="right">0.0222</td>
+<td align="right">0.0638</td>
+<td align="right">-0.0444</td>
+<td align="right">0.9520</td>
+<td align="right">0.0201</td>
+<td align="right">0.0118</td>
+<td align="right">-0.0034</td>
+</tr>
+<tr class="even">
+<td align="left">y2</td>
+<td align="right">0.2395</td>
+<td align="right">2.1061</td>
+<td align="right">-2.6753</td>
+<td align="right">2.5808</td>
+<td align="right">0.8950</td>
+<td align="right">-0.2176</td>
+<td align="right">-0.3789</td>
+<td align="right">0.0893</td>
+<td align="right">0.8549</td>
+<td align="right">-0.1973</td>
+<td align="right">-0.0701</td>
+<td align="right">0.0069</td>
+</tr>
+<tr class="odd">
+<td align="left">y3</td>
+<td align="right">0.0177</td>
+<td align="right">-1.7838</td>
+<td align="right">1.4355</td>
+<td align="right">1.5676</td>
+<td align="right">0.7109</td>
+<td align="right">-0.6275</td>
+<td align="right">-0.2716</td>
+<td align="right">0.1646</td>
+<td align="right">0.6790</td>
+<td align="right">-0.5691</td>
+<td align="right">-0.0503</td>
+<td align="right">0.0127</td>
+</tr>
+<tr class="even">
+<td align="left">y4</td>
+<td align="right">-0.1167</td>
+<td align="right">-0.8948</td>
+<td align="right">-0.7308</td>
+<td align="right">-4.1141</td>
+<td align="right">0.8533</td>
+<td align="right">-0.3752</td>
+<td align="right">-0.3399</td>
+<td align="right">-0.1253</td>
+<td align="right">0.8150</td>
+<td align="right">-0.3402</td>
+<td align="right">-0.0629</td>
+<td align="right">-0.0097</td>
+</tr>
+</tbody>
+</table>
+<p>用工业表核对第一位地区的两组得分。矩阵乘法对应每个标准化指标乘上自己的系数，再按组求和。输出两对典型变量的得分，并与拟合对象中同一行比较。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb905"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb905-1"><a href="canonical-correlation.html#cb905-1" aria-hidden="true" tabindex="-1"></a>ind_fit <span class="ot">&lt;-</span> fits_cca[[<span class="st">&quot;工业&quot;</span>]]</span>
+<span id="cb905-2"><a href="canonical-correlation.html#cb905-2" aria-hidden="true" tabindex="-1"></a>first_x <span class="ot">&lt;-</span> <span class="fu">scale</span>(industry[<span class="fu">paste0</span>(<span class="st">&quot;x&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>)])[<span class="dv">1</span>, ]</span>
+<span id="cb905-3"><a href="canonical-correlation.html#cb905-3" aria-hidden="true" tabindex="-1"></a>first_y <span class="ot">&lt;-</span> <span class="fu">scale</span>(industry[<span class="fu">paste0</span>(<span class="st">&quot;y&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)])[<span class="dv">1</span>, ]</span>
+<span id="cb905-4"><a href="canonical-correlation.html#cb905-4" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(first_x, <span class="dv">4</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;      x1      x2      x3      x4      x5      x6 
+#&gt;  0.3134 -0.5746 -0.3547  0.2432 -0.2350 -0.8127</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb907"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb907-1"><a href="canonical-correlation.html#cb907-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(first_y, <span class="dv">4</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt;      y1      y2 
+#&gt; -0.2926 -0.3533</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb909"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb909-1"><a href="canonical-correlation.html#cb909-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="fu">paste0</span>(<span class="st">&quot;地区 &quot;</span>, industry<span class="sc">$</span>region[<span class="dv">1</span>]),</span>
+<span id="cb909-2"><a href="canonical-correlation.html#cb909-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">paste0</span>(<span class="st">&quot;X 得分 &quot;</span>, <span class="fu">paste</span>(<span class="fu">round</span>(first_x <span class="sc">%*%</span> ind_fit<span class="sc">$</span>a, <span class="dv">5</span>), <span class="at">collapse =</span> <span class="st">&quot;、&quot;</span>)),</span>
+<span id="cb909-3"><a href="canonical-correlation.html#cb909-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">paste0</span>(<span class="st">&quot;Y 得分 &quot;</span>, <span class="fu">paste</span>(<span class="fu">round</span>(first_y <span class="sc">%*%</span> ind_fit<span class="sc">$</span>b, <span class="dv">5</span>), <span class="at">collapse =</span> <span class="st">&quot;、&quot;</span>)))</span></code></pre></div>
+</details>
+<pre><code>#&gt; [1] &quot;地区 北京&quot;                &quot;X 得分 -0.34816、1.8292&quot; 
+#&gt; [3] &quot;Y 得分 -0.35535、0.08277&quot;</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb911"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb911-1"><a href="canonical-correlation.html#cb911-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">max</span>(<span class="fu">abs</span>(<span class="fu">drop</span>(first_x <span class="sc">%*%</span> ind_fit<span class="sc">$</span>a) <span class="sc">-</span> ind_fit<span class="sc">$</span>u[<span class="dv">1</span>, ])) <span class="sc">&lt;</span> <span class="fl">1e-10</span>,</span>
+<span id="cb911-2"><a href="canonical-correlation.html#cb911-2" aria-hidden="true" tabindex="-1"></a>          <span class="fu">max</span>(<span class="fu">abs</span>(<span class="fu">drop</span>(first_y <span class="sc">%*%</span> ind_fit<span class="sc">$</span>b) <span class="sc">-</span> ind_fit<span class="sc">$</span>v[<span class="dv">1</span>, ])) <span class="sc">&lt;</span> <span class="fl">1e-10</span>)</span></code></pre></div>
+</details>
+</div>
+<div id="ch09-r-plots" class="section level3 hasAnchor" number="9.2.3">
+<h3><span class="header-section-number">9.2.3</span> 绘制典型得分并比较模型<a href="canonical-correlation.html#ch09-r-plots" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>第一对散点图用同一地区的 X 得分作横坐标、Y 得分作纵坐标。三张表的典型相关均基于这些参与拟合的地区。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb912"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb912-1"><a href="canonical-correlation.html#cb912-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb912-2"><a href="canonical-correlation.html#cb912-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb912-3"><a href="canonical-correlation.html#cb912-3" aria-hidden="true" tabindex="-1"></a>score_plot_cca <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">bind_rows</span>(<span class="fu">lapply</span>(fits_cca, <span class="cf">function</span>(fit) {</span>
+<span id="cb912-4"><a href="canonical-correlation.html#cb912-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(地区 <span class="ot">=</span> fit<span class="sc">$</span>region, <span class="at">x =</span> fit<span class="sc">$</span>u[, <span class="dv">1</span>], <span class="at">y =</span> fit<span class="sc">$</span>v[, <span class="dv">1</span>])</span>
+<span id="cb912-5"><a href="canonical-correlation.html#cb912-5" aria-hidden="true" tabindex="-1"></a>}), <span class="at">.id =</span> <span class="st">&quot;案例&quot;</span>)</span>
+<span id="cb912-6"><a href="canonical-correlation.html#cb912-6" aria-hidden="true" tabindex="-1"></a>score_plot_cca<span class="sc">$</span>案例 <span class="ot">&lt;-</span> <span class="fu">factor</span>(score_plot_cca<span class="sc">$</span>案例, <span class="at">levels =</span> <span class="fu">names</span>(fits_cca))</span>
+<span id="cb912-7"><a href="canonical-correlation.html#cb912-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb912-8"><a href="canonical-correlation.html#cb912-8" aria-hidden="true" tabindex="-1"></a>score_plot_cca <span class="sc">|&gt;</span></span>
+<span id="cb912-9"><a href="canonical-correlation.html#cb912-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(x, y)) <span class="sc">+</span></span>
+<span id="cb912-10"><a href="canonical-correlation.html#cb912-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_abline</span>(<span class="at">intercept =</span> <span class="dv">0</span>, <span class="at">slope =</span> <span class="dv">1</span>, <span class="at">colour =</span> <span class="st">&quot;#919EA8&quot;</span>, <span class="at">linetype =</span> <span class="st">&quot;dashed&quot;</span>) <span class="sc">+</span></span>
+<span id="cb912-11"><a href="canonical-correlation.html#cb912-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">colour =</span> <span class="st">&quot;#19668A&quot;</span>, <span class="at">size =</span> <span class="fl">2.0</span>, <span class="at">alpha =</span> <span class="fl">0.82</span>) <span class="sc">+</span></span>
+<span id="cb912-12"><a href="canonical-correlation.html#cb912-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> 案例, <span class="at">nrow =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb912-13"><a href="canonical-correlation.html#cb912-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_equal</span>() <span class="sc">+</span></span>
+<span id="cb912-14"><a href="canonical-correlation.html#cb912-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;X 组：第一典型得分&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Y 组：第一典型得分&quot;</span>) <span class="sc">+</span></span>
+<span id="cb912-15"><a href="canonical-correlation.html#cb912-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">12</span>)</span></code></pre></div>
+</details>
+<div class="figure"><span style="display:block;" id="fig:ch09-r-scores"></span>
+<img src="multivariate-labs_files/figure-html/ch09-r-scores-1.png" alt="三个地区案例的第一对典型得分" width="1066" />
+<p class="caption">
+图 9.1: 三个地区案例的第一对典型得分
+</p>
+</div>
+<p>工业案例的第一对典型相关接近 1。营业成本 <code>x3</code> 与营业收入、利润存在经济和会计口径上的联系。下面删去营业成本并重新拟合，用同一批观测比较两次结果。这个对照用于读变量组合对结果的影响。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb913"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb913-1"><a href="canonical-correlation.html#cb913-1" aria-hidden="true" tabindex="-1"></a>industry_less_cca <span class="ot">&lt;-</span> industry[<span class="fu">names</span>(industry) <span class="sc">!=</span> <span class="st">&quot;x3&quot;</span>]</span>
+<span id="cb913-2"><a href="canonical-correlation.html#cb913-2" aria-hidden="true" tabindex="-1"></a>compare_cca <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
+<span id="cb913-3"><a href="canonical-correlation.html#cb913-3" aria-hidden="true" tabindex="-1"></a>  完整工业表 <span class="ot">=</span> ind_fit<span class="sc">$</span>rho,</span>
+<span id="cb913-4"><a href="canonical-correlation.html#cb913-4" aria-hidden="true" tabindex="-1"></a>  删去营业成本 <span class="ot">=</span> <span class="fu">fit_cca</span>(industry_less_cca)<span class="sc">$</span>rho</span>
+<span id="cb913-5"><a href="canonical-correlation.html#cb913-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb913-6"><a href="canonical-correlation.html#cb913-6" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(compare_cca) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;第一对&quot;</span>, <span class="st">&quot;第二对&quot;</span>)</span>
+<span id="cb913-7"><a href="canonical-correlation.html#cb913-7" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(compare_cca, <span class="at">digits =</span> <span class="dv">6</span>)</span></code></pre></div>
+</details>
+<table>
+<thead>
+<tr class="header">
+<th align="left"></th>
+<th align="right">第一对</th>
+<th align="right">第二对</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">完整工业表</td>
+<td align="right">0.999976</td>
+<td align="right">0.453270</td>
+</tr>
+<tr class="even">
+<td align="left">删去营业成本</td>
+<td align="right">0.994750</td>
+<td align="right">0.316758</td>
+</tr>
+</tbody>
+</table>
+<p>进一步判断稳定性时，应在训练数据上估计均值、标准差与权重，再用同样的变换计算留出地区的得分。先重新拟合再计算该批数据的相关，得到的仍是拟合内结果。</p>
+</div>
+</div>
+<div id="ch09-python" class="section level2 hasAnchor" number="9.3">
+<h2><span class="header-section-number">9.3</span> Python 实验<a href="canonical-correlation.html#ch09-python" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="ch09-py-fit" class="section level3 hasAnchor" number="9.3.1">
+<h3><span class="header-section-number">9.3.1</span> 读入数据与提取典型变量<a href="canonical-correlation.html#ch09-py-fit" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>从项目根目录加载数据，再按顺序运行本节代码。每个数据文件的地区列配对了 X、Y 两组指标。以样本标准差标准化，所以使用 <code>ddof=1</code>。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb914"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb914-1"><a href="canonical-correlation.html#cb914-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb914-2"><a href="canonical-correlation.html#cb914-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb914-3"><a href="canonical-correlation.html#cb914-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> chi2</span>
+<span id="cb914-4"><a href="canonical-correlation.html#cb914-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb914-5"><a href="canonical-correlation.html#cb914-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb914-6"><a href="canonical-correlation.html#cb914-6" aria-hidden="true" tabindex="-1"></a>tables_cca <span class="op">=</span> {</span>
+<span id="cb914-7"><a href="canonical-correlation.html#cb914-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;工业&quot;</span>: pd.read_csv(<span class="st">&quot;data/chapter09_industry.csv&quot;</span>),</span>
+<span id="cb914-8"><a href="canonical-correlation.html#cb914-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;农业&quot;</span>: pd.read_csv(<span class="st">&quot;data/chapter09_agriculture.csv&quot;</span>),</span>
+<span id="cb914-9"><a href="canonical-correlation.html#cb914-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;行业投资&quot;</span>: pd.read_csv(<span class="st">&quot;data/chapter09_investment.csv&quot;</span>),</span>
+<span id="cb914-10"><a href="canonical-correlation.html#cb914-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb914-11"><a href="canonical-correlation.html#cb914-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb914-12"><a href="canonical-correlation.html#cb914-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> inverse_sqrt(r):</span>
+<span id="cb914-13"><a href="canonical-correlation.html#cb914-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># eigh 返回升序特征值，特征向量按列。白化不要求改变顺序。</span></span>
+<span id="cb914-14"><a href="canonical-correlation.html#cb914-14" aria-hidden="true" tabindex="-1"></a>    d, q <span class="op">=</span> np.linalg.eigh(r)</span>
+<span id="cb914-15"><a href="canonical-correlation.html#cb914-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> d.<span class="bu">min</span>() <span class="op">&lt;=</span> <span class="fl">1e-12</span> <span class="op">*</span> d.<span class="bu">max</span>():</span>
+<span id="cb914-16"><a href="canonical-correlation.html#cb914-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;组内相关矩阵接近奇异，请先检查变量。&quot;</span>)</span>
+<span id="cb914-17"><a href="canonical-correlation.html#cb914-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (q <span class="op">/</span> np.sqrt(d)) <span class="op">@</span> q.T</span>
+<span id="cb914-18"><a href="canonical-correlation.html#cb914-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb914-19"><a href="canonical-correlation.html#cb914-19" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> fit_cca(data):</span>
+<span id="cb914-20"><a href="canonical-correlation.html#cb914-20" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> data.<span class="bu">filter</span>(regex<span class="op">=</span><span class="vs">r&quot;^x[0-9]+$&quot;</span>)</span>
+<span id="cb914-21"><a href="canonical-correlation.html#cb914-21" aria-hidden="true" tabindex="-1"></a>    y <span class="op">=</span> data.<span class="bu">filter</span>(regex<span class="op">=</span><span class="vs">r&quot;^y[0-9]+$&quot;</span>)</span>
+<span id="cb914-22"><a href="canonical-correlation.html#cb914-22" aria-hidden="true" tabindex="-1"></a>    x_sd <span class="op">=</span> x.std(ddof<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb914-23"><a href="canonical-correlation.html#cb914-23" aria-hidden="true" tabindex="-1"></a>    y_sd <span class="op">=</span> y.std(ddof<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb914-24"><a href="canonical-correlation.html#cb914-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> (np.isfinite(x).<span class="bu">all</span>().<span class="bu">all</span>() <span class="kw">and</span> np.isfinite(y).<span class="bu">all</span>().<span class="bu">all</span>()</span>
+<span id="cb914-25"><a href="canonical-correlation.html#cb914-25" aria-hidden="true" tabindex="-1"></a>            <span class="kw">and</span> (x_sd <span class="op">&gt;</span> <span class="dv">0</span>).<span class="bu">all</span>() <span class="kw">and</span> (y_sd <span class="op">&gt;</span> <span class="dv">0</span>).<span class="bu">all</span>()):</span>
+<span id="cb914-26"><a href="canonical-correlation.html#cb914-26" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;请检查缺失、无穷值和常数列。&quot;</span>)</span>
+<span id="cb914-27"><a href="canonical-correlation.html#cb914-27" aria-hidden="true" tabindex="-1"></a>    zx <span class="op">=</span> ((x <span class="op">-</span> x.mean()) <span class="op">/</span> x_sd).to_numpy()</span>
+<span id="cb914-28"><a href="canonical-correlation.html#cb914-28" aria-hidden="true" tabindex="-1"></a>    zy <span class="op">=</span> ((y <span class="op">-</span> y.mean()) <span class="op">/</span> y_sd).to_numpy()</span>
+<span id="cb914-29"><a href="canonical-correlation.html#cb914-29" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="bu">len</span>(data)</span>
+<span id="cb914-30"><a href="canonical-correlation.html#cb914-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb914-31"><a href="canonical-correlation.html#cb914-31" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 分组白化，再分解组间相关。NumPy 的最后一个返回值已转置。</span></span>
+<span id="cb914-32"><a href="canonical-correlation.html#cb914-32" aria-hidden="true" tabindex="-1"></a>    wx <span class="op">=</span> inverse_sqrt(zx.T <span class="op">@</span> zx <span class="op">/</span> (n <span class="op">-</span> <span class="dv">1</span>))</span>
+<span id="cb914-33"><a href="canonical-correlation.html#cb914-33" aria-hidden="true" tabindex="-1"></a>    wy <span class="op">=</span> inverse_sqrt(zy.T <span class="op">@</span> zy <span class="op">/</span> (n <span class="op">-</span> <span class="dv">1</span>))</span>
+<span id="cb914-34"><a href="canonical-correlation.html#cb914-34" aria-hidden="true" tabindex="-1"></a>    left, rho, right_t <span class="op">=</span> np.linalg.svd(wx <span class="op">@</span> (zx.T <span class="op">@</span> zy <span class="op">/</span> (n <span class="op">-</span> <span class="dv">1</span>)) <span class="op">@</span> wy,</span>
+<span id="cb914-35"><a href="canonical-correlation.html#cb914-35" aria-hidden="true" tabindex="-1"></a>                                       full_matrices<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb914-36"><a href="canonical-correlation.html#cb914-36" aria-hidden="true" tabindex="-1"></a>    a <span class="op">=</span> wx <span class="op">@</span> left</span>
+<span id="cb914-37"><a href="canonical-correlation.html#cb914-37" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> wy <span class="op">@</span> right_t.T</span>
+<span id="cb914-38"><a href="canonical-correlation.html#cb914-38" aria-hidden="true" tabindex="-1"></a>    u <span class="op">=</span> zx <span class="op">@</span> a</span>
+<span id="cb914-39"><a href="canonical-correlation.html#cb914-39" aria-hidden="true" tabindex="-1"></a>    v <span class="op">=</span> zy <span class="op">@</span> b</span>
+<span id="cb914-40"><a href="canonical-correlation.html#cb914-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb914-41"><a href="canonical-correlation.html#cb914-41" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 所有列均值为 0 且样本标准差为 1，因此交叉乘积除以 n-1 就是相关矩阵。</span></span>
+<span id="cb914-42"><a href="canonical-correlation.html#cb914-42" aria-hidden="true" tabindex="-1"></a>    lx <span class="op">=</span> zx.T <span class="op">@</span> u <span class="op">/</span> (n <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb914-43"><a href="canonical-correlation.html#cb914-43" aria-hidden="true" tabindex="-1"></a>    anchor <span class="op">=</span> np.argmax(np.<span class="bu">abs</span>(lx), axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb914-44"><a href="canonical-correlation.html#cb914-44" aria-hidden="true" tabindex="-1"></a>    signs <span class="op">=</span> np.sign(lx[anchor, np.arange(<span class="bu">len</span>(rho))])</span>
+<span id="cb914-45"><a href="canonical-correlation.html#cb914-45" aria-hidden="true" tabindex="-1"></a>    a, b, u, v <span class="op">=</span> a <span class="op">*</span> signs, b <span class="op">*</span> signs, u <span class="op">*</span> signs, v <span class="op">*</span> signs</span>
+<span id="cb914-46"><a href="canonical-correlation.html#cb914-46" aria-hidden="true" tabindex="-1"></a>    lx <span class="op">=</span> zx.T <span class="op">@</span> u <span class="op">/</span> (n <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb914-47"><a href="canonical-correlation.html#cb914-47" aria-hidden="true" tabindex="-1"></a>    ly <span class="op">=</span> zy.T <span class="op">@</span> v <span class="op">/</span> (n <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb914-48"><a href="canonical-correlation.html#cb914-48" aria-hidden="true" tabindex="-1"></a>    cx <span class="op">=</span> zx.T <span class="op">@</span> v <span class="op">/</span> (n <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb914-49"><a href="canonical-correlation.html#cb914-49" aria-hidden="true" tabindex="-1"></a>    cy <span class="op">=</span> zy.T <span class="op">@</span> u <span class="op">/</span> (n <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb914-50"><a href="canonical-correlation.html#cb914-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb914-51"><a href="canonical-correlation.html#cb914-51" aria-hidden="true" tabindex="-1"></a>    rho <span class="op">=</span> np.minimum(rho, <span class="dv">1</span>)</span>
+<span id="cb914-52"><a href="canonical-correlation.html#cb914-52" aria-hidden="true" tabindex="-1"></a>    identity <span class="op">=</span> np.eye(<span class="bu">len</span>(rho))</span>
+<span id="cb914-53"><a href="canonical-correlation.html#cb914-53" aria-hidden="true" tabindex="-1"></a>    np.testing.assert_allclose(u.T <span class="op">@</span> u <span class="op">/</span> (n <span class="op">-</span> <span class="dv">1</span>), identity, atol<span class="op">=</span><span class="fl">1e-9</span>)</span>
+<span id="cb914-54"><a href="canonical-correlation.html#cb914-54" aria-hidden="true" tabindex="-1"></a>    np.testing.assert_allclose(v.T <span class="op">@</span> v <span class="op">/</span> (n <span class="op">-</span> <span class="dv">1</span>), identity, atol<span class="op">=</span><span class="fl">1e-9</span>)</span>
+<span id="cb914-55"><a href="canonical-correlation.html#cb914-55" aria-hidden="true" tabindex="-1"></a>    np.testing.assert_allclose(u.T <span class="op">@</span> v <span class="op">/</span> (n <span class="op">-</span> <span class="dv">1</span>), np.diag(rho), atol<span class="op">=</span><span class="fl">1e-9</span>)</span>
+<span id="cb914-56"><a href="canonical-correlation.html#cb914-56" aria-hidden="true" tabindex="-1"></a>    np.testing.assert_allclose(cx, lx <span class="op">*</span> rho, atol<span class="op">=</span><span class="fl">1e-9</span>)</span>
+<span id="cb914-57"><a href="canonical-correlation.html#cb914-57" aria-hidden="true" tabindex="-1"></a>    np.testing.assert_allclose(cy, ly <span class="op">*</span> rho, atol<span class="op">=</span><span class="fl">1e-9</span>)</span>
+<span id="cb914-58"><a href="canonical-correlation.html#cb914-58" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">dict</span>(n<span class="op">=</span>n, rho<span class="op">=</span>rho, a<span class="op">=</span>a, b<span class="op">=</span>b, u<span class="op">=</span>u, v<span class="op">=</span>v, lx<span class="op">=</span>lx, ly<span class="op">=</span>ly, cx<span class="op">=</span>cx, cy<span class="op">=</span>cy,</span>
+<span id="cb914-59"><a href="canonical-correlation.html#cb914-59" aria-hidden="true" tabindex="-1"></a>                region<span class="op">=</span>data[<span class="st">&quot;region&quot;</span>], columns<span class="op">=</span>[<span class="op">*</span>x.columns, <span class="op">*</span>y.columns], zx<span class="op">=</span>zx, zy<span class="op">=</span>zy)</span>
+<span id="cb914-60"><a href="canonical-correlation.html#cb914-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb914-61"><a href="canonical-correlation.html#cb914-61" aria-hidden="true" tabindex="-1"></a>fits_cca <span class="op">=</span> {name: fit_cca(data) <span class="cf">for</span> name, data <span class="kw">in</span> tables_cca.items()}</span></code></pre></div>
+</details>
+<p>函数文档见 <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.std.html">pandas.std()</a>、<a href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.eigh.html">numpy.linalg.eigh()</a>、<a href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.svd.html">numpy.linalg.svd()</a> 和 <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.chi2.html">scipy.stats.chi2()</a>。</p>
+</div>
+<div id="ch09-py-results" class="section level3 hasAnchor" number="9.3.2">
+<h3><span class="header-section-number">9.3.2</span> 原始数据与主要结果<a href="canonical-correlation.html#ch09-py-results" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>每表预览前三行。典型相关、冗余及 Wilks 统计量均用每张表的全部行计算。两个冗余方向分别表示从另一组概括 X 的平均方差和从另一组概括 Y 的平均方差。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb915"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb915-1"><a href="canonical-correlation.html#cb915-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> roots_cca(fit):</span>
+<span id="cb915-2"><a href="canonical-correlation.html#cb915-2" aria-hidden="true" tabindex="-1"></a>    rho <span class="op">=</span> fit[<span class="st">&quot;rho&quot;</span>]</span>
+<span id="cb915-3"><a href="canonical-correlation.html#cb915-3" aria-hidden="true" tabindex="-1"></a>    p, q <span class="op">=</span> fit[<span class="st">&quot;a&quot;</span>].shape[<span class="dv">0</span>], fit[<span class="st">&quot;b&quot;</span>].shape[<span class="dv">0</span>]</span>
+<span id="cb915-4"><a href="canonical-correlation.html#cb915-4" aria-hidden="true" tabindex="-1"></a>    k <span class="op">=</span> np.arange(<span class="dv">1</span>, <span class="bu">len</span>(rho) <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cb915-5"><a href="canonical-correlation.html#cb915-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb915-6"><a href="canonical-correlation.html#cb915-6" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 用反向累加得到每个检验起点所包含的剩余各轴。</span></span>
+<span id="cb915-7"><a href="canonical-correlation.html#cb915-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> np.errstate(divide<span class="op">=</span><span class="st">&quot;ignore&quot;</span>):</span>
+<span id="cb915-8"><a href="canonical-correlation.html#cb915-8" aria-hidden="true" tabindex="-1"></a>        log_wilks <span class="op">=</span> np.cumsum(np.log1p(<span class="op">-</span>rho[::<span class="op">-</span><span class="dv">1</span>] <span class="op">**</span> <span class="dv">2</span>))[::<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb915-9"><a href="canonical-correlation.html#cb915-9" aria-hidden="true" tabindex="-1"></a>    statistic <span class="op">=</span> <span class="op">-</span>(fit[<span class="st">&quot;n&quot;</span>] <span class="op">-</span> <span class="dv">1</span> <span class="op">-</span> (p <span class="op">+</span> q <span class="op">+</span> <span class="dv">1</span>) <span class="op">/</span> <span class="dv">2</span>) <span class="op">*</span> log_wilks</span>
+<span id="cb915-10"><a href="canonical-correlation.html#cb915-10" aria-hidden="true" tabindex="-1"></a>    df <span class="op">=</span> (p <span class="op">-</span> k <span class="op">+</span> <span class="dv">1</span>) <span class="op">*</span> (q <span class="op">-</span> k <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cb915-11"><a href="canonical-correlation.html#cb915-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.DataFrame({</span>
+<span id="cb915-12"><a href="canonical-correlation.html#cb915-12" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;轴&quot;</span>: k, <span class="st">&quot;典型相关&quot;</span>: rho, <span class="st">&quot;典型相关平方&quot;</span>: rho<span class="op">**</span><span class="dv">2</span>,</span>
+<span id="cb915-13"><a href="canonical-correlation.html#cb915-13" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;冗余_X由Y&quot;</span>: np.mean(fit[<span class="st">&quot;cx&quot;</span>] <span class="op">**</span> <span class="dv">2</span>, axis<span class="op">=</span><span class="dv">0</span>),</span>
+<span id="cb915-14"><a href="canonical-correlation.html#cb915-14" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;冗余_Y由X&quot;</span>: np.mean(fit[<span class="st">&quot;cy&quot;</span>] <span class="op">**</span> <span class="dv">2</span>, axis<span class="op">=</span><span class="dv">0</span>),</span>
+<span id="cb915-15"><a href="canonical-correlation.html#cb915-15" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;Wilks&quot;</span>: np.exp(log_wilks), <span class="st">&quot;卡方近似&quot;</span>: statistic,</span>
+<span id="cb915-16"><a href="canonical-correlation.html#cb915-16" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;自由度&quot;</span>: df, <span class="st">&quot;参考p值&quot;</span>: chi2.sf(statistic, df),</span>
+<span id="cb915-17"><a href="canonical-correlation.html#cb915-17" aria-hidden="true" tabindex="-1"></a>    })</span>
+<span id="cb915-18"><a href="canonical-correlation.html#cb915-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb915-19"><a href="canonical-correlation.html#cb915-19" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, fit <span class="kw">in</span> fits_cca.items():</span>
+<span id="cb915-20"><a href="canonical-correlation.html#cb915-20" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;</span><span class="ch">\n</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">：原表前三行&quot;</span>)</span>
+<span id="cb915-21"><a href="canonical-correlation.html#cb915-21" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(tables_cca[name].head(<span class="dv">3</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb915-22"><a href="canonical-correlation.html#cb915-22" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;</span><span class="ch">\n</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">：典型相关与冗余&quot;</span>)</span>
+<span id="cb915-23"><a href="canonical-correlation.html#cb915-23" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(roots_cca(fit).to_string(index<span class="op">=</span><span class="va">False</span>, float_format<span class="op">=</span><span class="kw">lambda</span> x: <span class="ss">f&quot;</span><span class="sc">{</span>x<span class="sc">:.6g}</span><span class="ss">&quot;</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; 
+#&gt; 工业：原表前三行
+#&gt; region      x1    x2      x3     x4     x5    x6     y1      y2
+#&gt;     北京 66052.5  81.7 23090.6 1273.4 1667.6 134.5 1998.7 27713.6
+#&gt;     天津 25797.4  95.9 20580.6  466.0 1093.3 123.3 1685.6 24203.6
+#&gt;     河北 61482.5 260.3 44739.5  910.6 2164.9 511.1 1210.4 50877.4
+#&gt; 
+#&gt; 工业：典型相关与冗余
+#&gt;  轴     典型相关   典型相关平方     冗余_X由Y    冗余_Y由X       Wilks    卡方近似  自由度        参考p值
+#&gt;  1 0.999976 0.999952   0.890299  0.919739 3.85127e-05 259.195   12 1.64895e-48
+#&gt;  2  0.45327 0.205454 0.00342986 0.0164808    0.794546 5.86459    5    0.319619
+#&gt; 
+#&gt; 农业：原表前三行
+#&gt; region     x1     x2      x3     y1      y2     y3
+#&gt;     北京 0.5335 0.4309  8.6992  154.2 1816.84 5296.9
+#&gt;     天津 1.4862 0.5561 12.7980  168.3 3895.19 5310.8
+#&gt;     河北 1.9810 0.3703 11.6440 2470.1 2729.80 4877.2
+#&gt; 
+#&gt; 农业：典型相关与冗余
+#&gt;  轴      典型相关     典型相关平方     冗余_X由Y    冗余_Y由X    Wilks     卡方近似  自由度       参考p值
+#&gt;  1  0.730216   0.533216   0.111971  0.184228  0.43319  22.1693    9 0.00835752
+#&gt;  2  0.255365  0.0652113  0.0249965 0.0249662 0.928031   1.9793    4   0.739566
+#&gt;  3 0.0850274 0.00722965 0.00294024 0.0019639  0.99277 0.192282    1   0.661024
+#&gt; 
+#&gt; 行业投资：原表前三行
+#&gt; region    x1     x2    x3      x4      y1      y2      y3      y4
+#&gt;     北京  5.74  30.80 30.31 3196.23  624.39 1888.51 1863.61 1006.52
+#&gt;     天津 26.60  91.24  2.93 1143.24  429.38 1090.68  572.99  377.59
+#&gt;     河北 53.79 464.40 12.83 3549.58 1153.65 1529.26  615.42  697.79
+#&gt; 
+#&gt; 行业投资：典型相关与冗余
+#&gt;  轴      典型相关     典型相关平方      冗余_X由Y      冗余_Y由X     Wilks     卡方近似  自由度       参考p值
+#&gt;  1  0.955172   0.912353    0.545421    0.690636 0.0149501  107.178   16  1.539e-15
+#&gt;  2  0.906821   0.822325    0.121552    0.119733  0.170571  45.0995    9 8.8439e-07
+#&gt;  3   0.18503  0.0342361  0.00430716  0.00288378  0.960015  1.04057    4   0.903583
+#&gt;  4 0.0771554 0.00595296 0.000765313 7.84691e-05  0.994047 0.152254    1    0.69639</code></pre>
+<p>系数表和载荷表回答不同问题。前者用于从标准化观测计算典型变量，后者用于判断每个变量与某个典型变量相关的方向和大小。下面把三种量并排，并检查工业表第一行的得分。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb917"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb917-1"><a href="canonical-correlation.html#cb917-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, fit <span class="kw">in</span> fits_cca.items():</span>
+<span id="cb917-2"><a href="canonical-correlation.html#cb917-2" aria-hidden="true" tabindex="-1"></a>    k <span class="op">=</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="bu">len</span>(fit[<span class="st">&quot;rho&quot;</span>]) <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cb917-3"><a href="canonical-correlation.html#cb917-3" aria-hidden="true" tabindex="-1"></a>    values <span class="op">=</span> np.column_stack([</span>
+<span id="cb917-4"><a href="canonical-correlation.html#cb917-4" aria-hidden="true" tabindex="-1"></a>        np.vstack([fit[<span class="st">&quot;a&quot;</span>], fit[<span class="st">&quot;b&quot;</span>]]),</span>
+<span id="cb917-5"><a href="canonical-correlation.html#cb917-5" aria-hidden="true" tabindex="-1"></a>        np.vstack([fit[<span class="st">&quot;lx&quot;</span>], fit[<span class="st">&quot;ly&quot;</span>]]),</span>
+<span id="cb917-6"><a href="canonical-correlation.html#cb917-6" aria-hidden="true" tabindex="-1"></a>        np.vstack([fit[<span class="st">&quot;cx&quot;</span>], fit[<span class="st">&quot;cy&quot;</span>]]),</span>
+<span id="cb917-7"><a href="canonical-correlation.html#cb917-7" aria-hidden="true" tabindex="-1"></a>    ])</span>
+<span id="cb917-8"><a href="canonical-correlation.html#cb917-8" aria-hidden="true" tabindex="-1"></a>    columns <span class="op">=</span> [<span class="ss">f&quot;</span><span class="sc">{</span>label<span class="sc">}{</span>axis<span class="sc">}</span><span class="ss">&quot;</span> <span class="cf">for</span> label <span class="kw">in</span> (<span class="st">&quot;系数&quot;</span>, <span class="st">&quot;组内&quot;</span>, <span class="st">&quot;跨组&quot;</span>) <span class="cf">for</span> axis <span class="kw">in</span> k]</span>
+<span id="cb917-9"><a href="canonical-correlation.html#cb917-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;</span><span class="ch">\n</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">&quot;</span>)</span>
+<span id="cb917-10"><a href="canonical-correlation.html#cb917-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(pd.DataFrame(values, index<span class="op">=</span>fit[<span class="st">&quot;columns&quot;</span>], columns<span class="op">=</span>columns).<span class="bu">round</span>(<span class="dv">4</span>).to_string())</span></code></pre></div>
+</details>
+<pre><code>#&gt; 
+#&gt; 工业
+#&gt;        系数1     系数2     组内1     组内2     跨组1     跨组2
+#&gt; x1 -0.0494  2.9971  0.9822  0.1571  0.9822  0.0712
+#&gt; x2 -0.0342 -0.9494  0.9808  0.0182  0.9808  0.0082
+#&gt; x3  0.9333 -6.1043  0.9999 -0.0103  0.9998 -0.0047
+#&gt; x4  0.0652 -0.6441  0.9630  0.0934  0.9630  0.0423
+#&gt; x5  0.0687  4.1948  0.9780  0.0810  0.9780  0.0367
+#&gt; x6  0.0259  0.8345  0.7292  0.2445  0.7292  0.1108
+#&gt; y1 -0.0624  2.6440  0.9166  0.3998  0.9166  0.1812
+#&gt; y2  1.0575 -2.4241  0.9997  0.0236  0.9997  0.0107
+#&gt; 
+#&gt; 农业
+#&gt;        系数1     系数2     系数3     组内1     组内2     组内3     跨组1     跨组2     跨组3
+#&gt; x1  0.9701 -0.4055 -0.2973  0.6291 -0.5902 -0.5058  0.4594 -0.1507 -0.0430
+#&gt; x2  0.7239  0.7887 -0.0200  0.4311  0.8776  0.2099  0.3148  0.2241  0.0178
+#&gt; x3  0.3531 -0.3863  0.8901  0.2198 -0.1774  0.9593  0.1605 -0.0453  0.0816
+#&gt; y1 -0.0367  0.9351  0.5101  0.2007  0.9526  0.2285  0.1466  0.2433  0.0194
+#&gt; y2  1.0585 -0.2425  0.0811  0.9826  0.1172 -0.1441  0.7175  0.0299 -0.0122
+#&gt; y3 -0.1868  0.2886 -1.0392  0.1752  0.4768 -0.8614  0.1280  0.1218 -0.0732
+#&gt; 
+#&gt; 行业投资
+#&gt;        系数1     系数2     系数3     系数4     组内1     组内2     组内3     组内4     跨组1     跨组2     跨组3     跨组4
+#&gt; x1  0.0221  0.3219  0.4804  0.9674  0.3713  0.4810  0.5004  0.6167  0.3547  0.4362  0.0926  0.0476
+#&gt; x2  0.3527  1.2879 -0.8891 -0.4953  0.8956  0.4191 -0.1013 -0.1096  0.8554  0.3800 -0.0187 -0.0085
+#&gt; x3  0.1201 -0.2539 -1.0216  0.9548  0.7100 -0.3877 -0.4738  0.3481  0.6782 -0.3515 -0.0877  0.0269
+#&gt; x4  0.6069 -1.1227  1.3802 -0.6098  0.9732 -0.1844  0.1344 -0.0276  0.9296 -0.1672  0.0249 -0.0021
+#&gt; y1  0.8755  0.1469  2.0042  0.0864  0.9967  0.0222  0.0638 -0.0444  0.9520  0.0201  0.0118 -0.0034
+#&gt; y2  0.2395  2.1061 -2.6753  2.5808  0.8950 -0.2176 -0.3789  0.0893  0.8549 -0.1973 -0.0701  0.0069
+#&gt; y3  0.0177 -1.7838  1.4355  1.5676  0.7109 -0.6275 -0.2716  0.1646  0.6790 -0.5691 -0.0503  0.0127
+#&gt; y4 -0.1167 -0.8948 -0.7308 -4.1141  0.8533 -0.3752 -0.3399 -0.1253  0.8150 -0.3402 -0.0629 -0.0097</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb919"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb919-1"><a href="canonical-correlation.html#cb919-1" aria-hidden="true" tabindex="-1"></a>industrial_fit <span class="op">=</span> fits_cca[<span class="st">&quot;工业&quot;</span>]</span>
+<span id="cb919-2"><a href="canonical-correlation.html#cb919-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;</span><span class="ch">\n</span><span class="st">首个观测地区：&quot;</span>, industrial_fit[<span class="st">&quot;region&quot;</span>].iloc[<span class="dv">0</span>])</span></code></pre></div>
+</details>
+<pre><code>#&gt; 
+#&gt; 首个观测地区： 北京</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb921"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb921-1"><a href="canonical-correlation.html#cb921-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;标准化 X =&quot;</span>, industrial_fit[<span class="st">&quot;zx&quot;</span>][<span class="dv">0</span>].<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; 标准化 X = [ 0.3134 -0.5746 -0.3547  0.2432 -0.235  -0.8127]</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb923"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb923-1"><a href="canonical-correlation.html#cb923-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;标准化 Y =&quot;</span>, industrial_fit[<span class="st">&quot;zy&quot;</span>][<span class="dv">0</span>].<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; 标准化 Y = [-0.2926 -0.3533]</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb925"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb925-1"><a href="canonical-correlation.html#cb925-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;X 得分 =&quot;</span>, (industrial_fit[<span class="st">&quot;zx&quot;</span>][<span class="dv">0</span>] <span class="op">@</span> industrial_fit[<span class="st">&quot;a&quot;</span>]).<span class="bu">round</span>(<span class="dv">5</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; X 得分 = [-0.34816  1.8292 ]</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb927"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb927-1"><a href="canonical-correlation.html#cb927-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Y 得分 =&quot;</span>, (industrial_fit[<span class="st">&quot;zy&quot;</span>][<span class="dv">0</span>] <span class="op">@</span> industrial_fit[<span class="st">&quot;b&quot;</span>]).<span class="bu">round</span>(<span class="dv">5</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; Y 得分 = [-0.35535  0.08277]</code></pre>
+</div>
+<div id="ch09-py-plots" class="section level3 hasAnchor" number="9.3.3">
+<h3><span class="header-section-number">9.3.3</span> 绘制典型得分并比较模型<a href="canonical-correlation.html#ch09-py-plots" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>把同一地区的两组第一典型得分组成一个点。三个子图共用坐标范围与比例，虚线表示两组得分相等。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb929"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb929-1"><a href="canonical-correlation.html#cb929-1" aria-hidden="true" tabindex="-1"></a>labels_cca <span class="op">=</span> (<span class="st">&quot;Industry&quot;</span>, <span class="st">&quot;Agriculture&quot;</span>, <span class="st">&quot;Sector investment&quot;</span>)</span>
+<span id="cb929-2"><a href="canonical-correlation.html#cb929-2" aria-hidden="true" tabindex="-1"></a>limits_cca <span class="op">=</span> np.concatenate([fit[key][:, <span class="dv">0</span>] <span class="cf">for</span> fit <span class="kw">in</span> fits_cca.values()</span>
+<span id="cb929-3"><a href="canonical-correlation.html#cb929-3" aria-hidden="true" tabindex="-1"></a>                              <span class="cf">for</span> key <span class="kw">in</span> (<span class="st">&quot;u&quot;</span>, <span class="st">&quot;v&quot;</span>)])</span>
+<span id="cb929-4"><a href="canonical-correlation.html#cb929-4" aria-hidden="true" tabindex="-1"></a>low, high <span class="op">=</span> limits_cca.<span class="bu">min</span>() <span class="op">-</span> <span class="fl">0.2</span>, limits_cca.<span class="bu">max</span>() <span class="op">+</span> <span class="fl">0.2</span></span>
+<span id="cb929-5"><a href="canonical-correlation.html#cb929-5" aria-hidden="true" tabindex="-1"></a>fig_cca, axes_cca <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">3</span>, figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="fl">3.5</span>), layout<span class="op">=</span><span class="st">&quot;constrained&quot;</span>)</span>
+<span id="cb929-6"><a href="canonical-correlation.html#cb929-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, label, fit <span class="kw">in</span> <span class="bu">zip</span>(axes_cca, labels_cca, fits_cca.values()):</span>
+<span id="cb929-7"><a href="canonical-correlation.html#cb929-7" aria-hidden="true" tabindex="-1"></a>    ax.plot([low, high], [low, high], color<span class="op">=</span><span class="st">&quot;#919EA8&quot;</span>, linestyle<span class="op">=</span><span class="st">&quot;--&quot;</span>, linewidth<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb929-8"><a href="canonical-correlation.html#cb929-8" aria-hidden="true" tabindex="-1"></a>    ax.scatter(fit[<span class="st">&quot;u&quot;</span>][:, <span class="dv">0</span>], fit[<span class="st">&quot;v&quot;</span>][:, <span class="dv">0</span>], color<span class="op">=</span><span class="st">&quot;#19668A&quot;</span>, s<span class="op">=</span><span class="dv">21</span>, alpha<span class="op">=</span><span class="fl">0.82</span>)</span>
+<span id="cb929-9"><a href="canonical-correlation.html#cb929-9" aria-hidden="true" tabindex="-1"></a>    ax.<span class="bu">set</span>(xlim<span class="op">=</span>(low, high), ylim<span class="op">=</span>(low, high), aspect<span class="op">=</span><span class="st">&quot;equal&quot;</span>,</span>
+<span id="cb929-10"><a href="canonical-correlation.html#cb929-10" aria-hidden="true" tabindex="-1"></a>           title<span class="op">=</span><span class="ss">f&quot;</span><span class="sc">{</span>label<span class="sc">}</span><span class="ch">\n</span><span class="ss">Canonical r = </span><span class="sc">{</span>fit[<span class="st">&#39;rho&#39;</span>][<span class="dv">0</span>]<span class="sc">:.5f}</span><span class="ss">&quot;</span>,</span>
+<span id="cb929-11"><a href="canonical-correlation.html#cb929-11" aria-hidden="true" tabindex="-1"></a>           xlabel<span class="op">=</span><span class="st">&quot;First X score&quot;</span>)</span>
+<span id="cb929-12"><a href="canonical-correlation.html#cb929-12" aria-hidden="true" tabindex="-1"></a>    ax.grid(alpha<span class="op">=</span><span class="fl">0.18</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt; [&lt;matplotlib.lines.Line2D object at 0x13add3290&gt;]
+#&gt; &lt;matplotlib.collections.PathCollection object at 0x13afcb620&gt;
+#&gt; [(-3.154044934133464, 3.4265305479557093), (-3.154044934133464, 3.4265305479557093), None, Text(0.5, 1.0, &#39;Industry\nCanonical r = 0.99998&#39;), Text(0.5, 0, &#39;First X score&#39;)]
+#&gt; [&lt;matplotlib.lines.Line2D object at 0x13b096e10&gt;]
+#&gt; &lt;matplotlib.collections.PathCollection object at 0x13b097920&gt;
+#&gt; [(-3.154044934133464, 3.4265305479557093), (-3.154044934133464, 3.4265305479557093), None, Text(0.5, 1.0, &#39;Agriculture\nCanonical r = 0.73022&#39;), Text(0.5, 0, &#39;First X score&#39;)]
+#&gt; [&lt;matplotlib.lines.Line2D object at 0x13b097290&gt;]
+#&gt; &lt;matplotlib.collections.PathCollection object at 0x13b097a70&gt;
+#&gt; [(-3.154044934133464, 3.4265305479557093), (-3.154044934133464, 3.4265305479557093), None, Text(0.5, 1.0, &#39;Sector investment\nCanonical r = 0.95517&#39;), Text(0.5, 0, &#39;First X score&#39;)]</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb931"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb931-1"><a href="canonical-correlation.html#cb931-1" aria-hidden="true" tabindex="-1"></a>axes_cca[<span class="dv">0</span>].set_ylabel(<span class="st">&quot;First Y score&quot;</span>)</span></code></pre></div>
+</details>
+<pre><code>#&gt; Text(0, 0.5, &#39;First Y score&#39;)</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb933"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb933-1"><a href="canonical-correlation.html#cb933-1" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div>
+</details>
+<div class="figure"><span style="display:block;" id="fig:ch09-py-scores"></span>
+<img src="multivariate-labs_files/figure-html/ch09-py-scores-1.png" alt="三个地区案例的第一对典型得分" width="864" />
+<p class="caption">
+图 9.2: 三个地区案例的第一对典型得分
+</p>
+</div>
+<p>在工业表上删去营业成本列后重新拟合。保留相同的地区，便于把变动集中解释为指标组合的影响。</p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb934"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb934-1"><a href="canonical-correlation.html#cb934-1" aria-hidden="true" tabindex="-1"></a>industry_less_cca <span class="op">=</span> tables_cca[<span class="st">&quot;工业&quot;</span>].drop(columns<span class="op">=</span><span class="st">&quot;x3&quot;</span>)</span>
+<span id="cb934-2"><a href="canonical-correlation.html#cb934-2" aria-hidden="true" tabindex="-1"></a>result_cca <span class="op">=</span> pd.DataFrame(</span>
+<span id="cb934-3"><a href="canonical-correlation.html#cb934-3" aria-hidden="true" tabindex="-1"></a>    [industrial_fit[<span class="st">&quot;rho&quot;</span>], fit_cca(industry_less_cca)[<span class="st">&quot;rho&quot;</span>]],</span>
+<span id="cb934-4"><a href="canonical-correlation.html#cb934-4" aria-hidden="true" tabindex="-1"></a>    index<span class="op">=</span>[<span class="st">&quot;完整工业表&quot;</span>, <span class="st">&quot;删去营业成本&quot;</span>], columns<span class="op">=</span>[<span class="st">&quot;第一对&quot;</span>, <span class="st">&quot;第二对&quot;</span>],</span>
+<span id="cb934-5"><a href="canonical-correlation.html#cb934-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb934-6"><a href="canonical-correlation.html#cb934-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(result_cca.<span class="bu">round</span>(<span class="dv">6</span>).to_string())</span></code></pre></div>
+</details>
+<pre><code>#&gt;              第一对       第二对
+#&gt; 完整工业表   0.999976  0.453270
+#&gt; 删去营业成本  0.994750  0.316758</code></pre>
+<p>工业表的两对典型相关约为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.99998</mn><annotation encoding="application/x-tex">0.99998</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.45327</mn><annotation encoding="application/x-tex">0.45327</annotation></semantics></math>，删去营业成本后约为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.99475</mn><annotation encoding="application/x-tex">0.99475</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.31676</mn><annotation encoding="application/x-tex">0.31676</annotation></semantics></math>。其余指标构成的第一对仍有很强的关联。农业表的第一对相关约为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.73022</mn><annotation encoding="application/x-tex">0.73022</annotation></semantics></math>，其中人均经营纯收入与投入组第一得分的跨组载荷约为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.718</mn><annotation encoding="application/x-tex">0.718</annotation></semantics></math>，投入组第一得分平均概括了三个产出指标约 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>18.4</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">18.4\%</annotation></semantics></math> 的样本方差。行业投资表的前两对相关约为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.95517</mn><annotation encoding="application/x-tex">0.95517</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.90682</mn><annotation encoding="application/x-tex">0.90682</annotation></semantics></math>，对 Y 组的冗余约为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>69.1</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">69.1\%</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12.0</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">12.0\%</annotation></semantics></math>。尽管第二对相关也很高，它概括的原指标方差较少。</p>
+
+</div>
+</div>
+</div>
+
+
+
+
+
+
+            </section>
+
+          </div>
+        </div>
+      </div>
+<a href="correspondence-analysis.html" class="navigation navigation-prev navigation-unique" aria-label="Previous page"><i class="fa fa-angle-left"></i></a>
+
+    </div>
+  </div>
+<script src="libs/gitbook-2.6.7/js/app.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/clipboard.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-search.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-sharing.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-fontsettings.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-bookdown.js"></script>
+<script src="libs/gitbook-2.6.7/js/jquery.highlight.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-clipboard.js"></script>
+<script>
+gitbook.require(["gitbook"], function(gitbook) {
+gitbook.start({
+  "sharing": null,
+  "fontsettings": {
+    "theme": "white",
+    "family": "sans",
+    "size": 2
+  },
+  "edit": {
+    "link": null,
+    "text": null
+  },
+  "history": {
+    "link": null,
+    "text": null
+  },
+  "view": {
+    "link": null,
+    "text": null
+  },
+  "download": null,
+  "search": {
+    "engine": "fuse",
+    "options": null
+  },
+  "toc": {
+    "collapse": "section"
+  },
+  "toolbar": {
+    "position": "fixed"
+  }
+});
+});
+</script>
+
+</body>
+
+</html>

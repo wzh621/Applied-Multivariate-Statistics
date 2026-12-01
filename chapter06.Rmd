@@ -4,7 +4,9 @@
 
 ## 计算口径 {#ch06-formulas}
 
-用 $\mathbfit{W}$ 表示中心化后的分析矩阵。若只从原始列减去均值，则 $\mathbfit{W}=\mathbfit{X}_c$，对应协方差矩阵 PCA。若再除以各列样本标准差，则 $\mathbfit{W}=\mathbfit{Z}$，对应相关矩阵 PCA。本章农业案例均用相关矩阵。
+将 $n$ 个样本（$n\geq2$）的 $p$ 项观测记为 $\mathbfit{X}=(x_{ij})_{n\times p}$，第 $j$ 列的样本均值和样本标准差分别为 $\bar x_j$ 和 $s_j$。仅中心化得到 $\mathbfit{X}_{\mathrm c}=(x_{ij}-\bar x_j)_{n\times p}$。当各列的 $s_j>0$ 时，再按列除以 $s_j$，得到标准化矩阵 $\mathbfit{Z}=(z_{ij})_{n\times p}$，其中 $z_{ij}=(x_{ij}-\bar x_j)/s_j$。
+
+用 $\mathbfit{W}=(w_{ij})_{n\times p}$ 统一表示代入 PCA 公式的数据矩阵。协方差矩阵 PCA 取 $\mathbfit{W}=\mathbfit{X}_{\mathrm c}$。相关矩阵 PCA 取 $\mathbfit{W}=\mathbfit{Z}$，本章农业案例采用这一尺度。
 
 对 $\mathbfit{C}=\mathbfit{W}^{\mathsf T}\mathbfit{W}/(n-1)$ 作谱分解。将单位特征向量 $\mathbfit{v}_k$ 按特征值 $\lambda_k$ 降序排在 $\mathbfit{V}$ 的各列。主成分得分矩阵为
 
@@ -16,15 +18,15 @@ $$
 \frac{\mathbfit{T}^{\mathsf T}\mathbfit{T}}{n-1}=\mathbfit{\Lambda}.
 $$
 
-$\mathbfit{T}$ 的每行对应一个地区或观测，每列对应一个主成分。第一列的样本方差最大，各列样本协方差为零。第 $k$ 个主成分的方差解释率为 $\lambda_k/\sum_h\lambda_h$。保留前 $m$ 个主成分时，可用 $\widehat{\mathbfit{W}}=\mathbfit{T}_{(m)}\mathbfit{V}_{(m)}^{\mathsf T}$ 进行近似重构，其中下标 $(m)$ 表示对应矩阵的前 $m$ 列。
+$\mathbfit{T}$ 的每行对应一个地区或观测，每列对应一个主成分。第一列的样本方差最大，各列样本协方差为零。第 $k$ 个主成分的方差解释率为 $\lambda_k/\sum_{h=1}^{p}\lambda_h$。保留前 $m$ 个主成分时，可用 $\widehat{\mathbfit{W}}=\mathbfit{T}_{(m)}\mathbfit{V}_{(m)}^{\mathsf T}$ 进行近似重构，其中下标 $(m)$ 表示对应矩阵的前 $m$ 列。
 
-相关阵 PCA 中，记 $v_{jk}$ 为变量 $j$ 在第 $k$ 个单位特征向量中的系数，$\ell_{jk}$ 为标准化变量与得分的样本相关。对 $\lambda_k>0$，
+相关阵 PCA 中，记 $v_{jk}$ 为变量 $j$ 在第 $k$ 个单位特征向量中的系数，$\mathbfit{z}_j$ 为 $\mathbfit{Z}$ 的第 $j$ 列，$\mathbfit{t}_k$ 为 $\mathbfit{T}$ 的第 $k$ 列，$\ell_{jk}$ 为两列的样本相关系数。对 $\lambda_k>0$，
 
 $$
 \ell_{jk}=\operatorname{cor}(\mathbfit{z}_j,\mathbfit{t}_k)
 =\sqrt{\lambda_k}\,v_{jk},
 \qquad
-\frac{\ell_{jk}^{\,2}}{\sum_i\ell_{ik}^{2}}=v_{jk}^{\,2}.
+\frac{\ell_{jk}^{\,2}}{\sum_{h=1}^{p}\ell_{hk}^{2}}=v_{jk}^{\,2}.
 $$
 
 特征向量系数 $v_{jk}$ 用于计算得分，相关载荷 $\ell_{jk}$ 用于读方向和相关强度，$100v_{jk}^{2}\%$ 则表示变量 $j$ 对第 $k$ 个主成分的相对贡献。各变量在**同一个主成分**内的相对贡献合计 100%。
@@ -203,7 +205,9 @@ $$
 +0.16\mathbfit{B}\mathbfit{B}^{\mathsf T},
 $$
 
-再以最大元素为分母，将整个矩阵缩放为灰度矩阵 $\mathbfit{A}$。每项均为非负加权的外积或外积之和，因此 $\mathbfit{A}$ 对称且半正定。这个人为构造的矩阵与协方差矩阵具有相同的对称半正定结构。本例的矩阵元素由位置公式得到，样本协方差则由实际观测计算。在这种结构下，奇异值等于非负特征值，保留同一组方向时，SVD 截断与谱截断给出相同的低秩近似。
+再以最大元素为分母，将整个矩阵缩放为灰度矩阵 $\mathbfit{A}$。每项均为非负加权的外积或外积之和，因此 $\mathbfit{A}$ 对称且半正定。这个人为构造的矩阵与协方差矩阵具有相同的对称半正定结构。本例的矩阵元素由位置公式得到，样本协方差则由实际观测计算。在这种结构下，奇异值等于非负特征值，保留同一组方向时，奇异值分解（SVD）[^ch06-svd] 的截断与谱截断给出相同的低秩近似。
+
+[^ch06-svd]: 任意实矩阵 $\mathbfit{A}\in\mathbb{R}^{m\times p}$ 都可写成 $\mathbfit{A}=\mathbfit{U}\mathbfit{D}\mathbfit{V}^{\mathsf T}$。设 $q=\min(m,p)$，$\mathbfit{U}$ 和 $\mathbfit{V}$ 各有 $q$ 个两两正交的单位列向量，分别称为左、右奇异向量。$\mathbfit{D}=\operatorname{diag}(\sigma_1,\ldots,\sigma_q)$，其中 $\sigma_1\geq\cdots\geq\sigma_q\geq0$ 为奇异值。对协方差矩阵这样的对称半正定矩阵，可取 $\mathbfit{U}=\mathbfit{V}$ 为正交特征向量矩阵，$\mathbfit{D}$ 的对角元就是非负特征值，因此这类矩阵的谱分解是 SVD 的一个特例。
 
 这里的 $k$ 表示保留的谱项数，重构矩阵的秩等于其中非零特征值的个数。图中保留的特征值都大于零，因此面板上的“秩 1”“秩 3”“秩 6”分别对应保留前 1、3、6 项。
 

@@ -36,3 +36,7 @@ chapter03.rda 与六份 chapter03_*.csv 同源。直辖市产业产值与东、�
 ## 第 8 章数据
 
 第八章 R 实验读取 `chapter08.rda`，Python 实验使用同源 CSV。各表来源、字段和数据重建方法见 [第八章数据字典](chapter08_dictionary.md)。
+
+## 第 9 章数据
+
+`chapter09.rda` 包含规上工业、农业投入产出、行业投资与产值三个数据框，各有 31 个地区。Python 读取三份同源 CSV。各组字段、单位、年鉴来源和数据重建方法见[第九章数据字典](chapter09_dictionary.md)。

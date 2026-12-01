@@ -1,0 +1,383 @@
+# 典型相关分析 {#canonical-correlation}
+
+典型相关分析把同一批观测的两组变量分别做线性组合，再考察这两个组合能达到多大的相关。本章用一个可手算的例子和三张地区表练习。R 和 Python 实验分别从读取数据开始，可以独立运行。案例中的一行是同一个地区，两组变量按行配对。
+
+## 计算口径 {#ch09-formulas}
+
+设 $n$ 个观测的两组变量分别有 $p$ 和 $q$ 列，标准化数据为 $\mathbfit{Z}_X$ 和 $\mathbfit{Z}_Y$。记 $\mathbfit{R}_{XX}$、$\mathbfit{R}_{YY}$ 为组内样本相关矩阵，$\mathbfit{R}_{XY}=\mathbfit{Z}_X^{\mathsf T}\mathbfit{Z}_Y/(n-1)$ 为组间样本相关矩阵。组内相关矩阵正定时，可以先按组白化，再做奇异值分解。
+
+$$
+\mathbfit{K}
+=\mathbfit{R}_{XX}^{-1/2}\mathbfit{R}_{XY}\mathbfit{R}_{YY}^{-1/2}
+=\mathbfit{L}\operatorname{diag}(\rho_1,\ldots,\rho_s)\mathbfit{M}^{\mathsf T},
+\qquad s=\min(p,q).
+$$
+
+记 $\mathbfit{l}_k$ 和 $\mathbfit{m}_k$ 分别为 $\mathbfit{L}$ 和 $\mathbfit{M}$ 的第 $k$ 列。第 $k$ 对的系数为 $\mathbfit{a}_k=\mathbfit{R}_{XX}^{-1/2}\mathbfit{l}_k$ 和 $\mathbfit{b}_k=\mathbfit{R}_{YY}^{-1/2}\mathbfit{m}_k$。把这些系数分别乘回标准化数据，得到 $U_k,V_k$ 的两列样本典型得分。每列得分的样本方差为 1，同组不同轴互不相关，两组得分的交叉相关矩阵为 $\operatorname{diag}(\rho_1,\ldots,\rho_s)$。本章将每对轴同时定向，使 X 组绝对值最大的组内载荷为正。
+
+系数给出计算典型得分时各变量的权重。组内载荷是原变量与本组典型得分的相关，跨组载荷是原变量与另一组典型得分的相关。以 Y 组为例，若将第 $k$ 对 X 组的典型得分记为 $U_k$，则
+
+$$
+\operatorname{Red}_{Y\gets X,k}
+=\frac1q\sum_{j=1}^q\operatorname{cor}^2(Y_j,U_k)
+=\rho_k^2\frac1q\sum_{j=1}^q\operatorname{cor}^2(Y_j,V_k).
+$$
+
+这个方向性的冗余指数衡量一对典型变量能从 X 组概括多少 Y 组变量的平均方差。交换 X、Y 后可能得到不同数值。$\rho_k^2$ 本身衡量的是两项典型得分之间的关联。
+
+从第 $k$ 对开始的 Wilks 统计量为 $\Lambda_k=\prod_{j=k}^s(1-\rho_j^2)$，检验的是第 $k$ 对到最后一对的总体典型相关是否全为零。在观测独立、两组联合近似多元正态且矩阵条件良好时，$-[n-1-(p+q+1)/2]\log\Lambda_k$ 可用自由度 $(p-k+1)(q-k+1)$ 的卡方分布近似。地区案例用于描述这些表的样本结构，抽样独立性缺少直接依据。近乎完美的样本相关也可能来自指标在定义上的联系、共线性或变量过多，需要另外检查模型的灵敏度和样本外表现。每组去均值后的列空间至多有 $n-1$ 维。若 $p+q>n-1$ 且两组均满列秩，两个列空间必有非零交集，因而会出现样本典型相关等于 1。
+
+### 两组各两个指标 {#ch09-worked}
+
+若 $\mathbfit{R}_{XX}=\mathbfit{R}_{YY}=\mathbfit{I}_2$，白化不改变组间相关矩阵。取 $\mathbfit{R}_{XY}=\bigl(\begin{smallmatrix}0.6&0.2\\0.2&0.6\end{smallmatrix}\bigr)$。将它乘以 $(1,1)^{\mathsf T}/\sqrt2$ 和 $(1,-1)^{\mathsf T}/\sqrt2$，分别得到原向量的 $0.8$ 倍和 $0.4$ 倍。这两个正交单位向量可同时作为左右奇异向量。第一对得分用两组各自的标准化和，第二对用标准化差，典型相关分别是 $0.8$ 和 $0.4$。第一轴 Y 组内两个载荷均为 $1/\sqrt2$，所以该轴从 X 到 Y 的冗余指数为 $0.8^2(1/2)=0.32$。
+
+### 三张地区表的指标 {#ch09-data}
+
+每张地区表各有 31 行。各组短名的编号按本表列顺序读取，完整数据和口径见项目内的数据字典。
+
+| 案例 | X 组，按列顺序 | Y 组，按列顺序 |
+|:--|:--|:--|
+| 2022 年规模以上工业企业 | 资产总计、平均用工人数、营业成本、销售费用、管理费用、财务费用 | 利润总额、营业收入 |
+| 农业投入与产出 | 人均耕地、单位面积化肥施用量、单位面积农用机械动力 | 农业产值、农村居民家庭人均经营纯收入、谷物单产 |
+| 2010 年行业投资与产值 | 建筑业、批发和零售业、金融业、房地产业的固定资产投资 | 同序四行业的生产总值 |
+
+工业表的平均用工人数单位为万人，其他指标单位为亿元。农业和行业投资表的变量单位见数据字典。[《中国统计年鉴 2023》表 13-3][ch09-industry-source] · [《中国统计年鉴 2011》表 10-22][ch09-agriculture-source] · [表 2-15][ch09-investment-source]
+
+## R 实验 {#ch09-r}
+
+### 读入数据与提取典型变量 {#ch09-r-fit}
+
+先加载三个数据框。每张表有地区字段、以 `x` 开头的一组指标和以 `y` 开头的另一组指标。以下函数先从相关矩阵算白化矩阵，再对 $\mathbfit{K}$ 作奇异值分解。
+
+```{r ch09-r-fit}
+load("data/chapter09.rda")
+
+inverse_sqrt <- function(r) {
+  # R = Q diag(d) Q^T，因此 R^(-1/2) = Q diag(1/sqrt(d)) Q^T。
+  e <- eigen(r, symmetric = TRUE)
+  stopifnot(min(e$values) > 1e-12 * max(e$values))
+  sweep(e$vectors, 2, sqrt(e$values), "/") %*% t(e$vectors)
+}
+
+fit_cca <- function(data) {
+  x <- as.matrix(data[grep("^x[0-9]+$", names(data))])
+  y <- as.matrix(data[grep("^y[0-9]+$", names(data))])
+  stopifnot(all(is.finite(x)), all(is.finite(y)),
+            all(apply(x, 2, sd) > 0), all(apply(y, 2, sd) > 0))
+  zx <- scale(x)
+  zy <- scale(y)
+
+  n <- nrow(zx)
+  wx <- inverse_sqrt(crossprod(zx) / (n - 1))
+  wy <- inverse_sqrt(crossprod(zy) / (n - 1))
+  fit <- svd(wx %*% (crossprod(zx, zy) / (n - 1)) %*% wy)
+  a <- wx %*% fit$u
+  b <- wy %*% fit$v
+  u <- zx %*% a
+  v <- zy %*% b
+
+  # 取 X 组绝对载荷最大的变量定向。同一对的两组系数必须一起改号。
+  lx <- cor(zx, u)
+  anchor <- apply(abs(lx), 2, which.max)
+  axis <- seq_along(fit$d)
+  direction <- sign(lx[cbind(anchor, axis)])
+  a <- sweep(a, 2, direction, "*")
+  b <- sweep(b, 2, direction, "*")
+  u <- sweep(u, 2, direction, "*")
+  v <- sweep(v, 2, direction, "*")
+  lx <- cor(zx, u)
+  ly <- cor(zy, v)
+  cx <- cor(zx, v)
+  cy <- cor(zy, u)
+
+  # 用内置 CCA 校核典型相关，并用原数据核查得分的单位方差及载荷关系。
+  rho <- pmin(fit$d, 1)
+  stopifnot(max(abs(rho - cancor(x, y)$cor)) < 1e-9,
+            max(abs(cov(u) - diag(length(rho)))) < 1e-9,
+            max(abs(cov(v) - diag(length(rho)))) < 1e-9,
+            max(abs(cor(u, v) - diag(rho, length(rho)))) < 1e-9,
+            max(abs(cx - sweep(lx, 2, rho, "*"))) < 1e-9,
+            max(abs(cy - sweep(ly, 2, rho, "*"))) < 1e-9)
+  list(n = n, rho = rho, a = a, b = b, u = u, v = v,
+       lx = lx, ly = ly, cx = cx, cy = cy, region = data$region)
+}
+
+# 同一个方法依次用于工业、农业、行业投资三张表。
+tables_cca <- list(工业 = industry, 农业 = agriculture, 行业投资 = investment)
+fits_cca <- lapply(tables_cca, fit_cca)
+```
+
+若组内相关矩阵奇异或接近奇异，函数会在白化阶段停止。应检查常数列、重复指标和样本规模，再决定如何处理。函数文档见 [scale()][ch09-r-scale]、[eigen()][ch09-r-eigen]、[svd()][ch09-r-svd] 和 [cancor()][ch09-r-cancor]。
+
+### 原始数据与主要结果 {#ch09-r-results}
+
+表中 `x1`、`y1` 等是本案例内的短名。使用数据字典核对字段的含义及原稿所列口径。下面各取前三行预览，拟合使用每张表的全部 31 行。
+
+```{r ch09-r-input-preview, results="asis"}
+for (case in names(tables_cca)) {
+  cat("\n\n**", case, "**\n\n", sep = "")
+  print(knitr::kable(head(tables_cca[[case]], 3)))
+  cat("\n\n")
+}
+```
+
+```{r ch09-r-summary}
+roots_cca <- function(fit) {
+  p <- nrow(fit$a)
+  q <- nrow(fit$b)
+  k <- seq_along(fit$rho)
+
+  # 反向累加对数，依次得到“从第 k 对到最后一对”的 Wilks 统计量。
+  log_wilks <- rev(cumsum(rev(log1p(-fit$rho^2))))
+  statistic <- -(fit$n - 1 - (p + q + 1) / 2) * log_wilks
+  df <- (p - k + 1) * (q - k + 1)
+  data.frame(轴 = k, 典型相关 = fit$rho, 典型相关平方 = fit$rho^2,
+             冗余_X由Y = colMeans(fit$cx^2), 冗余_Y由X = colMeans(fit$cy^2),
+             Wilks = exp(log_wilks), 卡方近似 = statistic, 自由度 = df,
+             参考p值 = format.pval(pchisq(statistic, df, lower.tail = FALSE), digits = 3, eps = 0))
+}
+
+root_rows <- dplyr::bind_rows(lapply(fits_cca, roots_cca), .id = "案例")
+knitr::kable(root_rows, digits = 6)
+```
+
+每个案例的系数、组内载荷和跨组载荷用同一张表并列展示。表中 X 行的组内载荷对应 $U_k$，跨组载荷对应 $V_k$，Y 行则相反。
+
+```{r ch09-r-loadings, results="asis"}
+loadings_cca <- function(fit) {
+  k <- seq_along(fit$rho)
+  result <- cbind(rbind(fit$a, fit$b),
+                  rbind(fit$lx, fit$ly), rbind(fit$cx, fit$cy))
+  rownames(result) <- c(rownames(fit$lx), rownames(fit$ly))
+  colnames(result) <- c(paste0("系数", k), paste0("组内", k), paste0("跨组", k))
+  result
+}
+
+for (case in names(fits_cca)) {
+  cat("\n\n**", case, "**\n\n", sep = "")
+  print(knitr::kable(loadings_cca(fits_cca[[case]]), digits = 4))
+  cat("\n\n")
+}
+```
+
+用工业表核对第一位地区的两组得分。矩阵乘法对应每个标准化指标乘上自己的系数，再按组求和。输出两对典型变量的得分，并与拟合对象中同一行比较。
+
+```{r ch09-r-manual-score}
+ind_fit <- fits_cca[["工业"]]
+first_x <- scale(industry[paste0("x", 1:6)])[1, ]
+first_y <- scale(industry[paste0("y", 1:2)])[1, ]
+round(first_x, 4)
+round(first_y, 4)
+c(paste0("地区 ", industry$region[1]),
+  paste0("X 得分 ", paste(round(first_x %*% ind_fit$a, 5), collapse = "、")),
+  paste0("Y 得分 ", paste(round(first_y %*% ind_fit$b, 5), collapse = "、")))
+stopifnot(max(abs(drop(first_x %*% ind_fit$a) - ind_fit$u[1, ])) < 1e-10,
+          max(abs(drop(first_y %*% ind_fit$b) - ind_fit$v[1, ])) < 1e-10)
+```
+
+### 绘制典型得分并比较模型 {#ch09-r-plots}
+
+第一对散点图用同一地区的 X 得分作横坐标、Y 得分作纵坐标。三张表的典型相关均基于这些参与拟合的地区。
+
+```{r ch09-r-scores, fig.cap="三个地区案例的第一对典型得分", fig.width=8.2, fig.height=3.8, dev.args=list(type="cairo")}
+library(ggplot2)
+
+score_plot_cca <- dplyr::bind_rows(lapply(fits_cca, function(fit) {
+  data.frame(地区 = fit$region, x = fit$u[, 1], y = fit$v[, 1])
+}), .id = "案例")
+score_plot_cca$案例 <- factor(score_plot_cca$案例, levels = names(fits_cca))
+
+score_plot_cca |>
+  ggplot(aes(x, y)) +
+  geom_abline(intercept = 0, slope = 1, colour = "#919EA8", linetype = "dashed") +
+  geom_point(colour = "#19668A", size = 2.0, alpha = 0.82) +
+  facet_wrap(~ 案例, nrow = 1) +
+  coord_equal() +
+  labs(x = "X 组：第一典型得分", y = "Y 组：第一典型得分") +
+  theme_minimal(base_size = 12)
+```
+
+工业案例的第一对典型相关接近 1。营业成本 `x3` 与营业收入、利润存在经济和会计口径上的联系。下面删去营业成本并重新拟合，用同一批观测比较两次结果。这个对照用于读变量组合对结果的影响。
+
+```{r ch09-r-sensitivity}
+industry_less_cca <- industry[names(industry) != "x3"]
+compare_cca <- rbind(
+  完整工业表 = ind_fit$rho,
+  删去营业成本 = fit_cca(industry_less_cca)$rho
+)
+colnames(compare_cca) <- c("第一对", "第二对")
+knitr::kable(compare_cca, digits = 6)
+```
+
+进一步判断稳定性时，应在训练数据上估计均值、标准差与权重，再用同样的变换计算留出地区的得分。先重新拟合再计算该批数据的相关，得到的仍是拟合内结果。
+
+[ch09-r-scale]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/scale.html
+[ch09-r-eigen]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/eigen.html
+[ch09-r-svd]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/svd.html
+[ch09-r-cancor]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/cancor.html
+
+## Python 实验 {#ch09-python}
+
+### 读入数据与提取典型变量 {#ch09-py-fit}
+
+从项目根目录加载数据，再按顺序运行本节代码。每个数据文件的地区列配对了 X、Y 两组指标。以样本标准差标准化，所以使用 `ddof=1`。
+
+```{python ch09-py-fit}
+import numpy as np
+import pandas as pd
+from scipy.stats import chi2
+import matplotlib.pyplot as plt
+
+tables_cca = {
+    "工业": pd.read_csv("data/chapter09_industry.csv"),
+    "农业": pd.read_csv("data/chapter09_agriculture.csv"),
+    "行业投资": pd.read_csv("data/chapter09_investment.csv"),
+}
+
+def inverse_sqrt(r):
+    # eigh 返回升序特征值，特征向量按列。白化不要求改变顺序。
+    d, q = np.linalg.eigh(r)
+    if d.min() <= 1e-12 * d.max():
+        raise ValueError("组内相关矩阵接近奇异，请先检查变量。")
+    return (q / np.sqrt(d)) @ q.T
+
+def fit_cca(data):
+    x = data.filter(regex=r"^x[0-9]+$")
+    y = data.filter(regex=r"^y[0-9]+$")
+    x_sd = x.std(ddof=1)
+    y_sd = y.std(ddof=1)
+    if not (np.isfinite(x).all().all() and np.isfinite(y).all().all()
+            and (x_sd > 0).all() and (y_sd > 0).all()):
+        raise ValueError("请检查缺失、无穷值和常数列。")
+    zx = ((x - x.mean()) / x_sd).to_numpy()
+    zy = ((y - y.mean()) / y_sd).to_numpy()
+    n = len(data)
+
+    # 分组白化，再分解组间相关。NumPy 的最后一个返回值已转置。
+    wx = inverse_sqrt(zx.T @ zx / (n - 1))
+    wy = inverse_sqrt(zy.T @ zy / (n - 1))
+    left, rho, right_t = np.linalg.svd(wx @ (zx.T @ zy / (n - 1)) @ wy,
+                                       full_matrices=False)
+    a = wx @ left
+    b = wy @ right_t.T
+    u = zx @ a
+    v = zy @ b
+
+    # 所有列均值为 0 且样本标准差为 1，因此交叉乘积除以 n-1 就是相关矩阵。
+    lx = zx.T @ u / (n - 1)
+    anchor = np.argmax(np.abs(lx), axis=0)
+    signs = np.sign(lx[anchor, np.arange(len(rho))])
+    a, b, u, v = a * signs, b * signs, u * signs, v * signs
+    lx = zx.T @ u / (n - 1)
+    ly = zy.T @ v / (n - 1)
+    cx = zx.T @ v / (n - 1)
+    cy = zy.T @ u / (n - 1)
+
+    rho = np.minimum(rho, 1)
+    identity = np.eye(len(rho))
+    np.testing.assert_allclose(u.T @ u / (n - 1), identity, atol=1e-9)
+    np.testing.assert_allclose(v.T @ v / (n - 1), identity, atol=1e-9)
+    np.testing.assert_allclose(u.T @ v / (n - 1), np.diag(rho), atol=1e-9)
+    np.testing.assert_allclose(cx, lx * rho, atol=1e-9)
+    np.testing.assert_allclose(cy, ly * rho, atol=1e-9)
+    return dict(n=n, rho=rho, a=a, b=b, u=u, v=v, lx=lx, ly=ly, cx=cx, cy=cy,
+                region=data["region"], columns=[*x.columns, *y.columns], zx=zx, zy=zy)
+
+fits_cca = {name: fit_cca(data) for name, data in tables_cca.items()}
+```
+
+函数文档见 [pandas.std()][ch09-py-std]、[numpy.linalg.eigh()][ch09-py-eigh]、[numpy.linalg.svd()][ch09-py-svd] 和 [scipy.stats.chi2()][ch09-py-chi]。
+
+### 原始数据与主要结果 {#ch09-py-results}
+
+每表预览前三行。典型相关、冗余及 Wilks 统计量均用每张表的全部行计算。两个冗余方向分别表示从另一组概括 X 的平均方差和从另一组概括 Y 的平均方差。
+
+```{python ch09-py-summary}
+def roots_cca(fit):
+    rho = fit["rho"]
+    p, q = fit["a"].shape[0], fit["b"].shape[0]
+    k = np.arange(1, len(rho) + 1)
+
+    # 用反向累加得到每个检验起点所包含的剩余各轴。
+    with np.errstate(divide="ignore"):
+        log_wilks = np.cumsum(np.log1p(-rho[::-1] ** 2))[::-1]
+    statistic = -(fit["n"] - 1 - (p + q + 1) / 2) * log_wilks
+    df = (p - k + 1) * (q - k + 1)
+    return pd.DataFrame({
+        "轴": k, "典型相关": rho, "典型相关平方": rho**2,
+        "冗余_X由Y": np.mean(fit["cx"] ** 2, axis=0),
+        "冗余_Y由X": np.mean(fit["cy"] ** 2, axis=0),
+        "Wilks": np.exp(log_wilks), "卡方近似": statistic,
+        "自由度": df, "参考p值": chi2.sf(statistic, df),
+    })
+
+for name, fit in fits_cca.items():
+    print(f"\n{name}：原表前三行")
+    print(tables_cca[name].head(3).to_string(index=False))
+    print(f"\n{name}：典型相关与冗余")
+    print(roots_cca(fit).to_string(index=False, float_format=lambda x: f"{x:.6g}"))
+```
+
+系数表和载荷表回答不同问题。前者用于从标准化观测计算典型变量，后者用于判断每个变量与某个典型变量相关的方向和大小。下面把三种量并排，并检查工业表第一行的得分。
+
+```{python ch09-py-loadings}
+for name, fit in fits_cca.items():
+    k = range(1, len(fit["rho"]) + 1)
+    values = np.column_stack([
+        np.vstack([fit["a"], fit["b"]]),
+        np.vstack([fit["lx"], fit["ly"]]),
+        np.vstack([fit["cx"], fit["cy"]]),
+    ])
+    columns = [f"{label}{axis}" for label in ("系数", "组内", "跨组") for axis in k]
+    print(f"\n{name}")
+    print(pd.DataFrame(values, index=fit["columns"], columns=columns).round(4).to_string())
+
+industrial_fit = fits_cca["工业"]
+print("\n首个观测地区：", industrial_fit["region"].iloc[0])
+print("标准化 X =", industrial_fit["zx"][0].round(4))
+print("标准化 Y =", industrial_fit["zy"][0].round(4))
+print("X 得分 =", (industrial_fit["zx"][0] @ industrial_fit["a"]).round(5))
+print("Y 得分 =", (industrial_fit["zy"][0] @ industrial_fit["b"]).round(5))
+```
+
+### 绘制典型得分并比较模型 {#ch09-py-plots}
+
+把同一地区的两组第一典型得分组成一个点。三个子图共用坐标范围与比例，虚线表示两组得分相等。
+
+```{python ch09-py-scores, fig.cap="三个地区案例的第一对典型得分"}
+labels_cca = ("Industry", "Agriculture", "Sector investment")
+limits_cca = np.concatenate([fit[key][:, 0] for fit in fits_cca.values()
+                              for key in ("u", "v")])
+low, high = limits_cca.min() - 0.2, limits_cca.max() + 0.2
+fig_cca, axes_cca = plt.subplots(1, 3, figsize=(9, 3.5), layout="constrained")
+for ax, label, fit in zip(axes_cca, labels_cca, fits_cca.values()):
+    ax.plot([low, high], [low, high], color="#919EA8", linestyle="--", linewidth=1)
+    ax.scatter(fit["u"][:, 0], fit["v"][:, 0], color="#19668A", s=21, alpha=0.82)
+    ax.set(xlim=(low, high), ylim=(low, high), aspect="equal",
+           title=f"{label}\nCanonical r = {fit['rho'][0]:.5f}",
+           xlabel="First X score")
+    ax.grid(alpha=0.18)
+axes_cca[0].set_ylabel("First Y score")
+plt.show()
+```
+
+在工业表上删去营业成本列后重新拟合。保留相同的地区，便于把变动集中解释为指标组合的影响。
+
+```{python ch09-py-sensitivity}
+industry_less_cca = tables_cca["工业"].drop(columns="x3")
+result_cca = pd.DataFrame(
+    [industrial_fit["rho"], fit_cca(industry_less_cca)["rho"]],
+    index=["完整工业表", "删去营业成本"], columns=["第一对", "第二对"],
+)
+print(result_cca.round(6).to_string())
+```
+
+工业表的两对典型相关约为 $0.99998$ 和 $0.45327$，删去营业成本后约为 $0.99475$ 和 $0.31676$。其余指标构成的第一对仍有很强的关联。农业表的第一对相关约为 $0.73022$，其中人均经营纯收入与投入组第一得分的跨组载荷约为 $0.718$，投入组第一得分平均概括了三个产出指标约 $18.4\%$ 的样本方差。行业投资表的前两对相关约为 $0.95517$ 和 $0.90682$，对 Y 组的冗余约为 $69.1\%$ 和 $12.0\%$。尽管第二对相关也很高，它概括的原指标方差较少。
+
+[ch09-industry-source]: https://www.stats.gov.cn/sj/ndsj/2023/html/C13-03.jpg
+[ch09-agriculture-source]: https://www.stats.gov.cn/sj/ndsj/2011/html/J1022C.HTM
+[ch09-investment-source]: https://www.stats.gov.cn/sj/ndsj/2011/html/C0215C.HTM
+[ch09-py-std]: https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.std.html
+[ch09-py-eigh]: https://numpy.org/doc/stable/reference/generated/numpy.linalg.eigh.html
+[ch09-py-svd]: https://numpy.org/doc/stable/reference/generated/numpy.linalg.svd.html
+[ch09-py-chi]: https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.chi2.html

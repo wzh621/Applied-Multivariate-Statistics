@@ -1,6 +1,6 @@
 # 多元数据的矩阵分析 {#multivariate-matrices}
 
-本章从录入和转换矩阵开始，用一组小数据逐步计算样本协方差与相关矩阵，再用地区收入和农业生产指标练习谱分解。R 与 Python 的两套实验可以独立运行。从项目根目录打开相应环境，按各自的代码顺序执行。
+本章从录入和转换矩阵开始，先用两个小矩阵学习谱分解与奇异值分解，再计算样本协方差与相关矩阵，并用地区收入和农业生产指标练习。R 与 Python 的两套实验可以独立运行。从项目根目录打开相应环境，按各自的代码顺序执行。
 
 ## 计算口径 {#ch02-formulas}
 
@@ -24,17 +24,77 @@ $$
 r_{jk}=\frac{s_{jk}}{s_j s_k}.
 $$
 
-实对称矩阵可作谱分解。对于样本相关矩阵，令 $\mathbfit{Q}$ 的第 $j$ 列为单位特征向量 $\mathbfit{q}_j$，$\mathbfit{\Lambda}=\operatorname{diag}(\lambda_1,\ldots,\lambda_p)$，则
+### 实对称矩阵的谱分解 {#ch02-spectral-intro}
+
+矩阵乘上一个向量，通常会改变它的方向。如果对某个非零向量 $\mathbfit{q}$ 有 $\mathbfit{A}\mathbfit{q}=\lambda\mathbfit{q}$，结果仍在同一条直线上。这个 $\mathbfit{q}$ 称为特征向量，倍数 $\lambda$ 称为特征值。$\lambda$ 为负时，向量翻到原方向的反向。
+
+**谱分解。** 对于 $p$ 阶实对称矩阵 $\mathbfit{A}$，可取 $p$ 个两两正交的单位特征向量 $\mathbfit{q}_1,\ldots,\mathbfit{q}_p$，把它们按列组成 $\mathbfit{Q}$，再把对应的特征值放进对角矩阵 $\mathbfit{\Lambda}=\operatorname{diag}(\lambda_1,\ldots,\lambda_p)$。于是
 
 $$
-\mathbfit{R}\mathbfit{q}_j=\lambda_j\mathbfit{q}_j,
-\qquad
 \mathbfit{Q}^{\mathsf T}\mathbfit{Q}=\mathbfit{I}_p,
 \qquad
-\mathbfit{R}=\mathbfit{Q}\mathbfit{\Lambda}\mathbfit{Q}^{\mathsf T}.
+\mathbfit{A}
+=\mathbfit{Q}\mathbfit{\Lambda}\mathbfit{Q}^{\mathsf T}
+=\sum_{j=1}^p\lambda_j\mathbfit{q}_j\mathbfit{q}_j^{\mathsf T}.
 $$
 
-奇异值分解也适用于矩形矩阵。经济型分解 $\mathbfit{A}=\mathbfit{U}\mathbfit{D}\mathbfit{V}^{\mathsf T}$ 保留 $k=\min(m,n)$ 个奇异值和对应的向量，用于重建 $m\times n$ 矩阵。若实对称矩阵半正定，其奇异值等于按同一顺序排列的特征值。
+把分解从右向左读。$\mathbfit{Q}^{\mathsf T}$ 先求向量在各方向上的坐标，$\mathbfit{\Lambda}$ 把每个坐标乘上相应倍数，$\mathbfit{Q}$ 再把结果换回原坐标。
+
+**手算例。** 取 $\mathbfit{A}=\begin{pmatrix}2&1\\1&2\end{pmatrix}$。两个方向分别对应两个分量的和与差。直接相乘可得
+
+$$
+\mathbfit{A}\begin{pmatrix}1\\1\end{pmatrix}
+=3\begin{pmatrix}1\\1\end{pmatrix},
+\qquad
+\mathbfit{A}\begin{pmatrix}1\\-1\end{pmatrix}
+=\begin{pmatrix}1\\-1\end{pmatrix}.
+$$
+
+两个向量的长度都是 $\sqrt 2$，内积为 $1-1=0$。各除以 $\sqrt 2$ 得到单位向量 $\mathbfit{q}_1$、$\mathbfit{q}_2$，特征值分别为 3 和 1。用两项外积重建原矩阵
+
+$$
+3\mathbfit{q}_1\mathbfit{q}_1^{\mathsf T}
++\mathbfit{q}_2\mathbfit{q}_2^{\mathsf T}
+=\frac{3}{2}\begin{pmatrix}1&1\\1&1\end{pmatrix}
++\frac{1}{2}\begin{pmatrix}1&-1\\-1&1\end{pmatrix}
+=\begin{pmatrix}2&1\\1&2\end{pmatrix}.
+$$
+
+样本协方差矩阵和相关矩阵都是实对称矩阵，也可这样分解。第六章将用特征值与对应方向来说明主成分。
+
+### 一般矩阵的奇异值分解 {#ch02-svd-intro}
+
+一个 $m\times p$ 矩阵将 $p$ 维输入向量变成 $m$ 维输出向量。输入和输出的维数可以不同，此时可以分别寻找两组方向。
+
+**奇异值分解（SVD）。** 设 $q=\min(m,p)$。对任意实 $m\times p$ 矩阵 $\mathbfit{B}$，薄 SVD（也称经济型 SVD）写成
+
+$$
+\mathbfit{B}=\mathbfit{U}\mathbfit{D}\mathbfit{V}^{\mathsf T}
+=\sum_{j=1}^q\sigma_j\mathbfit{u}_j\mathbfit{v}_j^{\mathsf T},
+\qquad
+\mathbfit{D}=\operatorname{diag}(\sigma_1,\ldots,\sigma_q).
+$$
+
+矩阵 $\mathbfit{U}$ 为 $m\times q$，其列 $\mathbfit{u}_j$ 是输出侧的左奇异向量。矩阵 $\mathbfit{V}$ 为 $p\times q$，其列 $\mathbfit{v}_j$ 是输入侧的右奇异向量。两组各自的列都是两两正交的单位向量。$\sigma_1\geq\cdots\geq\sigma_q\geq0$ 称为奇异值。对一对相应的方向，有 $\mathbfit{B}\mathbfit{v}_j=\sigma_j\mathbfit{u}_j$。$\sigma_j$ 表示输入单位向量 $\mathbfit{v}_j$ 经过矩阵作用后，所得输出向量的长度。
+
+**手算例。** 取 $\mathbfit{B}=\begin{pmatrix}1&1\\1&1\\1&-1\end{pmatrix}$。先作乘积
+
+$$
+\mathbfit{B}^{\mathsf T}\mathbfit{B}=\begin{pmatrix}3&1\\1&3\end{pmatrix}.
+$$
+
+由上一例的乘法思路可核对，矩阵 $\mathbfit{B}^{\mathsf T}\mathbfit{B}$ 沿 $\mathbfit{v}_1=(1,1)^{\mathsf T}/\sqrt{2}$ 和 $\mathbfit{v}_2=(1,-1)^{\mathsf T}/\sqrt{2}$ 的特征值分别为 $4$ 和 $2$。由 SVD 可得 $\mathbfit{B}^{\mathsf T}\mathbfit{B}=\mathbfit{V}\mathbfit{D}^2\mathbfit{V}^{\mathsf T}$，所以这两个方向上的奇异值为 $2$ 和 $\sqrt 2$。本例两个奇异值都为正，分别用 $\mathbfit{B}\mathbfit{v}_j/\sigma_j$ 求得 $\mathbfit{u}_1=(1,1,0)^{\mathsf T}/\sqrt 2$ 和 $\mathbfit{u}_2=(0,0,1)^{\mathsf T}$。把两项相加可重建原矩阵
+
+$$
+2\mathbfit{u}_1\mathbfit{v}_1^{\mathsf T}+\sqrt 2\,\mathbfit{u}_2\mathbfit{v}_2^{\mathsf T}
+=\begin{pmatrix}1&1\\1&1\\0&0\end{pmatrix}
++\begin{pmatrix}0&0\\0&0\\1&-1\end{pmatrix}
+=\mathbfit{B}.
+$$
+
+只保留第一项就是一个秩一近似 $\mathbfit{B}_1$。它保留了前两行，第三行变为零。把差矩阵的元素逐个平方、求和、开方，得到 Frobenius 误差 $\lVert\mathbfit{B}-\mathbfit{B}_1\rVert_{\mathrm F}=\sqrt{1^2+(-1)^2}=\sqrt 2$。第六章会继续讨论保留分解前几项的做法。
+
+**两种分解的关系。** 若实对称矩阵半正定，特征值皆非负，可在 SVD 中取 $\mathbfit{U}=\mathbfit{V}=\mathbfit{Q}$ 和 $\mathbfit{D}=\mathbfit{\Lambda}$。这时谱分解也是一组 SVD。例如，前面 $\mathbfit{A}$ 的特征值与奇异值都是 $3$ 和 $1$。
 
 ## R 实验 {#ch02-r}
 
@@ -85,6 +145,49 @@ drop(C %*% solution)
 ```
 
 方程组解为 $(2,3,-1)^{\mathsf T}$。最后一行将解代回并核对是否得到原来的 $\mathbfit{b}$。`drop()` 将单列乘积转为普通向量。函数文档 [矩阵乘法][ch02-r-product] · [diag()][ch02-r-diag] · [solve()][ch02-r-solve]
+
+### 两个小矩阵的分解与重建 {#ch02-r-decompositions}
+
+先用对称的 $\mathbfit{A}$ 核对手算。`eigen()` 的 `values` 和 `vectors` 按位置一一对应。这个例子中，每个特征向量的第一个分量都非零，可以把它调成正数，与手算方向一致。
+
+```{r ch02-r-spectral-example}
+A <- matrix(c(2, 1, 1, 2), nrow = 2, byrow = TRUE)
+eig <- eigen(A, symmetric = TRUE)
+Q <- sweep(eig$vectors, 2, sign(eig$vectors[1, ]), "*")
+Lambda <- diag(eig$values)
+print(eig$values)                         # 特征值 3 和 1
+print(round(Q, 6))                        # 每列给出一个单位方向
+print(round(Q %*% Lambda %*% t(Q), 6))    # 乘回原矩阵
+stopifnot(isTRUE(all.equal(crossprod(Q), diag(2))))
+stopifnot(isTRUE(all.equal(A, Q %*% Lambda %*% t(Q))))
+```
+
+对矩形矩阵 $\mathbfit{B}$，`svd()` 返回 `u`、`d`、`v`。其中 `d` 是奇异值向量，用 `diag()` 变成矩阵 $\mathbfit{D}$。`v` 把右奇异向量放在列上，重建时要用 `t(V)`。每对左、右向量可以同时翻号，这会保持该项外积不变。
+
+```{r ch02-r-svd-example}
+B <- matrix(c(1, 1, 1, 1, 1, -1), nrow = 3, byrow = TRUE)
+parts <- svd(B)
+
+# 同一对的两列乘同一个符号，使右奇异向量的首项为正。
+direction <- sign(parts$v[1, ])
+U <- sweep(parts$u, 2, direction, "*")
+V <- sweep(parts$v, 2, direction, "*")
+B_rebuilt <- U %*% diag(parts$d) %*% t(V)
+print(crossprod(B))                     # B 的转置乘 B
+print(round(parts$d, 6))                 # 奇异值 2 和 sqrt(2)
+print(round(U, 6))
+print(round(V, 6))
+print(round(B_rebuilt, 6))
+
+# 第一对向量的外积仍是 3 行 2 列。
+B_1 <- parts$d[1] * outer(U[, 1], V[, 1])
+error <- sqrt(sum((B - B_1)^2))
+print(round(B_1, 6))
+print(round(error, 6))                  # Frobenius 误差 sqrt(2)
+stopifnot(isTRUE(all.equal(B, B_rebuilt)))
+```
+
+`B_1` 的第三行是零，由第二项补回这一行。函数文档 [eigen()][ch02-r-eigen] · [svd()][ch02-r-svd-doc]
 
 ### 由观测矩阵得到统计矩阵 {#ch02-r-moments}
 
@@ -277,6 +380,56 @@ print(C @ solution)               # 将解代回原方程组
 ```
 
 函数文档 [矩阵乘法][ch02-py-matmul] · [对角元素和对角矩阵][ch02-py-diag] · [矩阵求逆][ch02-py-inv] · [线性方程组][ch02-py-solve]
+
+### 两个小矩阵的分解与重建 {#ch02-py-decompositions}
+
+`np.linalg.eigh()` 用于实对称矩阵，按从小到大返回特征值。要按手算的顺序显示结果，需要将特征值及相应的特征向量列一起反序。
+
+```{python ch02-py-spectral-example}
+import numpy as np
+
+A = np.array([[2, 1], [1, 2]])
+values, Q = np.linalg.eigh(A)
+values = values[::-1]
+Q = Q[:, ::-1]
+Q = Q * np.sign(Q[0, :])           # 使每列第一个分量为正
+
+A_rebuilt = Q @ np.diag(values) @ Q.T
+print(values)                      # 特征值 3 和 1
+print(Q.round(6))
+print(A_rebuilt.round(6))
+assert np.allclose(Q.T @ Q, np.eye(2))
+assert np.allclose(A, A_rebuilt)
+```
+
+`full_matrices=False` 表示取经济型 SVD。NumPy 返回的 `Vh` 已是 $\mathbfit{V}^{\mathsf T}$，它的第 $j$ 行就是第 $j$ 个右奇异向量的转置。重建公式中可以直接用 `Vh`。
+
+```{python ch02-py-svd-example}
+import numpy as np
+
+B = np.array([[1, 1], [1, 1], [1, -1]])
+U, d, Vh = np.linalg.svd(B, full_matrices=False)
+
+# 右奇异向量存成行，因此取 Vh 每行的第一项判断方向。
+direction = np.sign(Vh[:, 0])
+U = U * direction
+Vh = Vh * direction[:, None]       # U 的列与 Vh 的行配对翻号
+B_rebuilt = U @ np.diag(d) @ Vh
+print(B.T @ B)
+print(d.round(6))                   # 奇异值 2 和 sqrt(2)
+print(U.round(6))
+print(Vh.T.round(6))                # 显示 V，便于对照手算的列
+print(B_rebuilt.round(6))
+
+# Python 下标从 0 开始，取第一对向量作外积。
+B_1 = d[0] * np.outer(U[:, 0], Vh[0, :])
+error = np.sqrt(np.sum((B - B_1) ** 2))
+print(B_1.round(6))
+print(round(error, 6))              # Frobenius 误差 sqrt(2)
+assert np.allclose(B, B_rebuilt)
+```
+
+直接核对重建值和误差，也能验证符号约定不同的输出。函数文档 [eigh()][ch02-py-eigh] · [svd()][ch02-py-svd-doc]
 
 ### 由观测矩阵得到统计矩阵 {#ch02-py-moments}
 
