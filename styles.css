@@ -44,3 +44,8 @@ code { color: #a63355; }
 @media (max-width: 760px) {
   .relation-grid { grid-template-columns: 1fr; }
 }
+
+/* 模型图先于绘图代码显示，代码仍保持展开，便于对照修改。 */
+.pls-figure-result { display: flex; flex-direction: column; }
+.pls-figure-result > .figure { order: -1; }
+.pls-figure-result > * { min-width: 0; }

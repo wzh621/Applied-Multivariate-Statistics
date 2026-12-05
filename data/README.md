@@ -1,42 +1,93 @@
-# 第一章配套数据
+# 第 1 章数据
 
-R 从 chapter01.rda 读取 students 和 regions 两张表。Python 从同源的 UTF-8 CSV 读取。
+在 R 项目根目录运行 `Rscript R/prepare_chapter01.R`，即可从 `raw/` 中的 Excel 文件重建两个 UTF-8 CSV 和 `chapter01.rda`。Excel 读取需要 R 包 `readxl`。CSV 供 R 与 Python 使用，RDA 包含同名的 `students` 和 `regions` 数据框。
 
-| 文件 | 案例与来源 | 字段 |
+| 文件 | 原始数据 | 字段 |
 | --- | --- | --- |
-| students.csv | 教材配套工作簿 ch1_01.xlsx 的 Sheet1，30 条记录 | 案例编号 id、身高 height（厘米）、体重 weight（千克）、性别编码 sex（1 男、2 女） |
-| regions.csv | 教材配套工作簿 CH1.xls 的 D2_0，31 条记录。原稿标注来源为《中国统计年鉴2011》 | 地区 region、每百户家用电脑台数 computers、城镇人均消费支出 consumption（元）、人均地区生产总值 gdp（元） |
+| `students.csv` | `raw/ch1_01.xlsx` 的 `Sheet1`，30 名学生 | `id` 学号，`height` 身高（cm），`weight` 体重（kg），`sex` 性别编码（1 男，2 女） |
+| `regions.csv` | `raw/CH1.xls` 的 `D2_0`，31 个地区。原讲义注明数据来自《中国统计年鉴 2011》 | `region` 地区，`computers` 城镇居民家庭平均每百户家用电脑数（台），`consumption` 城镇人均消费性支出（元），`gdp` 人均地区生产总值（元） |
 
-工作簿中的地区名称空白已清理，其余数值沿用案例底稿。四分位数采用 R 的 type = 2。
+新版学生工作簿中的 30 条记录逐项匹配讲义。对照该表，旧工作簿 `D1_0` 缺少 D016 的记录，后续记录前移一个编号，旧表第 30 条另列身高 181 cm、体重 75 kg 的观测。旧表的体重均值为 55.73 kg，按新版工作簿重算的体重均值为 55.57 kg，与讲义一致。地区数据的数值逐项匹配讲义，处理时统一移除了地区名称中的空白。
 
-## 第二章配套数据
+## 第 2 章数据
 
-chapter02.rda 包含 income、agriculture 和 matrix_data，Python 读取对应的 chapter02_*.csv。收入表为第二章手稿例 2.1 的 20 条地区记录。农业表为配套工作簿 CH2.xls 的 D2_0，共 31 个地区，原稿标注来源为《中国统计年鉴2011》。数值矩阵取自同一工作簿的 D1_0，对应原稿例 2-2。各列的用法见第二章代码讲义。
+在 R 项目根目录运行 Rscript R/prepare_chapter02.R，由工作簿和核对过的收入转录表重建 chapter02.rda 与派生 CSV。脚本需 readxl 和 dplyr。RDA 包含 income、agriculture、matrix_data，Python 使用对应 UTF-8 CSV。
 
-## 第三章配套数据
+| 文件 | 原始来源与观测 | 字段 |
+| --- | --- | --- |
+| chapter02_income.csv | L2.docx 例 2.1 中转录的 20 个地区，逐项核对文字表及代码列。 | region 地区，gdp 人均国内生产总值，urban_income 城市居民收入，rural_income 农村居民收入。原稿未说明年份和指标口径。 |
+| chapter02_agriculture.csv | raw/CH2.xls 的 D2_0，31 个地区。手稿标注来源为《中国统计年鉴2011》。 | region 地区，grain_sales 人均粮食出售量（千克/人），small_tractors 每百户小型和手扶拖拉机数（台/百户），fixed_assets 户均农业生产性固定资产原值（元/户），grain_yield 谷物单产（千克/公顷）。 |
+| chapter02_matrix.csv | raw/CH2.xls 的 D1_0，10 行 4 列，原稿例 2-2。 | X1、X2、X3、Y。手稿用这张表演示矩阵转换。 |
 
-chapter03.rda 与六份 chapter03_*.csv 同源。直辖市产业产值与东、西部地区指标取自第三章手稿内嵌表。五国指标、五行偏相关数据、土地经营面积、收入与食品消费均来自配套工作簿 CH3.xls 的对应工作表。土地经营例按手稿表保留 27 个地区。字段与计算口径见第三章代码讲义。
+农业数据仅统一了地区名称中的空白。工作簿及手稿表 2-2 的北京谷物单产均为 5297，重建以该值为准。全国年鉴原页未单独核验。
 
-## 第四章配套数据
+## 第 3 章数据
 
-`chapter04.rda` 包含 consumption、industry、agriculture、toy_points，Python 读取对应的四份 `chapter04_*.csv`。前三组分别取自 CH4.xls 的 D1_0、D2_0、D3_0，依次为四地区八种商品购买量、31 地区产业比重和人均 GDP、31 地区农林牧渔产值比重。六点算例取自第四章手稿。字段、预处理和分组口径见第四章代码讲义。
+项目根目录运行 Rscript R/prepare_chapter03.R。脚本读取本地原始工作簿和核对过的两份手稿转录表，需 readxl 和 dplyr。chapter03.rda 包含下表所列数据框，Python 使用同源 CSV。
 
-## 第五章配套数据
+| 数据框 | 来源 | 观测与字段 |
+| --- | --- | --- |
+| municipal | L3.docx 直辖市内嵌表 | 4 市。city 城市，primary、secondary、tertiary 分别为三个产业产值（亿元）。 |
+| countries | raw/CH3.xls D1_0 | 5 国。country、country_en 为中英文名称，life_expectancy 预期寿命（岁），literacy 成人识字率（%），gdp_per_capita 人均国内生产总值（美元）。 |
+| partial_data | raw/CH3.xls D2_0 | 5 行。x、y 为计算相关的两列，z 为偏相关中的控制变量。 |
+| land | raw/CH3.xls Ｄ3_0 | 按例 3-4 取 27 个地区，省去北京、天津。region 为地区，cropland、mountainland、orchard 为耕地、山地、园地经营面积（亩/人）。 |
+| east_west | L3.docx 东、西部内嵌表 | 12 个地区。province 为地区，region 为 east 或 west，gdp 为人均 GDP（元），primary、secondary、tertiary 为占比（%）。 |
+| food | raw/CH3.xls D4_0 | 28 个地区。region 为地区，group 为历史案例编码。x1 是人均纯收入（元/人），x2 至 x10 为九项人均食品消费量（千克/人），见主书。 |
 
-`chapter05.rda` 包含 enterprise、students、agriculture 三个数据框，Python 读取对应的三份 `chapter05_*.csv`。企业案例取自手稿例 5.1 的重心表，学生和农业案例分别取自 CH5.xls 的 D1_0 与 D2_0。学生第 14、15 号和待判的 11 个地区保留空白组号。列口径和模型限制见第五章实验。
+## 第 4 章数据
 
-## 第六章配套数据
+从项目根目录运行 `Rscript R/prepare_chapter04.R` 可重建 `chapter04.rda` 和对应的 CSV。需要 readxl 与 dplyr。R 读取 RDA，Python 读取同源的 UTF-8 CSV。
 
-`chapter06.rda` 包含 production 与 input_output，Python 读取对应的两份 `chapter06_*.csv`。数据分别转录自 L6.docx 原例 6-1 和原表 6-2，各 31 个地区，保留原表精度。化肥施用量采用万吨，谷物单产采用千克/公顷，单位核对与完整字段见第六章实验。
+| 数据框 | 来源 | 观测与字段 |
+| --- | --- | --- |
+| consumption | raw/CH4.xls 的 D1_0 | 4 地区。region、region_en 为中英文地区名。vegetables、vegetable_oil、pork、beef_mutton、eggs、milk、fruit、coal 为八种商品的人均全年购买量。 |
+| industry | raw/CH4.xls 的 D2_0 | 31 地区。region 为地区，primary、secondary、tertiary 为三次产业生产总值比重（%），gdp 为人均 GDP（元）。 |
+| agriculture | raw/CH4.xls 的 D3_0 | 31 地区。region 为地区，farming、forestry、livestock、fishery 为农、林、牧、渔业产值比重（%）。 |
+| toy_points | L4.docx 的 K-均值例题 | 6 个二维点。point 为点名，x、y 为坐标。 |
 
-## 第七章配套数据
+CH4.xls 三张表与原稿一致。清理了地区名称中的空白，且将英文 MIDDILE 改为 MIDDLE。农林牧渔四项占比保留记录值。原稿标注《中国统计年鉴 2011》，年鉴原页未单独核验。
 
-`chapter07.rda` 包含 consumption、economy、extension2022，Python 读取三份同源 `chapter07_*.csv`。前两份取自 L7.docx 的两张历史案例原表。2022 年拓展用《讲义7.docx》和 ch7-R1.csv 核对过的 31 地区表。列字典和分析口径见第七章实验。
+## 第 5 章数据
 
-## 第 8 章数据
+在项目根目录运行 `Rscript R/prepare_chapter05.R`。脚本依赖 readxl 和 dplyr，从 `raw/CH5.xls` 和经核对的企业转录表重建 `chapter05.rda`。Python 使用同源的 UTF-8 CSV。
 
-第八章 R 实验读取 `chapter08.rda`，Python 实验使用同源 CSV。各表来源、字段和数据重建方法见 [第八章数据字典](chapter08_dictionary.md)。
+| 数据框 | 来源 | 字段与单位 |
+| --- | --- | --- |
+| enterprise | L5.docx 例 5.1 的表格截图 | 3 类中心及 1 个待判企业。profile 表示记录类型；x1 资产负债率（%），x2 流动比率，x3 净资产收益率（%），x4 净利润增长率（%）。 |
+| students | CH5.xls 的 D1_0 | 15 名学生。id 序号，humanities、science 为文、理科平均成绩（分）。group 中 1、2 为偏文科、偏理科，14、15 号为空。 |
+| agriculture | CH5.xls 的 D2_0 | 31 个地区。region 地区名；x1 人均农业产值（元/人），x2 农业比重（小数），x3 耕地面积比重（%），x4 人均粮食出售量（千克/人），x5 人均经营耕地面积（亩/人），x6 农业固资比重（小数）。group 中 1、2 为原稿较高、较低组，各 10 地；另 11 地为空。 |
+
+地区名称去除空白，数值和组标签保留。农业稿注明来源为《中国统计年鉴 2011》，年鉴原页未单独核验。x5 与第三章同名指标的 27 个重叠地区逐项不一致，列配对与口径待核。
+
+## 第 6 章数据
+
+在项目根目录运行 `Rscript R/prepare_chapter06.R`，用两份 UTF-8 CSV 生成 `chapter06.rda`。两份 CSV 均按 L6.docx 内嵌原数据表逐项转录，各 31 个地区，保留原表精度。CH6.xls 的两张表均为其他分析设计。手稿注明《中国统计年鉴 2011》，年鉴原页与观测年份未单独核验。
+
+| 数据框 | 来源与字段 |
+| --- | --- |
+| production | L6.docx 原例 6-1 的农业生产水平指标。region 地区；x1 农业总产值（亿元），x2 人均粮食出售量（千克/人），x3 小型和手扶式拖拉机拥有量（台/百户），x4 户均生产性固定资产原值（元/户），x5 粮食总产量（万吨），x6 化肥施用量（万吨），x7 农用机械总动力（万千瓦），x8 单位面积谷物产量（千克/公顷），x9 人均经营耕地面积（亩/人）。 |
+| input_output | L6.docx 原表 6-2。region 地区；y1 粮食产量（万吨），y2 农业总产值（亿元），y3 第一产业生产总值（亿元），x1 农林牧渔业固定资产投资（亿元），x2 农用机械总动力（万千瓦），x3 第一产业就业人数（万人）。 |
+
+x6 的单位据 CH6.xls D2_0 对应列改为万吨，同地区 31 个值仅有刊印舍入差。x8 据 CH2.xls D2_0 同地区完全相同的 31 个值采用千克/公顷。两案例同名列编号仅在各自数据框内有效。
+
+## 第 7 章数据
+
+`chapter07.rda` 含以下三个数据框。Python 使用同源 UTF-8 CSV，每案 31 个地区。前两张表逐项转录自 L7.docx，亦同《讲义7.docx》对应表。CH7.xls 的两张表属于其他农业分析设计。历史案例按原讲义标注《中国统计年鉴 2011》，未单独核验原页。
+
+| 数据框 | 字段及来源 |
+| --- | --- |
+| consumption | 2010 年城镇居民家庭人均全年消费支出。region 为地区，x1 至 x7 依次为肉禽及制品、水产品、服装、鞋类、住房、交通和通信（元/人）。 |
+| economy | 地区经济和居民收支。region 为地区；x1 地区生产总值、x2 全社会固定资产投资、x7 农林牧渔业总产值、x8 工业增加值、x9 社会消费品零售总额（亿元）；x3 城镇居民人均可支配收入、x4 城镇居民人均消费性支出、x5 农民人均纯收入、x6 农民人均生活消费支出（元/人）。 |
+| extension2022 | 《讲义7.docx》2022 年补充案例，与 O_book/ch7-R1.csv 的 GB18030 文件核对。region 为地区，x1 至 x7 为人均食品、衣着、居住、生活用品及服务、交通通信、教育文化娱乐、医疗保健支出，x8 至 x10 为人均工资性、经营净、财产净收入。单位为元/人。 |
+
+## 第 8 章数据 · 偏最小二乘路径建模
+
+`pls_data.rda` 保存银行客户（`satisfaction`）和西甲球队（`spainfoot`）的案例指标，分别取自 R 包 `plspm` 的同名数据集。Python 使用同源的 `pls_bank.csv` 和 `pls_football.csv`。银行数据中，250 行代表客户，imag、sat、loy 三组各含三个题项。球队数据中，20 行代表球队，GCH、GCA 为主客场失球数，在实验中取相反数。八人例题的六列评分直接列在章内。
 
 ## 第 9 章数据
 
-`chapter09.rda` 包含规上工业、农业投入产出、行业投资与产值三个数据框，各有 31 个地区。Python 读取三份同源 CSV。各组字段、单位、年鉴来源和数据重建方法见[第九章数据字典](chapter09_dictionary.md)。
+`chapter08.rda` 包含电影、匿名分组、行业学历、人口特征收入及年份商品购买量五个数据框。Python 读取同源 CSV。原稿表与旧输出的差异、编码、字段及重建方法见[对应分析数据字典](chapter08_dictionary.md)。
+
+## 第 10 章数据
+
+`chapter09.rda` 包含规上工业、农业投入产出、行业投资与产值三个数据框，各有 31 个地区。Python 读取三份同源 CSV。各组字段、单位、年鉴来源和数据重建方法见[典型相关分析数据字典](chapter09_dictionary.md)。

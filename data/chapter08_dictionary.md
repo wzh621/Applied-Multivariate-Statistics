@@ -1,6 +1,6 @@
-# 第八章数据字典
+# 对应分析数据字典
 
-在 R 项目根目录运行 `Rscript R/prepare_chapter08.R`，由下列五个 UTF-8 CSV 重建 `data/chapter08.rda`。CSV 与 RDA 使用相同的表和字段。五表均据《讲义8.docx》正文表录入。原数据目录中的 `CH8.xls` 两个工作表按地区与第七章消费支出、经济发展两表逐项相同，故第八章使用讲义正文表。
+在 R 项目根目录运行 `Rscript R/prepare_chapter08.R`，由下列五个 UTF-8 CSV 重建 `data/chapter08.rda`。CSV 与 RDA 使用相同的表和字段。五表均据《讲义8.docx》正文表录入。原数据目录中的 `CH8.xls` 两个工作表按地区与第七章消费支出、经济发展两表逐项相同，故本章使用讲义正文表。
 
 ## 电影类型与年龄段
 
