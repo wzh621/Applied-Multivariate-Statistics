@@ -20,7 +20,7 @@
   <meta name="twitter:description" content="《实用多元统计分析案例》的 R 与 Python 代码讲义。" />
   
 
-<meta name="author" content="王建军、王芝皓、刘茜" />
+<meta name="author" content="王芝皓、刘茜、王建军" />
 
 
 
@@ -149,13 +149,13 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 <ul>
 <li class="chapter" data-level="1.2.1" data-path="multivariate-overview.html"><a href="multivariate-overview.html#读取数据"><i class="fa fa-check"></i><b>1.2.1</b> 读取数据</a></li>
 <li class="chapter" data-level="1.2.2" data-path="multivariate-overview.html"><a href="multivariate-overview.html#学生身高与体重"><i class="fa fa-check"></i><b>1.2.2</b> 学生身高与体重</a></li>
-<li class="chapter" data-level="1.2.3" data-path="multivariate-overview.html"><a href="multivariate-overview.html#各地区家庭电脑拥有量"><i class="fa fa-check"></i><b>1.2.3</b> 各地区家庭电脑拥有量</a></li>
+<li class="chapter" data-level="1.2.3" data-path="multivariate-overview.html"><a href="multivariate-overview.html#各地区城镇居民家庭计算机拥有量"><i class="fa fa-check"></i><b>1.2.3</b> 各地区城镇居民家庭计算机拥有量</a></li>
 </ul></li>
 <li class="chapter" data-level="1.3" data-path="multivariate-overview.html"><a href="multivariate-overview.html#python-实验"><i class="fa fa-check"></i><b>1.3</b> Python 实验</a>
 <ul>
 <li class="chapter" data-level="1.3.1" data-path="multivariate-overview.html"><a href="multivariate-overview.html#读取数据与选择变量"><i class="fa fa-check"></i><b>1.3.1</b> 读取数据与选择变量</a></li>
 <li class="chapter" data-level="1.3.2" data-path="multivariate-overview.html"><a href="multivariate-overview.html#学生身高与体重-1"><i class="fa fa-check"></i><b>1.3.2</b> 学生身高与体重</a></li>
-<li class="chapter" data-level="1.3.3" data-path="multivariate-overview.html"><a href="multivariate-overview.html#各地区家庭电脑拥有量-1"><i class="fa fa-check"></i><b>1.3.3</b> 各地区家庭电脑拥有量</a></li>
+<li class="chapter" data-level="1.3.3" data-path="multivariate-overview.html"><a href="multivariate-overview.html#各地区城镇居民家庭计算机拥有量-1"><i class="fa fa-check"></i><b>1.3.3</b> 各地区城镇居民家庭计算机拥有量</a></li>
 </ul></li>
 </ul></li>
 <li class="chapter" data-level="2" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html"><i class="fa fa-check"></i><b>2</b> 多元数据的矩阵分析</a>
@@ -343,7 +343,7 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 </ul></li>
 </ul></li>
 <li class="divider"></li>
-<li class="course-meta">王建军、王芝皓、刘茜</li>
+<li class="course-meta">王芝皓、刘茜、王建军</li>
 
 </ul>
 
@@ -399,23 +399,23 @@ d_g^2(\mathbfit{x})=
 <h3><span class="header-section-number">5.2.1</span> 企业例的最近重心<a href="discriminant-analysis.html#ch05-r-enterprise" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>重心和待判企业的四项指标已给定。百分数按表中的百分点数值输入，例如 40% 的数值为 40。这里直接计算原尺度平方欧氏距离。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb473"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb473-1"><a href="discriminant-analysis.html#cb473-1" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="st">&quot;data/chapter05.rda&quot;</span>)</span>
-<span id="cb473-2"><a href="discriminant-analysis.html#cb473-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb473-3"><a href="discriminant-analysis.html#cb473-3" aria-hidden="true" tabindex="-1"></a>firm_cols <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;x&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>)</span>
-<span id="cb473-4"><a href="discriminant-analysis.html#cb473-4" aria-hidden="true" tabindex="-1"></a>is_target <span class="ot">&lt;-</span> enterprise<span class="sc">$</span>profile <span class="sc">==</span> <span class="st">&quot;target&quot;</span></span>
-<span id="cb473-5"><a href="discriminant-analysis.html#cb473-5" aria-hidden="true" tabindex="-1"></a>centers <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(enterprise[<span class="sc">!</span>is_target, firm_cols])</span>
-<span id="cb473-6"><a href="discriminant-analysis.html#cb473-6" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(centers) <span class="ot">&lt;-</span> enterprise<span class="sc">$</span>profile[<span class="sc">!</span>is_target]</span>
-<span id="cb473-7"><a href="discriminant-analysis.html#cb473-7" aria-hidden="true" tabindex="-1"></a>target <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(enterprise[is_target, firm_cols])</span>
-<span id="cb473-8"><a href="discriminant-analysis.html#cb473-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb473-9"><a href="discriminant-analysis.html#cb473-9" aria-hidden="true" tabindex="-1"></a><span class="co"># 从每行重心坐标减去待判企业的对应坐标，再按行加总平方差。</span></span>
-<span id="cb473-10"><a href="discriminant-analysis.html#cb473-10" aria-hidden="true" tabindex="-1"></a>difference <span class="ot">&lt;-</span> <span class="fu">sweep</span>(centers, <span class="dv">2</span>, target, <span class="st">&quot;-&quot;</span>)</span>
-<span id="cb473-11"><a href="discriminant-analysis.html#cb473-11" aria-hidden="true" tabindex="-1"></a>firm_dist2 <span class="ot">&lt;-</span> <span class="fu">rowSums</span>(difference<span class="sc">^</span><span class="dv">2</span>)</span>
-<span id="cb473-12"><a href="discriminant-analysis.html#cb473-12" aria-hidden="true" tabindex="-1"></a>firm_dist2</span></code></pre></div>
+<div class="sourceCode" id="cb478"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb478-1"><a href="discriminant-analysis.html#cb478-1" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="st">&quot;data/chapter05.rda&quot;</span>)</span>
+<span id="cb478-2"><a href="discriminant-analysis.html#cb478-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb478-3"><a href="discriminant-analysis.html#cb478-3" aria-hidden="true" tabindex="-1"></a>firm_cols <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;x&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>)</span>
+<span id="cb478-4"><a href="discriminant-analysis.html#cb478-4" aria-hidden="true" tabindex="-1"></a>is_target <span class="ot">&lt;-</span> enterprise<span class="sc">$</span>profile <span class="sc">==</span> <span class="st">&quot;target&quot;</span></span>
+<span id="cb478-5"><a href="discriminant-analysis.html#cb478-5" aria-hidden="true" tabindex="-1"></a>centers <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(enterprise[<span class="sc">!</span>is_target, firm_cols])</span>
+<span id="cb478-6"><a href="discriminant-analysis.html#cb478-6" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(centers) <span class="ot">&lt;-</span> enterprise<span class="sc">$</span>profile[<span class="sc">!</span>is_target]</span>
+<span id="cb478-7"><a href="discriminant-analysis.html#cb478-7" aria-hidden="true" tabindex="-1"></a>target <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(enterprise[is_target, firm_cols])</span>
+<span id="cb478-8"><a href="discriminant-analysis.html#cb478-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb478-9"><a href="discriminant-analysis.html#cb478-9" aria-hidden="true" tabindex="-1"></a><span class="co"># 从每行重心坐标减去待判企业的对应坐标，再按行加总平方差。</span></span>
+<span id="cb478-10"><a href="discriminant-analysis.html#cb478-10" aria-hidden="true" tabindex="-1"></a>difference <span class="ot">&lt;-</span> <span class="fu">sweep</span>(centers, <span class="dv">2</span>, target, <span class="st">&quot;-&quot;</span>)</span>
+<span id="cb478-11"><a href="discriminant-analysis.html#cb478-11" aria-hidden="true" tabindex="-1"></a>firm_dist2 <span class="ot">&lt;-</span> <span class="fu">rowSums</span>(difference<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb478-12"><a href="discriminant-analysis.html#cb478-12" aria-hidden="true" tabindex="-1"></a>firm_dist2</span></code></pre></div>
 </details>
 <pre><code>#&gt;      healthy intermediate    unhealthy 
 #&gt;       150.25        33.04       564.64</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb475"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb475-1"><a href="discriminant-analysis.html#cb475-1" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(firm_dist2)[<span class="fu">which.min</span>(firm_dist2)]</span></code></pre></div>
+<div class="sourceCode" id="cb480"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb480-1"><a href="discriminant-analysis.html#cb480-1" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(firm_dist2)[<span class="fu">which.min</span>(firm_dist2)]</span></code></pre></div>
 </details>
 <pre><code>#&gt; [1] &quot;intermediate&quot;</code></pre>
 <p>健康、亚健康、不健康三个重心的距离平方分别为 150.25、33.04、564.64，待判企业离第二组最近。现有数据仅含重心及待判点，缺少用于标准化或估计协方差的训练观测。函数文档 <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/sweep.html">sweep()</a> · <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/colSums.html">rowSums()</a></p>
@@ -424,28 +424,28 @@ d_g^2(\mathbfit{x})=
 <h3><span class="header-section-number">5.2.2</span> 学生成绩的距离与 Fisher 判别<a href="discriminant-analysis.html#ch05-r-students" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>训练样本为 1–13 号学生，文科组 6 人、理科组 7 人。14–15 号学生待判。两列数值依次为文科平均成绩和理科平均成绩。原讲义的矩阵距离示例用分母 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>g</mi></msub><annotation encoding="application/x-tex">n_g</annotation></semantics></math>，这里统一采用样本协方差分母 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>g</mi></msub><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n_g-1</annotation></semantics></math>。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb477"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb477-1"><a href="discriminant-analysis.html#cb477-1" aria-hidden="true" tabindex="-1"></a>grade_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;humanities&quot;</span>, <span class="st">&quot;science&quot;</span>)</span>
-<span id="cb477-2"><a href="discriminant-analysis.html#cb477-2" aria-hidden="true" tabindex="-1"></a>known <span class="ot">&lt;-</span> <span class="sc">!</span><span class="fu">is.na</span>(students<span class="sc">$</span>group)</span>
-<span id="cb477-3"><a href="discriminant-analysis.html#cb477-3" aria-hidden="true" tabindex="-1"></a>student_train <span class="ot">&lt;-</span> students[known, ]</span>
-<span id="cb477-4"><a href="discriminant-analysis.html#cb477-4" aria-hidden="true" tabindex="-1"></a>student_unknown <span class="ot">&lt;-</span> students[<span class="sc">!</span>known, ]</span>
-<span id="cb477-5"><a href="discriminant-analysis.html#cb477-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb477-6"><a href="discriminant-analysis.html#cb477-6" aria-hidden="true" tabindex="-1"></a>X_grade <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(student_train[grade_cols])</span>
-<span id="cb477-7"><a href="discriminant-analysis.html#cb477-7" aria-hidden="true" tabindex="-1"></a>U_grade <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(student_unknown[grade_cols])</span>
-<span id="cb477-8"><a href="discriminant-analysis.html#cb477-8" aria-hidden="true" tabindex="-1"></a>g_grade <span class="ot">&lt;-</span> student_train<span class="sc">$</span>group</span>
-<span id="cb477-9"><a href="discriminant-analysis.html#cb477-9" aria-hidden="true" tabindex="-1"></a>A <span class="ot">&lt;-</span> X_grade[g_grade <span class="sc">==</span> <span class="dv">1</span>, , drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
-<span id="cb477-10"><a href="discriminant-analysis.html#cb477-10" aria-hidden="true" tabindex="-1"></a>B <span class="ot">&lt;-</span> X_grade[g_grade <span class="sc">==</span> <span class="dv">2</span>, , drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
-<span id="cb477-11"><a href="discriminant-analysis.html#cb477-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb477-12"><a href="discriminant-analysis.html#cb477-12" aria-hidden="true" tabindex="-1"></a>m1 <span class="ot">&lt;-</span> <span class="fu">colMeans</span>(A)</span>
-<span id="cb477-13"><a href="discriminant-analysis.html#cb477-13" aria-hidden="true" tabindex="-1"></a>m2 <span class="ot">&lt;-</span> <span class="fu">colMeans</span>(B)</span>
-<span id="cb477-14"><a href="discriminant-analysis.html#cb477-14" aria-hidden="true" tabindex="-1"></a>S1 <span class="ot">&lt;-</span> <span class="fu">cov</span>(A)</span>
-<span id="cb477-15"><a href="discriminant-analysis.html#cb477-15" aria-hidden="true" tabindex="-1"></a>S2 <span class="ot">&lt;-</span> <span class="fu">cov</span>(B)</span>
-<span id="cb477-16"><a href="discriminant-analysis.html#cb477-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb477-17"><a href="discriminant-analysis.html#cb477-17" aria-hidden="true" tabindex="-1"></a><span class="co"># mahalanobis() 返回平方距离。结果每行一个待判学生，每列一组。</span></span>
-<span id="cb477-18"><a href="discriminant-analysis.html#cb477-18" aria-hidden="true" tabindex="-1"></a>student_dist2 <span class="ot">&lt;-</span> <span class="fu">cbind</span>(</span>
-<span id="cb477-19"><a href="discriminant-analysis.html#cb477-19" aria-hidden="true" tabindex="-1"></a>  文科组 <span class="ot">=</span> <span class="fu">mahalanobis</span>(U_grade, <span class="at">center =</span> m1, <span class="at">cov =</span> S1),</span>
-<span id="cb477-20"><a href="discriminant-analysis.html#cb477-20" aria-hidden="true" tabindex="-1"></a>  理科组 <span class="ot">=</span> <span class="fu">mahalanobis</span>(U_grade, <span class="at">center =</span> m2, <span class="at">cov =</span> S2)</span>
-<span id="cb477-21"><a href="discriminant-analysis.html#cb477-21" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb477-22"><a href="discriminant-analysis.html#cb477-22" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">cbind</span>(<span class="at">id =</span> student_unknown<span class="sc">$</span>id, student_dist2), <span class="at">digits =</span> <span class="dv">5</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb482"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb482-1"><a href="discriminant-analysis.html#cb482-1" aria-hidden="true" tabindex="-1"></a>grade_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;humanities&quot;</span>, <span class="st">&quot;science&quot;</span>)</span>
+<span id="cb482-2"><a href="discriminant-analysis.html#cb482-2" aria-hidden="true" tabindex="-1"></a>known <span class="ot">&lt;-</span> <span class="sc">!</span><span class="fu">is.na</span>(students<span class="sc">$</span>group)</span>
+<span id="cb482-3"><a href="discriminant-analysis.html#cb482-3" aria-hidden="true" tabindex="-1"></a>student_train <span class="ot">&lt;-</span> students[known, ]</span>
+<span id="cb482-4"><a href="discriminant-analysis.html#cb482-4" aria-hidden="true" tabindex="-1"></a>student_unknown <span class="ot">&lt;-</span> students[<span class="sc">!</span>known, ]</span>
+<span id="cb482-5"><a href="discriminant-analysis.html#cb482-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb482-6"><a href="discriminant-analysis.html#cb482-6" aria-hidden="true" tabindex="-1"></a>X_grade <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(student_train[grade_cols])</span>
+<span id="cb482-7"><a href="discriminant-analysis.html#cb482-7" aria-hidden="true" tabindex="-1"></a>U_grade <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(student_unknown[grade_cols])</span>
+<span id="cb482-8"><a href="discriminant-analysis.html#cb482-8" aria-hidden="true" tabindex="-1"></a>g_grade <span class="ot">&lt;-</span> student_train<span class="sc">$</span>group</span>
+<span id="cb482-9"><a href="discriminant-analysis.html#cb482-9" aria-hidden="true" tabindex="-1"></a>A <span class="ot">&lt;-</span> X_grade[g_grade <span class="sc">==</span> <span class="dv">1</span>, , drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
+<span id="cb482-10"><a href="discriminant-analysis.html#cb482-10" aria-hidden="true" tabindex="-1"></a>B <span class="ot">&lt;-</span> X_grade[g_grade <span class="sc">==</span> <span class="dv">2</span>, , drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
+<span id="cb482-11"><a href="discriminant-analysis.html#cb482-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb482-12"><a href="discriminant-analysis.html#cb482-12" aria-hidden="true" tabindex="-1"></a>m1 <span class="ot">&lt;-</span> <span class="fu">colMeans</span>(A)</span>
+<span id="cb482-13"><a href="discriminant-analysis.html#cb482-13" aria-hidden="true" tabindex="-1"></a>m2 <span class="ot">&lt;-</span> <span class="fu">colMeans</span>(B)</span>
+<span id="cb482-14"><a href="discriminant-analysis.html#cb482-14" aria-hidden="true" tabindex="-1"></a>S1 <span class="ot">&lt;-</span> <span class="fu">cov</span>(A)</span>
+<span id="cb482-15"><a href="discriminant-analysis.html#cb482-15" aria-hidden="true" tabindex="-1"></a>S2 <span class="ot">&lt;-</span> <span class="fu">cov</span>(B)</span>
+<span id="cb482-16"><a href="discriminant-analysis.html#cb482-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb482-17"><a href="discriminant-analysis.html#cb482-17" aria-hidden="true" tabindex="-1"></a><span class="co"># mahalanobis() 返回平方距离。结果每行一个待判学生，每列一组。</span></span>
+<span id="cb482-18"><a href="discriminant-analysis.html#cb482-18" aria-hidden="true" tabindex="-1"></a>student_dist2 <span class="ot">&lt;-</span> <span class="fu">cbind</span>(</span>
+<span id="cb482-19"><a href="discriminant-analysis.html#cb482-19" aria-hidden="true" tabindex="-1"></a>  文科组 <span class="ot">=</span> <span class="fu">mahalanobis</span>(U_grade, <span class="at">center =</span> m1, <span class="at">cov =</span> S1),</span>
+<span id="cb482-20"><a href="discriminant-analysis.html#cb482-20" aria-hidden="true" tabindex="-1"></a>  理科组 <span class="ot">=</span> <span class="fu">mahalanobis</span>(U_grade, <span class="at">center =</span> m2, <span class="at">cov =</span> S2)</span>
+<span id="cb482-21"><a href="discriminant-analysis.html#cb482-21" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb482-22"><a href="discriminant-analysis.html#cb482-22" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">cbind</span>(<span class="at">id =</span> student_unknown<span class="sc">$</span>id, student_dist2), <span class="at">digits =</span> <span class="dv">5</span>)</span></code></pre></div>
 </details>
 <table>
 <thead>
@@ -472,29 +472,29 @@ d_g^2(\mathbfit{x})=
 </tbody>
 </table>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb478"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb478-1"><a href="discriminant-analysis.html#cb478-1" aria-hidden="true" tabindex="-1"></a>n1 <span class="ot">&lt;-</span> <span class="fu">nrow</span>(A)</span>
-<span id="cb478-2"><a href="discriminant-analysis.html#cb478-2" aria-hidden="true" tabindex="-1"></a>n2 <span class="ot">&lt;-</span> <span class="fu">nrow</span>(B)</span>
-<span id="cb478-3"><a href="discriminant-analysis.html#cb478-3" aria-hidden="true" tabindex="-1"></a>S_pool <span class="ot">&lt;-</span> ((n1 <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> S1 <span class="sc">+</span> (n2 <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> S2) <span class="sc">/</span> (n1 <span class="sc">+</span> n2 <span class="sc">-</span> <span class="dv">2</span>)</span>
-<span id="cb478-4"><a href="discriminant-analysis.html#cb478-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb478-5"><a href="discriminant-analysis.html#cb478-5" aria-hidden="true" tabindex="-1"></a><span class="co"># solve(S_pool, m1-m2) 直接解方程，求出 Fisher 投影方向。</span></span>
-<span id="cb478-6"><a href="discriminant-analysis.html#cb478-6" aria-hidden="true" tabindex="-1"></a>w <span class="ot">&lt;-</span> <span class="fu">solve</span>(S_pool, m1 <span class="sc">-</span> m2)</span>
-<span id="cb478-7"><a href="discriminant-analysis.html#cb478-7" aria-hidden="true" tabindex="-1"></a>proj_groups <span class="ot">&lt;-</span> <span class="fu">drop</span>(<span class="fu">rbind</span>(m1, m2) <span class="sc">%*%</span> w)</span>
-<span id="cb478-8"><a href="discriminant-analysis.html#cb478-8" aria-hidden="true" tabindex="-1"></a>cutoff <span class="ot">&lt;-</span> <span class="fu">mean</span>(proj_groups)</span>
-<span id="cb478-9"><a href="discriminant-analysis.html#cb478-9" aria-hidden="true" tabindex="-1"></a>proj_unknown <span class="ot">&lt;-</span> <span class="fu">drop</span>(U_grade <span class="sc">%*%</span> w)</span>
-<span id="cb478-10"><a href="discriminant-analysis.html#cb478-10" aria-hidden="true" tabindex="-1"></a>group_fisher <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(proj_unknown <span class="sc">&gt;</span> cutoff, 1L, 2L)</span>
-<span id="cb478-11"><a href="discriminant-analysis.html#cb478-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb478-12"><a href="discriminant-analysis.html#cb478-12" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(w, <span class="dv">5</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb483"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb483-1"><a href="discriminant-analysis.html#cb483-1" aria-hidden="true" tabindex="-1"></a>n1 <span class="ot">&lt;-</span> <span class="fu">nrow</span>(A)</span>
+<span id="cb483-2"><a href="discriminant-analysis.html#cb483-2" aria-hidden="true" tabindex="-1"></a>n2 <span class="ot">&lt;-</span> <span class="fu">nrow</span>(B)</span>
+<span id="cb483-3"><a href="discriminant-analysis.html#cb483-3" aria-hidden="true" tabindex="-1"></a>S_pool <span class="ot">&lt;-</span> ((n1 <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> S1 <span class="sc">+</span> (n2 <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> S2) <span class="sc">/</span> (n1 <span class="sc">+</span> n2 <span class="sc">-</span> <span class="dv">2</span>)</span>
+<span id="cb483-4"><a href="discriminant-analysis.html#cb483-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb483-5"><a href="discriminant-analysis.html#cb483-5" aria-hidden="true" tabindex="-1"></a><span class="co"># solve(S_pool, m1-m2) 直接解方程，求出 Fisher 投影方向。</span></span>
+<span id="cb483-6"><a href="discriminant-analysis.html#cb483-6" aria-hidden="true" tabindex="-1"></a>w <span class="ot">&lt;-</span> <span class="fu">solve</span>(S_pool, m1 <span class="sc">-</span> m2)</span>
+<span id="cb483-7"><a href="discriminant-analysis.html#cb483-7" aria-hidden="true" tabindex="-1"></a>proj_groups <span class="ot">&lt;-</span> <span class="fu">drop</span>(<span class="fu">rbind</span>(m1, m2) <span class="sc">%*%</span> w)</span>
+<span id="cb483-8"><a href="discriminant-analysis.html#cb483-8" aria-hidden="true" tabindex="-1"></a>cutoff <span class="ot">&lt;-</span> <span class="fu">mean</span>(proj_groups)</span>
+<span id="cb483-9"><a href="discriminant-analysis.html#cb483-9" aria-hidden="true" tabindex="-1"></a>proj_unknown <span class="ot">&lt;-</span> <span class="fu">drop</span>(U_grade <span class="sc">%*%</span> w)</span>
+<span id="cb483-10"><a href="discriminant-analysis.html#cb483-10" aria-hidden="true" tabindex="-1"></a>group_fisher <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(proj_unknown <span class="sc">&gt;</span> cutoff, 1L, 2L)</span>
+<span id="cb483-11"><a href="discriminant-analysis.html#cb483-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb483-12"><a href="discriminant-analysis.html#cb483-12" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(w, <span class="dv">5</span>)</span></code></pre></div>
 </details>
 <pre><code>#&gt; humanities    science 
 #&gt;    2.15995   -0.83660</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb480"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb480-1"><a href="discriminant-analysis.html#cb480-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(文科组 <span class="ot">=</span> proj_groups[<span class="dv">1</span>], 理科组 <span class="ot">=</span> proj_groups[<span class="dv">2</span>], 中点 <span class="ot">=</span> cutoff), <span class="dv">5</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb485"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb485-1"><a href="discriminant-analysis.html#cb485-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(文科组 <span class="ot">=</span> proj_groups[<span class="dv">1</span>], 理科组 <span class="ot">=</span> proj_groups[<span class="dv">2</span>], 中点 <span class="ot">=</span> cutoff), <span class="dv">5</span>)</span></code></pre></div>
 </details>
 <pre><code>#&gt; 文科组.m1 理科组.m2      中点 
 #&gt;  135.8338   69.3143  102.5741</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb482"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb482-1"><a href="discriminant-analysis.html#cb482-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">data.frame</span>(<span class="at">id =</span> student_unknown<span class="sc">$</span>id,</span>
-<span id="cb482-2"><a href="discriminant-analysis.html#cb482-2" aria-hidden="true" tabindex="-1"></a>                        <span class="at">projection =</span> proj_unknown, <span class="at">group =</span> group_fisher), <span class="at">digits =</span> <span class="dv">5</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb487"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb487-1"><a href="discriminant-analysis.html#cb487-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">data.frame</span>(<span class="at">id =</span> student_unknown<span class="sc">$</span>id,</span>
+<span id="cb487-2"><a href="discriminant-analysis.html#cb487-2" aria-hidden="true" tabindex="-1"></a>                        <span class="at">projection =</span> proj_unknown, <span class="at">group =</span> group_fisher), <span class="at">digits =</span> <span class="dv">5</span>)</span></code></pre></div>
 </details>
 <table>
 <thead>
@@ -522,23 +522,23 @@ d_g^2(\mathbfit{x})=
 </table>
 <p>两种规则都将 14 号分到理科组、15 号分到文科组。Fisher 方向和投影的数值允许整体乘以非零常数，使用相同尺度和相应的阈值即可核对分类。函数文档 <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/cor.html">cov()</a> · <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/mahalanobis.html">mahalanobis()</a> · <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/solve.html">solve()</a></p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb483"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb483-1"><a href="discriminant-analysis.html#cb483-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
-<span id="cb483-2"><a href="discriminant-analysis.html#cb483-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb483-3"><a href="discriminant-analysis.html#cb483-3" aria-hidden="true" tabindex="-1"></a>student_plot <span class="ot">&lt;-</span> <span class="fu">transform</span>(</span>
-<span id="cb483-4"><a href="discriminant-analysis.html#cb483-4" aria-hidden="true" tabindex="-1"></a>  students, <span class="at">category =</span> <span class="fu">ifelse</span>(<span class="fu">is.na</span>(group), <span class="st">&quot;待判&quot;</span>,</span>
-<span id="cb483-5"><a href="discriminant-analysis.html#cb483-5" aria-hidden="true" tabindex="-1"></a>                              <span class="fu">ifelse</span>(group <span class="sc">==</span> <span class="dv">1</span>, <span class="st">&quot;偏文科&quot;</span>, <span class="st">&quot;偏理科&quot;</span>))</span>
-<span id="cb483-6"><a href="discriminant-analysis.html#cb483-6" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb483-7"><a href="discriminant-analysis.html#cb483-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb483-8"><a href="discriminant-analysis.html#cb483-8" aria-hidden="true" tabindex="-1"></a><span class="co"># w[1]*humanities + w[2]*science = cutoff，解出纵轴坐标。</span></span>
-<span id="cb483-9"><a href="discriminant-analysis.html#cb483-9" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(student_plot, <span class="fu">aes</span>(humanities, science, <span class="at">colour =</span> category, <span class="at">shape =</span> category)) <span class="sc">+</span></span>
-<span id="cb483-10"><a href="discriminant-analysis.html#cb483-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_abline</span>(<span class="at">intercept =</span> cutoff <span class="sc">/</span> w[<span class="dv">2</span>], <span class="at">slope =</span> <span class="sc">-</span>w[<span class="dv">1</span>] <span class="sc">/</span> w[<span class="dv">2</span>],</span>
-<span id="cb483-11"><a href="discriminant-analysis.html#cb483-11" aria-hidden="true" tabindex="-1"></a>              <span class="at">linetype =</span> <span class="st">&quot;dashed&quot;</span>, <span class="at">colour =</span> <span class="st">&quot;#536473&quot;</span>) <span class="sc">+</span></span>
-<span id="cb483-12"><a href="discriminant-analysis.html#cb483-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
-<span id="cb483-13"><a href="discriminant-analysis.html#cb483-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="at">data =</span> <span class="fu">subset</span>(student_plot, <span class="fu">is.na</span>(group)), <span class="fu">aes</span>(<span class="at">label =</span> id),</span>
-<span id="cb483-14"><a href="discriminant-analysis.html#cb483-14" aria-hidden="true" tabindex="-1"></a>            <span class="at">nudge_y =</span> <span class="fl">2.5</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
-<span id="cb483-15"><a href="discriminant-analysis.html#cb483-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">&quot;待判&quot;</span> <span class="ot">=</span> <span class="st">&quot;#525A62&quot;</span>, <span class="st">&quot;偏文科&quot;</span> <span class="ot">=</span> <span class="st">&quot;#24577B&quot;</span>, <span class="st">&quot;偏理科&quot;</span> <span class="ot">=</span> <span class="st">&quot;#A34B32&quot;</span>)) <span class="sc">+</span></span>
-<span id="cb483-16"><a href="discriminant-analysis.html#cb483-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;文科平均成绩&quot;</span>, <span class="at">y =</span> <span class="st">&quot;理科平均成绩&quot;</span>, <span class="at">colour =</span> <span class="st">&quot;类别&quot;</span>, <span class="at">shape =</span> <span class="st">&quot;类别&quot;</span>) <span class="sc">+</span></span>
-<span id="cb483-17"><a href="discriminant-analysis.html#cb483-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb488"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb488-1"><a href="discriminant-analysis.html#cb488-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb488-2"><a href="discriminant-analysis.html#cb488-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb488-3"><a href="discriminant-analysis.html#cb488-3" aria-hidden="true" tabindex="-1"></a>student_plot <span class="ot">&lt;-</span> <span class="fu">transform</span>(</span>
+<span id="cb488-4"><a href="discriminant-analysis.html#cb488-4" aria-hidden="true" tabindex="-1"></a>  students, <span class="at">category =</span> <span class="fu">ifelse</span>(<span class="fu">is.na</span>(group), <span class="st">&quot;待判&quot;</span>,</span>
+<span id="cb488-5"><a href="discriminant-analysis.html#cb488-5" aria-hidden="true" tabindex="-1"></a>                              <span class="fu">ifelse</span>(group <span class="sc">==</span> <span class="dv">1</span>, <span class="st">&quot;偏文科&quot;</span>, <span class="st">&quot;偏理科&quot;</span>))</span>
+<span id="cb488-6"><a href="discriminant-analysis.html#cb488-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb488-7"><a href="discriminant-analysis.html#cb488-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb488-8"><a href="discriminant-analysis.html#cb488-8" aria-hidden="true" tabindex="-1"></a><span class="co"># w[1]*humanities + w[2]*science = cutoff，解出纵轴坐标。</span></span>
+<span id="cb488-9"><a href="discriminant-analysis.html#cb488-9" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(student_plot, <span class="fu">aes</span>(humanities, science, <span class="at">colour =</span> category, <span class="at">shape =</span> category)) <span class="sc">+</span></span>
+<span id="cb488-10"><a href="discriminant-analysis.html#cb488-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_abline</span>(<span class="at">intercept =</span> cutoff <span class="sc">/</span> w[<span class="dv">2</span>], <span class="at">slope =</span> <span class="sc">-</span>w[<span class="dv">1</span>] <span class="sc">/</span> w[<span class="dv">2</span>],</span>
+<span id="cb488-11"><a href="discriminant-analysis.html#cb488-11" aria-hidden="true" tabindex="-1"></a>              <span class="at">linetype =</span> <span class="st">&quot;dashed&quot;</span>, <span class="at">colour =</span> <span class="st">&quot;#536473&quot;</span>) <span class="sc">+</span></span>
+<span id="cb488-12"><a href="discriminant-analysis.html#cb488-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb488-13"><a href="discriminant-analysis.html#cb488-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="at">data =</span> <span class="fu">subset</span>(student_plot, <span class="fu">is.na</span>(group)), <span class="fu">aes</span>(<span class="at">label =</span> id),</span>
+<span id="cb488-14"><a href="discriminant-analysis.html#cb488-14" aria-hidden="true" tabindex="-1"></a>            <span class="at">nudge_y =</span> <span class="fl">2.5</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb488-15"><a href="discriminant-analysis.html#cb488-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">&quot;待判&quot;</span> <span class="ot">=</span> <span class="st">&quot;#525A62&quot;</span>, <span class="st">&quot;偏文科&quot;</span> <span class="ot">=</span> <span class="st">&quot;#24577B&quot;</span>, <span class="st">&quot;偏理科&quot;</span> <span class="ot">=</span> <span class="st">&quot;#A34B32&quot;</span>)) <span class="sc">+</span></span>
+<span id="cb488-16"><a href="discriminant-analysis.html#cb488-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;文科平均成绩&quot;</span>, <span class="at">y =</span> <span class="st">&quot;理科平均成绩&quot;</span>, <span class="at">colour =</span> <span class="st">&quot;类别&quot;</span>, <span class="at">shape =</span> <span class="st">&quot;类别&quot;</span>) <span class="sc">+</span></span>
+<span id="cb488-17"><a href="discriminant-analysis.html#cb488-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div>
 </details>
 <div class="figure"><span style="display:block;" id="fig:ch05-r-student-plot"></span>
 <img src="multivariate-labs_files/figure-html/ch05-r-student-plot-1.png" alt="学生成绩与等先验 LDA 的判别边界" width="884" />
@@ -552,41 +552,41 @@ d_g^2(\mathbfit{x})=
 <h3><span class="header-section-number">5.2.3</span> 用线性得分得到后验概率<a href="discriminant-analysis.html#ch05-r-lda" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>下面把共同的 LDA 计算写成两个短函数，供学生和农业案例复用。矩阵 <code>means</code> 的每行对应一个组。<code>coef</code> 每列是一组的系数，因此 <code>X %*% coef</code> 每行得到一个待判对象的所有线性得分。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb484"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb484-1"><a href="discriminant-analysis.html#cb484-1" aria-hidden="true" tabindex="-1"></a>fit_lda <span class="ot">&lt;-</span> <span class="cf">function</span>(X, group) {</span>
-<span id="cb484-2"><a href="discriminant-analysis.html#cb484-2" aria-hidden="true" tabindex="-1"></a>  classes <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">unique</span>(group))</span>
-<span id="cb484-3"><a href="discriminant-analysis.html#cb484-3" aria-hidden="true" tabindex="-1"></a>  n_group <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">table</span>(group))</span>
-<span id="cb484-4"><a href="discriminant-analysis.html#cb484-4" aria-hidden="true" tabindex="-1"></a>  means <span class="ot">&lt;-</span> <span class="fu">rowsum</span>(X, group, <span class="at">reorder =</span> <span class="cn">TRUE</span>) <span class="sc">/</span> n_group</span>
-<span id="cb484-5"><a href="discriminant-analysis.html#cb484-5" aria-hidden="true" tabindex="-1"></a>  within <span class="ot">&lt;-</span> X <span class="sc">-</span> means[<span class="fu">match</span>(group, classes), , drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
-<span id="cb484-6"><a href="discriminant-analysis.html#cb484-6" aria-hidden="true" tabindex="-1"></a>  S <span class="ot">&lt;-</span> <span class="fu">crossprod</span>(within) <span class="sc">/</span> (<span class="fu">nrow</span>(X) <span class="sc">-</span> <span class="fu">length</span>(classes))</span>
-<span id="cb484-7"><a href="discriminant-analysis.html#cb484-7" aria-hidden="true" tabindex="-1"></a>  coef <span class="ot">&lt;-</span> <span class="fu">solve</span>(S, <span class="fu">t</span>(means))</span>
-<span id="cb484-8"><a href="discriminant-analysis.html#cb484-8" aria-hidden="true" tabindex="-1"></a>  prior <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">1</span> <span class="sc">/</span> <span class="fu">length</span>(classes), <span class="fu">length</span>(classes))</span>
-<span id="cb484-9"><a href="discriminant-analysis.html#cb484-9" aria-hidden="true" tabindex="-1"></a>  intercept <span class="ot">&lt;-</span> <span class="fu">log</span>(prior) <span class="sc">-</span> <span class="fl">0.5</span> <span class="sc">*</span> <span class="fu">rowSums</span>(means <span class="sc">*</span> <span class="fu">t</span>(coef))</span>
-<span id="cb484-10"><a href="discriminant-analysis.html#cb484-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">classes =</span> classes, <span class="at">coef =</span> coef, <span class="at">intercept =</span> intercept)</span>
-<span id="cb484-11"><a href="discriminant-analysis.html#cb484-11" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb484-12"><a href="discriminant-analysis.html#cb484-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb484-13"><a href="discriminant-analysis.html#cb484-13" aria-hidden="true" tabindex="-1"></a>predict_lda <span class="ot">&lt;-</span> <span class="cf">function</span>(model, X) {</span>
-<span id="cb484-14"><a href="discriminant-analysis.html#cb484-14" aria-hidden="true" tabindex="-1"></a>  score <span class="ot">&lt;-</span> <span class="fu">sweep</span>(X <span class="sc">%*%</span> model<span class="sc">$</span>coef, <span class="dv">2</span>, model<span class="sc">$</span>intercept, <span class="st">&quot;+&quot;</span>)</span>
-<span id="cb484-15"><a href="discriminant-analysis.html#cb484-15" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 逐行减去最大得分，指数归一化结果不变，避免 exp() 溢出。</span></span>
-<span id="cb484-16"><a href="discriminant-analysis.html#cb484-16" aria-hidden="true" tabindex="-1"></a>  relative <span class="ot">&lt;-</span> <span class="fu">exp</span>(<span class="fu">sweep</span>(score, <span class="dv">1</span>, <span class="fu">apply</span>(score, <span class="dv">1</span>, max), <span class="st">&quot;-&quot;</span>))</span>
-<span id="cb484-17"><a href="discriminant-analysis.html#cb484-17" aria-hidden="true" tabindex="-1"></a>  posterior <span class="ot">&lt;-</span> relative <span class="sc">/</span> <span class="fu">rowSums</span>(relative)</span>
-<span id="cb484-18"><a href="discriminant-analysis.html#cb484-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">colnames</span>(posterior) <span class="ot">&lt;-</span> model<span class="sc">$</span>classes</span>
-<span id="cb484-19"><a href="discriminant-analysis.html#cb484-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">group =</span> model<span class="sc">$</span>classes[<span class="fu">max.col</span>(score, <span class="at">ties.method =</span> <span class="st">&quot;first&quot;</span>)],</span>
-<span id="cb484-20"><a href="discriminant-analysis.html#cb484-20" aria-hidden="true" tabindex="-1"></a>       <span class="at">posterior =</span> posterior)</span>
-<span id="cb484-21"><a href="discriminant-analysis.html#cb484-21" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb484-22"><a href="discriminant-analysis.html#cb484-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb484-23"><a href="discriminant-analysis.html#cb484-23" aria-hidden="true" tabindex="-1"></a>loocv_lda <span class="ot">&lt;-</span> <span class="cf">function</span>(X, group) {</span>
-<span id="cb484-24"><a href="discriminant-analysis.html#cb484-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">vapply</span>(<span class="fu">seq_len</span>(<span class="fu">nrow</span>(X)), <span class="cf">function</span>(i) {</span>
-<span id="cb484-25"><a href="discriminant-analysis.html#cb484-25" aria-hidden="true" tabindex="-1"></a>    fit <span class="ot">&lt;-</span> <span class="fu">fit_lda</span>(X[<span class="sc">-</span>i, , <span class="at">drop =</span> <span class="cn">FALSE</span>], group[<span class="sc">-</span>i])</span>
-<span id="cb484-26"><a href="discriminant-analysis.html#cb484-26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">predict_lda</span>(fit, X[i, , <span class="at">drop =</span> <span class="cn">FALSE</span>])<span class="sc">$</span>group</span>
-<span id="cb484-27"><a href="discriminant-analysis.html#cb484-27" aria-hidden="true" tabindex="-1"></a>  }, group[<span class="dv">1</span>])</span>
-<span id="cb484-28"><a href="discriminant-analysis.html#cb484-28" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb489"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb489-1"><a href="discriminant-analysis.html#cb489-1" aria-hidden="true" tabindex="-1"></a>fit_lda <span class="ot">&lt;-</span> <span class="cf">function</span>(X, group) {</span>
+<span id="cb489-2"><a href="discriminant-analysis.html#cb489-2" aria-hidden="true" tabindex="-1"></a>  classes <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">unique</span>(group))</span>
+<span id="cb489-3"><a href="discriminant-analysis.html#cb489-3" aria-hidden="true" tabindex="-1"></a>  n_group <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">table</span>(group))</span>
+<span id="cb489-4"><a href="discriminant-analysis.html#cb489-4" aria-hidden="true" tabindex="-1"></a>  means <span class="ot">&lt;-</span> <span class="fu">rowsum</span>(X, group, <span class="at">reorder =</span> <span class="cn">TRUE</span>) <span class="sc">/</span> n_group</span>
+<span id="cb489-5"><a href="discriminant-analysis.html#cb489-5" aria-hidden="true" tabindex="-1"></a>  within <span class="ot">&lt;-</span> X <span class="sc">-</span> means[<span class="fu">match</span>(group, classes), , drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
+<span id="cb489-6"><a href="discriminant-analysis.html#cb489-6" aria-hidden="true" tabindex="-1"></a>  S <span class="ot">&lt;-</span> <span class="fu">crossprod</span>(within) <span class="sc">/</span> (<span class="fu">nrow</span>(X) <span class="sc">-</span> <span class="fu">length</span>(classes))</span>
+<span id="cb489-7"><a href="discriminant-analysis.html#cb489-7" aria-hidden="true" tabindex="-1"></a>  coef <span class="ot">&lt;-</span> <span class="fu">solve</span>(S, <span class="fu">t</span>(means))</span>
+<span id="cb489-8"><a href="discriminant-analysis.html#cb489-8" aria-hidden="true" tabindex="-1"></a>  prior <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">1</span> <span class="sc">/</span> <span class="fu">length</span>(classes), <span class="fu">length</span>(classes))</span>
+<span id="cb489-9"><a href="discriminant-analysis.html#cb489-9" aria-hidden="true" tabindex="-1"></a>  intercept <span class="ot">&lt;-</span> <span class="fu">log</span>(prior) <span class="sc">-</span> <span class="fl">0.5</span> <span class="sc">*</span> <span class="fu">rowSums</span>(means <span class="sc">*</span> <span class="fu">t</span>(coef))</span>
+<span id="cb489-10"><a href="discriminant-analysis.html#cb489-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">classes =</span> classes, <span class="at">coef =</span> coef, <span class="at">intercept =</span> intercept)</span>
+<span id="cb489-11"><a href="discriminant-analysis.html#cb489-11" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb489-12"><a href="discriminant-analysis.html#cb489-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb489-13"><a href="discriminant-analysis.html#cb489-13" aria-hidden="true" tabindex="-1"></a>predict_lda <span class="ot">&lt;-</span> <span class="cf">function</span>(model, X) {</span>
+<span id="cb489-14"><a href="discriminant-analysis.html#cb489-14" aria-hidden="true" tabindex="-1"></a>  score <span class="ot">&lt;-</span> <span class="fu">sweep</span>(X <span class="sc">%*%</span> model<span class="sc">$</span>coef, <span class="dv">2</span>, model<span class="sc">$</span>intercept, <span class="st">&quot;+&quot;</span>)</span>
+<span id="cb489-15"><a href="discriminant-analysis.html#cb489-15" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 逐行减去最大得分，指数归一化结果不变，避免 exp() 溢出。</span></span>
+<span id="cb489-16"><a href="discriminant-analysis.html#cb489-16" aria-hidden="true" tabindex="-1"></a>  relative <span class="ot">&lt;-</span> <span class="fu">exp</span>(<span class="fu">sweep</span>(score, <span class="dv">1</span>, <span class="fu">apply</span>(score, <span class="dv">1</span>, max), <span class="st">&quot;-&quot;</span>))</span>
+<span id="cb489-17"><a href="discriminant-analysis.html#cb489-17" aria-hidden="true" tabindex="-1"></a>  posterior <span class="ot">&lt;-</span> relative <span class="sc">/</span> <span class="fu">rowSums</span>(relative)</span>
+<span id="cb489-18"><a href="discriminant-analysis.html#cb489-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">colnames</span>(posterior) <span class="ot">&lt;-</span> model<span class="sc">$</span>classes</span>
+<span id="cb489-19"><a href="discriminant-analysis.html#cb489-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">group =</span> model<span class="sc">$</span>classes[<span class="fu">max.col</span>(score, <span class="at">ties.method =</span> <span class="st">&quot;first&quot;</span>)],</span>
+<span id="cb489-20"><a href="discriminant-analysis.html#cb489-20" aria-hidden="true" tabindex="-1"></a>       <span class="at">posterior =</span> posterior)</span>
+<span id="cb489-21"><a href="discriminant-analysis.html#cb489-21" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb489-22"><a href="discriminant-analysis.html#cb489-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb489-23"><a href="discriminant-analysis.html#cb489-23" aria-hidden="true" tabindex="-1"></a>loocv_lda <span class="ot">&lt;-</span> <span class="cf">function</span>(X, group) {</span>
+<span id="cb489-24"><a href="discriminant-analysis.html#cb489-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">vapply</span>(<span class="fu">seq_len</span>(<span class="fu">nrow</span>(X)), <span class="cf">function</span>(i) {</span>
+<span id="cb489-25"><a href="discriminant-analysis.html#cb489-25" aria-hidden="true" tabindex="-1"></a>    fit <span class="ot">&lt;-</span> <span class="fu">fit_lda</span>(X[<span class="sc">-</span>i, , <span class="at">drop =</span> <span class="cn">FALSE</span>], group[<span class="sc">-</span>i])</span>
+<span id="cb489-26"><a href="discriminant-analysis.html#cb489-26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">predict_lda</span>(fit, X[i, , <span class="at">drop =</span> <span class="cn">FALSE</span>])<span class="sc">$</span>group</span>
+<span id="cb489-27"><a href="discriminant-analysis.html#cb489-27" aria-hidden="true" tabindex="-1"></a>  }, group[<span class="dv">1</span>])</span>
+<span id="cb489-28"><a href="discriminant-analysis.html#cb489-28" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
 </details>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb485"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb485-1"><a href="discriminant-analysis.html#cb485-1" aria-hidden="true" tabindex="-1"></a>student_fit <span class="ot">&lt;-</span> <span class="fu">fit_lda</span>(X_grade, g_grade)</span>
-<span id="cb485-2"><a href="discriminant-analysis.html#cb485-2" aria-hidden="true" tabindex="-1"></a>student_pred <span class="ot">&lt;-</span> <span class="fu">predict_lda</span>(student_fit, U_grade)</span>
-<span id="cb485-3"><a href="discriminant-analysis.html#cb485-3" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">data.frame</span>(<span class="at">id =</span> student_unknown<span class="sc">$</span>id, <span class="at">group =</span> student_pred<span class="sc">$</span>group,</span>
-<span id="cb485-4"><a href="discriminant-analysis.html#cb485-4" aria-hidden="true" tabindex="-1"></a>                        <span class="at">p_1 =</span> student_pred<span class="sc">$</span>posterior[, <span class="st">&quot;1&quot;</span>],</span>
-<span id="cb485-5"><a href="discriminant-analysis.html#cb485-5" aria-hidden="true" tabindex="-1"></a>                        <span class="at">p_2 =</span> student_pred<span class="sc">$</span>posterior[, <span class="st">&quot;2&quot;</span>]), <span class="at">digits =</span> <span class="dv">6</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb490"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb490-1"><a href="discriminant-analysis.html#cb490-1" aria-hidden="true" tabindex="-1"></a>student_fit <span class="ot">&lt;-</span> <span class="fu">fit_lda</span>(X_grade, g_grade)</span>
+<span id="cb490-2"><a href="discriminant-analysis.html#cb490-2" aria-hidden="true" tabindex="-1"></a>student_pred <span class="ot">&lt;-</span> <span class="fu">predict_lda</span>(student_fit, U_grade)</span>
+<span id="cb490-3"><a href="discriminant-analysis.html#cb490-3" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">data.frame</span>(<span class="at">id =</span> student_unknown<span class="sc">$</span>id, <span class="at">group =</span> student_pred<span class="sc">$</span>group,</span>
+<span id="cb490-4"><a href="discriminant-analysis.html#cb490-4" aria-hidden="true" tabindex="-1"></a>                        <span class="at">p_1 =</span> student_pred<span class="sc">$</span>posterior[, <span class="st">&quot;1&quot;</span>],</span>
+<span id="cb490-5"><a href="discriminant-analysis.html#cb490-5" aria-hidden="true" tabindex="-1"></a>                        <span class="at">p_2 =</span> student_pred<span class="sc">$</span>posterior[, <span class="st">&quot;2&quot;</span>]), <span class="at">digits =</span> <span class="dv">6</span>)</span></code></pre></div>
 </details>
 <table>
 <thead>
@@ -616,23 +616,23 @@ d_g^2(\mathbfit{x})=
 </tbody>
 </table>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb486"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb486-1"><a href="discriminant-analysis.html#cb486-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 用 MASS 的等先验 LDA 核对逐行后验概率。</span></span>
-<span id="cb486-2"><a href="discriminant-analysis.html#cb486-2" aria-hidden="true" tabindex="-1"></a>mass_fit <span class="ot">&lt;-</span> MASS<span class="sc">::</span><span class="fu">lda</span>(X_grade, <span class="at">grouping =</span> <span class="fu">factor</span>(g_grade), <span class="at">prior =</span> <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="fl">0.5</span>))</span>
-<span id="cb486-3"><a href="discriminant-analysis.html#cb486-3" aria-hidden="true" tabindex="-1"></a>mass_pred <span class="ot">&lt;-</span> <span class="fu">predict</span>(mass_fit, <span class="at">newdata =</span> U_grade)</span>
-<span id="cb486-4"><a href="discriminant-analysis.html#cb486-4" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(student_pred<span class="sc">$</span>posterior <span class="sc">-</span> mass_pred<span class="sc">$</span>posterior))</span></code></pre></div>
+<div class="sourceCode" id="cb491"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb491-1"><a href="discriminant-analysis.html#cb491-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 用 MASS 的等先验 LDA 核对逐行后验概率。</span></span>
+<span id="cb491-2"><a href="discriminant-analysis.html#cb491-2" aria-hidden="true" tabindex="-1"></a>mass_fit <span class="ot">&lt;-</span> MASS<span class="sc">::</span><span class="fu">lda</span>(X_grade, <span class="at">grouping =</span> <span class="fu">factor</span>(g_grade), <span class="at">prior =</span> <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="fl">0.5</span>))</span>
+<span id="cb491-3"><a href="discriminant-analysis.html#cb491-3" aria-hidden="true" tabindex="-1"></a>mass_pred <span class="ot">&lt;-</span> <span class="fu">predict</span>(mass_fit, <span class="at">newdata =</span> U_grade)</span>
+<span id="cb491-4"><a href="discriminant-analysis.html#cb491-4" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(student_pred<span class="sc">$</span>posterior <span class="sc">-</span> mass_pred<span class="sc">$</span>posterior))</span></code></pre></div>
 </details>
 <pre><code>#&gt; [1] 4.555672e-29</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb488"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb488-1"><a href="discriminant-analysis.html#cb488-1" aria-hidden="true" tabindex="-1"></a>student_back <span class="ot">&lt;-</span> <span class="fu">predict_lda</span>(student_fit, X_grade)<span class="sc">$</span>group</span>
-<span id="cb488-2"><a href="discriminant-analysis.html#cb488-2" aria-hidden="true" tabindex="-1"></a>student_loo <span class="ot">&lt;-</span> <span class="fu">loocv_lda</span>(X_grade, g_grade)</span>
-<span id="cb488-3"><a href="discriminant-analysis.html#cb488-3" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(实际 <span class="ot">=</span> <span class="fu">factor</span>(g_grade, <span class="at">levels =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>), 回代 <span class="ot">=</span> <span class="fu">factor</span>(student_back, <span class="at">levels =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb493"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb493-1"><a href="discriminant-analysis.html#cb493-1" aria-hidden="true" tabindex="-1"></a>student_back <span class="ot">&lt;-</span> <span class="fu">predict_lda</span>(student_fit, X_grade)<span class="sc">$</span>group</span>
+<span id="cb493-2"><a href="discriminant-analysis.html#cb493-2" aria-hidden="true" tabindex="-1"></a>student_loo <span class="ot">&lt;-</span> <span class="fu">loocv_lda</span>(X_grade, g_grade)</span>
+<span id="cb493-3"><a href="discriminant-analysis.html#cb493-3" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(实际 <span class="ot">=</span> <span class="fu">factor</span>(g_grade, <span class="at">levels =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>), 回代 <span class="ot">=</span> <span class="fu">factor</span>(student_back, <span class="at">levels =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt;     回代
 #&gt; 实际 1 2
 #&gt;    1 6 0
 #&gt;    2 0 7</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb490"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb490-1"><a href="discriminant-analysis.html#cb490-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(实际 <span class="ot">=</span> <span class="fu">factor</span>(g_grade, <span class="at">levels =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>), 留一 <span class="ot">=</span> <span class="fu">factor</span>(student_loo, <span class="at">levels =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb495"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb495-1"><a href="discriminant-analysis.html#cb495-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(实际 <span class="ot">=</span> <span class="fu">factor</span>(g_grade, <span class="at">levels =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>), 留一 <span class="ot">=</span> <span class="fu">factor</span>(student_loo, <span class="at">levels =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt;     留一
 #&gt; 实际 1 2
@@ -645,51 +645,51 @@ d_g^2(\mathbfit{x})=
 <p>保留原表的 20 个训练地区和 11 个待判地区。训练组编码 1、2 分别代表原资料标注的较高、较低发展水平组。原资料表述的分组依据是第一产业人均产值，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>1</mn></msub><annotation encoding="application/x-tex">x_1</annotation></semantics></math> 是人均农业产值，两者相关但概念不同。本实验直接使用工作簿给出的标签拟合，并核查标签与输入的关系。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>5</mn></msub><annotation encoding="application/x-tex">x_5</annotation></semantics></math> 保留第五章工作簿口径。与第三章同名的亩/人字段按地区核对，27 个重叠地区的数值逐项均不同，源表的列配对与口径待核。</p>
 <p>原讲义经过逐步判别，保留 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>1</mn></msub><annotation encoding="application/x-tex">x_1</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>2</mn></msub><annotation encoding="application/x-tex">x_2</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>3</mn></msub><annotation encoding="application/x-tex">x_3</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>5</mn></msub><annotation encoding="application/x-tex">x_5</annotation></semantics></math>。本实验固定这四列，拟合等先验 LDA。另去掉 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>1</mn></msub><annotation encoding="application/x-tex">x_1</annotation></semantics></math> 拟合一次，用于比较结果对变量选择的敏感性。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb492"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb492-1"><a href="discriminant-analysis.html#cb492-1" aria-hidden="true" tabindex="-1"></a>agri_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;x1&quot;</span>, <span class="st">&quot;x2&quot;</span>, <span class="st">&quot;x3&quot;</span>, <span class="st">&quot;x5&quot;</span>)</span>
-<span id="cb492-2"><a href="discriminant-analysis.html#cb492-2" aria-hidden="true" tabindex="-1"></a>reduced_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;x2&quot;</span>, <span class="st">&quot;x3&quot;</span>, <span class="st">&quot;x5&quot;</span>)</span>
-<span id="cb492-3"><a href="discriminant-analysis.html#cb492-3" aria-hidden="true" tabindex="-1"></a>agri_train <span class="ot">&lt;-</span> agriculture[<span class="sc">!</span><span class="fu">is.na</span>(agriculture<span class="sc">$</span>group), ]</span>
-<span id="cb492-4"><a href="discriminant-analysis.html#cb492-4" aria-hidden="true" tabindex="-1"></a>agri_unknown <span class="ot">&lt;-</span> agriculture[<span class="fu">is.na</span>(agriculture<span class="sc">$</span>group), ]</span>
-<span id="cb492-5"><a href="discriminant-analysis.html#cb492-5" aria-hidden="true" tabindex="-1"></a>g_agri <span class="ot">&lt;-</span> agri_train<span class="sc">$</span>group</span>
-<span id="cb492-6"><a href="discriminant-analysis.html#cb492-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb492-7"><a href="discriminant-analysis.html#cb492-7" aria-hidden="true" tabindex="-1"></a>X_agri <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(agri_train[agri_cols])</span>
-<span id="cb492-8"><a href="discriminant-analysis.html#cb492-8" aria-hidden="true" tabindex="-1"></a>U_agri <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(agri_unknown[agri_cols])</span>
-<span id="cb492-9"><a href="discriminant-analysis.html#cb492-9" aria-hidden="true" tabindex="-1"></a>X_reduced <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(agri_train[reduced_cols])</span>
-<span id="cb492-10"><a href="discriminant-analysis.html#cb492-10" aria-hidden="true" tabindex="-1"></a>U_reduced <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(agri_unknown[reduced_cols])</span>
-<span id="cb492-11"><a href="discriminant-analysis.html#cb492-11" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(g_agri)</span></code></pre></div>
+<div class="sourceCode" id="cb497"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb497-1"><a href="discriminant-analysis.html#cb497-1" aria-hidden="true" tabindex="-1"></a>agri_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;x1&quot;</span>, <span class="st">&quot;x2&quot;</span>, <span class="st">&quot;x3&quot;</span>, <span class="st">&quot;x5&quot;</span>)</span>
+<span id="cb497-2"><a href="discriminant-analysis.html#cb497-2" aria-hidden="true" tabindex="-1"></a>reduced_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;x2&quot;</span>, <span class="st">&quot;x3&quot;</span>, <span class="st">&quot;x5&quot;</span>)</span>
+<span id="cb497-3"><a href="discriminant-analysis.html#cb497-3" aria-hidden="true" tabindex="-1"></a>agri_train <span class="ot">&lt;-</span> agriculture[<span class="sc">!</span><span class="fu">is.na</span>(agriculture<span class="sc">$</span>group), ]</span>
+<span id="cb497-4"><a href="discriminant-analysis.html#cb497-4" aria-hidden="true" tabindex="-1"></a>agri_unknown <span class="ot">&lt;-</span> agriculture[<span class="fu">is.na</span>(agriculture<span class="sc">$</span>group), ]</span>
+<span id="cb497-5"><a href="discriminant-analysis.html#cb497-5" aria-hidden="true" tabindex="-1"></a>g_agri <span class="ot">&lt;-</span> agri_train<span class="sc">$</span>group</span>
+<span id="cb497-6"><a href="discriminant-analysis.html#cb497-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb497-7"><a href="discriminant-analysis.html#cb497-7" aria-hidden="true" tabindex="-1"></a>X_agri <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(agri_train[agri_cols])</span>
+<span id="cb497-8"><a href="discriminant-analysis.html#cb497-8" aria-hidden="true" tabindex="-1"></a>U_agri <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(agri_unknown[agri_cols])</span>
+<span id="cb497-9"><a href="discriminant-analysis.html#cb497-9" aria-hidden="true" tabindex="-1"></a>X_reduced <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(agri_train[reduced_cols])</span>
+<span id="cb497-10"><a href="discriminant-analysis.html#cb497-10" aria-hidden="true" tabindex="-1"></a>U_reduced <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(agri_unknown[reduced_cols])</span>
+<span id="cb497-11"><a href="discriminant-analysis.html#cb497-11" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(g_agri)</span></code></pre></div>
 </details>
 <pre><code>#&gt; g_agri
 #&gt;  1  2 
 #&gt; 10 10</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb494"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb494-1"><a href="discriminant-analysis.html#cb494-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(U_agri)</span></code></pre></div>
+<div class="sourceCode" id="cb499"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb499-1"><a href="discriminant-analysis.html#cb499-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(U_agri)</span></code></pre></div>
 </details>
 <pre><code>#&gt; [1] 11</code></pre>
 <p>下段按 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mi>/</mi><msub><mi>x</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">x_1/x_2</annotation></semantics></math> 降序排列，将前 10 名、中间 11 名、后 10 名与原表分组逐项核对。这里的比值由人均农业产值除以农业比重得到。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb496"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb496-1"><a href="discriminant-analysis.html#cb496-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 先用比值给地区排序，再按相同顺序读取已有组号。</span></span>
-<span id="cb496-2"><a href="discriminant-analysis.html#cb496-2" aria-hidden="true" tabindex="-1"></a>ranking <span class="ot">&lt;-</span> <span class="fu">order</span>(agriculture<span class="sc">$</span>x1 <span class="sc">/</span> agriculture<span class="sc">$</span>x2, <span class="at">decreasing =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb496-3"><a href="discriminant-analysis.html#cb496-3" aria-hidden="true" tabindex="-1"></a>given <span class="ot">&lt;-</span> <span class="fu">as.integer</span>(agriculture<span class="sc">$</span>group[ranking])</span>
-<span id="cb496-4"><a href="discriminant-analysis.html#cb496-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 待判地区的组号在 RDA 中为 NA，与原表空白对应。</span></span>
-<span id="cb496-5"><a href="discriminant-analysis.html#cb496-5" aria-hidden="true" tabindex="-1"></a>expected <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fu">c</span>(1L, <span class="cn">NA_integer_</span>, 2L), <span class="at">times =</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">11</span>, <span class="dv">10</span>))</span>
-<span id="cb496-6"><a href="discriminant-analysis.html#cb496-6" aria-hidden="true" tabindex="-1"></a><span class="fu">identical</span>(given, expected)</span></code></pre></div>
+<div class="sourceCode" id="cb501"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb501-1"><a href="discriminant-analysis.html#cb501-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 先用比值给地区排序，再按相同顺序读取已有组号。</span></span>
+<span id="cb501-2"><a href="discriminant-analysis.html#cb501-2" aria-hidden="true" tabindex="-1"></a>ranking <span class="ot">&lt;-</span> <span class="fu">order</span>(agriculture<span class="sc">$</span>x1 <span class="sc">/</span> agriculture<span class="sc">$</span>x2, <span class="at">decreasing =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb501-3"><a href="discriminant-analysis.html#cb501-3" aria-hidden="true" tabindex="-1"></a>given <span class="ot">&lt;-</span> <span class="fu">as.integer</span>(agriculture<span class="sc">$</span>group[ranking])</span>
+<span id="cb501-4"><a href="discriminant-analysis.html#cb501-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 待判地区的组号在 RDA 中为 NA，与原表空白对应。</span></span>
+<span id="cb501-5"><a href="discriminant-analysis.html#cb501-5" aria-hidden="true" tabindex="-1"></a>expected <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fu">c</span>(1L, <span class="cn">NA_integer_</span>, 2L), <span class="at">times =</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">11</span>, <span class="dv">10</span>))</span>
+<span id="cb501-6"><a href="discriminant-analysis.html#cb501-6" aria-hidden="true" tabindex="-1"></a><span class="fu">identical</span>(given, expected)</span></code></pre></div>
 </details>
 <pre><code>#&gt; [1] TRUE</code></pre>
 <p>核对结果为 <code>TRUE</code>，说明工作簿标签与 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>1</mn></msub><annotation encoding="application/x-tex">x_1</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>2</mn></msub><annotation encoding="application/x-tex">x_2</annotation></semantics></math> 高度耦合。去掉 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>1</mn></msub><annotation encoding="application/x-tex">x_1</annotation></semantics></math> 的模型仍保留 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>2</mn></msub><annotation encoding="application/x-tex">x_2</annotation></semantics></math>。这项敏感性分析反映变量变化对案例结果的影响，独立样本的外部验证还需另有数据。</p>
 <p>原筛选先纳入了粮食出售量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>4</mn></msub><annotation encoding="application/x-tex">x_4</annotation></semantics></math>，最后将它剔除。可用两个嵌套回归重算最后一步。这里把两类组号当作数值，只用回归结果计算偏 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math> 与增量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb498"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb498-1"><a href="discriminant-analysis.html#cb498-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 两个模型只相差 x4。两个回归均使用有组号的 20 条记录。</span></span>
-<span id="cb498-2"><a href="discriminant-analysis.html#cb498-2" aria-hidden="true" tabindex="-1"></a>without_x4 <span class="ot">&lt;-</span> <span class="fu">lm</span>(group <span class="sc">~</span> x1 <span class="sc">+</span> x2 <span class="sc">+</span> x3 <span class="sc">+</span> x5, <span class="at">data =</span> agri_train)</span>
-<span id="cb498-3"><a href="discriminant-analysis.html#cb498-3" aria-hidden="true" tabindex="-1"></a>with_x4 <span class="ot">&lt;-</span> <span class="fu">update</span>(without_x4, . <span class="sc">~</span> . <span class="sc">+</span> x4)</span>
-<span id="cb498-4"><a href="discriminant-analysis.html#cb498-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb498-5"><a href="discriminant-analysis.html#cb498-5" aria-hidden="true" tabindex="-1"></a><span class="co"># deviance() 对线性回归返回残差平方和，anova() 给出嵌套比较的 F。</span></span>
-<span id="cb498-6"><a href="discriminant-analysis.html#cb498-6" aria-hidden="true" tabindex="-1"></a>rss0 <span class="ot">&lt;-</span> <span class="fu">deviance</span>(without_x4)</span>
-<span id="cb498-7"><a href="discriminant-analysis.html#cb498-7" aria-hidden="true" tabindex="-1"></a>rss1 <span class="ot">&lt;-</span> <span class="fu">deviance</span>(with_x4)</span>
-<span id="cb498-8"><a href="discriminant-analysis.html#cb498-8" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(偏决定系数 <span class="ot">=</span> (rss0 <span class="sc">-</span> rss1) <span class="sc">/</span> rss0)</span></code></pre></div>
+<div class="sourceCode" id="cb503"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb503-1"><a href="discriminant-analysis.html#cb503-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 两个模型只相差 x4。两个回归均使用有组号的 20 条记录。</span></span>
+<span id="cb503-2"><a href="discriminant-analysis.html#cb503-2" aria-hidden="true" tabindex="-1"></a>without_x4 <span class="ot">&lt;-</span> <span class="fu">lm</span>(group <span class="sc">~</span> x1 <span class="sc">+</span> x2 <span class="sc">+</span> x3 <span class="sc">+</span> x5, <span class="at">data =</span> agri_train)</span>
+<span id="cb503-3"><a href="discriminant-analysis.html#cb503-3" aria-hidden="true" tabindex="-1"></a>with_x4 <span class="ot">&lt;-</span> <span class="fu">update</span>(without_x4, . <span class="sc">~</span> . <span class="sc">+</span> x4)</span>
+<span id="cb503-4"><a href="discriminant-analysis.html#cb503-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb503-5"><a href="discriminant-analysis.html#cb503-5" aria-hidden="true" tabindex="-1"></a><span class="co"># deviance() 对线性回归返回残差平方和，anova() 给出嵌套比较的 F。</span></span>
+<span id="cb503-6"><a href="discriminant-analysis.html#cb503-6" aria-hidden="true" tabindex="-1"></a>rss0 <span class="ot">&lt;-</span> <span class="fu">deviance</span>(without_x4)</span>
+<span id="cb503-7"><a href="discriminant-analysis.html#cb503-7" aria-hidden="true" tabindex="-1"></a>rss1 <span class="ot">&lt;-</span> <span class="fu">deviance</span>(with_x4)</span>
+<span id="cb503-8"><a href="discriminant-analysis.html#cb503-8" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(偏决定系数 <span class="ot">=</span> (rss0 <span class="sc">-</span> rss1) <span class="sc">/</span> rss0)</span></code></pre></div>
 </details>
 <pre><code>#&gt; 偏决定系数 
 #&gt; 0.01011866</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb500"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb500-1"><a href="discriminant-analysis.html#cb500-1" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(without_x4, with_x4)</span></code></pre></div>
+<div class="sourceCode" id="cb505"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb505-1"><a href="discriminant-analysis.html#cb505-1" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(without_x4, with_x4)</span></code></pre></div>
 </details>
 <div data-pagedtable="false">
 <script data-pagedtable-source type="application/json">
@@ -698,21 +698,21 @@ d_g^2(\mathbfit{x})=
 </div>
 <p>在已经纳入其余四项后，增加 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>4</mn></msub><annotation encoding="application/x-tex">x_4</annotation></semantics></math> 仅减少约 1.01% 的残差平方和，对应 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> 值约 0.711，超过原筛选的保留阈值 0.15。函数文档 <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/lm.html">lm()</a> · <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/anova.lm.html">anova()</a></p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb501"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb501-1"><a href="discriminant-analysis.html#cb501-1" aria-hidden="true" tabindex="-1"></a><span class="co"># stack() 按列纵向堆叠。每一列都用同样顺序的训练组标签。</span></span>
-<span id="cb501-2"><a href="discriminant-analysis.html#cb501-2" aria-hidden="true" tabindex="-1"></a>agri_plot <span class="ot">&lt;-</span> <span class="fu">stack</span>(agri_train[agri_cols])</span>
-<span id="cb501-3"><a href="discriminant-analysis.html#cb501-3" aria-hidden="true" tabindex="-1"></a>agri_plot<span class="sc">$</span>group <span class="ot">&lt;-</span> <span class="fu">factor</span>(<span class="fu">rep</span>(g_agri, <span class="at">times =</span> <span class="fu">length</span>(agri_cols)))</span>
-<span id="cb501-4"><a href="discriminant-analysis.html#cb501-4" aria-hidden="true" tabindex="-1"></a>indicator_names <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
-<span id="cb501-5"><a href="discriminant-analysis.html#cb501-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">x1 =</span> <span class="st">&quot;人均农业产值&quot;</span>, <span class="at">x2 =</span> <span class="st">&quot;农业比重&quot;</span>,</span>
-<span id="cb501-6"><a href="discriminant-analysis.html#cb501-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">x3 =</span> <span class="st">&quot;耕地面积比重&quot;</span>, <span class="at">x5 =</span> <span class="st">&quot;人均经营耕地面积&quot;</span></span>
-<span id="cb501-7"><a href="discriminant-analysis.html#cb501-7" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb501-8"><a href="discriminant-analysis.html#cb501-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb501-9"><a href="discriminant-analysis.html#cb501-9" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(agri_plot, <span class="fu">aes</span>(group, values)) <span class="sc">+</span></span>
-<span id="cb501-10"><a href="discriminant-analysis.html#cb501-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="at">quantile.type =</span> <span class="dv">2</span>, <span class="at">width =</span> <span class="fl">0.52</span>, <span class="at">fill =</span> <span class="st">&quot;#D6E6F1&quot;</span>, <span class="at">outlier.shape =</span> <span class="cn">NA</span>) <span class="sc">+</span></span>
-<span id="cb501-11"><a href="discriminant-analysis.html#cb501-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">position =</span> <span class="fu">position_jitter</span>(<span class="at">width =</span> <span class="fl">0.10</span>, <span class="at">height =</span> <span class="dv">0</span>, <span class="at">seed =</span> <span class="dv">42</span>),</span>
-<span id="cb501-12"><a href="discriminant-analysis.html#cb501-12" aria-hidden="true" tabindex="-1"></a>             <span class="at">colour =</span> <span class="st">&quot;#24577B&quot;</span>, <span class="at">size =</span> <span class="fl">1.65</span>, <span class="at">alpha =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
-<span id="cb501-13"><a href="discriminant-analysis.html#cb501-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> ind, <span class="at">scales =</span> <span class="st">&quot;free_y&quot;</span>, <span class="at">labeller =</span> <span class="fu">as_labeller</span>(indicator_names)) <span class="sc">+</span></span>
-<span id="cb501-14"><a href="discriminant-analysis.html#cb501-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;组别（1 较高，2 较低）&quot;</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
-<span id="cb501-15"><a href="discriminant-analysis.html#cb501-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb506"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb506-1"><a href="discriminant-analysis.html#cb506-1" aria-hidden="true" tabindex="-1"></a><span class="co"># stack() 按列纵向堆叠。每一列都用同样顺序的训练组标签。</span></span>
+<span id="cb506-2"><a href="discriminant-analysis.html#cb506-2" aria-hidden="true" tabindex="-1"></a>agri_plot <span class="ot">&lt;-</span> <span class="fu">stack</span>(agri_train[agri_cols])</span>
+<span id="cb506-3"><a href="discriminant-analysis.html#cb506-3" aria-hidden="true" tabindex="-1"></a>agri_plot<span class="sc">$</span>group <span class="ot">&lt;-</span> <span class="fu">factor</span>(<span class="fu">rep</span>(g_agri, <span class="at">times =</span> <span class="fu">length</span>(agri_cols)))</span>
+<span id="cb506-4"><a href="discriminant-analysis.html#cb506-4" aria-hidden="true" tabindex="-1"></a>indicator_names <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb506-5"><a href="discriminant-analysis.html#cb506-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">x1 =</span> <span class="st">&quot;人均农业产值&quot;</span>, <span class="at">x2 =</span> <span class="st">&quot;农业比重&quot;</span>,</span>
+<span id="cb506-6"><a href="discriminant-analysis.html#cb506-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">x3 =</span> <span class="st">&quot;耕地面积比重&quot;</span>, <span class="at">x5 =</span> <span class="st">&quot;人均经营耕地面积&quot;</span></span>
+<span id="cb506-7"><a href="discriminant-analysis.html#cb506-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb506-8"><a href="discriminant-analysis.html#cb506-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb506-9"><a href="discriminant-analysis.html#cb506-9" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(agri_plot, <span class="fu">aes</span>(group, values)) <span class="sc">+</span></span>
+<span id="cb506-10"><a href="discriminant-analysis.html#cb506-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="at">quantile.type =</span> <span class="dv">2</span>, <span class="at">width =</span> <span class="fl">0.52</span>, <span class="at">fill =</span> <span class="st">&quot;#D6E6F1&quot;</span>, <span class="at">outlier.shape =</span> <span class="cn">NA</span>) <span class="sc">+</span></span>
+<span id="cb506-11"><a href="discriminant-analysis.html#cb506-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">position =</span> <span class="fu">position_jitter</span>(<span class="at">width =</span> <span class="fl">0.10</span>, <span class="at">height =</span> <span class="dv">0</span>, <span class="at">seed =</span> <span class="dv">42</span>),</span>
+<span id="cb506-12"><a href="discriminant-analysis.html#cb506-12" aria-hidden="true" tabindex="-1"></a>             <span class="at">colour =</span> <span class="st">&quot;#24577B&quot;</span>, <span class="at">size =</span> <span class="fl">1.65</span>, <span class="at">alpha =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb506-13"><a href="discriminant-analysis.html#cb506-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> ind, <span class="at">scales =</span> <span class="st">&quot;free_y&quot;</span>, <span class="at">labeller =</span> <span class="fu">as_labeller</span>(indicator_names)) <span class="sc">+</span></span>
+<span id="cb506-14"><a href="discriminant-analysis.html#cb506-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;组别（1 较高，2 较低）&quot;</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb506-15"><a href="discriminant-analysis.html#cb506-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div>
 </details>
 <div class="figure"><span style="display:block;" id="fig:ch05-r-agri-boxes"></span>
 <img src="multivariate-labs_files/figure-html/ch05-r-agri-boxes-1.png" alt="地区农业训练样本中四项判别变量的分组分布" width="975" />
@@ -722,45 +722,45 @@ d_g^2(\mathbfit{x})=
 </div>
 <p>每个面板使用该指标自己的纵轴。箱线图四分位数与第一章统一采用 type 2，散点对应训练数据的各项观测。函数文档 <a href="https://stat.ethz.ch/R-manual/R-devel/library/utils/html/stack.html">stack()</a> · <a href="https://ggplot2.tidyverse.org/reference/geom_boxplot.html">geom_boxplot()</a> · <a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html">facet_wrap()</a></p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb502"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb502-1"><a href="discriminant-analysis.html#cb502-1" aria-hidden="true" tabindex="-1"></a>agri_fit <span class="ot">&lt;-</span> <span class="fu">fit_lda</span>(X_agri, g_agri)</span>
-<span id="cb502-2"><a href="discriminant-analysis.html#cb502-2" aria-hidden="true" tabindex="-1"></a>reduced_fit <span class="ot">&lt;-</span> <span class="fu">fit_lda</span>(X_reduced, g_agri)</span>
-<span id="cb502-3"><a href="discriminant-analysis.html#cb502-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb502-4"><a href="discriminant-analysis.html#cb502-4" aria-hidden="true" tabindex="-1"></a>agri_back <span class="ot">&lt;-</span> <span class="fu">predict_lda</span>(agri_fit, X_agri)<span class="sc">$</span>group</span>
-<span id="cb502-5"><a href="discriminant-analysis.html#cb502-5" aria-hidden="true" tabindex="-1"></a>agri_loo <span class="ot">&lt;-</span> <span class="fu">loocv_lda</span>(X_agri, g_agri)</span>
-<span id="cb502-6"><a href="discriminant-analysis.html#cb502-6" aria-hidden="true" tabindex="-1"></a>reduced_loo <span class="ot">&lt;-</span> <span class="fu">loocv_lda</span>(X_reduced, g_agri)</span>
-<span id="cb502-7"><a href="discriminant-analysis.html#cb502-7" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(实际 <span class="ot">=</span> <span class="fu">factor</span>(g_agri, <span class="at">levels =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>), 留一 <span class="ot">=</span> <span class="fu">factor</span>(agri_loo, <span class="at">levels =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb507"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb507-1"><a href="discriminant-analysis.html#cb507-1" aria-hidden="true" tabindex="-1"></a>agri_fit <span class="ot">&lt;-</span> <span class="fu">fit_lda</span>(X_agri, g_agri)</span>
+<span id="cb507-2"><a href="discriminant-analysis.html#cb507-2" aria-hidden="true" tabindex="-1"></a>reduced_fit <span class="ot">&lt;-</span> <span class="fu">fit_lda</span>(X_reduced, g_agri)</span>
+<span id="cb507-3"><a href="discriminant-analysis.html#cb507-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb507-4"><a href="discriminant-analysis.html#cb507-4" aria-hidden="true" tabindex="-1"></a>agri_back <span class="ot">&lt;-</span> <span class="fu">predict_lda</span>(agri_fit, X_agri)<span class="sc">$</span>group</span>
+<span id="cb507-5"><a href="discriminant-analysis.html#cb507-5" aria-hidden="true" tabindex="-1"></a>agri_loo <span class="ot">&lt;-</span> <span class="fu">loocv_lda</span>(X_agri, g_agri)</span>
+<span id="cb507-6"><a href="discriminant-analysis.html#cb507-6" aria-hidden="true" tabindex="-1"></a>reduced_loo <span class="ot">&lt;-</span> <span class="fu">loocv_lda</span>(X_reduced, g_agri)</span>
+<span id="cb507-7"><a href="discriminant-analysis.html#cb507-7" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(实际 <span class="ot">=</span> <span class="fu">factor</span>(g_agri, <span class="at">levels =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>), 留一 <span class="ot">=</span> <span class="fu">factor</span>(agri_loo, <span class="at">levels =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt;     留一
 #&gt; 实际  1  2
 #&gt;    1 10  0
 #&gt;    2  0 10</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb504"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb504-1"><a href="discriminant-analysis.html#cb504-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(实际 <span class="ot">=</span> <span class="fu">factor</span>(g_agri, <span class="at">levels =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>), 留一 <span class="ot">=</span> <span class="fu">factor</span>(reduced_loo, <span class="at">levels =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb509"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb509-1"><a href="discriminant-analysis.html#cb509-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(实际 <span class="ot">=</span> <span class="fu">factor</span>(g_agri, <span class="at">levels =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>), 留一 <span class="ot">=</span> <span class="fu">factor</span>(reduced_loo, <span class="at">levels =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt;     留一
 #&gt; 实际 1 2
 #&gt;    1 7 3
 #&gt;    2 1 9</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb506"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb506-1"><a href="discriminant-analysis.html#cb506-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(四变量回代 <span class="ot">=</span> <span class="fu">mean</span>(agri_back <span class="sc">==</span> g_agri),</span>
-<span id="cb506-2"><a href="discriminant-analysis.html#cb506-2" aria-hidden="true" tabindex="-1"></a>  四变量留一 <span class="ot">=</span> <span class="fu">mean</span>(agri_loo <span class="sc">==</span> g_agri),</span>
-<span id="cb506-3"><a href="discriminant-analysis.html#cb506-3" aria-hidden="true" tabindex="-1"></a>  三变量回代 <span class="ot">=</span> <span class="fu">mean</span>(<span class="fu">predict_lda</span>(reduced_fit, X_reduced)<span class="sc">$</span>group <span class="sc">==</span> g_agri),</span>
-<span id="cb506-4"><a href="discriminant-analysis.html#cb506-4" aria-hidden="true" tabindex="-1"></a>  三变量留一 <span class="ot">=</span> <span class="fu">mean</span>(reduced_loo <span class="sc">==</span> g_agri))</span></code></pre></div>
+<div class="sourceCode" id="cb511"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb511-1"><a href="discriminant-analysis.html#cb511-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(四变量回代 <span class="ot">=</span> <span class="fu">mean</span>(agri_back <span class="sc">==</span> g_agri),</span>
+<span id="cb511-2"><a href="discriminant-analysis.html#cb511-2" aria-hidden="true" tabindex="-1"></a>  四变量留一 <span class="ot">=</span> <span class="fu">mean</span>(agri_loo <span class="sc">==</span> g_agri),</span>
+<span id="cb511-3"><a href="discriminant-analysis.html#cb511-3" aria-hidden="true" tabindex="-1"></a>  三变量回代 <span class="ot">=</span> <span class="fu">mean</span>(<span class="fu">predict_lda</span>(reduced_fit, X_reduced)<span class="sc">$</span>group <span class="sc">==</span> g_agri),</span>
+<span id="cb511-4"><a href="discriminant-analysis.html#cb511-4" aria-hidden="true" tabindex="-1"></a>  三变量留一 <span class="ot">=</span> <span class="fu">mean</span>(reduced_loo <span class="sc">==</span> g_agri))</span></code></pre></div>
 </details>
 <pre><code>#&gt; 四变量回代 四变量留一 三变量回代 三变量留一 
 #&gt;       1.00       1.00       0.85       0.80</code></pre>
 <p>四变量的留一评估只重新拟合判别函数。原讲义的变量筛选使用了整组训练数据，若要评价包括数据驱动筛选在内的完整流程，需要在每个训练折重新筛选，再预测被留出的记录。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb508"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb508-1"><a href="discriminant-analysis.html#cb508-1" aria-hidden="true" tabindex="-1"></a>agri_pred <span class="ot">&lt;-</span> <span class="fu">predict_lda</span>(agri_fit, U_agri)</span>
-<span id="cb508-2"><a href="discriminant-analysis.html#cb508-2" aria-hidden="true" tabindex="-1"></a>reduced_pred <span class="ot">&lt;-</span> <span class="fu">predict_lda</span>(reduced_fit, U_reduced)</span>
-<span id="cb508-3"><a href="discriminant-analysis.html#cb508-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb508-4"><a href="discriminant-analysis.html#cb508-4" aria-hidden="true" tabindex="-1"></a>predictions <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb508-5"><a href="discriminant-analysis.html#cb508-5" aria-hidden="true" tabindex="-1"></a>  地区 <span class="ot">=</span> agri_unknown<span class="sc">$</span>region, 四变量判别组 <span class="ot">=</span> agri_pred<span class="sc">$</span>group,</span>
-<span id="cb508-6"><a href="discriminant-analysis.html#cb508-6" aria-hidden="true" tabindex="-1"></a>  四变量组1概率 <span class="ot">=</span> agri_pred<span class="sc">$</span>posterior[, <span class="st">&quot;1&quot;</span>],</span>
-<span id="cb508-7"><a href="discriminant-analysis.html#cb508-7" aria-hidden="true" tabindex="-1"></a>  三变量判别组 <span class="ot">=</span> reduced_pred<span class="sc">$</span>group,</span>
-<span id="cb508-8"><a href="discriminant-analysis.html#cb508-8" aria-hidden="true" tabindex="-1"></a>  三变量组1概率 <span class="ot">=</span> reduced_pred<span class="sc">$</span>posterior[, <span class="st">&quot;1&quot;</span>]</span>
-<span id="cb508-9"><a href="discriminant-analysis.html#cb508-9" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb508-10"><a href="discriminant-analysis.html#cb508-10" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(predictions, <span class="at">digits =</span> <span class="dv">6</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb513"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb513-1"><a href="discriminant-analysis.html#cb513-1" aria-hidden="true" tabindex="-1"></a>agri_pred <span class="ot">&lt;-</span> <span class="fu">predict_lda</span>(agri_fit, U_agri)</span>
+<span id="cb513-2"><a href="discriminant-analysis.html#cb513-2" aria-hidden="true" tabindex="-1"></a>reduced_pred <span class="ot">&lt;-</span> <span class="fu">predict_lda</span>(reduced_fit, U_reduced)</span>
+<span id="cb513-3"><a href="discriminant-analysis.html#cb513-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb513-4"><a href="discriminant-analysis.html#cb513-4" aria-hidden="true" tabindex="-1"></a>predictions <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb513-5"><a href="discriminant-analysis.html#cb513-5" aria-hidden="true" tabindex="-1"></a>  地区 <span class="ot">=</span> agri_unknown<span class="sc">$</span>region, 四变量判别组 <span class="ot">=</span> agri_pred<span class="sc">$</span>group,</span>
+<span id="cb513-6"><a href="discriminant-analysis.html#cb513-6" aria-hidden="true" tabindex="-1"></a>  四变量组1概率 <span class="ot">=</span> agri_pred<span class="sc">$</span>posterior[, <span class="st">&quot;1&quot;</span>],</span>
+<span id="cb513-7"><a href="discriminant-analysis.html#cb513-7" aria-hidden="true" tabindex="-1"></a>  三变量判别组 <span class="ot">=</span> reduced_pred<span class="sc">$</span>group,</span>
+<span id="cb513-8"><a href="discriminant-analysis.html#cb513-8" aria-hidden="true" tabindex="-1"></a>  三变量组1概率 <span class="ot">=</span> reduced_pred<span class="sc">$</span>posterior[, <span class="st">&quot;1&quot;</span>]</span>
+<span id="cb513-9"><a href="discriminant-analysis.html#cb513-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb513-10"><a href="discriminant-analysis.html#cb513-10" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(predictions, <span class="at">digits =</span> <span class="dv">6</span>)</span></code></pre></div>
 </details>
 <table>
 <thead>
@@ -865,8 +865,8 @@ d_g^2(\mathbfit{x})=
 </tbody>
 </table>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb509"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb509-1"><a href="discriminant-analysis.html#cb509-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(四变量 <span class="ot">=</span> <span class="fu">factor</span>(agri_pred<span class="sc">$</span>group, <span class="at">levels =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>),</span>
-<span id="cb509-2"><a href="discriminant-analysis.html#cb509-2" aria-hidden="true" tabindex="-1"></a>      三变量 <span class="ot">=</span> <span class="fu">factor</span>(reduced_pred<span class="sc">$</span>group, <span class="at">levels =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb514"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb514-1"><a href="discriminant-analysis.html#cb514-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(四变量 <span class="ot">=</span> <span class="fu">factor</span>(agri_pred<span class="sc">$</span>group, <span class="at">levels =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>),</span>
+<span id="cb514-2"><a href="discriminant-analysis.html#cb514-2" aria-hidden="true" tabindex="-1"></a>      三变量 <span class="ot">=</span> <span class="fu">factor</span>(reduced_pred<span class="sc">$</span>group, <span class="at">levels =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt;       三变量
 #&gt; 四变量 1 2
@@ -881,19 +881,19 @@ d_g^2(\mathbfit{x})=
 <div id="ch05-py-enterprise" class="section level3 hasAnchor" number="5.3.1">
 <h3><span class="header-section-number">5.3.1</span> 企业例的最近重心<a href="discriminant-analysis.html#ch05-py-enterprise" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb511"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb511-1"><a href="discriminant-analysis.html#cb511-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb511-2"><a href="discriminant-analysis.html#cb511-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb511-3"><a href="discriminant-analysis.html#cb511-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb511-4"><a href="discriminant-analysis.html#cb511-4" aria-hidden="true" tabindex="-1"></a>enterprise <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/chapter05_enterprise.csv&quot;</span>)</span>
-<span id="cb511-5"><a href="discriminant-analysis.html#cb511-5" aria-hidden="true" tabindex="-1"></a>firm_cols <span class="op">=</span> [<span class="st">&quot;x1&quot;</span>, <span class="st">&quot;x2&quot;</span>, <span class="st">&quot;x3&quot;</span>, <span class="st">&quot;x4&quot;</span>]</span>
-<span id="cb511-6"><a href="discriminant-analysis.html#cb511-6" aria-hidden="true" tabindex="-1"></a>is_target <span class="op">=</span> enterprise[<span class="st">&quot;profile&quot;</span>] <span class="op">==</span> <span class="st">&quot;target&quot;</span></span>
-<span id="cb511-7"><a href="discriminant-analysis.html#cb511-7" aria-hidden="true" tabindex="-1"></a>centers <span class="op">=</span> enterprise.loc[<span class="op">~</span>is_target, firm_cols].to_numpy()</span>
-<span id="cb511-8"><a href="discriminant-analysis.html#cb511-8" aria-hidden="true" tabindex="-1"></a>target <span class="op">=</span> enterprise.loc[is_target, firm_cols].to_numpy()[<span class="dv">0</span>]</span>
-<span id="cb511-9"><a href="discriminant-analysis.html#cb511-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb511-10"><a href="discriminant-analysis.html#cb511-10" aria-hidden="true" tabindex="-1"></a><span class="co"># 对每行重心减去同一个待判点。axis=1 沿列加总，得到每行的平方距离。</span></span>
-<span id="cb511-11"><a href="discriminant-analysis.html#cb511-11" aria-hidden="true" tabindex="-1"></a>firm_dist2 <span class="op">=</span> ((centers <span class="op">-</span> target)<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb511-12"><a href="discriminant-analysis.html#cb511-12" aria-hidden="true" tabindex="-1"></a>firm_labels <span class="op">=</span> enterprise.loc[<span class="op">~</span>is_target, <span class="st">&quot;profile&quot;</span>]</span>
-<span id="cb511-13"><a href="discriminant-analysis.html#cb511-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.Series(firm_dist2, index<span class="op">=</span>firm_labels).<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb516"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb516-1"><a href="discriminant-analysis.html#cb516-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb516-2"><a href="discriminant-analysis.html#cb516-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb516-3"><a href="discriminant-analysis.html#cb516-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb516-4"><a href="discriminant-analysis.html#cb516-4" aria-hidden="true" tabindex="-1"></a>enterprise <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/chapter05_enterprise.csv&quot;</span>)</span>
+<span id="cb516-5"><a href="discriminant-analysis.html#cb516-5" aria-hidden="true" tabindex="-1"></a>firm_cols <span class="op">=</span> [<span class="st">&quot;x1&quot;</span>, <span class="st">&quot;x2&quot;</span>, <span class="st">&quot;x3&quot;</span>, <span class="st">&quot;x4&quot;</span>]</span>
+<span id="cb516-6"><a href="discriminant-analysis.html#cb516-6" aria-hidden="true" tabindex="-1"></a>is_target <span class="op">=</span> enterprise[<span class="st">&quot;profile&quot;</span>] <span class="op">==</span> <span class="st">&quot;target&quot;</span></span>
+<span id="cb516-7"><a href="discriminant-analysis.html#cb516-7" aria-hidden="true" tabindex="-1"></a>centers <span class="op">=</span> enterprise.loc[<span class="op">~</span>is_target, firm_cols].to_numpy()</span>
+<span id="cb516-8"><a href="discriminant-analysis.html#cb516-8" aria-hidden="true" tabindex="-1"></a>target <span class="op">=</span> enterprise.loc[is_target, firm_cols].to_numpy()[<span class="dv">0</span>]</span>
+<span id="cb516-9"><a href="discriminant-analysis.html#cb516-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb516-10"><a href="discriminant-analysis.html#cb516-10" aria-hidden="true" tabindex="-1"></a><span class="co"># 对每行重心减去同一个待判点。axis=1 沿列加总，得到每行的平方距离。</span></span>
+<span id="cb516-11"><a href="discriminant-analysis.html#cb516-11" aria-hidden="true" tabindex="-1"></a>firm_dist2 <span class="op">=</span> ((centers <span class="op">-</span> target)<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb516-12"><a href="discriminant-analysis.html#cb516-12" aria-hidden="true" tabindex="-1"></a>firm_labels <span class="op">=</span> enterprise.loc[<span class="op">~</span>is_target, <span class="st">&quot;profile&quot;</span>]</span>
+<span id="cb516-13"><a href="discriminant-analysis.html#cb516-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.Series(firm_dist2, index<span class="op">=</span>firm_labels).<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt; profile
 #&gt; healthy         150.25
@@ -901,7 +901,7 @@ d_g^2(\mathbfit{x})=
 #&gt; unhealthy       564.64
 #&gt; dtype: float64</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb513"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb513-1"><a href="discriminant-analysis.html#cb513-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(firm_labels.iloc[firm_dist2.argmin()])</span></code></pre></div>
+<div class="sourceCode" id="cb518"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb518-1"><a href="discriminant-analysis.html#cb518-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(firm_labels.iloc[firm_dist2.argmin()])</span></code></pre></div>
 </details>
 <pre><code>#&gt; intermediate</code></pre>
 <p>函数文档 <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.loc.html">DataFrame.loc</a> · <a href="https://numpy.org/doc/stable/user/basics.broadcasting.html">广播规则</a> · <a href="https://numpy.org/doc/stable/reference/generated/numpy.argmin.html">argmin()</a></p>
@@ -909,54 +909,54 @@ d_g^2(\mathbfit{x})=
 <div id="ch05-py-students" class="section level3 hasAnchor" number="5.3.2">
 <h3><span class="header-section-number">5.3.2</span> 学生成绩的距离与 Fisher 判别<a href="discriminant-analysis.html#ch05-py-students" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb515"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb515-1"><a href="discriminant-analysis.html#cb515-1" aria-hidden="true" tabindex="-1"></a>students <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/chapter05_students.csv&quot;</span>)</span>
-<span id="cb515-2"><a href="discriminant-analysis.html#cb515-2" aria-hidden="true" tabindex="-1"></a>grade_cols <span class="op">=</span> [<span class="st">&quot;humanities&quot;</span>, <span class="st">&quot;science&quot;</span>]</span>
-<span id="cb515-3"><a href="discriminant-analysis.html#cb515-3" aria-hidden="true" tabindex="-1"></a>known <span class="op">=</span> students[<span class="st">&quot;group&quot;</span>].notna()</span>
-<span id="cb515-4"><a href="discriminant-analysis.html#cb515-4" aria-hidden="true" tabindex="-1"></a>train <span class="op">=</span> students.loc[known]</span>
-<span id="cb515-5"><a href="discriminant-analysis.html#cb515-5" aria-hidden="true" tabindex="-1"></a>unknown <span class="op">=</span> students.loc[<span class="op">~</span>known]</span>
-<span id="cb515-6"><a href="discriminant-analysis.html#cb515-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb515-7"><a href="discriminant-analysis.html#cb515-7" aria-hidden="true" tabindex="-1"></a>X_grade <span class="op">=</span> train[grade_cols].to_numpy()</span>
-<span id="cb515-8"><a href="discriminant-analysis.html#cb515-8" aria-hidden="true" tabindex="-1"></a>U_grade <span class="op">=</span> unknown[grade_cols].to_numpy()</span>
-<span id="cb515-9"><a href="discriminant-analysis.html#cb515-9" aria-hidden="true" tabindex="-1"></a>g_grade <span class="op">=</span> train[<span class="st">&quot;group&quot;</span>].to_numpy(dtype<span class="op">=</span><span class="bu">int</span>)</span>
-<span id="cb515-10"><a href="discriminant-analysis.html#cb515-10" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> X_grade[g_grade <span class="op">==</span> <span class="dv">1</span>]</span>
-<span id="cb515-11"><a href="discriminant-analysis.html#cb515-11" aria-hidden="true" tabindex="-1"></a>B <span class="op">=</span> X_grade[g_grade <span class="op">==</span> <span class="dv">2</span>]</span>
-<span id="cb515-12"><a href="discriminant-analysis.html#cb515-12" aria-hidden="true" tabindex="-1"></a>m1 <span class="op">=</span> A.mean(axis<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb515-13"><a href="discriminant-analysis.html#cb515-13" aria-hidden="true" tabindex="-1"></a>m2 <span class="op">=</span> B.mean(axis<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb515-14"><a href="discriminant-analysis.html#cb515-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb515-15"><a href="discriminant-analysis.html#cb515-15" aria-hidden="true" tabindex="-1"></a><span class="co"># rowvar=False 表示每列是一个变量。ddof=1 使用 n-1 作分母。</span></span>
-<span id="cb515-16"><a href="discriminant-analysis.html#cb515-16" aria-hidden="true" tabindex="-1"></a>S1 <span class="op">=</span> np.cov(A, rowvar<span class="op">=</span><span class="va">False</span>, ddof<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb515-17"><a href="discriminant-analysis.html#cb515-17" aria-hidden="true" tabindex="-1"></a>S2 <span class="op">=</span> np.cov(B, rowvar<span class="op">=</span><span class="va">False</span>, ddof<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb515-18"><a href="discriminant-analysis.html#cb515-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb515-19"><a href="discriminant-analysis.html#cb515-19" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> mahalanobis_squared(X, center, S):</span>
-<span id="cb515-20"><a href="discriminant-analysis.html#cb515-20" aria-hidden="true" tabindex="-1"></a>    diff <span class="op">=</span> X <span class="op">-</span> center</span>
-<span id="cb515-21"><a href="discriminant-analysis.html#cb515-21" aria-hidden="true" tabindex="-1"></a>    solved <span class="op">=</span> np.linalg.solve(S, diff.T).T</span>
-<span id="cb515-22"><a href="discriminant-analysis.html#cb515-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (diff <span class="op">*</span> solved).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb515-23"><a href="discriminant-analysis.html#cb515-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb515-24"><a href="discriminant-analysis.html#cb515-24" aria-hidden="true" tabindex="-1"></a>student_dist2 <span class="op">=</span> pd.DataFrame({</span>
-<span id="cb515-25"><a href="discriminant-analysis.html#cb515-25" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;id&quot;</span>: unknown[<span class="st">&quot;id&quot;</span>], <span class="st">&quot;d2_1&quot;</span>: mahalanobis_squared(U_grade, m1, S1),</span>
-<span id="cb515-26"><a href="discriminant-analysis.html#cb515-26" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;d2_2&quot;</span>: mahalanobis_squared(U_grade, m2, S2),</span>
-<span id="cb515-27"><a href="discriminant-analysis.html#cb515-27" aria-hidden="true" tabindex="-1"></a>})</span>
-<span id="cb515-28"><a href="discriminant-analysis.html#cb515-28" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(student_dist2.<span class="bu">round</span>(<span class="dv">5</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb520"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb520-1"><a href="discriminant-analysis.html#cb520-1" aria-hidden="true" tabindex="-1"></a>students <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/chapter05_students.csv&quot;</span>)</span>
+<span id="cb520-2"><a href="discriminant-analysis.html#cb520-2" aria-hidden="true" tabindex="-1"></a>grade_cols <span class="op">=</span> [<span class="st">&quot;humanities&quot;</span>, <span class="st">&quot;science&quot;</span>]</span>
+<span id="cb520-3"><a href="discriminant-analysis.html#cb520-3" aria-hidden="true" tabindex="-1"></a>known <span class="op">=</span> students[<span class="st">&quot;group&quot;</span>].notna()</span>
+<span id="cb520-4"><a href="discriminant-analysis.html#cb520-4" aria-hidden="true" tabindex="-1"></a>train <span class="op">=</span> students.loc[known]</span>
+<span id="cb520-5"><a href="discriminant-analysis.html#cb520-5" aria-hidden="true" tabindex="-1"></a>unknown <span class="op">=</span> students.loc[<span class="op">~</span>known]</span>
+<span id="cb520-6"><a href="discriminant-analysis.html#cb520-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb520-7"><a href="discriminant-analysis.html#cb520-7" aria-hidden="true" tabindex="-1"></a>X_grade <span class="op">=</span> train[grade_cols].to_numpy()</span>
+<span id="cb520-8"><a href="discriminant-analysis.html#cb520-8" aria-hidden="true" tabindex="-1"></a>U_grade <span class="op">=</span> unknown[grade_cols].to_numpy()</span>
+<span id="cb520-9"><a href="discriminant-analysis.html#cb520-9" aria-hidden="true" tabindex="-1"></a>g_grade <span class="op">=</span> train[<span class="st">&quot;group&quot;</span>].to_numpy(dtype<span class="op">=</span><span class="bu">int</span>)</span>
+<span id="cb520-10"><a href="discriminant-analysis.html#cb520-10" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> X_grade[g_grade <span class="op">==</span> <span class="dv">1</span>]</span>
+<span id="cb520-11"><a href="discriminant-analysis.html#cb520-11" aria-hidden="true" tabindex="-1"></a>B <span class="op">=</span> X_grade[g_grade <span class="op">==</span> <span class="dv">2</span>]</span>
+<span id="cb520-12"><a href="discriminant-analysis.html#cb520-12" aria-hidden="true" tabindex="-1"></a>m1 <span class="op">=</span> A.mean(axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb520-13"><a href="discriminant-analysis.html#cb520-13" aria-hidden="true" tabindex="-1"></a>m2 <span class="op">=</span> B.mean(axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb520-14"><a href="discriminant-analysis.html#cb520-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb520-15"><a href="discriminant-analysis.html#cb520-15" aria-hidden="true" tabindex="-1"></a><span class="co"># rowvar=False 表示每列是一个变量。ddof=1 使用 n-1 作分母。</span></span>
+<span id="cb520-16"><a href="discriminant-analysis.html#cb520-16" aria-hidden="true" tabindex="-1"></a>S1 <span class="op">=</span> np.cov(A, rowvar<span class="op">=</span><span class="va">False</span>, ddof<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb520-17"><a href="discriminant-analysis.html#cb520-17" aria-hidden="true" tabindex="-1"></a>S2 <span class="op">=</span> np.cov(B, rowvar<span class="op">=</span><span class="va">False</span>, ddof<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb520-18"><a href="discriminant-analysis.html#cb520-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb520-19"><a href="discriminant-analysis.html#cb520-19" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> mahalanobis_squared(X, center, S):</span>
+<span id="cb520-20"><a href="discriminant-analysis.html#cb520-20" aria-hidden="true" tabindex="-1"></a>    diff <span class="op">=</span> X <span class="op">-</span> center</span>
+<span id="cb520-21"><a href="discriminant-analysis.html#cb520-21" aria-hidden="true" tabindex="-1"></a>    solved <span class="op">=</span> np.linalg.solve(S, diff.T).T</span>
+<span id="cb520-22"><a href="discriminant-analysis.html#cb520-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (diff <span class="op">*</span> solved).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb520-23"><a href="discriminant-analysis.html#cb520-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb520-24"><a href="discriminant-analysis.html#cb520-24" aria-hidden="true" tabindex="-1"></a>student_dist2 <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb520-25"><a href="discriminant-analysis.html#cb520-25" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;id&quot;</span>: unknown[<span class="st">&quot;id&quot;</span>], <span class="st">&quot;d2_1&quot;</span>: mahalanobis_squared(U_grade, m1, S1),</span>
+<span id="cb520-26"><a href="discriminant-analysis.html#cb520-26" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;d2_2&quot;</span>: mahalanobis_squared(U_grade, m2, S2),</span>
+<span id="cb520-27"><a href="discriminant-analysis.html#cb520-27" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb520-28"><a href="discriminant-analysis.html#cb520-28" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(student_dist2.<span class="bu">round</span>(<span class="dv">5</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt;  id     d2_1     d2_2
 #&gt;  14 72.14210  0.02653
 #&gt;  15  0.01733 67.54628</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb517"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb517-1"><a href="discriminant-analysis.html#cb517-1" aria-hidden="true" tabindex="-1"></a>n1, n2 <span class="op">=</span> <span class="bu">len</span>(A), <span class="bu">len</span>(B)</span>
-<span id="cb517-2"><a href="discriminant-analysis.html#cb517-2" aria-hidden="true" tabindex="-1"></a>S_pool <span class="op">=</span> ((n1 <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> S1 <span class="op">+</span> (n2 <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> S2) <span class="op">/</span> (n1 <span class="op">+</span> n2 <span class="op">-</span> <span class="dv">2</span>)</span>
-<span id="cb517-3"><a href="discriminant-analysis.html#cb517-3" aria-hidden="true" tabindex="-1"></a>w <span class="op">=</span> np.linalg.solve(S_pool, m1 <span class="op">-</span> m2)</span>
-<span id="cb517-4"><a href="discriminant-analysis.html#cb517-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb517-5"><a href="discriminant-analysis.html#cb517-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 每行的两项成绩与 w 作内积，得到沿判别方向的投影。</span></span>
-<span id="cb517-6"><a href="discriminant-analysis.html#cb517-6" aria-hidden="true" tabindex="-1"></a>cutoff <span class="op">=</span> (m1 <span class="op">@</span> w <span class="op">+</span> m2 <span class="op">@</span> w) <span class="op">/</span> <span class="dv">2</span></span>
-<span id="cb517-7"><a href="discriminant-analysis.html#cb517-7" aria-hidden="true" tabindex="-1"></a>projection <span class="op">=</span> U_grade <span class="op">@</span> w</span>
-<span id="cb517-8"><a href="discriminant-analysis.html#cb517-8" aria-hidden="true" tabindex="-1"></a>group_fisher <span class="op">=</span> np.where(projection <span class="op">&gt;</span> cutoff, <span class="dv">1</span>, <span class="dv">2</span>)</span>
-<span id="cb517-9"><a href="discriminant-analysis.html#cb517-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(w.<span class="bu">round</span>(<span class="dv">5</span>), <span class="bu">round</span>(cutoff, <span class="dv">5</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb522"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb522-1"><a href="discriminant-analysis.html#cb522-1" aria-hidden="true" tabindex="-1"></a>n1, n2 <span class="op">=</span> <span class="bu">len</span>(A), <span class="bu">len</span>(B)</span>
+<span id="cb522-2"><a href="discriminant-analysis.html#cb522-2" aria-hidden="true" tabindex="-1"></a>S_pool <span class="op">=</span> ((n1 <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> S1 <span class="op">+</span> (n2 <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> S2) <span class="op">/</span> (n1 <span class="op">+</span> n2 <span class="op">-</span> <span class="dv">2</span>)</span>
+<span id="cb522-3"><a href="discriminant-analysis.html#cb522-3" aria-hidden="true" tabindex="-1"></a>w <span class="op">=</span> np.linalg.solve(S_pool, m1 <span class="op">-</span> m2)</span>
+<span id="cb522-4"><a href="discriminant-analysis.html#cb522-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb522-5"><a href="discriminant-analysis.html#cb522-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 每行的两项成绩与 w 作内积，得到沿判别方向的投影。</span></span>
+<span id="cb522-6"><a href="discriminant-analysis.html#cb522-6" aria-hidden="true" tabindex="-1"></a>cutoff <span class="op">=</span> (m1 <span class="op">@</span> w <span class="op">+</span> m2 <span class="op">@</span> w) <span class="op">/</span> <span class="dv">2</span></span>
+<span id="cb522-7"><a href="discriminant-analysis.html#cb522-7" aria-hidden="true" tabindex="-1"></a>projection <span class="op">=</span> U_grade <span class="op">@</span> w</span>
+<span id="cb522-8"><a href="discriminant-analysis.html#cb522-8" aria-hidden="true" tabindex="-1"></a>group_fisher <span class="op">=</span> np.where(projection <span class="op">&gt;</span> cutoff, <span class="dv">1</span>, <span class="dv">2</span>)</span>
+<span id="cb522-9"><a href="discriminant-analysis.html#cb522-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(w.<span class="bu">round</span>(<span class="dv">5</span>), <span class="bu">round</span>(cutoff, <span class="dv">5</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt; [ 2.15995 -0.8366 ] 102.57406</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb519"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb519-1"><a href="discriminant-analysis.html#cb519-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.DataFrame({</span>
-<span id="cb519-2"><a href="discriminant-analysis.html#cb519-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;id&quot;</span>: unknown[<span class="st">&quot;id&quot;</span>], <span class="st">&quot;projection&quot;</span>: projection, <span class="st">&quot;group&quot;</span>: group_fisher,</span>
-<span id="cb519-3"><a href="discriminant-analysis.html#cb519-3" aria-hidden="true" tabindex="-1"></a>}).<span class="bu">round</span>(<span class="dv">5</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb524"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb524-1"><a href="discriminant-analysis.html#cb524-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.DataFrame({</span>
+<span id="cb524-2"><a href="discriminant-analysis.html#cb524-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;id&quot;</span>: unknown[<span class="st">&quot;id&quot;</span>], <span class="st">&quot;projection&quot;</span>: projection, <span class="st">&quot;group&quot;</span>: group_fisher,</span>
+<span id="cb524-3"><a href="discriminant-analysis.html#cb524-3" aria-hidden="true" tabindex="-1"></a>}).<span class="bu">round</span>(<span class="dv">5</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt;  id  projection  group
 #&gt;  14    68.09960      2
@@ -967,59 +967,59 @@ d_g^2(\mathbfit{x})=
 <h3><span class="header-section-number">5.3.3</span> 用线性得分得到后验概率<a href="discriminant-analysis.html#ch05-py-lda" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p><code>np.unique(..., return_inverse=True)</code> 同时给出组号和每条记录对应的组位置。<code>means[group_rows]</code> 为每条训练记录取其组均值，用于计算组内中心化矩阵。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb521"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb521-1"><a href="discriminant-analysis.html#cb521-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> fit_lda(X, group):</span>
-<span id="cb521-2"><a href="discriminant-analysis.html#cb521-2" aria-hidden="true" tabindex="-1"></a>    classes, group_rows <span class="op">=</span> np.unique(group, return_inverse<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb521-3"><a href="discriminant-analysis.html#cb521-3" aria-hidden="true" tabindex="-1"></a>    means <span class="op">=</span> np.array([X[group <span class="op">==</span> g].mean(axis<span class="op">=</span><span class="dv">0</span>) <span class="cf">for</span> g <span class="kw">in</span> classes])</span>
-<span id="cb521-4"><a href="discriminant-analysis.html#cb521-4" aria-hidden="true" tabindex="-1"></a>    within <span class="op">=</span> X <span class="op">-</span> means[group_rows]</span>
-<span id="cb521-5"><a href="discriminant-analysis.html#cb521-5" aria-hidden="true" tabindex="-1"></a>    S <span class="op">=</span> (within.T <span class="op">@</span> within) <span class="op">/</span> (<span class="bu">len</span>(X) <span class="op">-</span> <span class="bu">len</span>(classes))</span>
-<span id="cb521-6"><a href="discriminant-analysis.html#cb521-6" aria-hidden="true" tabindex="-1"></a>    coef <span class="op">=</span> np.linalg.solve(S, means.T)</span>
-<span id="cb521-7"><a href="discriminant-analysis.html#cb521-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb521-8"><a href="discriminant-analysis.html#cb521-8" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 等先验概率为 1/组数。coef 每列对应一组。</span></span>
-<span id="cb521-9"><a href="discriminant-analysis.html#cb521-9" aria-hidden="true" tabindex="-1"></a>    prior <span class="op">=</span> <span class="dv">1</span> <span class="op">/</span> <span class="bu">len</span>(classes)</span>
-<span id="cb521-10"><a href="discriminant-analysis.html#cb521-10" aria-hidden="true" tabindex="-1"></a>    intercept <span class="op">=</span> np.log(prior) <span class="op">-</span> <span class="fl">0.5</span> <span class="op">*</span> (means <span class="op">*</span> coef.T).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb521-11"><a href="discriminant-analysis.html#cb521-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> classes, coef, intercept</span>
-<span id="cb521-12"><a href="discriminant-analysis.html#cb521-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb521-13"><a href="discriminant-analysis.html#cb521-13" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> predict_lda(model, X):</span>
-<span id="cb521-14"><a href="discriminant-analysis.html#cb521-14" aria-hidden="true" tabindex="-1"></a>    classes, coef, intercept <span class="op">=</span> model</span>
-<span id="cb521-15"><a href="discriminant-analysis.html#cb521-15" aria-hidden="true" tabindex="-1"></a>    score <span class="op">=</span> X <span class="op">@</span> coef <span class="op">+</span> intercept</span>
-<span id="cb521-16"><a href="discriminant-analysis.html#cb521-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb521-17"><a href="discriminant-analysis.html#cb521-17" aria-hidden="true" tabindex="-1"></a>    <span class="co"># keepdims=True 保留列形状，使逐行减法及归一化按预期广播。</span></span>
-<span id="cb521-18"><a href="discriminant-analysis.html#cb521-18" aria-hidden="true" tabindex="-1"></a>    relative <span class="op">=</span> np.exp(score <span class="op">-</span> score.<span class="bu">max</span>(axis<span class="op">=</span><span class="dv">1</span>, keepdims<span class="op">=</span><span class="va">True</span>))</span>
-<span id="cb521-19"><a href="discriminant-analysis.html#cb521-19" aria-hidden="true" tabindex="-1"></a>    posterior <span class="op">=</span> relative <span class="op">/</span> relative.<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>, keepdims<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb521-20"><a href="discriminant-analysis.html#cb521-20" aria-hidden="true" tabindex="-1"></a>    labels <span class="op">=</span> classes[score.argmax(axis<span class="op">=</span><span class="dv">1</span>)]</span>
-<span id="cb521-21"><a href="discriminant-analysis.html#cb521-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> labels, posterior</span>
-<span id="cb521-22"><a href="discriminant-analysis.html#cb521-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb521-23"><a href="discriminant-analysis.html#cb521-23" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> loocv_lda(X, group):</span>
-<span id="cb521-24"><a href="discriminant-analysis.html#cb521-24" aria-hidden="true" tabindex="-1"></a>    predictions <span class="op">=</span> []</span>
-<span id="cb521-25"><a href="discriminant-analysis.html#cb521-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(X)):</span>
-<span id="cb521-26"><a href="discriminant-analysis.html#cb521-26" aria-hidden="true" tabindex="-1"></a>        keep <span class="op">=</span> np.arange(<span class="bu">len</span>(X)) <span class="op">!=</span> i</span>
-<span id="cb521-27"><a href="discriminant-analysis.html#cb521-27" aria-hidden="true" tabindex="-1"></a>        fit <span class="op">=</span> fit_lda(X[keep], group[keep])</span>
-<span id="cb521-28"><a href="discriminant-analysis.html#cb521-28" aria-hidden="true" tabindex="-1"></a>        prediction, _ <span class="op">=</span> predict_lda(fit, X[i:i<span class="op">+</span><span class="dv">1</span>])</span>
-<span id="cb521-29"><a href="discriminant-analysis.html#cb521-29" aria-hidden="true" tabindex="-1"></a>        predictions.append(prediction[<span class="dv">0</span>])</span>
-<span id="cb521-30"><a href="discriminant-analysis.html#cb521-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.array(predictions)</span></code></pre></div>
+<div class="sourceCode" id="cb526"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb526-1"><a href="discriminant-analysis.html#cb526-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> fit_lda(X, group):</span>
+<span id="cb526-2"><a href="discriminant-analysis.html#cb526-2" aria-hidden="true" tabindex="-1"></a>    classes, group_rows <span class="op">=</span> np.unique(group, return_inverse<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb526-3"><a href="discriminant-analysis.html#cb526-3" aria-hidden="true" tabindex="-1"></a>    means <span class="op">=</span> np.array([X[group <span class="op">==</span> g].mean(axis<span class="op">=</span><span class="dv">0</span>) <span class="cf">for</span> g <span class="kw">in</span> classes])</span>
+<span id="cb526-4"><a href="discriminant-analysis.html#cb526-4" aria-hidden="true" tabindex="-1"></a>    within <span class="op">=</span> X <span class="op">-</span> means[group_rows]</span>
+<span id="cb526-5"><a href="discriminant-analysis.html#cb526-5" aria-hidden="true" tabindex="-1"></a>    S <span class="op">=</span> (within.T <span class="op">@</span> within) <span class="op">/</span> (<span class="bu">len</span>(X) <span class="op">-</span> <span class="bu">len</span>(classes))</span>
+<span id="cb526-6"><a href="discriminant-analysis.html#cb526-6" aria-hidden="true" tabindex="-1"></a>    coef <span class="op">=</span> np.linalg.solve(S, means.T)</span>
+<span id="cb526-7"><a href="discriminant-analysis.html#cb526-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb526-8"><a href="discriminant-analysis.html#cb526-8" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 等先验概率为 1/组数。coef 每列对应一组。</span></span>
+<span id="cb526-9"><a href="discriminant-analysis.html#cb526-9" aria-hidden="true" tabindex="-1"></a>    prior <span class="op">=</span> <span class="dv">1</span> <span class="op">/</span> <span class="bu">len</span>(classes)</span>
+<span id="cb526-10"><a href="discriminant-analysis.html#cb526-10" aria-hidden="true" tabindex="-1"></a>    intercept <span class="op">=</span> np.log(prior) <span class="op">-</span> <span class="fl">0.5</span> <span class="op">*</span> (means <span class="op">*</span> coef.T).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb526-11"><a href="discriminant-analysis.html#cb526-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> classes, coef, intercept</span>
+<span id="cb526-12"><a href="discriminant-analysis.html#cb526-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb526-13"><a href="discriminant-analysis.html#cb526-13" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> predict_lda(model, X):</span>
+<span id="cb526-14"><a href="discriminant-analysis.html#cb526-14" aria-hidden="true" tabindex="-1"></a>    classes, coef, intercept <span class="op">=</span> model</span>
+<span id="cb526-15"><a href="discriminant-analysis.html#cb526-15" aria-hidden="true" tabindex="-1"></a>    score <span class="op">=</span> X <span class="op">@</span> coef <span class="op">+</span> intercept</span>
+<span id="cb526-16"><a href="discriminant-analysis.html#cb526-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb526-17"><a href="discriminant-analysis.html#cb526-17" aria-hidden="true" tabindex="-1"></a>    <span class="co"># keepdims=True 保留列形状，使逐行减法及归一化按预期广播。</span></span>
+<span id="cb526-18"><a href="discriminant-analysis.html#cb526-18" aria-hidden="true" tabindex="-1"></a>    relative <span class="op">=</span> np.exp(score <span class="op">-</span> score.<span class="bu">max</span>(axis<span class="op">=</span><span class="dv">1</span>, keepdims<span class="op">=</span><span class="va">True</span>))</span>
+<span id="cb526-19"><a href="discriminant-analysis.html#cb526-19" aria-hidden="true" tabindex="-1"></a>    posterior <span class="op">=</span> relative <span class="op">/</span> relative.<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>, keepdims<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb526-20"><a href="discriminant-analysis.html#cb526-20" aria-hidden="true" tabindex="-1"></a>    labels <span class="op">=</span> classes[score.argmax(axis<span class="op">=</span><span class="dv">1</span>)]</span>
+<span id="cb526-21"><a href="discriminant-analysis.html#cb526-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> labels, posterior</span>
+<span id="cb526-22"><a href="discriminant-analysis.html#cb526-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb526-23"><a href="discriminant-analysis.html#cb526-23" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> loocv_lda(X, group):</span>
+<span id="cb526-24"><a href="discriminant-analysis.html#cb526-24" aria-hidden="true" tabindex="-1"></a>    predictions <span class="op">=</span> []</span>
+<span id="cb526-25"><a href="discriminant-analysis.html#cb526-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(X)):</span>
+<span id="cb526-26"><a href="discriminant-analysis.html#cb526-26" aria-hidden="true" tabindex="-1"></a>        keep <span class="op">=</span> np.arange(<span class="bu">len</span>(X)) <span class="op">!=</span> i</span>
+<span id="cb526-27"><a href="discriminant-analysis.html#cb526-27" aria-hidden="true" tabindex="-1"></a>        fit <span class="op">=</span> fit_lda(X[keep], group[keep])</span>
+<span id="cb526-28"><a href="discriminant-analysis.html#cb526-28" aria-hidden="true" tabindex="-1"></a>        prediction, _ <span class="op">=</span> predict_lda(fit, X[i:i<span class="op">+</span><span class="dv">1</span>])</span>
+<span id="cb526-29"><a href="discriminant-analysis.html#cb526-29" aria-hidden="true" tabindex="-1"></a>        predictions.append(prediction[<span class="dv">0</span>])</span>
+<span id="cb526-30"><a href="discriminant-analysis.html#cb526-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.array(predictions)</span></code></pre></div>
 </details>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb522"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb522-1"><a href="discriminant-analysis.html#cb522-1" aria-hidden="true" tabindex="-1"></a>student_fit <span class="op">=</span> fit_lda(X_grade, g_grade)</span>
-<span id="cb522-2"><a href="discriminant-analysis.html#cb522-2" aria-hidden="true" tabindex="-1"></a>student_labels, student_probability <span class="op">=</span> predict_lda(student_fit, U_grade)</span>
-<span id="cb522-3"><a href="discriminant-analysis.html#cb522-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.DataFrame({</span>
-<span id="cb522-4"><a href="discriminant-analysis.html#cb522-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;id&quot;</span>: unknown[<span class="st">&quot;id&quot;</span>], <span class="st">&quot;group&quot;</span>: student_labels,</span>
-<span id="cb522-5"><a href="discriminant-analysis.html#cb522-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;p_1&quot;</span>: student_probability[:, <span class="dv">0</span>], <span class="st">&quot;p_2&quot;</span>: student_probability[:, <span class="dv">1</span>],</span>
-<span id="cb522-6"><a href="discriminant-analysis.html#cb522-6" aria-hidden="true" tabindex="-1"></a>}).<span class="bu">round</span>(<span class="dv">6</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb527"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb527-1"><a href="discriminant-analysis.html#cb527-1" aria-hidden="true" tabindex="-1"></a>student_fit <span class="op">=</span> fit_lda(X_grade, g_grade)</span>
+<span id="cb527-2"><a href="discriminant-analysis.html#cb527-2" aria-hidden="true" tabindex="-1"></a>student_labels, student_probability <span class="op">=</span> predict_lda(student_fit, U_grade)</span>
+<span id="cb527-3"><a href="discriminant-analysis.html#cb527-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.DataFrame({</span>
+<span id="cb527-4"><a href="discriminant-analysis.html#cb527-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;id&quot;</span>: unknown[<span class="st">&quot;id&quot;</span>], <span class="st">&quot;group&quot;</span>: student_labels,</span>
+<span id="cb527-5"><a href="discriminant-analysis.html#cb527-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;p_1&quot;</span>: student_probability[:, <span class="dv">0</span>], <span class="st">&quot;p_2&quot;</span>: student_probability[:, <span class="dv">1</span>],</span>
+<span id="cb527-6"><a href="discriminant-analysis.html#cb527-6" aria-hidden="true" tabindex="-1"></a>}).<span class="bu">round</span>(<span class="dv">6</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt;  id  group  p_1  p_2
 #&gt;  14      2  0.0  1.0
 #&gt;  15      1  1.0  0.0</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb524"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb524-1"><a href="discriminant-analysis.html#cb524-1" aria-hidden="true" tabindex="-1"></a>student_back, _ <span class="op">=</span> predict_lda(student_fit, X_grade)</span>
-<span id="cb524-2"><a href="discriminant-analysis.html#cb524-2" aria-hidden="true" tabindex="-1"></a>student_loo <span class="op">=</span> loocv_lda(X_grade, g_grade)</span>
-<span id="cb524-3"><a href="discriminant-analysis.html#cb524-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.crosstab(g_grade, student_back, rownames<span class="op">=</span>[<span class="st">&quot;实际&quot;</span>], colnames<span class="op">=</span>[<span class="st">&quot;回代&quot;</span>]))</span></code></pre></div>
+<div class="sourceCode" id="cb529"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb529-1"><a href="discriminant-analysis.html#cb529-1" aria-hidden="true" tabindex="-1"></a>student_back, _ <span class="op">=</span> predict_lda(student_fit, X_grade)</span>
+<span id="cb529-2"><a href="discriminant-analysis.html#cb529-2" aria-hidden="true" tabindex="-1"></a>student_loo <span class="op">=</span> loocv_lda(X_grade, g_grade)</span>
+<span id="cb529-3"><a href="discriminant-analysis.html#cb529-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.crosstab(g_grade, student_back, rownames<span class="op">=</span>[<span class="st">&quot;实际&quot;</span>], colnames<span class="op">=</span>[<span class="st">&quot;回代&quot;</span>]))</span></code></pre></div>
 </details>
 <pre><code>#&gt; 回代  1  2
 #&gt; 实际      
 #&gt; 1   6  0
 #&gt; 2   0  7</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb526"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb526-1"><a href="discriminant-analysis.html#cb526-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.crosstab(g_grade, student_loo, rownames<span class="op">=</span>[<span class="st">&quot;实际&quot;</span>], colnames<span class="op">=</span>[<span class="st">&quot;留一&quot;</span>]))</span></code></pre></div>
+<div class="sourceCode" id="cb531"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb531-1"><a href="discriminant-analysis.html#cb531-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.crosstab(g_grade, student_loo, rownames<span class="op">=</span>[<span class="st">&quot;实际&quot;</span>], colnames<span class="op">=</span>[<span class="st">&quot;留一&quot;</span>]))</span></code></pre></div>
 </details>
 <pre><code>#&gt; 留一  1  2
 #&gt; 实际      
@@ -1030,55 +1030,55 @@ d_g^2(\mathbfit{x})=
 <div id="ch05-py-agriculture" class="section level3 hasAnchor" number="5.3.4">
 <h3><span class="header-section-number">5.3.4</span> 地区农业数据的模型与敏感性<a href="discriminant-analysis.html#ch05-py-agriculture" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb528"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb528-1"><a href="discriminant-analysis.html#cb528-1" aria-hidden="true" tabindex="-1"></a>agriculture <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/chapter05_agriculture.csv&quot;</span>)</span>
-<span id="cb528-2"><a href="discriminant-analysis.html#cb528-2" aria-hidden="true" tabindex="-1"></a><span class="co"># sort_values() 保留索引，用索引按比值从高到低读取原组号。</span></span>
-<span id="cb528-3"><a href="discriminant-analysis.html#cb528-3" aria-hidden="true" tabindex="-1"></a>ratio <span class="op">=</span> agriculture[<span class="st">&quot;x1&quot;</span>] <span class="op">/</span> agriculture[<span class="st">&quot;x2&quot;</span>]</span>
-<span id="cb528-4"><a href="discriminant-analysis.html#cb528-4" aria-hidden="true" tabindex="-1"></a>given <span class="op">=</span> agriculture.loc[ratio.sort_values(ascending<span class="op">=</span><span class="va">False</span>).index, <span class="st">&quot;group&quot;</span>].to_numpy()</span>
-<span id="cb528-5"><a href="discriminant-analysis.html#cb528-5" aria-hidden="true" tabindex="-1"></a><span class="co"># CSV 的空白组号读为 NaN，比较时让两边对应的 NaN 相等。</span></span>
-<span id="cb528-6"><a href="discriminant-analysis.html#cb528-6" aria-hidden="true" tabindex="-1"></a>expected <span class="op">=</span> np.repeat([<span class="dv">1</span>, np.nan, <span class="dv">2</span>], [<span class="dv">10</span>, <span class="dv">11</span>, <span class="dv">10</span>])</span>
-<span id="cb528-7"><a href="discriminant-analysis.html#cb528-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.array_equal(given, expected, equal_nan<span class="op">=</span><span class="va">True</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb533"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb533-1"><a href="discriminant-analysis.html#cb533-1" aria-hidden="true" tabindex="-1"></a>agriculture <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/chapter05_agriculture.csv&quot;</span>)</span>
+<span id="cb533-2"><a href="discriminant-analysis.html#cb533-2" aria-hidden="true" tabindex="-1"></a><span class="co"># sort_values() 保留索引，用索引按比值从高到低读取原组号。</span></span>
+<span id="cb533-3"><a href="discriminant-analysis.html#cb533-3" aria-hidden="true" tabindex="-1"></a>ratio <span class="op">=</span> agriculture[<span class="st">&quot;x1&quot;</span>] <span class="op">/</span> agriculture[<span class="st">&quot;x2&quot;</span>]</span>
+<span id="cb533-4"><a href="discriminant-analysis.html#cb533-4" aria-hidden="true" tabindex="-1"></a>given <span class="op">=</span> agriculture.loc[ratio.sort_values(ascending<span class="op">=</span><span class="va">False</span>).index, <span class="st">&quot;group&quot;</span>].to_numpy()</span>
+<span id="cb533-5"><a href="discriminant-analysis.html#cb533-5" aria-hidden="true" tabindex="-1"></a><span class="co"># CSV 的空白组号读为 NaN，比较时让两边对应的 NaN 相等。</span></span>
+<span id="cb533-6"><a href="discriminant-analysis.html#cb533-6" aria-hidden="true" tabindex="-1"></a>expected <span class="op">=</span> np.repeat([<span class="dv">1</span>, np.nan, <span class="dv">2</span>], [<span class="dv">10</span>, <span class="dv">11</span>, <span class="dv">10</span>])</span>
+<span id="cb533-7"><a href="discriminant-analysis.html#cb533-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.array_equal(given, expected, equal_nan<span class="op">=</span><span class="va">True</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt; True</code></pre>
 <p>函数文档 <a href="https://pandas.pydata.org/docs/reference/api/pandas.Series.sort_values.html">排序</a> · <a href="https://numpy.org/doc/stable/reference/generated/numpy.array_equal.html">数组逐项相等</a></p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb530"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb530-1"><a href="discriminant-analysis.html#cb530-1" aria-hidden="true" tabindex="-1"></a>agri_cols <span class="op">=</span> [<span class="st">&quot;x1&quot;</span>, <span class="st">&quot;x2&quot;</span>, <span class="st">&quot;x3&quot;</span>, <span class="st">&quot;x5&quot;</span>]</span>
-<span id="cb530-2"><a href="discriminant-analysis.html#cb530-2" aria-hidden="true" tabindex="-1"></a>reduced_cols <span class="op">=</span> [<span class="st">&quot;x2&quot;</span>, <span class="st">&quot;x3&quot;</span>, <span class="st">&quot;x5&quot;</span>]</span>
-<span id="cb530-3"><a href="discriminant-analysis.html#cb530-3" aria-hidden="true" tabindex="-1"></a>known <span class="op">=</span> agriculture[<span class="st">&quot;group&quot;</span>].notna()</span>
-<span id="cb530-4"><a href="discriminant-analysis.html#cb530-4" aria-hidden="true" tabindex="-1"></a>agri_train <span class="op">=</span> agriculture.loc[known]</span>
-<span id="cb530-5"><a href="discriminant-analysis.html#cb530-5" aria-hidden="true" tabindex="-1"></a>agri_unknown <span class="op">=</span> agriculture.loc[<span class="op">~</span>known]</span>
-<span id="cb530-6"><a href="discriminant-analysis.html#cb530-6" aria-hidden="true" tabindex="-1"></a>g_agri <span class="op">=</span> agri_train[<span class="st">&quot;group&quot;</span>].to_numpy(dtype<span class="op">=</span><span class="bu">int</span>)</span>
-<span id="cb530-7"><a href="discriminant-analysis.html#cb530-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb530-8"><a href="discriminant-analysis.html#cb530-8" aria-hidden="true" tabindex="-1"></a>X_agri <span class="op">=</span> agri_train[agri_cols].to_numpy()</span>
-<span id="cb530-9"><a href="discriminant-analysis.html#cb530-9" aria-hidden="true" tabindex="-1"></a>U_agri <span class="op">=</span> agri_unknown[agri_cols].to_numpy()</span>
-<span id="cb530-10"><a href="discriminant-analysis.html#cb530-10" aria-hidden="true" tabindex="-1"></a>X_reduced <span class="op">=</span> agri_train[reduced_cols].to_numpy()</span>
-<span id="cb530-11"><a href="discriminant-analysis.html#cb530-11" aria-hidden="true" tabindex="-1"></a>U_reduced <span class="op">=</span> agri_unknown[reduced_cols].to_numpy()</span>
-<span id="cb530-12"><a href="discriminant-analysis.html#cb530-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb530-13"><a href="discriminant-analysis.html#cb530-13" aria-hidden="true" tabindex="-1"></a><span class="co"># 两套模型分别拟合。每次留一都用当折的训练记录重新估计。</span></span>
-<span id="cb530-14"><a href="discriminant-analysis.html#cb530-14" aria-hidden="true" tabindex="-1"></a>agri_fit <span class="op">=</span> fit_lda(X_agri, g_agri)</span>
-<span id="cb530-15"><a href="discriminant-analysis.html#cb530-15" aria-hidden="true" tabindex="-1"></a>reduced_fit <span class="op">=</span> fit_lda(X_reduced, g_agri)</span>
-<span id="cb530-16"><a href="discriminant-analysis.html#cb530-16" aria-hidden="true" tabindex="-1"></a>agri_back, _ <span class="op">=</span> predict_lda(agri_fit, X_agri)</span>
-<span id="cb530-17"><a href="discriminant-analysis.html#cb530-17" aria-hidden="true" tabindex="-1"></a>agri_loo <span class="op">=</span> loocv_lda(X_agri, g_agri)</span>
-<span id="cb530-18"><a href="discriminant-analysis.html#cb530-18" aria-hidden="true" tabindex="-1"></a>reduced_loo <span class="op">=</span> loocv_lda(X_reduced, g_agri)</span>
-<span id="cb530-19"><a href="discriminant-analysis.html#cb530-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.crosstab(g_agri, agri_loo, rownames<span class="op">=</span>[<span class="st">&quot;实际&quot;</span>], colnames<span class="op">=</span>[<span class="st">&quot;四变量留一&quot;</span>]))</span></code></pre></div>
+<div class="sourceCode" id="cb535"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb535-1"><a href="discriminant-analysis.html#cb535-1" aria-hidden="true" tabindex="-1"></a>agri_cols <span class="op">=</span> [<span class="st">&quot;x1&quot;</span>, <span class="st">&quot;x2&quot;</span>, <span class="st">&quot;x3&quot;</span>, <span class="st">&quot;x5&quot;</span>]</span>
+<span id="cb535-2"><a href="discriminant-analysis.html#cb535-2" aria-hidden="true" tabindex="-1"></a>reduced_cols <span class="op">=</span> [<span class="st">&quot;x2&quot;</span>, <span class="st">&quot;x3&quot;</span>, <span class="st">&quot;x5&quot;</span>]</span>
+<span id="cb535-3"><a href="discriminant-analysis.html#cb535-3" aria-hidden="true" tabindex="-1"></a>known <span class="op">=</span> agriculture[<span class="st">&quot;group&quot;</span>].notna()</span>
+<span id="cb535-4"><a href="discriminant-analysis.html#cb535-4" aria-hidden="true" tabindex="-1"></a>agri_train <span class="op">=</span> agriculture.loc[known]</span>
+<span id="cb535-5"><a href="discriminant-analysis.html#cb535-5" aria-hidden="true" tabindex="-1"></a>agri_unknown <span class="op">=</span> agriculture.loc[<span class="op">~</span>known]</span>
+<span id="cb535-6"><a href="discriminant-analysis.html#cb535-6" aria-hidden="true" tabindex="-1"></a>g_agri <span class="op">=</span> agri_train[<span class="st">&quot;group&quot;</span>].to_numpy(dtype<span class="op">=</span><span class="bu">int</span>)</span>
+<span id="cb535-7"><a href="discriminant-analysis.html#cb535-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb535-8"><a href="discriminant-analysis.html#cb535-8" aria-hidden="true" tabindex="-1"></a>X_agri <span class="op">=</span> agri_train[agri_cols].to_numpy()</span>
+<span id="cb535-9"><a href="discriminant-analysis.html#cb535-9" aria-hidden="true" tabindex="-1"></a>U_agri <span class="op">=</span> agri_unknown[agri_cols].to_numpy()</span>
+<span id="cb535-10"><a href="discriminant-analysis.html#cb535-10" aria-hidden="true" tabindex="-1"></a>X_reduced <span class="op">=</span> agri_train[reduced_cols].to_numpy()</span>
+<span id="cb535-11"><a href="discriminant-analysis.html#cb535-11" aria-hidden="true" tabindex="-1"></a>U_reduced <span class="op">=</span> agri_unknown[reduced_cols].to_numpy()</span>
+<span id="cb535-12"><a href="discriminant-analysis.html#cb535-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb535-13"><a href="discriminant-analysis.html#cb535-13" aria-hidden="true" tabindex="-1"></a><span class="co"># 两套模型分别拟合。每次留一都用当折的训练记录重新估计。</span></span>
+<span id="cb535-14"><a href="discriminant-analysis.html#cb535-14" aria-hidden="true" tabindex="-1"></a>agri_fit <span class="op">=</span> fit_lda(X_agri, g_agri)</span>
+<span id="cb535-15"><a href="discriminant-analysis.html#cb535-15" aria-hidden="true" tabindex="-1"></a>reduced_fit <span class="op">=</span> fit_lda(X_reduced, g_agri)</span>
+<span id="cb535-16"><a href="discriminant-analysis.html#cb535-16" aria-hidden="true" tabindex="-1"></a>agri_back, _ <span class="op">=</span> predict_lda(agri_fit, X_agri)</span>
+<span id="cb535-17"><a href="discriminant-analysis.html#cb535-17" aria-hidden="true" tabindex="-1"></a>agri_loo <span class="op">=</span> loocv_lda(X_agri, g_agri)</span>
+<span id="cb535-18"><a href="discriminant-analysis.html#cb535-18" aria-hidden="true" tabindex="-1"></a>reduced_loo <span class="op">=</span> loocv_lda(X_reduced, g_agri)</span>
+<span id="cb535-19"><a href="discriminant-analysis.html#cb535-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.crosstab(g_agri, agri_loo, rownames<span class="op">=</span>[<span class="st">&quot;实际&quot;</span>], colnames<span class="op">=</span>[<span class="st">&quot;四变量留一&quot;</span>]))</span></code></pre></div>
 </details>
 <pre><code>#&gt; 四变量留一   1   2
 #&gt; 实际           
 #&gt; 1      10   0
 #&gt; 2       0  10</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb532"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb532-1"><a href="discriminant-analysis.html#cb532-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.crosstab(g_agri, reduced_loo, rownames<span class="op">=</span>[<span class="st">&quot;实际&quot;</span>], colnames<span class="op">=</span>[<span class="st">&quot;三变量留一&quot;</span>]))</span></code></pre></div>
+<div class="sourceCode" id="cb537"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb537-1"><a href="discriminant-analysis.html#cb537-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.crosstab(g_agri, reduced_loo, rownames<span class="op">=</span>[<span class="st">&quot;实际&quot;</span>], colnames<span class="op">=</span>[<span class="st">&quot;三变量留一&quot;</span>]))</span></code></pre></div>
 </details>
 <pre><code>#&gt; 三变量留一  1  2
 #&gt; 实际         
 #&gt; 1      7  3
 #&gt; 2      1  9</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb534"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb534-1"><a href="discriminant-analysis.html#cb534-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.Series({</span>
-<span id="cb534-2"><a href="discriminant-analysis.html#cb534-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;四变量回代&quot;</span>: np.mean(agri_back <span class="op">==</span> g_agri),</span>
-<span id="cb534-3"><a href="discriminant-analysis.html#cb534-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;四变量留一&quot;</span>: np.mean(agri_loo <span class="op">==</span> g_agri),</span>
-<span id="cb534-4"><a href="discriminant-analysis.html#cb534-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;三变量回代&quot;</span>: np.mean(predict_lda(reduced_fit, X_reduced)[<span class="dv">0</span>] <span class="op">==</span> g_agri),</span>
-<span id="cb534-5"><a href="discriminant-analysis.html#cb534-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;三变量留一&quot;</span>: np.mean(reduced_loo <span class="op">==</span> g_agri),</span>
-<span id="cb534-6"><a href="discriminant-analysis.html#cb534-6" aria-hidden="true" tabindex="-1"></a>}))</span></code></pre></div>
+<div class="sourceCode" id="cb539"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb539-1"><a href="discriminant-analysis.html#cb539-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.Series({</span>
+<span id="cb539-2"><a href="discriminant-analysis.html#cb539-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;四变量回代&quot;</span>: np.mean(agri_back <span class="op">==</span> g_agri),</span>
+<span id="cb539-3"><a href="discriminant-analysis.html#cb539-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;四变量留一&quot;</span>: np.mean(agri_loo <span class="op">==</span> g_agri),</span>
+<span id="cb539-4"><a href="discriminant-analysis.html#cb539-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;三变量回代&quot;</span>: np.mean(predict_lda(reduced_fit, X_reduced)[<span class="dv">0</span>] <span class="op">==</span> g_agri),</span>
+<span id="cb539-5"><a href="discriminant-analysis.html#cb539-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;三变量留一&quot;</span>: np.mean(reduced_loo <span class="op">==</span> g_agri),</span>
+<span id="cb539-6"><a href="discriminant-analysis.html#cb539-6" aria-hidden="true" tabindex="-1"></a>}))</span></code></pre></div>
 </details>
 <pre><code>#&gt; 四变量回代    1.00
 #&gt; 四变量留一    1.00
@@ -1087,35 +1087,35 @@ d_g^2(\mathbfit{x})=
 #&gt; dtype: float64</code></pre>
 <p>下段复算逐步筛选的最后一次比较。两套回归的设计矩阵都加一列 1，用于估计截距。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb536"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb536-1"><a href="discriminant-analysis.html#cb536-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> f</span>
-<span id="cb536-2"><a href="discriminant-analysis.html#cb536-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb536-3"><a href="discriminant-analysis.html#cb536-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> residual_ss(cols):</span>
-<span id="cb536-4"><a href="discriminant-analysis.html#cb536-4" aria-hidden="true" tabindex="-1"></a>    X <span class="op">=</span> agri_train[cols].to_numpy()</span>
-<span id="cb536-5"><a href="discriminant-analysis.html#cb536-5" aria-hidden="true" tabindex="-1"></a>    design <span class="op">=</span> np.column_stack([np.ones(<span class="bu">len</span>(X)), X])</span>
-<span id="cb536-6"><a href="discriminant-analysis.html#cb536-6" aria-hidden="true" tabindex="-1"></a>    <span class="co"># lstsq() 的第一个返回值是最小二乘系数。</span></span>
-<span id="cb536-7"><a href="discriminant-analysis.html#cb536-7" aria-hidden="true" tabindex="-1"></a>    beta <span class="op">=</span> np.linalg.lstsq(design, g_agri, rcond<span class="op">=</span><span class="va">None</span>)[<span class="dv">0</span>]</span>
-<span id="cb536-8"><a href="discriminant-analysis.html#cb536-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ((g_agri <span class="op">-</span> design <span class="op">@</span> beta)<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>()</span>
-<span id="cb536-9"><a href="discriminant-analysis.html#cb536-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb536-10"><a href="discriminant-analysis.html#cb536-10" aria-hidden="true" tabindex="-1"></a>rss0 <span class="op">=</span> residual_ss(agri_cols)</span>
-<span id="cb536-11"><a href="discriminant-analysis.html#cb536-11" aria-hidden="true" tabindex="-1"></a>rss1 <span class="op">=</span> residual_ss(agri_cols <span class="op">+</span> [<span class="st">&quot;x4&quot;</span>])</span>
-<span id="cb536-12"><a href="discriminant-analysis.html#cb536-12" aria-hidden="true" tabindex="-1"></a>df_error <span class="op">=</span> <span class="bu">len</span>(g_agri) <span class="op">-</span> <span class="bu">len</span>(agri_cols) <span class="op">-</span> <span class="dv">2</span></span>
-<span id="cb536-13"><a href="discriminant-analysis.html#cb536-13" aria-hidden="true" tabindex="-1"></a>f_value <span class="op">=</span> (rss0 <span class="op">-</span> rss1) <span class="op">/</span> (rss1 <span class="op">/</span> df_error)</span>
-<span id="cb536-14"><a href="discriminant-analysis.html#cb536-14" aria-hidden="true" tabindex="-1"></a><span class="co"># 分子只有一个自由度。sf() 计算 F 分布的右尾概率。</span></span>
-<span id="cb536-15"><a href="discriminant-analysis.html#cb536-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>((rss0 <span class="op">-</span> rss1) <span class="op">/</span> rss0, f_value, f.sf(f_value, <span class="dv">1</span>, df_error))</span></code></pre></div>
+<div class="sourceCode" id="cb541"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb541-1"><a href="discriminant-analysis.html#cb541-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> f</span>
+<span id="cb541-2"><a href="discriminant-analysis.html#cb541-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb541-3"><a href="discriminant-analysis.html#cb541-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> residual_ss(cols):</span>
+<span id="cb541-4"><a href="discriminant-analysis.html#cb541-4" aria-hidden="true" tabindex="-1"></a>    X <span class="op">=</span> agri_train[cols].to_numpy()</span>
+<span id="cb541-5"><a href="discriminant-analysis.html#cb541-5" aria-hidden="true" tabindex="-1"></a>    design <span class="op">=</span> np.column_stack([np.ones(<span class="bu">len</span>(X)), X])</span>
+<span id="cb541-6"><a href="discriminant-analysis.html#cb541-6" aria-hidden="true" tabindex="-1"></a>    <span class="co"># lstsq() 的第一个返回值是最小二乘系数。</span></span>
+<span id="cb541-7"><a href="discriminant-analysis.html#cb541-7" aria-hidden="true" tabindex="-1"></a>    beta <span class="op">=</span> np.linalg.lstsq(design, g_agri, rcond<span class="op">=</span><span class="va">None</span>)[<span class="dv">0</span>]</span>
+<span id="cb541-8"><a href="discriminant-analysis.html#cb541-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ((g_agri <span class="op">-</span> design <span class="op">@</span> beta)<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>()</span>
+<span id="cb541-9"><a href="discriminant-analysis.html#cb541-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb541-10"><a href="discriminant-analysis.html#cb541-10" aria-hidden="true" tabindex="-1"></a>rss0 <span class="op">=</span> residual_ss(agri_cols)</span>
+<span id="cb541-11"><a href="discriminant-analysis.html#cb541-11" aria-hidden="true" tabindex="-1"></a>rss1 <span class="op">=</span> residual_ss(agri_cols <span class="op">+</span> [<span class="st">&quot;x4&quot;</span>])</span>
+<span id="cb541-12"><a href="discriminant-analysis.html#cb541-12" aria-hidden="true" tabindex="-1"></a>df_error <span class="op">=</span> <span class="bu">len</span>(g_agri) <span class="op">-</span> <span class="bu">len</span>(agri_cols) <span class="op">-</span> <span class="dv">2</span></span>
+<span id="cb541-13"><a href="discriminant-analysis.html#cb541-13" aria-hidden="true" tabindex="-1"></a>f_value <span class="op">=</span> (rss0 <span class="op">-</span> rss1) <span class="op">/</span> (rss1 <span class="op">/</span> df_error)</span>
+<span id="cb541-14"><a href="discriminant-analysis.html#cb541-14" aria-hidden="true" tabindex="-1"></a><span class="co"># 分子只有一个自由度。sf() 计算 F 分布的右尾概率。</span></span>
+<span id="cb541-15"><a href="discriminant-analysis.html#cb541-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>((rss0 <span class="op">-</span> rss1) <span class="op">/</span> rss0, f_value, f.sf(f_value, <span class="dv">1</span>, df_error))</span></code></pre></div>
 </details>
-<pre><code>#&gt; 0.010118655183730688 0.14310924568289865 0.7108837517638252</code></pre>
+<pre><code>#&gt; 0.010118655183731128 0.14310924568290498 0.7108837517638191</code></pre>
 <p>函数文档 <a href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.lstsq.html">lstsq()</a> · <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.f.html">F 分布</a></p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb538"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb538-1"><a href="discriminant-analysis.html#cb538-1" aria-hidden="true" tabindex="-1"></a>agri_labels, agri_p <span class="op">=</span> predict_lda(agri_fit, U_agri)</span>
-<span id="cb538-2"><a href="discriminant-analysis.html#cb538-2" aria-hidden="true" tabindex="-1"></a>reduced_labels, reduced_p <span class="op">=</span> predict_lda(reduced_fit, U_reduced)</span>
-<span id="cb538-3"><a href="discriminant-analysis.html#cb538-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb538-4"><a href="discriminant-analysis.html#cb538-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 两组概率之和为 1。并排比较预测类别和组 1 概率。</span></span>
-<span id="cb538-5"><a href="discriminant-analysis.html#cb538-5" aria-hidden="true" tabindex="-1"></a>predictions <span class="op">=</span> pd.DataFrame({</span>
-<span id="cb538-6"><a href="discriminant-analysis.html#cb538-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;地区&quot;</span>: agri_unknown[<span class="st">&quot;region&quot;</span>],</span>
-<span id="cb538-7"><a href="discriminant-analysis.html#cb538-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;四变量判别组&quot;</span>: agri_labels, <span class="st">&quot;四变量组1概率&quot;</span>: agri_p[:, <span class="dv">0</span>],</span>
-<span id="cb538-8"><a href="discriminant-analysis.html#cb538-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;三变量判别组&quot;</span>: reduced_labels, <span class="st">&quot;三变量组1概率&quot;</span>: reduced_p[:, <span class="dv">0</span>],</span>
-<span id="cb538-9"><a href="discriminant-analysis.html#cb538-9" aria-hidden="true" tabindex="-1"></a>})</span>
-<span id="cb538-10"><a href="discriminant-analysis.html#cb538-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(predictions.<span class="bu">round</span>(<span class="dv">6</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb543"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb543-1"><a href="discriminant-analysis.html#cb543-1" aria-hidden="true" tabindex="-1"></a>agri_labels, agri_p <span class="op">=</span> predict_lda(agri_fit, U_agri)</span>
+<span id="cb543-2"><a href="discriminant-analysis.html#cb543-2" aria-hidden="true" tabindex="-1"></a>reduced_labels, reduced_p <span class="op">=</span> predict_lda(reduced_fit, U_reduced)</span>
+<span id="cb543-3"><a href="discriminant-analysis.html#cb543-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb543-4"><a href="discriminant-analysis.html#cb543-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 两组概率之和为 1。并排比较预测类别和组 1 概率。</span></span>
+<span id="cb543-5"><a href="discriminant-analysis.html#cb543-5" aria-hidden="true" tabindex="-1"></a>predictions <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb543-6"><a href="discriminant-analysis.html#cb543-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;地区&quot;</span>: agri_unknown[<span class="st">&quot;region&quot;</span>],</span>
+<span id="cb543-7"><a href="discriminant-analysis.html#cb543-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;四变量判别组&quot;</span>: agri_labels, <span class="st">&quot;四变量组1概率&quot;</span>: agri_p[:, <span class="dv">0</span>],</span>
+<span id="cb543-8"><a href="discriminant-analysis.html#cb543-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;三变量判别组&quot;</span>: reduced_labels, <span class="st">&quot;三变量组1概率&quot;</span>: reduced_p[:, <span class="dv">0</span>],</span>
+<span id="cb543-9"><a href="discriminant-analysis.html#cb543-9" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb543-10"><a href="discriminant-analysis.html#cb543-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(predictions.<span class="bu">round</span>(<span class="dv">6</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt; 地区  四变量判别组  四变量组1概率  三变量判别组  三变量组1概率
 #&gt; 河北       1 0.999961       1 0.937531

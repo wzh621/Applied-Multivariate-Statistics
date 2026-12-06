@@ -13,7 +13,7 @@ bookdown::gitbook:
       before: |
         <li class="course-brand"><a href="./">实用多元统计分析案例</a></li>
       after: |
-        <li class="course-meta">王建军、王芝皓、刘茜</li>
+        <li class="course-meta">王芝皓、刘茜、王建军</li>
     toolbar:
       position: fixed
     search: true

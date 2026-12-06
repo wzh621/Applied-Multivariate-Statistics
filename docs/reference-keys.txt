@@ -6,6 +6,7 @@ fig:ch01-student-box
 fig:ch01-region-hist
 fig:ch01-region-expense
 fig:ch01-region-gdp
+fig:ch01-python-region-fig
 fig:ch03-r-distance-heatmap
 fig:ch04-r-toy-plot
 fig:ch04-r-consumption-trees
@@ -73,7 +74,7 @@ r-实验
 茎叶表截尾均值和箱线图
 变量变换和筛查
 分组统计与成对关系
-各地区家庭电脑拥有量
+各地区城镇居民家庭计算机拥有量
 描述统计与分布
 筛查与散点图
 python-实验
@@ -82,7 +83,7 @@ python-实验
 稳健统计量
 变量变换与异常筛查
 分组比较与相关
-各地区家庭电脑拥有量-1
+各地区城镇居民家庭计算机拥有量-1
 multivariate-matrices
 ch02-formulas
 ch02-spectral-intro

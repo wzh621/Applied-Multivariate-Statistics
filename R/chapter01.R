@@ -16,6 +16,10 @@ read_regions <- function() {
   read_chapter01()$regions
 }
 
+read_countries <- function() {
+  read_chapter01()$countries
+}
+
 ## ---- describe ----
 describe <- function(x) {
   q <- quantile(x, c(0.25, 0.75), type = 2, names = FALSE)
@@ -174,7 +178,9 @@ student_box_all <- function(students) {
 }
 
 region_hist <- function(regions) {
-  normal_hist(regions$computers, seq(25, 135, 10), "Y (computers per 100 households)")
+  breaks <- seq(floor(min(regions$computers) / 10) * 10,
+                (floor(max(regions$computers) / 10) + 1) * 10, by = 10)
+  normal_hist(regions$computers, breaks, "Y (computers per 100 households)")
 }
 
 region_scatter <- function(regions, x = c("consumption", "gdp")) {

@@ -20,7 +20,7 @@
   <meta name="twitter:description" content="《实用多元统计分析案例》的 R 与 Python 代码讲义。" />
   
 
-<meta name="author" content="王建军、王芝皓、刘茜" />
+<meta name="author" content="王芝皓、刘茜、王建军" />
 
 
 
@@ -149,13 +149,13 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 <ul>
 <li class="chapter" data-level="1.2.1" data-path="multivariate-overview.html"><a href="multivariate-overview.html#读取数据"><i class="fa fa-check"></i><b>1.2.1</b> 读取数据</a></li>
 <li class="chapter" data-level="1.2.2" data-path="multivariate-overview.html"><a href="multivariate-overview.html#学生身高与体重"><i class="fa fa-check"></i><b>1.2.2</b> 学生身高与体重</a></li>
-<li class="chapter" data-level="1.2.3" data-path="multivariate-overview.html"><a href="multivariate-overview.html#各地区家庭电脑拥有量"><i class="fa fa-check"></i><b>1.2.3</b> 各地区家庭电脑拥有量</a></li>
+<li class="chapter" data-level="1.2.3" data-path="multivariate-overview.html"><a href="multivariate-overview.html#各地区城镇居民家庭计算机拥有量"><i class="fa fa-check"></i><b>1.2.3</b> 各地区城镇居民家庭计算机拥有量</a></li>
 </ul></li>
 <li class="chapter" data-level="1.3" data-path="multivariate-overview.html"><a href="multivariate-overview.html#python-实验"><i class="fa fa-check"></i><b>1.3</b> Python 实验</a>
 <ul>
 <li class="chapter" data-level="1.3.1" data-path="multivariate-overview.html"><a href="multivariate-overview.html#读取数据与选择变量"><i class="fa fa-check"></i><b>1.3.1</b> 读取数据与选择变量</a></li>
 <li class="chapter" data-level="1.3.2" data-path="multivariate-overview.html"><a href="multivariate-overview.html#学生身高与体重-1"><i class="fa fa-check"></i><b>1.3.2</b> 学生身高与体重</a></li>
-<li class="chapter" data-level="1.3.3" data-path="multivariate-overview.html"><a href="multivariate-overview.html#各地区家庭电脑拥有量-1"><i class="fa fa-check"></i><b>1.3.3</b> 各地区家庭电脑拥有量</a></li>
+<li class="chapter" data-level="1.3.3" data-path="multivariate-overview.html"><a href="multivariate-overview.html#各地区城镇居民家庭计算机拥有量-1"><i class="fa fa-check"></i><b>1.3.3</b> 各地区城镇居民家庭计算机拥有量</a></li>
 </ul></li>
 </ul></li>
 <li class="chapter" data-level="2" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html"><i class="fa fa-check"></i><b>2</b> 多元数据的矩阵分析</a>
@@ -343,7 +343,7 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 </ul></li>
 </ul></li>
 <li class="divider"></li>
-<li class="course-meta">王建军、王芝皓、刘茜</li>
+<li class="course-meta">王芝皓、刘茜、王建军</li>
 
 </ul>
 
@@ -364,7 +364,7 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
             <section class="normal" id="section-">
 <div id="multivariate-overview" class="section level1 hasAnchor" number="1">
 <h1><span class="header-section-number">1</span> 多元统计概述<a href="multivariate-overview.html#multivariate-overview" class="anchor-section" aria-label="Anchor link to header"></a></h1>
-<p>本章以 30 名学生的身高与体重和 31 个地区的家庭电脑拥有量为例，练习计算描述统计量、检查分布、构造新变量，以及用散点图和相关系数描述变量间的关系。</p>
+<p>本章以 30 名学生的身高与体重和 31 个省级地区城镇居民家庭的计算机拥有量为例，练习计算描述统计量、检查分布、构造新变量，以及用散点图和相关系数描述变量间的关系。</p>
 <p>从项目根目录打开 R 或 Python，按各自小节从上往下运行。每段代码后可先核对结果，再继续下一步。</p>
 <div id="计算口径" class="section level2 hasAnchor" number="1.1">
 <h2><span class="header-section-number">1.1</span> 计算口径<a href="multivariate-overview.html#计算口径" class="anchor-section" aria-label="Anchor link to header"></a></h2>
@@ -374,13 +374,13 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 s_x = \sqrt{\frac{1}{n-1}\sum_{i=1}^n (x_i-\bar{x})^2},\qquad
 z_i = \frac{x_i-\bar{x}}{s_x}\quad (s_x&gt;0).
 </annotation></semantics></math></p>
-<p>当均值为正且比例比较有实际意义时，用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="normal"><mi>C</mi><mi>V</mi></mstyle><mo>=</mo><mn>100</mn><mi>%</mi><mspace width="0.167em"></mspace><msub><mi>s</mi><mi>x</mi></msub><mi>/</mi><mover><mi>x</mi><mo accent="true">‾</mo></mover></mrow><annotation encoding="application/x-tex">\mathrm{CV}=100\%\,s_x/\bar{x}</annotation></semantics></math> 表示相对离散程度。四分位距 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="normal"><mi>I</mi><mi>Q</mi><mi>R</mi></mstyle><mo>=</mo><msub><mi>Q</mi><mn>3</mn></msub><mo>−</mo><msub><mi>Q</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">\mathrm{IQR}=Q_3-Q_1</annotation></semantics></math> 描述中间一半观测的分散程度。两种语言都采用 R 中 <code>quantile(..., type = 2)</code> 的四分位数约定。以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">n=30</annotation></semantics></math>、下四分位数为例，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>×</mo><mn>0.25</mn><mo>=</mo><mn>7.5</mn></mrow><annotation encoding="application/x-tex">30\times0.25=7.5</annotation></semantics></math>，向上取整后取排序第 8 个值。若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>p</mi></mrow><annotation encoding="application/x-tex">np</annotation></semantics></math> 恰好是整数，就取第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>p</mi></mrow><annotation encoding="application/x-tex">np</annotation></semantics></math> 和下一位置的平均值。</p>
+<p>当均值为正且比例比较有实际意义时，用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="normal"><mi>C</mi><mi>V</mi></mstyle><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>s</mi><mi>x</mi></msub><mi>/</mi><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>×</mo><mn>100</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\mathrm{CV}=(s_x/\bar{x})\times 100\%</annotation></semantics></math> 表示相对离散程度。四分位距 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="normal"><mi>I</mi><mi>Q</mi><mi>R</mi></mstyle><mo>=</mo><msub><mi>q</mi><mn>0.75</mn></msub><mo>−</mo><msub><mi>q</mi><mn>0.25</mn></msub></mrow><annotation encoding="application/x-tex">\mathrm{IQR}=q_{0.75}-q_{0.25}</annotation></semantics></math> 描述中间一半观测的分散程度。两种语言都采用 R 中 <code>quantile(..., type = 2)</code> 的四分位数约定。以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">n=30</annotation></semantics></math>、下四分位数为例，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>×</mo><mn>0.25</mn><mo>=</mo><mn>7.5</mn></mrow><annotation encoding="application/x-tex">30\times0.25=7.5</annotation></semantics></math>，向上取整后取排序第 8 个值。若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>p</mi></mrow><annotation encoding="application/x-tex">np</annotation></semantics></math> 恰好是整数，就取第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>p</mi></mrow><annotation encoding="application/x-tex">np</annotation></semantics></math> 和下一位置的平均值。</p>
 <p>对成对数值变量，样本协方差及 Pearson 相关系数为</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>r</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub><mo>=</mo><mfrac><msub><mi>s</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub><mrow><msub><mi>s</mi><mi>x</mi></msub><msub><mi>s</mi><mi>y</mi></msub></mrow></mfrac><mspace width="1.0em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>s</mi><mi>x</mi></msub><mo>,</mo><msub><mi>s</mi><mi>y</mi></msub><mo>&gt;</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
 s_{xy}=\frac{1}{n-1}\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y),
 \qquad r_{xy}=\frac{s_{xy}}{s_x s_y}\quad(s_x,s_y&gt;0).
 </annotation></semantics></math></p>
-<p>表中均值的 95% <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> 区间按 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo>±</mo><msub><mi>t</mi><mrow><mn>0.975</mn><mo>,</mo><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub><msub><mi>s</mi><mi>x</mi></msub><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow><annotation encoding="application/x-tex">\bar x\pm t_{0.975,n-1}s_x/\sqrt n</annotation></semantics></math> 计算。要作总体推断，需有适用的抽样或模型假设。Shapiro–Wilk 检验用于考察一列变量的正态性，可结合直方图和正态 Q–Q 图解读。</p>
+<p>表中均值的 95% <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> 区间按 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo>±</mo><msub><mi>t</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn><mo>,</mo><mn>0.975</mn></mrow></msub><msub><mi>s</mi><mi>x</mi></msub><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow><annotation encoding="application/x-tex">\bar x\pm t_{n-1,0.975}s_x/\sqrt n</annotation></semantics></math> 计算。要作总体推断，需有适用的抽样或模型假设。Shapiro–Wilk 检验用于考察一列变量的正态性，可结合直方图和正态 Q–Q 图解读。</p>
 </div>
 <div id="r-实验" class="section level2 hasAnchor" number="1.2">
 <h2><span class="header-section-number">1.2</span> R 实验<a href="multivariate-overview.html#r-实验" class="anchor-section" aria-label="Anchor link to header"></a></h2>
@@ -405,17 +405,17 @@ s_{xy}=\frac{1}{n-1}\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y),
 </details>
 <div data-pagedtable="false">
 <script data-pagedtable-source type="application/json">
-{"columns":[{"label":[""],"name":["_rn_"],"type":[""],"align":["left"]},{"label":["region"],"name":[1],"type":["chr"],"align":["left"]},{"label":["computers"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["consumption"],"name":[3],"type":["dbl"],"align":["right"]},{"label":["gdp"],"name":[4],"type":["dbl"],"align":["right"]}],"data":[{"1":"北京","2":"103.93","3":"19934.48","4":"75943","_rn_":"1"},{"1":"天津","2":"90.68","3":"16561.77","4":"72994","_rn_":"2"},{"1":"河北","2":"61.32","3":"10318.32","4":"28668","_rn_":"3"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+{"columns":[{"label":[""],"name":["_rn_"],"type":[""],"align":["left"]},{"label":["region"],"name":[1],"type":["chr"],"align":["left"]},{"label":["computers"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["consumption"],"name":[3],"type":["int"],"align":["right"]},{"label":["gdp"],"name":[4],"type":["int"],"align":["right"]}],"data":[{"1":"北京","2":"78.5","3":"53214","4":"228167","_rn_":"1"},{"1":"天津","2":"65.5","3":"38309","4":"132143","_rn_":"2"},{"1":"河北","2":"47.9","3":"29310","4":"64352","_rn_":"3"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
   </script>
 </div>
-<p>学生表的 <code>height</code> 和 <code>weight</code> 分别以厘米和千克计，<code>sex</code> 用 1 表示男生、2 表示女生。地区表的 <code>computers</code> 是每百户城镇居民家庭的家用电脑数，<code>consumption</code> 和 <code>gdp</code> 以元计。</p>
+<p>学生表的 <code>height</code> 和 <code>weight</code> 分别以厘米和千克计，<code>sex</code> 用 1 表示男生、2 表示女生。地区表的 <code>computers</code> 是城镇居民年末平均每百户计算机拥有量（台/百户），<code>consumption</code> 是城镇居民人均消费支出（元/人），<code>gdp</code> 是全地区人均地区生产总值（元/人）。</p>
 <p>函数文档 <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/load.html">load()</a> · <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/pipeOp.html">原生管道 |&gt;</a></p>
 </div>
 <div id="学生身高与体重" class="section level3 hasAnchor" number="1.2.2">
 <h3><span class="header-section-number">1.2.2</span> 学生身高与体重<a href="multivariate-overview.html#学生身高与体重" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <div id="描述统计和正态性检验" class="section level4 hasAnchor" number="1.2.2.1">
 <h4><span class="header-section-number">1.2.2.1</span> 描述统计和正态性检验<a href="multivariate-overview.html#描述统计和正态性检验" class="anchor-section" aria-label="Anchor link to header"></a></h4>
-<p>下面定义一个本章内可见的小函数。输入 <code>x</code> 是一列数值，输出是一行统计量。读代码时可以先把 <code>x</code> 当作 <code>students$height</code>，再看体重和电脑拥有量怎样复用同一算法。</p>
+<p>下面定义一个本章内可见的小函数。输入 <code>x</code> 是一列数值，输出是一行统计量。读代码时可以先把 <code>x</code> 当作 <code>students$height</code>，再看体重和计算机拥有量怎样复用同一算法。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="multivariate-overview.html#cb3-1" aria-hidden="true" tabindex="-1"></a>describe <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
 <span id="cb3-2"><a href="multivariate-overview.html#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 第 25% 和第 75% 分位数。type = 2 对齐本书的分位数定义。</span></span>
@@ -978,10 +978,11 @@ s_{xy}=\frac{1}{n-1}\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y),
 <p>函数文档 <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/cor.html">cov() 和 cor()</a> · <a href="https://ggplot2.tidyverse.org/reference/geom_point.html">geom_point()</a></p>
 </div>
 </div>
-<div id="各地区家庭电脑拥有量" class="section level3 hasAnchor" number="1.2.3">
-<h3><span class="header-section-number">1.2.3</span> 各地区家庭电脑拥有量<a href="multivariate-overview.html#各地区家庭电脑拥有量" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="各地区城镇居民家庭计算机拥有量" class="section level3 hasAnchor" number="1.2.3">
+<h3><span class="header-section-number">1.2.3</span> 各地区城镇居民家庭计算机拥有量<a href="multivariate-overview.html#各地区城镇居民家庭计算机拥有量" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <div id="描述统计与分布" class="section level4 hasAnchor" number="1.2.3.1">
 <h4><span class="header-section-number">1.2.3.1</span> 描述统计与分布<a href="multivariate-overview.html#描述统计与分布" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>本例按地区名称合并《中国统计年鉴2025》的三张 2024 年表。表 6-29 取城镇居民年末每百户计算机拥有量（台），表 6-26 取城镇居民人均消费支出（元/人），表 3-9 取人均地区生产总值（元/人）。去掉全国汇总行，每个省级地区占一行，地区间等权。</p>
 <p>把 <code>computers</code> 这一列交给本章前面定义的 <code>describe()</code>。直方图沿用密度尺度，分组边界相隔 10 台。图中曲线按这组数据的均值、样本标准差重新计算。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="multivariate-overview.html#cb20-1" aria-hidden="true" tabindex="-1"></a>summary_y <span class="ot">&lt;-</span> <span class="fu">describe</span>(regions<span class="sc">$</span>computers)</span>
@@ -1000,10 +1001,10 @@ s_{xy}=\frac{1}{n-1}\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y),
 <tbody>
 <tr class="odd">
 <td align="right">31</td>
-<td align="right">66.05</td>
-<td align="right">59.91</td>
-<td align="right">58.38</td>
-<td align="right">73.72</td>
+<td align="right">56.01</td>
+<td align="right">54.4</td>
+<td align="right">51.44</td>
+<td align="right">60.58</td>
 </tr>
 </tbody>
 </table>
@@ -1023,12 +1024,12 @@ s_{xy}=\frac{1}{n-1}\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y),
 </thead>
 <tbody>
 <tr class="odd">
-<td align="right">20.91</td>
-<td align="right">31.65</td>
-<td align="right">39.08</td>
-<td align="right">52.68</td>
-<td align="right">78.98</td>
-<td align="right">128.19</td>
+<td align="right">12.46</td>
+<td align="right">22.24</td>
+<td align="right">32</td>
+<td align="right">47.9</td>
+<td align="right">64</td>
+<td align="right">86.9</td>
 </tr>
 </tbody>
 </table>
@@ -1044,32 +1045,34 @@ s_{xy}=\frac{1}{n-1}\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y),
 </thead>
 <tbody>
 <tr class="odd">
-<td align="right">0.9041</td>
-<td align="right">0.0091</td>
+<td align="right">0.9704</td>
+<td align="right">0.5303</td>
 </tr>
 </tbody>
 </table>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="multivariate-overview.html#cb23-1" aria-hidden="true" tabindex="-1"></a>region_breaks <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">25</span>, <span class="dv">135</span>, <span class="at">by =</span> <span class="dv">10</span>)</span>
-<span id="cb23-2"><a href="multivariate-overview.html#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(regions, <span class="fu">aes</span>(<span class="at">x =</span> computers)) <span class="sc">+</span></span>
-<span id="cb23-3"><a href="multivariate-overview.html#cb23-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="fu">aes</span>(<span class="at">y =</span> <span class="fu">after_stat</span>(density)), <span class="at">breaks =</span> region_breaks,</span>
-<span id="cb23-4"><a href="multivariate-overview.html#cb23-4" aria-hidden="true" tabindex="-1"></a>                 <span class="at">closed =</span> <span class="st">&quot;left&quot;</span>, <span class="at">fill =</span> pale_blue, <span class="at">colour =</span> <span class="st">&quot;white&quot;</span>) <span class="sc">+</span></span>
-<span id="cb23-5"><a href="multivariate-overview.html#cb23-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_function</span>(<span class="at">fun =</span> dnorm, <span class="at">xlim =</span> <span class="fu">range</span>(region_breaks), <span class="at">n =</span> <span class="dv">250</span>,</span>
-<span id="cb23-6"><a href="multivariate-overview.html#cb23-6" aria-hidden="true" tabindex="-1"></a>                <span class="at">args =</span> <span class="fu">list</span>(<span class="at">mean =</span> <span class="fu">mean</span>(regions<span class="sc">$</span>computers), <span class="at">sd =</span> <span class="fu">sd</span>(regions<span class="sc">$</span>computers)),</span>
-<span id="cb23-7"><a href="multivariate-overview.html#cb23-7" aria-hidden="true" tabindex="-1"></a>                <span class="at">colour =</span> blue, <span class="at">linewidth =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
-<span id="cb23-8"><a href="multivariate-overview.html#cb23-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Y (computers per 100 households)&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Density&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="multivariate-overview.html#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 两端向外取整，保证新数据中每个地区都落入一个宽 10 台的区间。</span></span>
+<span id="cb23-2"><a href="multivariate-overview.html#cb23-2" aria-hidden="true" tabindex="-1"></a>region_breaks <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="fu">floor</span>(<span class="fu">min</span>(regions<span class="sc">$</span>computers) <span class="sc">/</span> <span class="dv">10</span>) <span class="sc">*</span> <span class="dv">10</span>,</span>
+<span id="cb23-3"><a href="multivariate-overview.html#cb23-3" aria-hidden="true" tabindex="-1"></a>                     (<span class="fu">floor</span>(<span class="fu">max</span>(regions<span class="sc">$</span>computers) <span class="sc">/</span> <span class="dv">10</span>) <span class="sc">+</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="dv">10</span>, <span class="at">by =</span> <span class="dv">10</span>)</span>
+<span id="cb23-4"><a href="multivariate-overview.html#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(regions, <span class="fu">aes</span>(<span class="at">x =</span> computers)) <span class="sc">+</span></span>
+<span id="cb23-5"><a href="multivariate-overview.html#cb23-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="fu">aes</span>(<span class="at">y =</span> <span class="fu">after_stat</span>(density)), <span class="at">breaks =</span> region_breaks,</span>
+<span id="cb23-6"><a href="multivariate-overview.html#cb23-6" aria-hidden="true" tabindex="-1"></a>                 <span class="at">closed =</span> <span class="st">&quot;left&quot;</span>, <span class="at">fill =</span> pale_blue, <span class="at">colour =</span> <span class="st">&quot;white&quot;</span>) <span class="sc">+</span></span>
+<span id="cb23-7"><a href="multivariate-overview.html#cb23-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_function</span>(<span class="at">fun =</span> dnorm, <span class="at">xlim =</span> <span class="fu">range</span>(region_breaks), <span class="at">n =</span> <span class="dv">250</span>,</span>
+<span id="cb23-8"><a href="multivariate-overview.html#cb23-8" aria-hidden="true" tabindex="-1"></a>                <span class="at">args =</span> <span class="fu">list</span>(<span class="at">mean =</span> <span class="fu">mean</span>(regions<span class="sc">$</span>computers), <span class="at">sd =</span> <span class="fu">sd</span>(regions<span class="sc">$</span>computers)),</span>
+<span id="cb23-9"><a href="multivariate-overview.html#cb23-9" aria-hidden="true" tabindex="-1"></a>                <span class="at">colour =</span> blue, <span class="at">linewidth =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb23-10"><a href="multivariate-overview.html#cb23-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Y (computers per 100 households)&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Density&quot;</span>)</span></code></pre></div>
 </details>
 <div class="figure"><span style="display:block;" id="fig:ch01-region-hist"></span>
-<img src="multivariate-labs_files/figure-html/ch01-region-hist-1.png" alt="各地区每百户电脑拥有量的直方图与拟合正态密度" width="884" />
+<img src="multivariate-labs_files/figure-html/ch01-region-hist-1.png" alt="各地区每百户计算机拥有量的直方图与拟合正态密度" width="884" />
 <p class="caption">
-图 1.6: 各地区每百户电脑拥有量的直方图与拟合正态密度
+图 1.6: 各地区每百户计算机拥有量的直方图与拟合正态密度
 </p>
 </div>
-<p>均值约为每百户 66.05 台，中位数为 59.91 台。Shapiro–Wilk 检验 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≈</mo><mn>0.0091</mn></mrow><annotation encoding="application/x-tex">p\approx0.0091</annotation></semantics></math>。按独立正态样本的参照模型，在 0.05 水平下拒绝正态性假设。直方图显示分布右尾较长。</p>
+<p>31 个地区的等权均值为每百户 56.01 台，中位数为 54.40 台。年鉴表 6-29 的全国城镇值为每百户 58.7 台，它对应全国城镇家庭。直方图中的观测主要集中在每百户 40 至 70 台之间。Shapiro–Wilk 检验 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≈</mo><mn>0.5303</mn></mrow><annotation encoding="application/x-tex">p\approx0.5303</annotation></semantics></math>，以独立正态样本为参照，在 0.05 水平下没有足够证据拒绝正态性假设。</p>
 </div>
 <div id="筛查与散点图" class="section level4 hasAnchor" number="1.2.3.2">
 <h4><span class="header-section-number">1.2.3.2</span> 筛查与散点图<a href="multivariate-overview.html#筛查与散点图" class="anchor-section" aria-label="Anchor link to header"></a></h4>
-<p>先为每个地区计算标准分数，再用 <code>abs(z) &gt; 2.5</code> 做标记。筛查结果中只有上海，标准分数约为 2.97。保留原观测，在散点图上用不同点形标记。</p>
+<p>先为每个地区计算标准分数，再用 <code>abs(z) &gt; 2.5</code> 做标记。可以用拥有量最低和最高的地区核对筛查程序。上海的标准分数最大，约为 2.4794；吉林的标准分数最小，约为 −1.9276。绝对值均小于 2.5，31 个地区均保留。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="multivariate-overview.html#cb24-1" aria-hidden="true" tabindex="-1"></a>regions_z <span class="ot">&lt;-</span> regions <span class="sc">|&gt;</span></span>
 <span id="cb24-2"><a href="multivariate-overview.html#cb24-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
@@ -1077,8 +1080,9 @@ s_{xy}=\frac{1}{n-1}\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y),
 <span id="cb24-4"><a href="multivariate-overview.html#cb24-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">flagged =</span> <span class="fu">abs</span>(z) <span class="sc">&gt;</span> <span class="fl">2.5</span></span>
 <span id="cb24-5"><a href="multivariate-overview.html#cb24-5" aria-hidden="true" tabindex="-1"></a>  )</span>
 <span id="cb24-6"><a href="multivariate-overview.html#cb24-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-7"><a href="multivariate-overview.html#cb24-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 查看被标记的地区及其标准分数。</span></span>
-<span id="cb24-8"><a href="multivariate-overview.html#cb24-8" aria-hidden="true" tabindex="-1"></a>regions_z <span class="sc">|&gt;</span> <span class="fu">filter</span>(flagged) <span class="sc">|&gt;</span> <span class="fu">select</span>(region, computers, z) <span class="sc">|&gt;</span> knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">4</span>)</span></code></pre></div>
+<span id="cb24-7"><a href="multivariate-overview.html#cb24-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 查看两个端点和被标记的地区数，即使没有地区超过阈值，也能核对结果。</span></span>
+<span id="cb24-8"><a href="multivariate-overview.html#cb24-8" aria-hidden="true" tabindex="-1"></a>regions_z <span class="sc">|&gt;</span> <span class="fu">arrange</span>(z) <span class="sc">|&gt;</span> <span class="fu">slice</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="fu">n</span>())) <span class="sc">|&gt;</span></span>
+<span id="cb24-9"><a href="multivariate-overview.html#cb24-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(region, computers, z) <span class="sc">|&gt;</span> knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">4</span>)</span></code></pre></div>
 </details>
 <table>
 <thead>
@@ -1090,48 +1094,57 @@ s_{xy}=\frac{1}{n-1}\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y),
 </thead>
 <tbody>
 <tr class="odd">
+<td align="left">吉林</td>
+<td align="right">32.0</td>
+<td align="right">-1.9276</td>
+</tr>
+<tr class="even">
 <td align="left">上海</td>
-<td align="right">128.19</td>
-<td align="right">2.9722</td>
+<td align="right">86.9</td>
+<td align="right">2.4794</td>
 </tr>
 </tbody>
 </table>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="multivariate-overview.html#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 分别计算 Y 与 X1、Y 与 X2 的 Pearson 相关系数。</span></span>
-<span id="cb25-2"><a href="multivariate-overview.html#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(</span>
-<span id="cb25-3"><a href="multivariate-overview.html#cb25-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">X1 =</span> <span class="fu">cor</span>(regions<span class="sc">$</span>computers, regions<span class="sc">$</span>consumption),</span>
-<span id="cb25-4"><a href="multivariate-overview.html#cb25-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">X2 =</span> <span class="fu">cor</span>(regions<span class="sc">$</span>computers, regions<span class="sc">$</span>gdp)</span>
-<span id="cb25-5"><a href="multivariate-overview.html#cb25-5" aria-hidden="true" tabindex="-1"></a>), <span class="dv">3</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="multivariate-overview.html#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(regions_z<span class="sc">$</span>flagged)</span></code></pre></div>
+</details>
+<pre><code>#&gt; [1] 0</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="multivariate-overview.html#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 分别计算 Y 与 X1、Y 与 X2 的 Pearson 相关系数。</span></span>
+<span id="cb27-2"><a href="multivariate-overview.html#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(</span>
+<span id="cb27-3"><a href="multivariate-overview.html#cb27-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">X1 =</span> <span class="fu">cor</span>(regions<span class="sc">$</span>computers, regions<span class="sc">$</span>consumption),</span>
+<span id="cb27-4"><a href="multivariate-overview.html#cb27-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">X2 =</span> <span class="fu">cor</span>(regions<span class="sc">$</span>computers, regions<span class="sc">$</span>gdp)</span>
+<span id="cb27-5"><a href="multivariate-overview.html#cb27-5" aria-hidden="true" tabindex="-1"></a>), <span class="dv">3</span>)</span></code></pre></div>
 </details>
 <pre><code>#&gt;    X1    X2 
-#&gt; 0.909 0.797</code></pre>
+#&gt; 0.823 0.796</code></pre>
 <p>两张图使用同一个纵轴和标记方式。先写出这些共同设置，再分别添加横轴映射。<code>expression()</code> 把轴标题的数字排成下标。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="multivariate-overview.html#cb27-1" aria-hidden="true" tabindex="-1"></a>region_points <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(regions_z, <span class="fu">aes</span>(<span class="at">y =</span> computers, <span class="at">colour =</span> flagged, <span class="at">shape =</span> flagged)) <span class="sc">+</span></span>
-<span id="cb27-2"><a href="multivariate-overview.html#cb27-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">2.35</span>) <span class="sc">+</span></span>
-<span id="cb27-3"><a href="multivariate-overview.html#cb27-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">&quot;FALSE&quot;</span> <span class="ot">=</span> blue, <span class="st">&quot;TRUE&quot;</span> <span class="ot">=</span> rust), <span class="at">guide =</span> <span class="st">&quot;none&quot;</span>) <span class="sc">+</span></span>
-<span id="cb27-4"><a href="multivariate-overview.html#cb27-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">&quot;FALSE&quot;</span> <span class="ot">=</span> <span class="dv">16</span>, <span class="st">&quot;TRUE&quot;</span> <span class="ot">=</span> <span class="dv">17</span>), <span class="at">guide =</span> <span class="st">&quot;none&quot;</span>) <span class="sc">+</span></span>
-<span id="cb27-5"><a href="multivariate-overview.html#cb27-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">y =</span> <span class="st">&quot;Y (per 100 households)&quot;</span>)</span>
-<span id="cb27-6"><a href="multivariate-overview.html#cb27-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb27-7"><a href="multivariate-overview.html#cb27-7" aria-hidden="true" tabindex="-1"></a>region_points <span class="sc">+</span> <span class="fu">aes</span>(<span class="at">x =</span> consumption) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="fu">expression</span>(X[<span class="dv">1</span>] <span class="sc">~</span> <span class="st">&quot;(yuan)&quot;</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="multivariate-overview.html#cb29-1" aria-hidden="true" tabindex="-1"></a>region_points <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(regions_z, <span class="fu">aes</span>(<span class="at">y =</span> computers, <span class="at">colour =</span> flagged, <span class="at">shape =</span> flagged)) <span class="sc">+</span></span>
+<span id="cb29-2"><a href="multivariate-overview.html#cb29-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">2.35</span>) <span class="sc">+</span></span>
+<span id="cb29-3"><a href="multivariate-overview.html#cb29-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">&quot;FALSE&quot;</span> <span class="ot">=</span> blue, <span class="st">&quot;TRUE&quot;</span> <span class="ot">=</span> rust), <span class="at">guide =</span> <span class="st">&quot;none&quot;</span>) <span class="sc">+</span></span>
+<span id="cb29-4"><a href="multivariate-overview.html#cb29-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">&quot;FALSE&quot;</span> <span class="ot">=</span> <span class="dv">16</span>, <span class="st">&quot;TRUE&quot;</span> <span class="ot">=</span> <span class="dv">17</span>), <span class="at">guide =</span> <span class="st">&quot;none&quot;</span>) <span class="sc">+</span></span>
+<span id="cb29-5"><a href="multivariate-overview.html#cb29-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">y =</span> <span class="st">&quot;Y (per 100 households)&quot;</span>)</span>
+<span id="cb29-6"><a href="multivariate-overview.html#cb29-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-7"><a href="multivariate-overview.html#cb29-7" aria-hidden="true" tabindex="-1"></a>region_points <span class="sc">+</span> <span class="fu">aes</span>(<span class="at">x =</span> consumption) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="fu">expression</span>(X[<span class="dv">1</span>] <span class="sc">~</span> <span class="st">&quot;(yuan)&quot;</span>))</span></code></pre></div>
 </details>
 <div class="figure"><span style="display:block;" id="fig:ch01-region-expense"></span>
-<img src="multivariate-labs_files/figure-html/ch01-region-expense-1.png" alt="每百户电脑拥有量与城镇人均消费性支出" width="884" />
+<img src="multivariate-labs_files/figure-html/ch01-region-expense-1.png" alt="每百户计算机拥有量与城镇人均消费支出" width="884" />
 <p class="caption">
-图 1.7: 每百户电脑拥有量与城镇人均消费性支出
+图 1.7: 每百户计算机拥有量与城镇人均消费支出
 </p>
 </div>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="multivariate-overview.html#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 换横轴，其余映射、点形和颜色沿用上一张图。</span></span>
-<span id="cb28-2"><a href="multivariate-overview.html#cb28-2" aria-hidden="true" tabindex="-1"></a>region_points <span class="sc">+</span> <span class="fu">aes</span>(<span class="at">x =</span> gdp) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="fu">expression</span>(X[<span class="dv">2</span>] <span class="sc">~</span> <span class="st">&quot;(yuan)&quot;</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="multivariate-overview.html#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 换横轴，其余映射、点形和颜色沿用上一张图。</span></span>
+<span id="cb30-2"><a href="multivariate-overview.html#cb30-2" aria-hidden="true" tabindex="-1"></a>region_points <span class="sc">+</span> <span class="fu">aes</span>(<span class="at">x =</span> gdp) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="fu">expression</span>(X[<span class="dv">2</span>] <span class="sc">~</span> <span class="st">&quot;(yuan)&quot;</span>))</span></code></pre></div>
 </details>
 <div class="figure"><span style="display:block;" id="fig:ch01-region-gdp"></span>
-<img src="multivariate-labs_files/figure-html/ch01-region-gdp-1.png" alt="每百户电脑拥有量与人均 GDP" width="884" />
+<img src="multivariate-labs_files/figure-html/ch01-region-gdp-1.png" alt="每百户计算机拥有量与人均地区生产总值" width="884" />
 <p class="caption">
-图 1.8: 每百户电脑拥有量与人均 GDP
+图 1.8: 每百户计算机拥有量与人均地区生产总值
 </p>
 </div>
-<p>两项相关系数分别约为 0.909 和 0.797，反映地区层面的线性关联。因果解释需要另外的研究设计和证据。</p>
+<p>两项相关系数分别约为 0.823 和 0.796，反映地区层面的线性关联。上海与吉林每百户计算机拥有量相差 54.9 台。为了了解这种地区差距是否影响学生在线学习，还需知道哪些家庭有学龄儿童、孩子能否使用计算机以及是否接入网络。该表只记录每百户拥有的设备总量。</p>
 <p>函数文档 <a href="https://ggplot2.tidyverse.org/reference/scale_manual.html">手动设置颜色与点形</a> · <a href="https://stat.ethz.ch/R-manual/R-devel/library/grDevices/html/plotmath.html">R 数学标注</a></p>
 </div>
 </div>
@@ -1139,79 +1152,79 @@ s_{xy}=\frac{1}{n-1}\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y),
 <div id="python-实验" class="section level2 hasAnchor" number="1.3">
 <h2><span class="header-section-number">1.3</span> Python 实验<a href="multivariate-overview.html#python-实验" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <p><span id="python-复算"></span></p>
-<p>用 Python 重算两组案例的数值结果。运行时将工作目录设为项目根目录，并按页面顺序执行代码块。统计图见本章 R 实验。</p>
+<p>用 Python 独立计算学生体格和地区计算机拥有量的统计结果，并绘制地区案例的分布图与散点图。运行时将工作目录设为项目根目录，按页面顺序执行代码块。</p>
 <div id="读取数据与选择变量" class="section level3 hasAnchor" number="1.3.1">
 <h3><span class="header-section-number">1.3.1</span> 读取数据与选择变量<a href="multivariate-overview.html#读取数据与选择变量" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p><code>pd.read_csv()</code> 将 CSV 文件读入数据框。用 <code>students["height"]</code> 取一列，得到可直接计算均值、标准差的序列。用 <code>students[["height", "weight"]]</code> 同时取两列，保留数据框结构。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb29"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb29-1"><a href="multivariate-overview.html#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb29-2"><a href="multivariate-overview.html#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb29-3"><a href="multivariate-overview.html#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy <span class="im">import</span> stats</span>
-<span id="cb29-4"><a href="multivariate-overview.html#cb29-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-5"><a href="multivariate-overview.html#cb29-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 使用项目内的相对路径。head(3) 只展示前 3 行，便于核对列名。</span></span>
-<span id="cb29-6"><a href="multivariate-overview.html#cb29-6" aria-hidden="true" tabindex="-1"></a>students <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/students.csv&quot;</span>)</span>
-<span id="cb29-7"><a href="multivariate-overview.html#cb29-7" aria-hidden="true" tabindex="-1"></a>regions <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/regions.csv&quot;</span>)</span>
-<span id="cb29-8"><a href="multivariate-overview.html#cb29-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(students.head(<span class="dv">3</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb31"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb31-1"><a href="multivariate-overview.html#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb31-2"><a href="multivariate-overview.html#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb31-3"><a href="multivariate-overview.html#cb31-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy <span class="im">import</span> stats</span>
+<span id="cb31-4"><a href="multivariate-overview.html#cb31-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-5"><a href="multivariate-overview.html#cb31-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 使用项目内的相对路径。head(3) 只展示前 3 行，便于核对列名。</span></span>
+<span id="cb31-6"><a href="multivariate-overview.html#cb31-6" aria-hidden="true" tabindex="-1"></a>students <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/students.csv&quot;</span>)</span>
+<span id="cb31-7"><a href="multivariate-overview.html#cb31-7" aria-hidden="true" tabindex="-1"></a>regions <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/regions.csv&quot;</span>)</span>
+<span id="cb31-8"><a href="multivariate-overview.html#cb31-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(students.head(<span class="dv">3</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt;      id  height  weight  sex
 #&gt; 0  D001     171      53    2
 #&gt; 1  D002     167      56    2
 #&gt; 2  D003     177      64    1</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb31"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb31-1"><a href="multivariate-overview.html#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(regions.head(<span class="dv">3</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb33"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb33-1"><a href="multivariate-overview.html#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(regions.head(<span class="dv">3</span>))</span></code></pre></div>
 </details>
-<pre><code>#&gt;   region  computers  consumption      gdp
-#&gt; 0     北京     103.93     19934.48  75943.0
-#&gt; 1     天津      90.68     16561.77  72994.0
-#&gt; 2     河北      61.32     10318.32  28668.0</code></pre>
+<pre><code>#&gt;   region  computers  consumption     gdp
+#&gt; 0     北京       78.5        53214  228167
+#&gt; 1     天津       65.5        38309  132143
+#&gt; 2     河北       47.9        29310   64352</code></pre>
 <p><a href="https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html">读取 CSV</a> · <a href="https://pandas.pydata.org/docs/user_guide/indexing.html">选择行与列</a></p>
 </div>
 <div id="学生身高与体重-1" class="section level3 hasAnchor" number="1.3.2">
 <h3><span class="header-section-number">1.3.2</span> 学生身高与体重<a href="multivariate-overview.html#学生身高与体重-1" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>先写一个接收单列数据的函数。按本章约定，样本标准差使用 <code>ddof=1</code>，即方差以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math> 为分母。NumPy 的 <code>method="averaged_inverted_cdf"</code> 对应 R 的 <code>quantile(..., type = 2)</code>。这里的数据均已核对，无缺失值。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb33"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb33-1"><a href="multivariate-overview.html#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> summarize(x):</span>
-<span id="cb33-2"><a href="multivariate-overview.html#cb33-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;计算一列数据的描述统计、均值区间和正态性检验。&quot;&quot;&quot;</span></span>
-<span id="cb33-3"><a href="multivariate-overview.html#cb33-3" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="bu">len</span>(x)</span>
-<span id="cb33-4"><a href="multivariate-overview.html#cb33-4" aria-hidden="true" tabindex="-1"></a>    mean <span class="op">=</span> x.mean()</span>
-<span id="cb33-5"><a href="multivariate-overview.html#cb33-5" aria-hidden="true" tabindex="-1"></a>    sd <span class="op">=</span> x.std(ddof<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb33-6"><a href="multivariate-overview.html#cb33-6" aria-hidden="true" tabindex="-1"></a>    q1, q3 <span class="op">=</span> np.quantile(x, [<span class="fl">0.25</span>, <span class="fl">0.75</span>], method<span class="op">=</span><span class="st">&quot;averaged_inverted_cdf&quot;</span>)</span>
-<span id="cb33-7"><a href="multivariate-overview.html#cb33-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-8"><a href="multivariate-overview.html#cb33-8" aria-hidden="true" tabindex="-1"></a>    <span class="co"># t.ppf 取自由度为 n-1 的 t 分布的 97.5% 分位数。</span></span>
-<span id="cb33-9"><a href="multivariate-overview.html#cb33-9" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 均值区间的半宽等于临界值乘以均值的标准误。</span></span>
-<span id="cb33-10"><a href="multivariate-overview.html#cb33-10" aria-hidden="true" tabindex="-1"></a>    se <span class="op">=</span> sd <span class="op">/</span> np.sqrt(n)</span>
-<span id="cb33-11"><a href="multivariate-overview.html#cb33-11" aria-hidden="true" tabindex="-1"></a>    margin <span class="op">=</span> stats.t.ppf(<span class="fl">0.975</span>, df<span class="op">=</span>n <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> se</span>
-<span id="cb33-12"><a href="multivariate-overview.html#cb33-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-13"><a href="multivariate-overview.html#cb33-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># statistic 是 Shapiro–Wilk 的检验统计量，pvalue 是 p 值。</span></span>
-<span id="cb33-14"><a href="multivariate-overview.html#cb33-14" aria-hidden="true" tabindex="-1"></a>    sw <span class="op">=</span> stats.shapiro(x)</span>
-<span id="cb33-15"><a href="multivariate-overview.html#cb33-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {</span>
-<span id="cb33-16"><a href="multivariate-overview.html#cb33-16" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;n&quot;</span>: n, <span class="st">&quot;mean&quot;</span>: mean, <span class="st">&quot;median&quot;</span>: x.median(),</span>
-<span id="cb33-17"><a href="multivariate-overview.html#cb33-17" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;lcl&quot;</span>: mean <span class="op">-</span> margin, <span class="st">&quot;ucl&quot;</span>: mean <span class="op">+</span> margin,</span>
-<span id="cb33-18"><a href="multivariate-overview.html#cb33-18" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;sd&quot;</span>: sd, <span class="st">&quot;cv&quot;</span>: <span class="dv">100</span> <span class="op">*</span> sd <span class="op">/</span> mean,</span>
-<span id="cb33-19"><a href="multivariate-overview.html#cb33-19" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;min&quot;</span>: x.<span class="bu">min</span>(), <span class="st">&quot;q1&quot;</span>: q1, <span class="st">&quot;q3&quot;</span>: q3, <span class="st">&quot;max&quot;</span>: x.<span class="bu">max</span>(),</span>
-<span id="cb33-20"><a href="multivariate-overview.html#cb33-20" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;shapiro_w&quot;</span>: sw.statistic, <span class="st">&quot;shapiro_p&quot;</span>: sw.pvalue,</span>
-<span id="cb33-21"><a href="multivariate-overview.html#cb33-21" aria-hidden="true" tabindex="-1"></a>    }</span>
-<span id="cb33-22"><a href="multivariate-overview.html#cb33-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-23"><a href="multivariate-overview.html#cb33-23" aria-hidden="true" tabindex="-1"></a>h <span class="op">=</span> students[<span class="st">&quot;height&quot;</span>]</span>
-<span id="cb33-24"><a href="multivariate-overview.html#cb33-24" aria-hidden="true" tabindex="-1"></a>w <span class="op">=</span> students[<span class="st">&quot;weight&quot;</span>]</span>
-<span id="cb33-25"><a href="multivariate-overview.html#cb33-25" aria-hidden="true" tabindex="-1"></a>height_stats <span class="op">=</span> summarize(h)</span>
-<span id="cb33-26"><a href="multivariate-overview.html#cb33-26" aria-hidden="true" tabindex="-1"></a>weight_stats <span class="op">=</span> summarize(w)</span>
-<span id="cb33-27"><a href="multivariate-overview.html#cb33-27" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-28"><a href="multivariate-overview.html#cb33-28" aria-hidden="true" tabindex="-1"></a><span class="co"># 每个字典是一行，字典中的统计量名称成为列名。</span></span>
-<span id="cb33-29"><a href="multivariate-overview.html#cb33-29" aria-hidden="true" tabindex="-1"></a>hw <span class="op">=</span> pd.DataFrame([height_stats, weight_stats], index<span class="op">=</span>[<span class="st">&quot;height&quot;</span>, <span class="st">&quot;weight&quot;</span>])</span>
-<span id="cb33-30"><a href="multivariate-overview.html#cb33-30" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(hw[[<span class="st">&quot;n&quot;</span>, <span class="st">&quot;mean&quot;</span>, <span class="st">&quot;median&quot;</span>, <span class="st">&quot;lcl&quot;</span>, <span class="st">&quot;ucl&quot;</span>]].<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb35"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb35-1"><a href="multivariate-overview.html#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> summarize(x):</span>
+<span id="cb35-2"><a href="multivariate-overview.html#cb35-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;计算一列数据的描述统计、均值区间和正态性检验。&quot;&quot;&quot;</span></span>
+<span id="cb35-3"><a href="multivariate-overview.html#cb35-3" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="bu">len</span>(x)</span>
+<span id="cb35-4"><a href="multivariate-overview.html#cb35-4" aria-hidden="true" tabindex="-1"></a>    mean <span class="op">=</span> x.mean()</span>
+<span id="cb35-5"><a href="multivariate-overview.html#cb35-5" aria-hidden="true" tabindex="-1"></a>    sd <span class="op">=</span> x.std(ddof<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb35-6"><a href="multivariate-overview.html#cb35-6" aria-hidden="true" tabindex="-1"></a>    q1, q3 <span class="op">=</span> np.quantile(x, [<span class="fl">0.25</span>, <span class="fl">0.75</span>], method<span class="op">=</span><span class="st">&quot;averaged_inverted_cdf&quot;</span>)</span>
+<span id="cb35-7"><a href="multivariate-overview.html#cb35-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-8"><a href="multivariate-overview.html#cb35-8" aria-hidden="true" tabindex="-1"></a>    <span class="co"># t.ppf 取自由度为 n-1 的 t 分布的 97.5% 分位数。</span></span>
+<span id="cb35-9"><a href="multivariate-overview.html#cb35-9" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 均值区间的半宽等于临界值乘以均值的标准误。</span></span>
+<span id="cb35-10"><a href="multivariate-overview.html#cb35-10" aria-hidden="true" tabindex="-1"></a>    se <span class="op">=</span> sd <span class="op">/</span> np.sqrt(n)</span>
+<span id="cb35-11"><a href="multivariate-overview.html#cb35-11" aria-hidden="true" tabindex="-1"></a>    margin <span class="op">=</span> stats.t.ppf(<span class="fl">0.975</span>, df<span class="op">=</span>n <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> se</span>
+<span id="cb35-12"><a href="multivariate-overview.html#cb35-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-13"><a href="multivariate-overview.html#cb35-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># statistic 是 Shapiro–Wilk 的检验统计量，pvalue 是 p 值。</span></span>
+<span id="cb35-14"><a href="multivariate-overview.html#cb35-14" aria-hidden="true" tabindex="-1"></a>    sw <span class="op">=</span> stats.shapiro(x)</span>
+<span id="cb35-15"><a href="multivariate-overview.html#cb35-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {</span>
+<span id="cb35-16"><a href="multivariate-overview.html#cb35-16" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;n&quot;</span>: n, <span class="st">&quot;mean&quot;</span>: mean, <span class="st">&quot;median&quot;</span>: x.median(),</span>
+<span id="cb35-17"><a href="multivariate-overview.html#cb35-17" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;lcl&quot;</span>: mean <span class="op">-</span> margin, <span class="st">&quot;ucl&quot;</span>: mean <span class="op">+</span> margin,</span>
+<span id="cb35-18"><a href="multivariate-overview.html#cb35-18" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;sd&quot;</span>: sd, <span class="st">&quot;cv&quot;</span>: <span class="dv">100</span> <span class="op">*</span> sd <span class="op">/</span> mean,</span>
+<span id="cb35-19"><a href="multivariate-overview.html#cb35-19" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;min&quot;</span>: x.<span class="bu">min</span>(), <span class="st">&quot;q1&quot;</span>: q1, <span class="st">&quot;q3&quot;</span>: q3, <span class="st">&quot;max&quot;</span>: x.<span class="bu">max</span>(),</span>
+<span id="cb35-20"><a href="multivariate-overview.html#cb35-20" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;shapiro_w&quot;</span>: sw.statistic, <span class="st">&quot;shapiro_p&quot;</span>: sw.pvalue,</span>
+<span id="cb35-21"><a href="multivariate-overview.html#cb35-21" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb35-22"><a href="multivariate-overview.html#cb35-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-23"><a href="multivariate-overview.html#cb35-23" aria-hidden="true" tabindex="-1"></a>h <span class="op">=</span> students[<span class="st">&quot;height&quot;</span>]</span>
+<span id="cb35-24"><a href="multivariate-overview.html#cb35-24" aria-hidden="true" tabindex="-1"></a>w <span class="op">=</span> students[<span class="st">&quot;weight&quot;</span>]</span>
+<span id="cb35-25"><a href="multivariate-overview.html#cb35-25" aria-hidden="true" tabindex="-1"></a>height_stats <span class="op">=</span> summarize(h)</span>
+<span id="cb35-26"><a href="multivariate-overview.html#cb35-26" aria-hidden="true" tabindex="-1"></a>weight_stats <span class="op">=</span> summarize(w)</span>
+<span id="cb35-27"><a href="multivariate-overview.html#cb35-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-28"><a href="multivariate-overview.html#cb35-28" aria-hidden="true" tabindex="-1"></a><span class="co"># 每个字典是一行，字典中的统计量名称成为列名。</span></span>
+<span id="cb35-29"><a href="multivariate-overview.html#cb35-29" aria-hidden="true" tabindex="-1"></a>hw <span class="op">=</span> pd.DataFrame([height_stats, weight_stats], index<span class="op">=</span>[<span class="st">&quot;height&quot;</span>, <span class="st">&quot;weight&quot;</span>])</span>
+<span id="cb35-30"><a href="multivariate-overview.html#cb35-30" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(hw[[<span class="st">&quot;n&quot;</span>, <span class="st">&quot;mean&quot;</span>, <span class="st">&quot;median&quot;</span>, <span class="st">&quot;lcl&quot;</span>, <span class="st">&quot;ucl&quot;</span>]].<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt;          n    mean  median     lcl     ucl
 #&gt; height  30  167.83   168.5  164.22  171.45
 #&gt; weight  30   55.57    55.0   51.93   59.20</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb35"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb35-1"><a href="multivariate-overview.html#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(hw[[<span class="st">&quot;sd&quot;</span>, <span class="st">&quot;cv&quot;</span>, <span class="st">&quot;min&quot;</span>, <span class="st">&quot;q1&quot;</span>, <span class="st">&quot;q3&quot;</span>, <span class="st">&quot;max&quot;</span>]].<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb37"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb37-1"><a href="multivariate-overview.html#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(hw[[<span class="st">&quot;sd&quot;</span>, <span class="st">&quot;cv&quot;</span>, <span class="st">&quot;min&quot;</span>, <span class="st">&quot;q1&quot;</span>, <span class="st">&quot;q3&quot;</span>, <span class="st">&quot;max&quot;</span>]].<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt;           sd     cv  min     q1     q3  max
 #&gt; height  9.68   5.77  150  160.0  176.0  184
 #&gt; weight  9.74  17.52   41   47.0   64.0   75</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb37"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb37-1"><a href="multivariate-overview.html#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(hw[[<span class="st">&quot;shapiro_w&quot;</span>, <span class="st">&quot;shapiro_p&quot;</span>]].<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb39"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb39-1"><a href="multivariate-overview.html#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(hw[[<span class="st">&quot;shapiro_w&quot;</span>, <span class="st">&quot;shapiro_p&quot;</span>]].<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt;         shapiro_w  shapiro_p
 #&gt; height     0.9602     0.3126
@@ -1220,16 +1233,16 @@ s_{xy}=\frac{1}{n-1}\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y),
 <p>身高均值为 167.83 厘米，体重均值为 55.57 千克。身高的 Shapiro–Wilk 检验 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≈</mo><mn>0.3126</mn></mrow><annotation encoding="application/x-tex">p\approx 0.3126</annotation></semantics></math>，在 0.05 水平下没有足够证据拒绝正态性假设。</p>
 <div id="稳健统计量" class="section level4 hasAnchor" number="1.3.2.1">
 <h4><span class="header-section-number">1.3.2.1</span> 稳健统计量<a href="multivariate-overview.html#稳健统计量" class="anchor-section" aria-label="Anchor link to header"></a></h4>
-<p>将身高排序，再从两端各去掉 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌈</mo><mn>0.05</mn><mi>n</mi><mo stretchy="false" form="postfix">⌉</mo></mrow><annotation encoding="application/x-tex">\lceil 0.05n\rceil</annotation></semantics></math> 条。本例两端各去掉两条。四分位距利用刚算出的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mn>1</mn></msub><annotation encoding="application/x-tex">Q_1</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mn>3</mn></msub><annotation encoding="application/x-tex">Q_3</annotation></semantics></math>。中位数绝对偏差 MAD 是所有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mo>median</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|x_i-\operatorname{median}(x)|</annotation></semantics></math> 的中位数，此处使用未乘校正系数的值。</p>
+<p>将身高排序，再从两端各去掉 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌈</mo><mn>0.05</mn><mi>n</mi><mo stretchy="false" form="postfix">⌉</mo></mrow><annotation encoding="application/x-tex">\lceil 0.05n\rceil</annotation></semantics></math> 条。本例两端各去掉两条。四分位距利用刚算出的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mn>0.25</mn></msub><annotation encoding="application/x-tex">q_{0.25}</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mn>0.75</mn></msub><annotation encoding="application/x-tex">q_{0.75}</annotation></semantics></math>。中位数绝对偏差 MAD 是所有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mo>median</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|x_i-\operatorname{median}(x)|</annotation></semantics></math> 的中位数，此处使用未乘校正系数的值。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb39"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb39-1"><a href="multivariate-overview.html#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 切片 [k:-k] 从第 k 个位置起保留，直到末尾 k 个值之前。</span></span>
-<span id="cb39-2"><a href="multivariate-overview.html#cb39-2" aria-hidden="true" tabindex="-1"></a>ordered_height <span class="op">=</span> np.sort(h)</span>
-<span id="cb39-3"><a href="multivariate-overview.html#cb39-3" aria-hidden="true" tabindex="-1"></a>k <span class="op">=</span> <span class="bu">int</span>(np.ceil(<span class="fl">0.05</span> <span class="op">*</span> <span class="bu">len</span>(h)))</span>
-<span id="cb39-4"><a href="multivariate-overview.html#cb39-4" aria-hidden="true" tabindex="-1"></a>trimmed_mean <span class="op">=</span> ordered_height[k:<span class="op">-</span>k].mean()</span>
-<span id="cb39-5"><a href="multivariate-overview.html#cb39-5" aria-hidden="true" tabindex="-1"></a>iqr <span class="op">=</span> height_stats[<span class="st">&quot;q3&quot;</span>] <span class="op">-</span> height_stats[<span class="st">&quot;q1&quot;</span>]</span>
-<span id="cb39-6"><a href="multivariate-overview.html#cb39-6" aria-hidden="true" tabindex="-1"></a>mad <span class="op">=</span> np.median(np.<span class="bu">abs</span>(h <span class="op">-</span> h.median()))</span>
-<span id="cb39-7"><a href="multivariate-overview.html#cb39-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-8"><a href="multivariate-overview.html#cb39-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.Series({<span class="st">&quot;trimmed_mean&quot;</span>: trimmed_mean, <span class="st">&quot;iqr&quot;</span>: iqr, <span class="st">&quot;mad&quot;</span>: mad}))</span></code></pre></div>
+<div class="sourceCode" id="cb41"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb41-1"><a href="multivariate-overview.html#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 切片 [k:-k] 从第 k 个位置起保留，直到末尾 k 个值之前。</span></span>
+<span id="cb41-2"><a href="multivariate-overview.html#cb41-2" aria-hidden="true" tabindex="-1"></a>ordered_height <span class="op">=</span> np.sort(h)</span>
+<span id="cb41-3"><a href="multivariate-overview.html#cb41-3" aria-hidden="true" tabindex="-1"></a>k <span class="op">=</span> <span class="bu">int</span>(np.ceil(<span class="fl">0.05</span> <span class="op">*</span> <span class="bu">len</span>(h)))</span>
+<span id="cb41-4"><a href="multivariate-overview.html#cb41-4" aria-hidden="true" tabindex="-1"></a>trimmed_mean <span class="op">=</span> ordered_height[k:<span class="op">-</span>k].mean()</span>
+<span id="cb41-5"><a href="multivariate-overview.html#cb41-5" aria-hidden="true" tabindex="-1"></a>iqr <span class="op">=</span> height_stats[<span class="st">&quot;q3&quot;</span>] <span class="op">-</span> height_stats[<span class="st">&quot;q1&quot;</span>]</span>
+<span id="cb41-6"><a href="multivariate-overview.html#cb41-6" aria-hidden="true" tabindex="-1"></a>mad <span class="op">=</span> np.median(np.<span class="bu">abs</span>(h <span class="op">-</span> h.median()))</span>
+<span id="cb41-7"><a href="multivariate-overview.html#cb41-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-8"><a href="multivariate-overview.html#cb41-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.Series({<span class="st">&quot;trimmed_mean&quot;</span>: trimmed_mean, <span class="st">&quot;iqr&quot;</span>: iqr, <span class="st">&quot;mad&quot;</span>: mad}))</span></code></pre></div>
 </details>
 <pre><code>#&gt; trimmed_mean    168.0
 #&gt; iqr              16.0
@@ -1241,24 +1254,24 @@ s_{xy}=\frac{1}{n-1}\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y),
 <h4><span class="header-section-number">1.3.2.2</span> 变量变换与异常筛查<a href="multivariate-overview.html#变量变换与异常筛查" class="anchor-section" aria-label="Anchor link to header"></a></h4>
 <p><code>assign()</code> 返回附加了新变量的数据框。对数变换使用自然对数，计算 BMI 时先将身高换算成米。标准分数用样本均值和样本标准差计算。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb41"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb41-1"><a href="multivariate-overview.html#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> z_score(x):</span>
-<span id="cb41-2"><a href="multivariate-overview.html#cb41-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (x <span class="op">-</span> x.mean()) <span class="op">/</span> x.std(ddof<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb41-3"><a href="multivariate-overview.html#cb41-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-4"><a href="multivariate-overview.html#cb41-4" aria-hidden="true" tabindex="-1"></a>transformed <span class="op">=</span> students.assign(</span>
-<span id="cb41-5"><a href="multivariate-overview.html#cb41-5" aria-hidden="true" tabindex="-1"></a>    log_height<span class="op">=</span>np.log(h),</span>
-<span id="cb41-6"><a href="multivariate-overview.html#cb41-6" aria-hidden="true" tabindex="-1"></a>    log_weight<span class="op">=</span>np.log(w),</span>
-<span id="cb41-7"><a href="multivariate-overview.html#cb41-7" aria-hidden="true" tabindex="-1"></a>    bmi<span class="op">=</span>w <span class="op">/</span> (h <span class="op">/</span> <span class="dv">100</span>)<span class="op">**</span><span class="dv">2</span>,</span>
-<span id="cb41-8"><a href="multivariate-overview.html#cb41-8" aria-hidden="true" tabindex="-1"></a>    z_height<span class="op">=</span>z_score(h),</span>
-<span id="cb41-9"><a href="multivariate-overview.html#cb41-9" aria-hidden="true" tabindex="-1"></a>    z_weight<span class="op">=</span>z_score(w),</span>
-<span id="cb41-10"><a href="multivariate-overview.html#cb41-10" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb41-11"><a href="multivariate-overview.html#cb41-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-12"><a href="multivariate-overview.html#cb41-12" aria-hidden="true" tabindex="-1"></a><span class="co"># 书稿把数据分成左右各 15 条。按每行先左后右的顺序取位置。</span></span>
-<span id="cb41-13"><a href="multivariate-overview.html#cb41-13" aria-hidden="true" tabindex="-1"></a>book_rows <span class="op">=</span> []</span>
-<span id="cb41-14"><a href="multivariate-overview.html#cb41-14" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">15</span>):</span>
-<span id="cb41-15"><a href="multivariate-overview.html#cb41-15" aria-hidden="true" tabindex="-1"></a>    book_rows.extend([i, i <span class="op">+</span> <span class="dv">15</span>])</span>
-<span id="cb41-16"><a href="multivariate-overview.html#cb41-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-17"><a href="multivariate-overview.html#cb41-17" aria-hidden="true" tabindex="-1"></a><span class="co"># iloc 按从 0 开始的位置取行，切片的右端位置不包含在内。</span></span>
-<span id="cb41-18"><a href="multivariate-overview.html#cb41-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(transformed.iloc[book_rows[:<span class="dv">5</span>]][[<span class="st">&quot;id&quot;</span>, <span class="st">&quot;log_height&quot;</span>, <span class="st">&quot;log_weight&quot;</span>, <span class="st">&quot;bmi&quot;</span>]].<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb43"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb43-1"><a href="multivariate-overview.html#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> z_score(x):</span>
+<span id="cb43-2"><a href="multivariate-overview.html#cb43-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (x <span class="op">-</span> x.mean()) <span class="op">/</span> x.std(ddof<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb43-3"><a href="multivariate-overview.html#cb43-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-4"><a href="multivariate-overview.html#cb43-4" aria-hidden="true" tabindex="-1"></a>transformed <span class="op">=</span> students.assign(</span>
+<span id="cb43-5"><a href="multivariate-overview.html#cb43-5" aria-hidden="true" tabindex="-1"></a>    log_height<span class="op">=</span>np.log(h),</span>
+<span id="cb43-6"><a href="multivariate-overview.html#cb43-6" aria-hidden="true" tabindex="-1"></a>    log_weight<span class="op">=</span>np.log(w),</span>
+<span id="cb43-7"><a href="multivariate-overview.html#cb43-7" aria-hidden="true" tabindex="-1"></a>    bmi<span class="op">=</span>w <span class="op">/</span> (h <span class="op">/</span> <span class="dv">100</span>)<span class="op">**</span><span class="dv">2</span>,</span>
+<span id="cb43-8"><a href="multivariate-overview.html#cb43-8" aria-hidden="true" tabindex="-1"></a>    z_height<span class="op">=</span>z_score(h),</span>
+<span id="cb43-9"><a href="multivariate-overview.html#cb43-9" aria-hidden="true" tabindex="-1"></a>    z_weight<span class="op">=</span>z_score(w),</span>
+<span id="cb43-10"><a href="multivariate-overview.html#cb43-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb43-11"><a href="multivariate-overview.html#cb43-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-12"><a href="multivariate-overview.html#cb43-12" aria-hidden="true" tabindex="-1"></a><span class="co"># 书稿把数据分成左右各 15 条。按每行先左后右的顺序取位置。</span></span>
+<span id="cb43-13"><a href="multivariate-overview.html#cb43-13" aria-hidden="true" tabindex="-1"></a>book_rows <span class="op">=</span> []</span>
+<span id="cb43-14"><a href="multivariate-overview.html#cb43-14" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">15</span>):</span>
+<span id="cb43-15"><a href="multivariate-overview.html#cb43-15" aria-hidden="true" tabindex="-1"></a>    book_rows.extend([i, i <span class="op">+</span> <span class="dv">15</span>])</span>
+<span id="cb43-16"><a href="multivariate-overview.html#cb43-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-17"><a href="multivariate-overview.html#cb43-17" aria-hidden="true" tabindex="-1"></a><span class="co"># iloc 按从 0 开始的位置取行，切片的右端位置不包含在内。</span></span>
+<span id="cb43-18"><a href="multivariate-overview.html#cb43-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(transformed.iloc[book_rows[:<span class="dv">5</span>]][[<span class="st">&quot;id&quot;</span>, <span class="st">&quot;log_height&quot;</span>, <span class="st">&quot;log_weight&quot;</span>, <span class="st">&quot;bmi&quot;</span>]].<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt;       id  log_height  log_weight      bmi
 #&gt; 0   D001      5.1417      3.9703  18.1252
@@ -1267,7 +1280,7 @@ s_{xy}=\frac{1}{n-1}\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y),
 #&gt; 16  D017      5.0370      3.7842  18.5529
 #&gt; 2   D003      5.1761      4.1589  20.4284</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb43"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb43-1"><a href="multivariate-overview.html#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(transformed.iloc[book_rows[<span class="dv">10</span>:<span class="dv">20</span>]][[<span class="st">&quot;id&quot;</span>, <span class="st">&quot;z_height&quot;</span>, <span class="st">&quot;z_weight&quot;</span>, <span class="st">&quot;sex&quot;</span>]].<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb45"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb45-1"><a href="multivariate-overview.html#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(transformed.iloc[book_rows[<span class="dv">10</span>:<span class="dv">20</span>]][[<span class="st">&quot;id&quot;</span>, <span class="st">&quot;z_height&quot;</span>, <span class="st">&quot;z_weight&quot;</span>, <span class="st">&quot;sex&quot;</span>]].<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt;       id  z_height  z_weight  sex
 #&gt; 5   D006    0.7402    1.0715    1
@@ -1281,9 +1294,9 @@ s_{xy}=\frac{1}{n-1}\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y),
 #&gt; 9   D010   -0.8091   -0.5717    1
 #&gt; 24  D025    1.0501    0.9688    1</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb45"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb45-1"><a href="multivariate-overview.html#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="co"># loc 用条件筛行。用 len() 计算符合条件的观测数。</span></span>
-<span id="cb45-2"><a href="multivariate-overview.html#cb45-2" aria-hidden="true" tabindex="-1"></a>flagged_weight <span class="op">=</span> transformed.loc[transformed[<span class="st">&quot;z_weight&quot;</span>].<span class="bu">abs</span>() <span class="op">&gt;=</span> <span class="dv">3</span>]</span>
-<span id="cb45-3"><a href="multivariate-overview.html#cb45-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;体重标准分数绝对值至少为 3 的观测数：</span><span class="sc">{</span><span class="bu">len</span>(flagged_weight)<span class="sc">}</span><span class="ss">&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb47"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb47-1"><a href="multivariate-overview.html#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="co"># loc 用条件筛行。用 len() 计算符合条件的观测数。</span></span>
+<span id="cb47-2"><a href="multivariate-overview.html#cb47-2" aria-hidden="true" tabindex="-1"></a>flagged_weight <span class="op">=</span> transformed.loc[transformed[<span class="st">&quot;z_weight&quot;</span>].<span class="bu">abs</span>() <span class="op">&gt;=</span> <span class="dv">3</span>]</span>
+<span id="cb47-3"><a href="multivariate-overview.html#cb47-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;体重标准分数绝对值至少为 3 的观测数：</span><span class="sc">{</span><span class="bu">len</span>(flagged_weight)<span class="sc">}</span><span class="ss">&quot;</span>)</span></code></pre></div>
 </details>
 <pre><code>#&gt; 体重标准分数绝对值至少为 3 的观测数：0</code></pre>
 <p>本例没有达到该阈值的观测。该阈值用于初步筛查。<a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.assign.html">添加变量</a> · <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.iloc.html">位置索引</a> · <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.loc.html">按条件取行</a> · <a href="https://numpy.org/doc/stable/reference/generated/numpy.log.html">自然对数</a></p>
@@ -1292,33 +1305,33 @@ s_{xy}=\frac{1}{n-1}\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y),
 <h4><span class="header-section-number">1.3.2.3</span> 分组比较与相关<a href="multivariate-overview.html#分组比较与相关" class="anchor-section" aria-label="Anchor link to header"></a></h4>
 <p><code>groupby("sex")</code> 按性别编码分组。按组计算均值和变异系数时，每组使用各自的均值和样本标准差。<code>cov()</code> 和 <code>corr()</code> 保留两个变量的矩阵形式。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb47"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb47-1"><a href="multivariate-overview.html#cb47-1" aria-hidden="true" tabindex="-1"></a>measurements <span class="op">=</span> students[[<span class="st">&quot;height&quot;</span>, <span class="st">&quot;weight&quot;</span>]]</span>
-<span id="cb47-2"><a href="multivariate-overview.html#cb47-2" aria-hidden="true" tabindex="-1"></a>groups <span class="op">=</span> students.groupby(<span class="st">&quot;sex&quot;</span>)[[<span class="st">&quot;height&quot;</span>, <span class="st">&quot;weight&quot;</span>]]</span>
-<span id="cb47-3"><a href="multivariate-overview.html#cb47-3" aria-hidden="true" tabindex="-1"></a>means <span class="op">=</span> groups.mean()</span>
-<span id="cb47-4"><a href="multivariate-overview.html#cb47-4" aria-hidden="true" tabindex="-1"></a>cvs <span class="op">=</span> <span class="dv">100</span> <span class="op">*</span> groups.std(ddof<span class="op">=</span><span class="dv">1</span>) <span class="op">/</span> means</span>
-<span id="cb47-5"><a href="multivariate-overview.html#cb47-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb47-6"><a href="multivariate-overview.html#cb47-6" aria-hidden="true" tabindex="-1"></a><span class="co"># 同一性别的结果由索引对齐。性别编码 1 为男，2 为女。</span></span>
-<span id="cb47-7"><a href="multivariate-overview.html#cb47-7" aria-hidden="true" tabindex="-1"></a>group_summary <span class="op">=</span> pd.DataFrame({</span>
-<span id="cb47-8"><a href="multivariate-overview.html#cb47-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;n&quot;</span>: groups.size(),</span>
-<span id="cb47-9"><a href="multivariate-overview.html#cb47-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;mean_height&quot;</span>: means[<span class="st">&quot;height&quot;</span>],</span>
-<span id="cb47-10"><a href="multivariate-overview.html#cb47-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;cv_height&quot;</span>: cvs[<span class="st">&quot;height&quot;</span>],</span>
-<span id="cb47-11"><a href="multivariate-overview.html#cb47-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;mean_weight&quot;</span>: means[<span class="st">&quot;weight&quot;</span>],</span>
-<span id="cb47-12"><a href="multivariate-overview.html#cb47-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;cv_weight&quot;</span>: cvs[<span class="st">&quot;weight&quot;</span>],</span>
-<span id="cb47-13"><a href="multivariate-overview.html#cb47-13" aria-hidden="true" tabindex="-1"></a>})</span>
-<span id="cb47-14"><a href="multivariate-overview.html#cb47-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(group_summary.<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb49"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb49-1"><a href="multivariate-overview.html#cb49-1" aria-hidden="true" tabindex="-1"></a>measurements <span class="op">=</span> students[[<span class="st">&quot;height&quot;</span>, <span class="st">&quot;weight&quot;</span>]]</span>
+<span id="cb49-2"><a href="multivariate-overview.html#cb49-2" aria-hidden="true" tabindex="-1"></a>groups <span class="op">=</span> students.groupby(<span class="st">&quot;sex&quot;</span>)[[<span class="st">&quot;height&quot;</span>, <span class="st">&quot;weight&quot;</span>]]</span>
+<span id="cb49-3"><a href="multivariate-overview.html#cb49-3" aria-hidden="true" tabindex="-1"></a>means <span class="op">=</span> groups.mean()</span>
+<span id="cb49-4"><a href="multivariate-overview.html#cb49-4" aria-hidden="true" tabindex="-1"></a>cvs <span class="op">=</span> <span class="dv">100</span> <span class="op">*</span> groups.std(ddof<span class="op">=</span><span class="dv">1</span>) <span class="op">/</span> means</span>
+<span id="cb49-5"><a href="multivariate-overview.html#cb49-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb49-6"><a href="multivariate-overview.html#cb49-6" aria-hidden="true" tabindex="-1"></a><span class="co"># 同一性别的结果由索引对齐。性别编码 1 为男，2 为女。</span></span>
+<span id="cb49-7"><a href="multivariate-overview.html#cb49-7" aria-hidden="true" tabindex="-1"></a>group_summary <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb49-8"><a href="multivariate-overview.html#cb49-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;n&quot;</span>: groups.size(),</span>
+<span id="cb49-9"><a href="multivariate-overview.html#cb49-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;mean_height&quot;</span>: means[<span class="st">&quot;height&quot;</span>],</span>
+<span id="cb49-10"><a href="multivariate-overview.html#cb49-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;cv_height&quot;</span>: cvs[<span class="st">&quot;height&quot;</span>],</span>
+<span id="cb49-11"><a href="multivariate-overview.html#cb49-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;mean_weight&quot;</span>: means[<span class="st">&quot;weight&quot;</span>],</span>
+<span id="cb49-12"><a href="multivariate-overview.html#cb49-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;cv_weight&quot;</span>: cvs[<span class="st">&quot;weight&quot;</span>],</span>
+<span id="cb49-13"><a href="multivariate-overview.html#cb49-13" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb49-14"><a href="multivariate-overview.html#cb49-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(group_summary.<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt;       n  mean_height  cv_height  mean_weight  cv_weight
 #&gt; sex                                                    
 #&gt; 1    14       175.07       3.81        63.71      10.93
 #&gt; 2    16       161.50       4.42        48.44      10.34</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb49"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb49-1"><a href="multivariate-overview.html#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(measurements.cov(ddof<span class="op">=</span><span class="dv">1</span>).<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb51"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb51-1"><a href="multivariate-overview.html#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(measurements.cov(ddof<span class="op">=</span><span class="dv">1</span>).<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt;         height  weight
 #&gt; height   93.73   88.51
 #&gt; weight   88.51   94.81</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb51"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb51-1"><a href="multivariate-overview.html#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(measurements.corr(method<span class="op">=</span><span class="st">&quot;pearson&quot;</span>).<span class="bu">round</span>(<span class="dv">3</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb53"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb53-1"><a href="multivariate-overview.html#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(measurements.corr(method<span class="op">=</span><span class="st">&quot;pearson&quot;</span>).<span class="bu">round</span>(<span class="dv">3</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt;         height  weight
 #&gt; height   1.000   0.939
@@ -1326,45 +1339,76 @@ s_{xy}=\frac{1}{n-1}\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y),
 <p>身高与体重的样本相关系数约为 0.939。<a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.groupby.html">分组操作</a> · <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.cov.html">协方差矩阵</a> · <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.corr.html">相关矩阵</a></p>
 </div>
 </div>
-<div id="各地区家庭电脑拥有量-1" class="section level3 hasAnchor" number="1.3.3">
-<h3><span class="header-section-number">1.3.3</span> 各地区家庭电脑拥有量<a href="multivariate-overview.html#各地区家庭电脑拥有量-1" class="anchor-section" aria-label="Anchor link to header"></a></h3>
-<p>用相同的函数计算 31 个地区每百户家庭电脑拥有量的描述统计。对电脑拥有量计算标准分数，再把每个地区的值放回原数据框，按 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>z</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>&gt;</mo><mn>2.5</mn></mrow><annotation encoding="application/x-tex">|z|&gt;2.5</annotation></semantics></math> 筛查。</p>
+<div id="各地区城镇居民家庭计算机拥有量-1" class="section level3 hasAnchor" number="1.3.3">
+<h3><span class="header-section-number">1.3.3</span> 各地区城镇居民家庭计算机拥有量<a href="multivariate-overview.html#各地区城镇居民家庭计算机拥有量-1" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>用相同的函数计算 31 个地区城镇居民每百户计算机拥有量的描述统计。对计算机拥有量计算标准分数，再把每个地区的值放回原数据框，按 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>z</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>&gt;</mo><mn>2.5</mn></mrow><annotation encoding="application/x-tex">|z|&gt;2.5</annotation></semantics></math> 筛查。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb53"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb53-1"><a href="multivariate-overview.html#cb53-1" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> regions[<span class="st">&quot;computers&quot;</span>]</span>
-<span id="cb53-2"><a href="multivariate-overview.html#cb53-2" aria-hidden="true" tabindex="-1"></a>region_stats <span class="op">=</span> summarize(y)</span>
-<span id="cb53-3"><a href="multivariate-overview.html#cb53-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.Series(region_stats).<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb55"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb55-1"><a href="multivariate-overview.html#cb55-1" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> regions[<span class="st">&quot;computers&quot;</span>]</span>
+<span id="cb55-2"><a href="multivariate-overview.html#cb55-2" aria-hidden="true" tabindex="-1"></a>region_stats <span class="op">=</span> summarize(y)</span>
+<span id="cb55-3"><a href="multivariate-overview.html#cb55-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.Series(region_stats).<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
 </details>
-<pre><code>#&gt; n             31.0000
-#&gt; mean          66.0526
-#&gt; median        59.9100
-#&gt; lcl           58.3841
-#&gt; ucl           73.7211
-#&gt; sd            20.9063
-#&gt; cv            31.6509
-#&gt; min           39.0800
-#&gt; q1            52.6800
-#&gt; q3            78.9800
-#&gt; max          128.1900
-#&gt; shapiro_w      0.9041
-#&gt; shapiro_p      0.0091
+<pre><code>#&gt; n            31.0000
+#&gt; mean         56.0129
+#&gt; median       54.4000
+#&gt; lcl          51.4434
+#&gt; ucl          60.5824
+#&gt; sd           12.4576
+#&gt; cv           22.2406
+#&gt; min          32.0000
+#&gt; q1           47.9000
+#&gt; q3           64.0000
+#&gt; max          86.9000
+#&gt; shapiro_w     0.9704
+#&gt; shapiro_p     0.5303
 #&gt; dtype: float64</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb55"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb55-1"><a href="multivariate-overview.html#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 使用地区案例的 2.5 阈值。为便于核对，同时显示原指标及标准分数。</span></span>
-<span id="cb55-2"><a href="multivariate-overview.html#cb55-2" aria-hidden="true" tabindex="-1"></a>region_scores <span class="op">=</span> regions.assign(z<span class="op">=</span>z_score(y))</span>
-<span id="cb55-3"><a href="multivariate-overview.html#cb55-3" aria-hidden="true" tabindex="-1"></a>flagged_regions <span class="op">=</span> region_scores.loc[region_scores[<span class="st">&quot;z&quot;</span>].<span class="bu">abs</span>() <span class="op">&gt;</span> <span class="fl">2.5</span>]</span>
-<span id="cb55-4"><a href="multivariate-overview.html#cb55-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(flagged_regions.<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb57"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb57-1"><a href="multivariate-overview.html#cb57-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 使用地区案例的 2.5 阈值。为便于核对，同时显示原指标及标准分数。</span></span>
+<span id="cb57-2"><a href="multivariate-overview.html#cb57-2" aria-hidden="true" tabindex="-1"></a>region_scores <span class="op">=</span> regions.assign(z<span class="op">=</span>z_score(y))</span>
+<span id="cb57-3"><a href="multivariate-overview.html#cb57-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(region_scores.sort_values(<span class="st">&quot;z&quot;</span>).iloc[[<span class="dv">0</span>, <span class="op">-</span><span class="dv">1</span>]].<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
 </details>
-<pre><code>#&gt;   region  computers  consumption       gdp       z
-#&gt; 8     上海     128.19      23200.4  76074.49  2.9722</code></pre>
+<pre><code>#&gt;   region  computers  consumption     gdp       z
+#&gt; 6     吉林       32.0        28770   61689 -1.9276
+#&gt; 8     上海       86.9        54980  217140  2.4794</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb57"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb57-1"><a href="multivariate-overview.html#cb57-1" aria-hidden="true" tabindex="-1"></a><span class="co"># corrwith 分别计算两列经济指标与同一列 y 的 Pearson 相关。</span></span>
-<span id="cb57-2"><a href="multivariate-overview.html#cb57-2" aria-hidden="true" tabindex="-1"></a>indicators <span class="op">=</span> regions[[<span class="st">&quot;consumption&quot;</span>, <span class="st">&quot;gdp&quot;</span>]]</span>
-<span id="cb57-3"><a href="multivariate-overview.html#cb57-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(indicators.corrwith(y, method<span class="op">=</span><span class="st">&quot;pearson&quot;</span>).<span class="bu">round</span>(<span class="dv">3</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb59"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb59-1"><a href="multivariate-overview.html#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;超过阈值的地区数 =&quot;</span>, (region_scores[<span class="st">&quot;z&quot;</span>].<span class="bu">abs</span>() <span class="op">&gt;</span> <span class="fl">2.5</span>).<span class="bu">sum</span>())</span></code></pre></div>
 </details>
-<pre><code>#&gt; consumption    0.909
-#&gt; gdp            0.797
+<pre><code>#&gt; 超过阈值的地区数 = 0</code></pre>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb61"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb61-1"><a href="multivariate-overview.html#cb61-1" aria-hidden="true" tabindex="-1"></a><span class="co"># corrwith 分别计算两列经济指标与同一列 y 的 Pearson 相关。</span></span>
+<span id="cb61-2"><a href="multivariate-overview.html#cb61-2" aria-hidden="true" tabindex="-1"></a>indicators <span class="op">=</span> regions[[<span class="st">&quot;consumption&quot;</span>, <span class="st">&quot;gdp&quot;</span>]]</span>
+<span id="cb61-3"><a href="multivariate-overview.html#cb61-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(indicators.corrwith(y, method<span class="op">=</span><span class="st">&quot;pearson&quot;</span>).<span class="bu">round</span>(<span class="dv">3</span>))</span></code></pre></div>
+</details>
+<pre><code>#&gt; consumption    0.823
+#&gt; gdp            0.796
 #&gt; dtype: float64</code></pre>
-<p>电脑拥有量的均值和中位数分别为 66.05 台和 59.91 台。Shapiro–Wilk 检验 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≈</mo><mn>0.0091</mn></mrow><annotation encoding="application/x-tex">p\approx0.0091</annotation></semantics></math>。按独立正态样本的参照模型，在 0.05 水平下拒绝正态性假设。上海的标准分数约为 2.97。消费性支出、人均 GDP 与电脑拥有量的相关系数分别约为 0.909 和 0.797。<a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.corrwith.html">逐列相关</a></p>
+<p>2024 年这 31 个地区的计算机拥有量均值和中位数分别为每百户 56.01 台和 54.40 台。Shapiro–Wilk 检验 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≈</mo><mn>0.5303</mn></mrow><annotation encoding="application/x-tex">p\approx0.5303</annotation></semantics></math>。上海拥有量最高，标准分数约为 2.4794。城镇居民人均消费支出、人均地区生产总值与计算机拥有量的相关系数分别约为 0.823 和 0.796。<a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.corrwith.html">逐列相关</a></p>
+<details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
+<div class="sourceCode" id="cb63"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb63-1"><a href="multivariate-overview.html#cb63-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb63-2"><a href="multivariate-overview.html#cb63-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb63-3"><a href="multivariate-overview.html#cb63-3" aria-hidden="true" tabindex="-1"></a><span class="co"># 两种语言都使用每组 10 台的区间，散点图共用拥有量的纵轴范围。</span></span>
+<span id="cb63-4"><a href="multivariate-overview.html#cb63-4" aria-hidden="true" tabindex="-1"></a>bins <span class="op">=</span> np.arange(np.floor(y.<span class="bu">min</span>() <span class="op">/</span> <span class="dv">10</span>) <span class="op">*</span> <span class="dv">10</span>, np.floor(y.<span class="bu">max</span>() <span class="op">/</span> <span class="dv">10</span>) <span class="op">*</span> <span class="dv">10</span> <span class="op">+</span> <span class="dv">11</span>, <span class="dv">10</span>)</span>
+<span id="cb63-5"><a href="multivariate-overview.html#cb63-5" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">3</span>, figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="fl">3.0</span>), layout<span class="op">=</span><span class="st">&quot;constrained&quot;</span>)</span>
+<span id="cb63-6"><a href="multivariate-overview.html#cb63-6" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].hist(y, bins<span class="op">=</span>bins, density<span class="op">=</span><span class="va">True</span>, color<span class="op">=</span><span class="st">&quot;#C7DEEB&quot;</span>, edgecolor<span class="op">=</span><span class="st">&quot;white&quot;</span>)</span>
+<span id="cb63-7"><a href="multivariate-overview.html#cb63-7" aria-hidden="true" tabindex="-1"></a>grid <span class="op">=</span> np.linspace(bins[<span class="dv">0</span>], bins[<span class="op">-</span><span class="dv">1</span>], <span class="dv">250</span>)</span>
+<span id="cb63-8"><a href="multivariate-overview.html#cb63-8" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].plot(grid, stats.norm.pdf(grid, y.mean(), y.std(ddof<span class="op">=</span><span class="dv">1</span>)), color<span class="op">=</span><span class="st">&quot;#24577B&quot;</span>)</span>
+<span id="cb63-9"><a href="multivariate-overview.html#cb63-9" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">&quot;Computers per 100 households&quot;</span>, ylabel<span class="op">=</span><span class="st">&quot;Density&quot;</span>)</span>
+<span id="cb63-10"><a href="multivariate-overview.html#cb63-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb63-11"><a href="multivariate-overview.html#cb63-11" aria-hidden="true" tabindex="-1"></a><span class="co"># 按标准分数筛查，同一地区在两个散点图中的颜色一致。</span></span>
+<span id="cb63-12"><a href="multivariate-overview.html#cb63-12" aria-hidden="true" tabindex="-1"></a>flagged <span class="op">=</span> region_scores[<span class="st">&quot;z&quot;</span>].<span class="bu">abs</span>() <span class="op">&gt;</span> <span class="fl">2.5</span></span>
+<span id="cb63-13"><a href="multivariate-overview.html#cb63-13" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, column, label <span class="kw">in</span> <span class="bu">zip</span>(axes[<span class="dv">1</span>:], [<span class="st">&quot;consumption&quot;</span>, <span class="st">&quot;gdp&quot;</span>],</span>
+<span id="cb63-14"><a href="multivariate-overview.html#cb63-14" aria-hidden="true" tabindex="-1"></a>                             [<span class="st">&quot;Urban spending per capita (yuan)&quot;</span>, <span class="st">&quot;GDP per capita (yuan)&quot;</span>]):</span>
+<span id="cb63-15"><a href="multivariate-overview.html#cb63-15" aria-hidden="true" tabindex="-1"></a>    ax.scatter(regions.loc[<span class="op">~</span>flagged, column], y[<span class="op">~</span>flagged], color<span class="op">=</span><span class="st">&quot;#24577B&quot;</span>, s<span class="op">=</span><span class="dv">17</span>)</span>
+<span id="cb63-16"><a href="multivariate-overview.html#cb63-16" aria-hidden="true" tabindex="-1"></a>    ax.scatter(regions.loc[flagged, column], y[flagged], color<span class="op">=</span><span class="st">&quot;#A34B32&quot;</span>, marker<span class="op">=</span><span class="st">&quot;^&quot;</span>, s<span class="op">=</span><span class="dv">27</span>)</span>
+<span id="cb63-17"><a href="multivariate-overview.html#cb63-17" aria-hidden="true" tabindex="-1"></a>    ax.<span class="bu">set</span>(xlabel<span class="op">=</span>label, ylabel<span class="op">=</span><span class="st">&quot;Computers per 100 households&quot;</span>)</span>
+<span id="cb63-18"><a href="multivariate-overview.html#cb63-18" aria-hidden="true" tabindex="-1"></a>    ax.tick_params(axis<span class="op">=</span><span class="st">&quot;x&quot;</span>, labelrotation<span class="op">=</span><span class="dv">20</span>)</span>
+<span id="cb63-19"><a href="multivariate-overview.html#cb63-19" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div>
+</details>
+<div class="figure"><span style="display:block;" id="fig:ch01-python-region-fig"></span>
+<img src="multivariate-labs_files/figure-html/ch01-python-region-fig-1.png" alt="地区计算机拥有量的分布及其与两项经济指标的关系（Python 实验）" width="864" />
+<p class="caption">
+图 1.9: 地区计算机拥有量的分布及其与两项经济指标的关系（Python 实验）
+</p>
+</div>
 
 </div>
 </div>

@@ -4,7 +4,7 @@
 
 R 与 Python 配套实验
 
-王建军、王芝皓、刘茜 编著
+王芝皓、刘茜、王建军 编著
 
 [在线代码讲义](https://wzh621.github.io/Applied-Multivariate-Statistics/)
 

@@ -20,7 +20,7 @@
   <meta name="twitter:description" content="《实用多元统计分析案例》的 R 与 Python 代码讲义。" />
   
 
-<meta name="author" content="王建军、王芝皓、刘茜" />
+<meta name="author" content="王芝皓、刘茜、王建军" />
 
 
 
@@ -149,13 +149,13 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 <ul>
 <li class="chapter" data-level="1.2.1" data-path="multivariate-overview.html"><a href="multivariate-overview.html#读取数据"><i class="fa fa-check"></i><b>1.2.1</b> 读取数据</a></li>
 <li class="chapter" data-level="1.2.2" data-path="multivariate-overview.html"><a href="multivariate-overview.html#学生身高与体重"><i class="fa fa-check"></i><b>1.2.2</b> 学生身高与体重</a></li>
-<li class="chapter" data-level="1.2.3" data-path="multivariate-overview.html"><a href="multivariate-overview.html#各地区家庭电脑拥有量"><i class="fa fa-check"></i><b>1.2.3</b> 各地区家庭电脑拥有量</a></li>
+<li class="chapter" data-level="1.2.3" data-path="multivariate-overview.html"><a href="multivariate-overview.html#各地区城镇居民家庭计算机拥有量"><i class="fa fa-check"></i><b>1.2.3</b> 各地区城镇居民家庭计算机拥有量</a></li>
 </ul></li>
 <li class="chapter" data-level="1.3" data-path="multivariate-overview.html"><a href="multivariate-overview.html#python-实验"><i class="fa fa-check"></i><b>1.3</b> Python 实验</a>
 <ul>
 <li class="chapter" data-level="1.3.1" data-path="multivariate-overview.html"><a href="multivariate-overview.html#读取数据与选择变量"><i class="fa fa-check"></i><b>1.3.1</b> 读取数据与选择变量</a></li>
 <li class="chapter" data-level="1.3.2" data-path="multivariate-overview.html"><a href="multivariate-overview.html#学生身高与体重-1"><i class="fa fa-check"></i><b>1.3.2</b> 学生身高与体重</a></li>
-<li class="chapter" data-level="1.3.3" data-path="multivariate-overview.html"><a href="multivariate-overview.html#各地区家庭电脑拥有量-1"><i class="fa fa-check"></i><b>1.3.3</b> 各地区家庭电脑拥有量</a></li>
+<li class="chapter" data-level="1.3.3" data-path="multivariate-overview.html"><a href="multivariate-overview.html#各地区城镇居民家庭计算机拥有量-1"><i class="fa fa-check"></i><b>1.3.3</b> 各地区城镇居民家庭计算机拥有量</a></li>
 </ul></li>
 </ul></li>
 <li class="chapter" data-level="2" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html"><i class="fa fa-check"></i><b>2</b> 多元数据的矩阵分析</a>
@@ -343,7 +343,7 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 </ul></li>
 </ul></li>
 <li class="divider"></li>
-<li class="course-meta">王建军、王芝皓、刘茜</li>
+<li class="course-meta">王芝皓、刘茜、王建军</li>
 
 </ul>
 
@@ -444,29 +444,29 @@ r_{jk}=\frac{s_{jk}}{s_j s_k}.
 <h3><span class="header-section-number">2.2.1</span> 创建矩阵与基本运算<a href="multivariate-matrices.html#ch02-r-basic" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>R 的 <code>matrix()</code> 默认按列填充。逐行输入讲义上的数字时，用 <code>byrow = TRUE</code>。矩阵对象中元素的类型要一致，从数据框转矩阵前先确认要计算的列是数值列。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb59"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb59-1"><a href="multivariate-matrices.html#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 按三行、两列录入小例子。</span></span>
-<span id="cb59-2"><a href="multivariate-matrices.html#cb59-2" aria-hidden="true" tabindex="-1"></a>A <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">9</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">1</span>), <span class="at">nrow =</span> <span class="dv">3</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb59-3"><a href="multivariate-matrices.html#cb59-3" aria-hidden="true" tabindex="-1"></a>A</span></code></pre></div>
+<div class="sourceCode" id="cb64"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb64-1"><a href="multivariate-matrices.html#cb64-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 按三行、两列录入小例子。</span></span>
+<span id="cb64-2"><a href="multivariate-matrices.html#cb64-2" aria-hidden="true" tabindex="-1"></a>A <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">9</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">1</span>), <span class="at">nrow =</span> <span class="dv">3</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb64-3"><a href="multivariate-matrices.html#cb64-3" aria-hidden="true" tabindex="-1"></a>A</span></code></pre></div>
 </details>
 <pre><code>#&gt;      [,1] [,2]
 #&gt; [1,]    2    5
 #&gt; [2,]    9    4
 #&gt; [3,]    3    1</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb61"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb61-1"><a href="multivariate-matrices.html#cb61-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t</span>(A)</span></code></pre></div>
+<div class="sourceCode" id="cb66"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb66-1"><a href="multivariate-matrices.html#cb66-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t</span>(A)</span></code></pre></div>
 </details>
 <pre><code>#&gt;      [,1] [,2] [,3]
 #&gt; [1,]    2    9    3
 #&gt; [2,]    5    4    1</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb63"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb63-1"><a href="multivariate-matrices.html#cb63-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 从原始工作簿 D1_0 整理的数据。保留原列名 X1、X2、X3、Y。</span></span>
-<span id="cb63-2"><a href="multivariate-matrices.html#cb63-2" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="st">&quot;data/chapter02.rda&quot;</span>)</span>
-<span id="cb63-3"><a href="multivariate-matrices.html#cb63-3" aria-hidden="true" tabindex="-1"></a>X_demo <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(matrix_data)</span>
-<span id="cb63-4"><a href="multivariate-matrices.html#cb63-4" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(X_demo)</span></code></pre></div>
+<div class="sourceCode" id="cb68"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb68-1"><a href="multivariate-matrices.html#cb68-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 从原始工作簿 D1_0 整理的数据。保留原列名 X1、X2、X3、Y。</span></span>
+<span id="cb68-2"><a href="multivariate-matrices.html#cb68-2" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="st">&quot;data/chapter02.rda&quot;</span>)</span>
+<span id="cb68-3"><a href="multivariate-matrices.html#cb68-3" aria-hidden="true" tabindex="-1"></a>X_demo <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(matrix_data)</span>
+<span id="cb68-4"><a href="multivariate-matrices.html#cb68-4" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(X_demo)</span></code></pre></div>
 </details>
 <pre><code>#&gt; [1] 10  4</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb65"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb65-1"><a href="multivariate-matrices.html#cb65-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(X_demo, <span class="dv">3</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb70"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb70-1"><a href="multivariate-matrices.html#cb70-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(X_demo, <span class="dv">3</span>)</span></code></pre></div>
 </details>
 <pre><code>#&gt;      X1 X2 X3  Y
 #&gt; [1,] 80 27 89 42
@@ -474,82 +474,82 @@ r_{jk}=\frac{s_{jk}}{s_j s_k}.
 #&gt; [3,] 75 25 90 37</code></pre>
 <p>函数文档 <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/matrix.html">matrix()</a> · <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/matrix.html">as.matrix()</a></p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb67"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb67-1"><a href="multivariate-matrices.html#cb67-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 这里沿用讲义的默认按列填充。</span></span>
-<span id="cb67-2"><a href="multivariate-matrices.html#cb67-2" aria-hidden="true" tabindex="-1"></a>A <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, <span class="at">nrow =</span> <span class="dv">2</span>)</span>
-<span id="cb67-3"><a href="multivariate-matrices.html#cb67-3" aria-hidden="true" tabindex="-1"></a>B <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">5</span><span class="sc">:</span><span class="dv">8</span>, <span class="at">nrow =</span> <span class="dv">2</span>)</span>
-<span id="cb67-4"><a href="multivariate-matrices.html#cb67-4" aria-hidden="true" tabindex="-1"></a>A <span class="sc">+</span> B</span></code></pre></div>
+<div class="sourceCode" id="cb72"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb72-1"><a href="multivariate-matrices.html#cb72-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 这里沿用讲义的默认按列填充。</span></span>
+<span id="cb72-2"><a href="multivariate-matrices.html#cb72-2" aria-hidden="true" tabindex="-1"></a>A <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, <span class="at">nrow =</span> <span class="dv">2</span>)</span>
+<span id="cb72-3"><a href="multivariate-matrices.html#cb72-3" aria-hidden="true" tabindex="-1"></a>B <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">5</span><span class="sc">:</span><span class="dv">8</span>, <span class="at">nrow =</span> <span class="dv">2</span>)</span>
+<span id="cb72-4"><a href="multivariate-matrices.html#cb72-4" aria-hidden="true" tabindex="-1"></a>A <span class="sc">+</span> B</span></code></pre></div>
 </details>
 <pre><code>#&gt;      [,1] [,2]
 #&gt; [1,]    6   10
 #&gt; [2,]    8   12</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb69"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb69-1"><a href="multivariate-matrices.html#cb69-1" aria-hidden="true" tabindex="-1"></a>A <span class="sc">-</span> B</span></code></pre></div>
+<div class="sourceCode" id="cb74"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb74-1"><a href="multivariate-matrices.html#cb74-1" aria-hidden="true" tabindex="-1"></a>A <span class="sc">-</span> B</span></code></pre></div>
 </details>
 <pre><code>#&gt;      [,1] [,2]
 #&gt; [1,]   -4   -4
 #&gt; [2,]   -4   -4</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb71"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb71-1"><a href="multivariate-matrices.html#cb71-1" aria-hidden="true" tabindex="-1"></a><span class="dv">2</span> <span class="sc">*</span> A</span></code></pre></div>
+<div class="sourceCode" id="cb76"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb76-1"><a href="multivariate-matrices.html#cb76-1" aria-hidden="true" tabindex="-1"></a><span class="dv">2</span> <span class="sc">*</span> A</span></code></pre></div>
 </details>
 <pre><code>#&gt;      [,1] [,2]
 #&gt; [1,]    2    6
 #&gt; [2,]    4    8</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb73"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb73-1"><a href="multivariate-matrices.html#cb73-1" aria-hidden="true" tabindex="-1"></a>A <span class="sc">*</span> B        <span class="co"># 同位置元素相乘</span></span></code></pre></div>
+<div class="sourceCode" id="cb78"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb78-1"><a href="multivariate-matrices.html#cb78-1" aria-hidden="true" tabindex="-1"></a>A <span class="sc">*</span> B        <span class="co"># 同位置元素相乘</span></span></code></pre></div>
 </details>
 <pre><code>#&gt;      [,1] [,2]
 #&gt; [1,]    5   21
 #&gt; [2,]   12   32</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb75"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb75-1"><a href="multivariate-matrices.html#cb75-1" aria-hidden="true" tabindex="-1"></a>A <span class="sc">%*%</span> B      <span class="co"># 左矩阵行与右矩阵列的内积</span></span></code></pre></div>
+<div class="sourceCode" id="cb80"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb80-1"><a href="multivariate-matrices.html#cb80-1" aria-hidden="true" tabindex="-1"></a>A <span class="sc">%*%</span> B      <span class="co"># 左矩阵行与右矩阵列的内积</span></span></code></pre></div>
 </details>
 <pre><code>#&gt;      [,1] [,2]
 #&gt; [1,]   23   31
 #&gt; [2,]   34   46</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb77"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb77-1"><a href="multivariate-matrices.html#cb77-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 取对角元素、构造对角矩阵，以及求迹。</span></span>
-<span id="cb77-2"><a href="multivariate-matrices.html#cb77-2" aria-hidden="true" tabindex="-1"></a><span class="fu">diag</span>(<span class="dv">3</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb82"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb82-1"><a href="multivariate-matrices.html#cb82-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 取对角元素、构造对角矩阵，以及求迹。</span></span>
+<span id="cb82-2"><a href="multivariate-matrices.html#cb82-2" aria-hidden="true" tabindex="-1"></a><span class="fu">diag</span>(<span class="dv">3</span>)</span></code></pre></div>
 </details>
 <pre><code>#&gt;      [,1] [,2] [,3]
 #&gt; [1,]    1    0    0
 #&gt; [2,]    0    1    0
 #&gt; [3,]    0    0    1</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb79"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb79-1"><a href="multivariate-matrices.html#cb79-1" aria-hidden="true" tabindex="-1"></a><span class="fu">diag</span>(<span class="fu">diag</span>(A))</span></code></pre></div>
+<div class="sourceCode" id="cb84"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb84-1"><a href="multivariate-matrices.html#cb84-1" aria-hidden="true" tabindex="-1"></a><span class="fu">diag</span>(<span class="fu">diag</span>(A))</span></code></pre></div>
 </details>
 <pre><code>#&gt;      [,1] [,2]
 #&gt; [1,]    1    0
 #&gt; [2,]    0    4</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb81"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb81-1"><a href="multivariate-matrices.html#cb81-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">diag</span>(A))</span></code></pre></div>
+<div class="sourceCode" id="cb86"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb86-1"><a href="multivariate-matrices.html#cb86-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">diag</span>(A))</span></code></pre></div>
 </details>
 <pre><code>#&gt; [1] 5</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb83"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb83-1"><a href="multivariate-matrices.html#cb83-1" aria-hidden="true" tabindex="-1"></a><span class="co"># solve(A) 求逆。solve(A, b) 直接求解方程组。</span></span>
-<span id="cb83-2"><a href="multivariate-matrices.html#cb83-2" aria-hidden="true" tabindex="-1"></a><span class="fu">det</span>(A)</span></code></pre></div>
+<div class="sourceCode" id="cb88"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb88-1"><a href="multivariate-matrices.html#cb88-1" aria-hidden="true" tabindex="-1"></a><span class="co"># solve(A) 求逆。solve(A, b) 直接求解方程组。</span></span>
+<span id="cb88-2"><a href="multivariate-matrices.html#cb88-2" aria-hidden="true" tabindex="-1"></a><span class="fu">det</span>(A)</span></code></pre></div>
 </details>
 <pre><code>#&gt; [1] -2</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb85"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb85-1"><a href="multivariate-matrices.html#cb85-1" aria-hidden="true" tabindex="-1"></a><span class="fu">solve</span>(A)</span></code></pre></div>
+<div class="sourceCode" id="cb90"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb90-1"><a href="multivariate-matrices.html#cb90-1" aria-hidden="true" tabindex="-1"></a><span class="fu">solve</span>(A)</span></code></pre></div>
 </details>
 <pre><code>#&gt;      [,1] [,2]
 #&gt; [1,]   -2  1.5
 #&gt; [2,]    1 -0.5</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb87"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb87-1"><a href="multivariate-matrices.html#cb87-1" aria-hidden="true" tabindex="-1"></a>A <span class="sc">%*%</span> <span class="fu">solve</span>(A)</span></code></pre></div>
+<div class="sourceCode" id="cb92"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb92-1"><a href="multivariate-matrices.html#cb92-1" aria-hidden="true" tabindex="-1"></a>A <span class="sc">%*%</span> <span class="fu">solve</span>(A)</span></code></pre></div>
 </details>
 <pre><code>#&gt;      [,1] [,2]
 #&gt; [1,]    1    0
 #&gt; [2,]    0    1</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb89"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb89-1"><a href="multivariate-matrices.html#cb89-1" aria-hidden="true" tabindex="-1"></a>C <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>, <span class="sc">-</span><span class="dv">1</span>, <span class="sc">-</span><span class="dv">3</span>, <span class="sc">-</span><span class="dv">1</span>, <span class="dv">2</span>, <span class="sc">-</span><span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">2</span>), <span class="at">nrow =</span> <span class="dv">3</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb89-2"><a href="multivariate-matrices.html#cb89-2" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">8</span>, <span class="sc">-</span><span class="dv">11</span>, <span class="sc">-</span><span class="dv">3</span>)</span>
-<span id="cb89-3"><a href="multivariate-matrices.html#cb89-3" aria-hidden="true" tabindex="-1"></a>solution <span class="ot">&lt;-</span> <span class="fu">solve</span>(C, b)</span>
-<span id="cb89-4"><a href="multivariate-matrices.html#cb89-4" aria-hidden="true" tabindex="-1"></a>solution</span></code></pre></div>
+<div class="sourceCode" id="cb94"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb94-1"><a href="multivariate-matrices.html#cb94-1" aria-hidden="true" tabindex="-1"></a>C <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>, <span class="sc">-</span><span class="dv">1</span>, <span class="sc">-</span><span class="dv">3</span>, <span class="sc">-</span><span class="dv">1</span>, <span class="dv">2</span>, <span class="sc">-</span><span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">2</span>), <span class="at">nrow =</span> <span class="dv">3</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb94-2"><a href="multivariate-matrices.html#cb94-2" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">8</span>, <span class="sc">-</span><span class="dv">11</span>, <span class="sc">-</span><span class="dv">3</span>)</span>
+<span id="cb94-3"><a href="multivariate-matrices.html#cb94-3" aria-hidden="true" tabindex="-1"></a>solution <span class="ot">&lt;-</span> <span class="fu">solve</span>(C, b)</span>
+<span id="cb94-4"><a href="multivariate-matrices.html#cb94-4" aria-hidden="true" tabindex="-1"></a>solution</span></code></pre></div>
 </details>
 <pre><code>#&gt; [1]  2  3 -1</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb91"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb91-1"><a href="multivariate-matrices.html#cb91-1" aria-hidden="true" tabindex="-1"></a><span class="fu">drop</span>(C <span class="sc">%*%</span> solution)</span></code></pre></div>
+<div class="sourceCode" id="cb96"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb96-1"><a href="multivariate-matrices.html#cb96-1" aria-hidden="true" tabindex="-1"></a><span class="fu">drop</span>(C <span class="sc">%*%</span> solution)</span></code></pre></div>
 </details>
 <pre><code>#&gt; [1]   8 -11  -3</code></pre>
 <p>方程组解为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup><annotation encoding="application/x-tex">(2,3,-1)^{\mathsf T}</annotation></semantics></math>。最后一行将解代回并核对是否得到原来的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝒃</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{b}</annotation></semantics></math>。<code>drop()</code> 将单列乘积转为普通向量。函数文档 <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/matmult.html">矩阵乘法</a> · <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/diag.html">diag()</a> · <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/solve.html">solve()</a></p>
@@ -558,84 +558,84 @@ r_{jk}=\frac{s_{jk}}{s_j s_k}.
 <h3><span class="header-section-number">2.2.2</span> 两个小矩阵的分解与重建<a href="multivariate-matrices.html#ch02-r-decompositions" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>先用对称的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝑨</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{A}</annotation></semantics></math> 核对手算。<code>eigen()</code> 的 <code>values</code> 和 <code>vectors</code> 按位置一一对应。这个例子中，每个特征向量的第一个分量都非零，可以把它调成正数，与手算方向一致。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb93"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb93-1"><a href="multivariate-matrices.html#cb93-1" aria-hidden="true" tabindex="-1"></a>A <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">2</span>), <span class="at">nrow =</span> <span class="dv">2</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb93-2"><a href="multivariate-matrices.html#cb93-2" aria-hidden="true" tabindex="-1"></a>eig <span class="ot">&lt;-</span> <span class="fu">eigen</span>(A, <span class="at">symmetric =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb93-3"><a href="multivariate-matrices.html#cb93-3" aria-hidden="true" tabindex="-1"></a>Q <span class="ot">&lt;-</span> <span class="fu">sweep</span>(eig<span class="sc">$</span>vectors, <span class="dv">2</span>, <span class="fu">sign</span>(eig<span class="sc">$</span>vectors[<span class="dv">1</span>, ]), <span class="st">&quot;*&quot;</span>)</span>
-<span id="cb93-4"><a href="multivariate-matrices.html#cb93-4" aria-hidden="true" tabindex="-1"></a>Lambda <span class="ot">&lt;-</span> <span class="fu">diag</span>(eig<span class="sc">$</span>values)</span>
-<span id="cb93-5"><a href="multivariate-matrices.html#cb93-5" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(eig<span class="sc">$</span>values)                         <span class="co"># 特征值 3 和 1</span></span></code></pre></div>
+<div class="sourceCode" id="cb98"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb98-1"><a href="multivariate-matrices.html#cb98-1" aria-hidden="true" tabindex="-1"></a>A <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">2</span>), <span class="at">nrow =</span> <span class="dv">2</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb98-2"><a href="multivariate-matrices.html#cb98-2" aria-hidden="true" tabindex="-1"></a>eig <span class="ot">&lt;-</span> <span class="fu">eigen</span>(A, <span class="at">symmetric =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb98-3"><a href="multivariate-matrices.html#cb98-3" aria-hidden="true" tabindex="-1"></a>Q <span class="ot">&lt;-</span> <span class="fu">sweep</span>(eig<span class="sc">$</span>vectors, <span class="dv">2</span>, <span class="fu">sign</span>(eig<span class="sc">$</span>vectors[<span class="dv">1</span>, ]), <span class="st">&quot;*&quot;</span>)</span>
+<span id="cb98-4"><a href="multivariate-matrices.html#cb98-4" aria-hidden="true" tabindex="-1"></a>Lambda <span class="ot">&lt;-</span> <span class="fu">diag</span>(eig<span class="sc">$</span>values)</span>
+<span id="cb98-5"><a href="multivariate-matrices.html#cb98-5" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(eig<span class="sc">$</span>values)                         <span class="co"># 特征值 3 和 1</span></span></code></pre></div>
 </details>
 <pre><code>#&gt; [1] 3 1</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb95"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb95-1"><a href="multivariate-matrices.html#cb95-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">round</span>(Q, <span class="dv">6</span>))                        <span class="co"># 每列给出一个单位方向</span></span></code></pre></div>
+<div class="sourceCode" id="cb100"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb100-1"><a href="multivariate-matrices.html#cb100-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">round</span>(Q, <span class="dv">6</span>))                        <span class="co"># 每列给出一个单位方向</span></span></code></pre></div>
 </details>
 <pre><code>#&gt;          [,1]      [,2]
 #&gt; [1,] 0.707107  0.707107
 #&gt; [2,] 0.707107 -0.707107</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb97"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb97-1"><a href="multivariate-matrices.html#cb97-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">round</span>(Q <span class="sc">%*%</span> Lambda <span class="sc">%*%</span> <span class="fu">t</span>(Q), <span class="dv">6</span>))    <span class="co"># 乘回原矩阵</span></span></code></pre></div>
+<div class="sourceCode" id="cb102"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb102-1"><a href="multivariate-matrices.html#cb102-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">round</span>(Q <span class="sc">%*%</span> Lambda <span class="sc">%*%</span> <span class="fu">t</span>(Q), <span class="dv">6</span>))    <span class="co"># 乘回原矩阵</span></span></code></pre></div>
 </details>
 <pre><code>#&gt;      [,1] [,2]
 #&gt; [1,]    2    1
 #&gt; [2,]    1    2</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb99"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb99-1"><a href="multivariate-matrices.html#cb99-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">isTRUE</span>(<span class="fu">all.equal</span>(<span class="fu">crossprod</span>(Q), <span class="fu">diag</span>(<span class="dv">2</span>))))</span>
-<span id="cb99-2"><a href="multivariate-matrices.html#cb99-2" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">isTRUE</span>(<span class="fu">all.equal</span>(A, Q <span class="sc">%*%</span> Lambda <span class="sc">%*%</span> <span class="fu">t</span>(Q))))</span></code></pre></div>
+<div class="sourceCode" id="cb104"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb104-1"><a href="multivariate-matrices.html#cb104-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">isTRUE</span>(<span class="fu">all.equal</span>(<span class="fu">crossprod</span>(Q), <span class="fu">diag</span>(<span class="dv">2</span>))))</span>
+<span id="cb104-2"><a href="multivariate-matrices.html#cb104-2" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">isTRUE</span>(<span class="fu">all.equal</span>(A, Q <span class="sc">%*%</span> Lambda <span class="sc">%*%</span> <span class="fu">t</span>(Q))))</span></code></pre></div>
 </details>
 <p>对矩形矩阵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝑩</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{B}</annotation></semantics></math>，<code>svd()</code> 返回 <code>u</code>、<code>d</code>、<code>v</code>。其中 <code>d</code> 是奇异值向量，用 <code>diag()</code> 变成矩阵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝑫</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{D}</annotation></semantics></math>。<code>v</code> 把右奇异向量放在列上，重建时要用 <code>t(V)</code>。每对左、右向量可以同时翻号，这会保持该项外积不变。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb100"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb100-1"><a href="multivariate-matrices.html#cb100-1" aria-hidden="true" tabindex="-1"></a>B <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="sc">-</span><span class="dv">1</span>), <span class="at">nrow =</span> <span class="dv">3</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb100-2"><a href="multivariate-matrices.html#cb100-2" aria-hidden="true" tabindex="-1"></a>parts <span class="ot">&lt;-</span> <span class="fu">svd</span>(B)</span>
-<span id="cb100-3"><a href="multivariate-matrices.html#cb100-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb100-4"><a href="multivariate-matrices.html#cb100-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 同一对的两列乘同一个符号，使右奇异向量的首项为正。</span></span>
-<span id="cb100-5"><a href="multivariate-matrices.html#cb100-5" aria-hidden="true" tabindex="-1"></a>direction <span class="ot">&lt;-</span> <span class="fu">sign</span>(parts<span class="sc">$</span>v[<span class="dv">1</span>, ])</span>
-<span id="cb100-6"><a href="multivariate-matrices.html#cb100-6" aria-hidden="true" tabindex="-1"></a>U <span class="ot">&lt;-</span> <span class="fu">sweep</span>(parts<span class="sc">$</span>u, <span class="dv">2</span>, direction, <span class="st">&quot;*&quot;</span>)</span>
-<span id="cb100-7"><a href="multivariate-matrices.html#cb100-7" aria-hidden="true" tabindex="-1"></a>V <span class="ot">&lt;-</span> <span class="fu">sweep</span>(parts<span class="sc">$</span>v, <span class="dv">2</span>, direction, <span class="st">&quot;*&quot;</span>)</span>
-<span id="cb100-8"><a href="multivariate-matrices.html#cb100-8" aria-hidden="true" tabindex="-1"></a>B_rebuilt <span class="ot">&lt;-</span> U <span class="sc">%*%</span> <span class="fu">diag</span>(parts<span class="sc">$</span>d) <span class="sc">%*%</span> <span class="fu">t</span>(V)</span>
-<span id="cb100-9"><a href="multivariate-matrices.html#cb100-9" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">crossprod</span>(B))                     <span class="co"># B 的转置乘 B</span></span></code></pre></div>
+<div class="sourceCode" id="cb105"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb105-1"><a href="multivariate-matrices.html#cb105-1" aria-hidden="true" tabindex="-1"></a>B <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="sc">-</span><span class="dv">1</span>), <span class="at">nrow =</span> <span class="dv">3</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb105-2"><a href="multivariate-matrices.html#cb105-2" aria-hidden="true" tabindex="-1"></a>parts <span class="ot">&lt;-</span> <span class="fu">svd</span>(B)</span>
+<span id="cb105-3"><a href="multivariate-matrices.html#cb105-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb105-4"><a href="multivariate-matrices.html#cb105-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 同一对的两列乘同一个符号，使右奇异向量的首项为正。</span></span>
+<span id="cb105-5"><a href="multivariate-matrices.html#cb105-5" aria-hidden="true" tabindex="-1"></a>direction <span class="ot">&lt;-</span> <span class="fu">sign</span>(parts<span class="sc">$</span>v[<span class="dv">1</span>, ])</span>
+<span id="cb105-6"><a href="multivariate-matrices.html#cb105-6" aria-hidden="true" tabindex="-1"></a>U <span class="ot">&lt;-</span> <span class="fu">sweep</span>(parts<span class="sc">$</span>u, <span class="dv">2</span>, direction, <span class="st">&quot;*&quot;</span>)</span>
+<span id="cb105-7"><a href="multivariate-matrices.html#cb105-7" aria-hidden="true" tabindex="-1"></a>V <span class="ot">&lt;-</span> <span class="fu">sweep</span>(parts<span class="sc">$</span>v, <span class="dv">2</span>, direction, <span class="st">&quot;*&quot;</span>)</span>
+<span id="cb105-8"><a href="multivariate-matrices.html#cb105-8" aria-hidden="true" tabindex="-1"></a>B_rebuilt <span class="ot">&lt;-</span> U <span class="sc">%*%</span> <span class="fu">diag</span>(parts<span class="sc">$</span>d) <span class="sc">%*%</span> <span class="fu">t</span>(V)</span>
+<span id="cb105-9"><a href="multivariate-matrices.html#cb105-9" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">crossprod</span>(B))                     <span class="co"># B 的转置乘 B</span></span></code></pre></div>
 </details>
 <pre><code>#&gt;      [,1] [,2]
 #&gt; [1,]    3    1
 #&gt; [2,]    1    3</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb102"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb102-1"><a href="multivariate-matrices.html#cb102-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">round</span>(parts<span class="sc">$</span>d, <span class="dv">6</span>))                 <span class="co"># 奇异值 2 和 sqrt(2)</span></span></code></pre></div>
+<div class="sourceCode" id="cb107"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb107-1"><a href="multivariate-matrices.html#cb107-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">round</span>(parts<span class="sc">$</span>d, <span class="dv">6</span>))                 <span class="co"># 奇异值 2 和 sqrt(2)</span></span></code></pre></div>
 </details>
 <pre><code>#&gt; [1] 2.000000 1.414214</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb104"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb104-1"><a href="multivariate-matrices.html#cb104-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">round</span>(U, <span class="dv">6</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb109"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb109-1"><a href="multivariate-matrices.html#cb109-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">round</span>(U, <span class="dv">6</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt;          [,1] [,2]
 #&gt; [1,] 0.707107    0
 #&gt; [2,] 0.707107    0
 #&gt; [3,] 0.000000    1</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb106"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb106-1"><a href="multivariate-matrices.html#cb106-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">round</span>(V, <span class="dv">6</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb111"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb111-1"><a href="multivariate-matrices.html#cb111-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">round</span>(V, <span class="dv">6</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt;          [,1]      [,2]
 #&gt; [1,] 0.707107  0.707107
 #&gt; [2,] 0.707107 -0.707107</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb108"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb108-1"><a href="multivariate-matrices.html#cb108-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">round</span>(B_rebuilt, <span class="dv">6</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb113"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb113-1"><a href="multivariate-matrices.html#cb113-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">round</span>(B_rebuilt, <span class="dv">6</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt;      [,1] [,2]
 #&gt; [1,]    1    1
 #&gt; [2,]    1    1
 #&gt; [3,]    1   -1</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb110"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb110-1"><a href="multivariate-matrices.html#cb110-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 第一对向量的外积仍是 3 行 2 列。</span></span>
-<span id="cb110-2"><a href="multivariate-matrices.html#cb110-2" aria-hidden="true" tabindex="-1"></a>B_1 <span class="ot">&lt;-</span> parts<span class="sc">$</span>d[<span class="dv">1</span>] <span class="sc">*</span> <span class="fu">outer</span>(U[, <span class="dv">1</span>], V[, <span class="dv">1</span>])</span>
-<span id="cb110-3"><a href="multivariate-matrices.html#cb110-3" aria-hidden="true" tabindex="-1"></a>error <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>((B <span class="sc">-</span> B_1)<span class="sc">^</span><span class="dv">2</span>))</span>
-<span id="cb110-4"><a href="multivariate-matrices.html#cb110-4" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">round</span>(B_1, <span class="dv">6</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb115"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb115-1"><a href="multivariate-matrices.html#cb115-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 第一对向量的外积仍是 3 行 2 列。</span></span>
+<span id="cb115-2"><a href="multivariate-matrices.html#cb115-2" aria-hidden="true" tabindex="-1"></a>B_1 <span class="ot">&lt;-</span> parts<span class="sc">$</span>d[<span class="dv">1</span>] <span class="sc">*</span> <span class="fu">outer</span>(U[, <span class="dv">1</span>], V[, <span class="dv">1</span>])</span>
+<span id="cb115-3"><a href="multivariate-matrices.html#cb115-3" aria-hidden="true" tabindex="-1"></a>error <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>((B <span class="sc">-</span> B_1)<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb115-4"><a href="multivariate-matrices.html#cb115-4" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">round</span>(B_1, <span class="dv">6</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt;      [,1] [,2]
 #&gt; [1,]    1    1
 #&gt; [2,]    1    1
 #&gt; [3,]    0    0</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb112"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb112-1"><a href="multivariate-matrices.html#cb112-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">round</span>(error, <span class="dv">6</span>))                  <span class="co"># Frobenius 误差 sqrt(2)</span></span></code></pre></div>
+<div class="sourceCode" id="cb117"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb117-1"><a href="multivariate-matrices.html#cb117-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">round</span>(error, <span class="dv">6</span>))                  <span class="co"># Frobenius 误差 sqrt(2)</span></span></code></pre></div>
 </details>
 <pre><code>#&gt; [1] 1.414214</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb114"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb114-1"><a href="multivariate-matrices.html#cb114-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">isTRUE</span>(<span class="fu">all.equal</span>(B, B_rebuilt)))</span></code></pre></div>
+<div class="sourceCode" id="cb119"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb119-1"><a href="multivariate-matrices.html#cb119-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">isTRUE</span>(<span class="fu">all.equal</span>(B, B_rebuilt)))</span></code></pre></div>
 </details>
 <p><code>B_1</code> 的第三行是零，由第二项补回这一行。函数文档 <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/eigen.html">eigen()</a> · <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/svd.html">svd()</a></p>
 </div>
@@ -643,33 +643,33 @@ r_{jk}=\frac{s_{jk}}{s_j s_k}.
 <h3><span class="header-section-number">2.2.3</span> 由观测矩阵得到统计矩阵<a href="multivariate-matrices.html#ch02-r-moments" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>以下用讲义例 2-9 的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>×</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">6\times4</annotation></semantics></math> 数值矩阵练习。先用 <code>sweep()</code> 从每一列减去这一列的均值，再用 <code>crossprod(X_c)</code> 计算 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mstyle mathvariant="bold-italic"><mi>𝑿</mi></mstyle><mi>c</mi><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msubsup><msub><mstyle mathvariant="bold-italic"><mi>𝑿</mi></mstyle><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">\mathbfit{X}_c^{\mathsf T}\mathbfit{X}_c</annotation></semantics></math>。计算写成本章内可见的小函数，后面两个案例可重复使用。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb115"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb115-1"><a href="multivariate-matrices.html#cb115-1" aria-hidden="true" tabindex="-1"></a>sample_matrices <span class="ot">&lt;-</span> <span class="cf">function</span>(X) {</span>
-<span id="cb115-2"><a href="multivariate-matrices.html#cb115-2" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="fu">nrow</span>(X)</span>
-<span id="cb115-3"><a href="multivariate-matrices.html#cb115-3" aria-hidden="true" tabindex="-1"></a>  xbar <span class="ot">&lt;-</span> <span class="fu">colMeans</span>(X)</span>
-<span id="cb115-4"><a href="multivariate-matrices.html#cb115-4" aria-hidden="true" tabindex="-1"></a>  X_c <span class="ot">&lt;-</span> <span class="fu">sweep</span>(X, <span class="dv">2</span>, xbar, <span class="at">FUN =</span> <span class="st">&quot;-&quot;</span>)</span>
-<span id="cb115-5"><a href="multivariate-matrices.html#cb115-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb115-6"><a href="multivariate-matrices.html#cb115-6" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 协方差分母是 n - 1。outer(s, s) 的第 (j, k) 项为 s_j * s_k。</span></span>
-<span id="cb115-7"><a href="multivariate-matrices.html#cb115-7" aria-hidden="true" tabindex="-1"></a>  S <span class="ot">&lt;-</span> <span class="fu">crossprod</span>(X_c) <span class="sc">/</span> (n <span class="sc">-</span> <span class="dv">1</span>)</span>
-<span id="cb115-8"><a href="multivariate-matrices.html#cb115-8" aria-hidden="true" tabindex="-1"></a>  s <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">diag</span>(S))</span>
-<span id="cb115-9"><a href="multivariate-matrices.html#cb115-9" aria-hidden="true" tabindex="-1"></a>  R <span class="ot">&lt;-</span> S <span class="sc">/</span> <span class="fu">outer</span>(s, s)</span>
-<span id="cb115-10"><a href="multivariate-matrices.html#cb115-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">xbar =</span> xbar, <span class="at">X_c =</span> X_c, <span class="at">S =</span> S, <span class="at">R =</span> R)</span>
-<span id="cb115-11"><a href="multivariate-matrices.html#cb115-11" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb115-12"><a href="multivariate-matrices.html#cb115-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb115-13"><a href="multivariate-matrices.html#cb115-13" aria-hidden="true" tabindex="-1"></a>X_small <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(</span>
-<span id="cb115-14"><a href="multivariate-matrices.html#cb115-14" aria-hidden="true" tabindex="-1"></a>  <span class="dv">42</span>, <span class="dv">43</span>, <span class="dv">31</span>, <span class="dv">25</span>, <span class="dv">32</span>, <span class="dv">30</span>, <span class="dv">34</span>, <span class="dv">28</span>, <span class="dv">63</span>, <span class="dv">45</span>, <span class="dv">74</span>, <span class="dv">63</span>,</span>
-<span id="cb115-15"><a href="multivariate-matrices.html#cb115-15" aria-hidden="true" tabindex="-1"></a>  <span class="dv">54</span>, <span class="dv">46</span>, <span class="dv">60</span>, <span class="dv">52</span>, <span class="dv">47</span>, <span class="dv">51</span>, <span class="dv">52</span>, <span class="dv">43</span>, <span class="dv">48</span>, <span class="dv">54</span>, <span class="dv">57</span>, <span class="dv">43</span></span>
-<span id="cb115-16"><a href="multivariate-matrices.html#cb115-16" aria-hidden="true" tabindex="-1"></a>), <span class="at">ncol =</span> <span class="dv">4</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb115-17"><a href="multivariate-matrices.html#cb115-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb115-18"><a href="multivariate-matrices.html#cb115-18" aria-hidden="true" tabindex="-1"></a>small <span class="ot">&lt;-</span> <span class="fu">sample_matrices</span>(X_small)</span>
-<span id="cb115-19"><a href="multivariate-matrices.html#cb115-19" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(small<span class="sc">$</span>xbar, <span class="dv">4</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb120"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb120-1"><a href="multivariate-matrices.html#cb120-1" aria-hidden="true" tabindex="-1"></a>sample_matrices <span class="ot">&lt;-</span> <span class="cf">function</span>(X) {</span>
+<span id="cb120-2"><a href="multivariate-matrices.html#cb120-2" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="fu">nrow</span>(X)</span>
+<span id="cb120-3"><a href="multivariate-matrices.html#cb120-3" aria-hidden="true" tabindex="-1"></a>  xbar <span class="ot">&lt;-</span> <span class="fu">colMeans</span>(X)</span>
+<span id="cb120-4"><a href="multivariate-matrices.html#cb120-4" aria-hidden="true" tabindex="-1"></a>  X_c <span class="ot">&lt;-</span> <span class="fu">sweep</span>(X, <span class="dv">2</span>, xbar, <span class="at">FUN =</span> <span class="st">&quot;-&quot;</span>)</span>
+<span id="cb120-5"><a href="multivariate-matrices.html#cb120-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb120-6"><a href="multivariate-matrices.html#cb120-6" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 协方差分母是 n - 1。outer(s, s) 的第 (j, k) 项为 s_j * s_k。</span></span>
+<span id="cb120-7"><a href="multivariate-matrices.html#cb120-7" aria-hidden="true" tabindex="-1"></a>  S <span class="ot">&lt;-</span> <span class="fu">crossprod</span>(X_c) <span class="sc">/</span> (n <span class="sc">-</span> <span class="dv">1</span>)</span>
+<span id="cb120-8"><a href="multivariate-matrices.html#cb120-8" aria-hidden="true" tabindex="-1"></a>  s <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">diag</span>(S))</span>
+<span id="cb120-9"><a href="multivariate-matrices.html#cb120-9" aria-hidden="true" tabindex="-1"></a>  R <span class="ot">&lt;-</span> S <span class="sc">/</span> <span class="fu">outer</span>(s, s)</span>
+<span id="cb120-10"><a href="multivariate-matrices.html#cb120-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">xbar =</span> xbar, <span class="at">X_c =</span> X_c, <span class="at">S =</span> S, <span class="at">R =</span> R)</span>
+<span id="cb120-11"><a href="multivariate-matrices.html#cb120-11" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb120-12"><a href="multivariate-matrices.html#cb120-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb120-13"><a href="multivariate-matrices.html#cb120-13" aria-hidden="true" tabindex="-1"></a>X_small <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(</span>
+<span id="cb120-14"><a href="multivariate-matrices.html#cb120-14" aria-hidden="true" tabindex="-1"></a>  <span class="dv">42</span>, <span class="dv">43</span>, <span class="dv">31</span>, <span class="dv">25</span>, <span class="dv">32</span>, <span class="dv">30</span>, <span class="dv">34</span>, <span class="dv">28</span>, <span class="dv">63</span>, <span class="dv">45</span>, <span class="dv">74</span>, <span class="dv">63</span>,</span>
+<span id="cb120-15"><a href="multivariate-matrices.html#cb120-15" aria-hidden="true" tabindex="-1"></a>  <span class="dv">54</span>, <span class="dv">46</span>, <span class="dv">60</span>, <span class="dv">52</span>, <span class="dv">47</span>, <span class="dv">51</span>, <span class="dv">52</span>, <span class="dv">43</span>, <span class="dv">48</span>, <span class="dv">54</span>, <span class="dv">57</span>, <span class="dv">43</span></span>
+<span id="cb120-16"><a href="multivariate-matrices.html#cb120-16" aria-hidden="true" tabindex="-1"></a>), <span class="at">ncol =</span> <span class="dv">4</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb120-17"><a href="multivariate-matrices.html#cb120-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb120-18"><a href="multivariate-matrices.html#cb120-18" aria-hidden="true" tabindex="-1"></a>small <span class="ot">&lt;-</span> <span class="fu">sample_matrices</span>(X_small)</span>
+<span id="cb120-19"><a href="multivariate-matrices.html#cb120-19" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(small<span class="sc">$</span>xbar, <span class="dv">4</span>)</span></code></pre></div>
 </details>
 <pre><code>#&gt; [1] 47.6667 44.8333 51.3333 42.3333</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb117"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb117-1"><a href="multivariate-matrices.html#cb117-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">colMeans</span>(small<span class="sc">$</span>X_c), <span class="dv">12</span>)  <span class="co"># 每列中心化以后均值应接近 0</span></span></code></pre></div>
+<div class="sourceCode" id="cb122"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb122-1"><a href="multivariate-matrices.html#cb122-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">colMeans</span>(small<span class="sc">$</span>X_c), <span class="dv">12</span>)  <span class="co"># 每列中心化以后均值应接近 0</span></span></code></pre></div>
 </details>
 <pre><code>#&gt; [1] 0 0 0 0</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb119"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb119-1"><a href="multivariate-matrices.html#cb119-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(small<span class="sc">$</span>S, <span class="dv">4</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb124"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb124-1"><a href="multivariate-matrices.html#cb124-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(small<span class="sc">$</span>S, <span class="dv">4</span>)</span></code></pre></div>
 </details>
 <pre><code>#&gt;          [,1]    [,2]     [,3]     [,4]
 #&gt; [1,] 110.6667 50.3333 158.1333 140.1333
@@ -677,7 +677,7 @@ r_{jk}=\frac{s_{jk}}{s_j s_k}.
 #&gt; [3,] 158.1333 72.8667 267.0667 231.4667
 #&gt; [4,] 140.1333 53.8667 231.4667 205.4667</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb121"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb121-1"><a href="multivariate-matrices.html#cb121-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(small<span class="sc">$</span>R, <span class="dv">4</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb126"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb126-1"><a href="multivariate-matrices.html#cb126-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(small<span class="sc">$</span>R, <span class="dv">4</span>)</span></code></pre></div>
 </details>
 <pre><code>#&gt;        [,1]   [,2]   [,3]   [,4]
 #&gt; [1,] 1.0000 0.5745 0.9198 0.9293
@@ -685,12 +685,12 @@ r_{jk}=\frac{s_{jk}}{s_j s_k}.
 #&gt; [3,] 0.9198 0.5354 1.0000 0.9881
 #&gt; [4,] 0.9293 0.4512 0.9881 1.0000</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb123"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb123-1"><a href="multivariate-matrices.html#cb123-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 用内置函数复核两个矩阵，允许机器舍入误差。</span></span>
-<span id="cb123-2"><a href="multivariate-matrices.html#cb123-2" aria-hidden="true" tabindex="-1"></a><span class="fu">isTRUE</span>(<span class="fu">all.equal</span>(small<span class="sc">$</span>S, <span class="fu">cov</span>(X_small)))</span></code></pre></div>
+<div class="sourceCode" id="cb128"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb128-1"><a href="multivariate-matrices.html#cb128-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 用内置函数复核两个矩阵，允许机器舍入误差。</span></span>
+<span id="cb128-2"><a href="multivariate-matrices.html#cb128-2" aria-hidden="true" tabindex="-1"></a><span class="fu">isTRUE</span>(<span class="fu">all.equal</span>(small<span class="sc">$</span>S, <span class="fu">cov</span>(X_small)))</span></code></pre></div>
 </details>
 <pre><code>#&gt; [1] TRUE</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb125"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb125-1"><a href="multivariate-matrices.html#cb125-1" aria-hidden="true" tabindex="-1"></a><span class="fu">isTRUE</span>(<span class="fu">all.equal</span>(small<span class="sc">$</span>R, <span class="fu">cor</span>(X_small)))</span></code></pre></div>
+<div class="sourceCode" id="cb130"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb130-1"><a href="multivariate-matrices.html#cb130-1" aria-hidden="true" tabindex="-1"></a><span class="fu">isTRUE</span>(<span class="fu">all.equal</span>(small<span class="sc">$</span>R, <span class="fu">cor</span>(X_small)))</span></code></pre></div>
 </details>
 <pre><code>#&gt; [1] TRUE</code></pre>
 <p>本章采用分母 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math> 的样本协方差。因此这个小例子的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mn>11</mn></msub><annotation encoding="application/x-tex">s_{11}</annotation></semantics></math> 约为 110.6667。若改用分母 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>，则得到讲义原例所列的 92.2222。两种分母口径下，相关系数中的共同缩放因子相消。函数文档 <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/sweep.html">sweep()</a> · <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/crossprod.html">crossprod()</a> · <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/outer.html">outer()</a> · <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/cor.html">cov() 与 cor()</a></p>
@@ -699,17 +699,17 @@ r_{jk}=\frac{s_{jk}}{s_j s_k}.
 <h3><span class="header-section-number">2.2.4</span> 可逆矩阵与奇异的相关矩阵<a href="multivariate-matrices.html#ch02-r-rank" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>以下 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3\times 3</annotation></semantics></math> 矩阵是讲义中的可逆矩阵，行列式为 156。把它的三行视为观测后，中心化使三行之和为零，因此中心化矩阵和对应相关矩阵的秩至多为 2。一般地，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>rank</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mstyle mathvariant="bold-italic"><mi>𝑿</mi></mstyle><mi>c</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{rank}(\mathbfit{X}_c)\leq\min(n-1,p)</annotation></semantics></math>。只要变量数不少于观测数，样本协方差矩阵就必然奇异。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb127"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb127-1"><a href="multivariate-matrices.html#cb127-1" aria-hidden="true" tabindex="-1"></a>A_rank <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">6</span>, <span class="dv">3</span>, <span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">12</span>), <span class="at">nrow =</span> <span class="dv">3</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb127-2"><a href="multivariate-matrices.html#cb127-2" aria-hidden="true" tabindex="-1"></a>R_rank <span class="ot">&lt;-</span> <span class="fu">cor</span>(A_rank)</span>
-<span id="cb127-3"><a href="multivariate-matrices.html#cb127-3" aria-hidden="true" tabindex="-1"></a><span class="fu">det</span>(A_rank)</span></code></pre></div>
+<div class="sourceCode" id="cb132"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb132-1"><a href="multivariate-matrices.html#cb132-1" aria-hidden="true" tabindex="-1"></a>A_rank <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">6</span>, <span class="dv">3</span>, <span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">12</span>), <span class="at">nrow =</span> <span class="dv">3</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb132-2"><a href="multivariate-matrices.html#cb132-2" aria-hidden="true" tabindex="-1"></a>R_rank <span class="ot">&lt;-</span> <span class="fu">cor</span>(A_rank)</span>
+<span id="cb132-3"><a href="multivariate-matrices.html#cb132-3" aria-hidden="true" tabindex="-1"></a><span class="fu">det</span>(A_rank)</span></code></pre></div>
 </details>
 <pre><code>#&gt; [1] 156</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb129"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb129-1"><a href="multivariate-matrices.html#cb129-1" aria-hidden="true" tabindex="-1"></a><span class="fu">qr</span>(R_rank)<span class="sc">$</span>rank</span></code></pre></div>
+<div class="sourceCode" id="cb134"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb134-1"><a href="multivariate-matrices.html#cb134-1" aria-hidden="true" tabindex="-1"></a><span class="fu">qr</span>(R_rank)<span class="sc">$</span>rank</span></code></pre></div>
 </details>
 <pre><code>#&gt; [1] 2</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb131"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb131-1"><a href="multivariate-matrices.html#cb131-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">eigen</span>(R_rank, <span class="at">symmetric =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>values, <span class="dv">8</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb136"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb136-1"><a href="multivariate-matrices.html#cb136-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">eigen</span>(R_rank, <span class="at">symmetric =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>values, <span class="dv">8</span>)</span></code></pre></div>
 </details>
 <pre><code>#&gt; [1] 2.1153379 0.8846621 0.0000000</code></pre>
 <p>最小特征值打印为 0。求秩和判断零特征值时要考虑浮点计算的容差。函数文档 <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/qr.html">qr()</a></p>
@@ -718,37 +718,37 @@ r_{jk}=\frac{s_{jk}}{s_j s_k}.
 <h3><span class="header-section-number">2.2.5</span> 地区收入例题<a href="multivariate-matrices.html#ch02-r-income" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>讲义例 2.1 有 20 个地区和 3 项指标。用地区名称标识每行，取人均 GDP、城市居民收入、农村居民收入构成数值矩阵。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb133"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb133-1"><a href="multivariate-matrices.html#cb133-1" aria-hidden="true" tabindex="-1"></a>income_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;gdp&quot;</span>, <span class="st">&quot;urban_income&quot;</span>, <span class="st">&quot;rural_income&quot;</span>)</span>
-<span id="cb133-2"><a href="multivariate-matrices.html#cb133-2" aria-hidden="true" tabindex="-1"></a>X_income <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(income[income_cols])</span>
-<span id="cb133-3"><a href="multivariate-matrices.html#cb133-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(X_income) <span class="ot">&lt;-</span> income<span class="sc">$</span>region</span>
-<span id="cb133-4"><a href="multivariate-matrices.html#cb133-4" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(X_income, <span class="dv">3</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb138"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb138-1"><a href="multivariate-matrices.html#cb138-1" aria-hidden="true" tabindex="-1"></a>income_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;gdp&quot;</span>, <span class="st">&quot;urban_income&quot;</span>, <span class="st">&quot;rural_income&quot;</span>)</span>
+<span id="cb138-2"><a href="multivariate-matrices.html#cb138-2" aria-hidden="true" tabindex="-1"></a>X_income <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(income[income_cols])</span>
+<span id="cb138-3"><a href="multivariate-matrices.html#cb138-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(X_income) <span class="ot">&lt;-</span> income<span class="sc">$</span>region</span>
+<span id="cb138-4"><a href="multivariate-matrices.html#cb138-4" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(X_income, <span class="dv">3</span>)</span></code></pre></div>
 </details>
 <pre><code>#&gt;       gdp urban_income rural_income
 #&gt; 辽宁 6103         3706         1756
 #&gt; 江苏 5785         4634         2456
 #&gt; 浙江 6149         6221         2966</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb135"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb135-1"><a href="multivariate-matrices.html#cb135-1" aria-hidden="true" tabindex="-1"></a>income_stats <span class="ot">&lt;-</span> <span class="fu">sample_matrices</span>(X_income)</span>
-<span id="cb135-2"><a href="multivariate-matrices.html#cb135-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(income_stats<span class="sc">$</span>xbar, <span class="dv">2</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb140"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb140-1"><a href="multivariate-matrices.html#cb140-1" aria-hidden="true" tabindex="-1"></a>income_stats <span class="ot">&lt;-</span> <span class="fu">sample_matrices</span>(X_income)</span>
+<span id="cb140-2"><a href="multivariate-matrices.html#cb140-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(income_stats<span class="sc">$</span>xbar, <span class="dv">2</span>)</span></code></pre></div>
 </details>
 <pre><code>#&gt;          gdp urban_income rural_income 
 #&gt;      3427.40      4023.90      1508.35</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb137"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb137-1"><a href="multivariate-matrices.html#cb137-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(income_stats<span class="sc">$</span>S, <span class="dv">2</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb142"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb142-1"><a href="multivariate-matrices.html#cb142-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(income_stats<span class="sc">$</span>S, <span class="dv">2</span>)</span></code></pre></div>
 </details>
 <pre><code>#&gt;                    gdp urban_income rural_income
 #&gt; gdp          2253606.1    1034044.2     787590.8
 #&gt; urban_income 1034044.2    1246554.3     505730.2
 #&gt; rural_income  787590.8     505730.2     345929.4</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb139"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb139-1"><a href="multivariate-matrices.html#cb139-1" aria-hidden="true" tabindex="-1"></a><span class="fu">diag</span>(<span class="fu">diag</span>(income_stats<span class="sc">$</span>S))  <span class="co"># 方差对角矩阵 D_s^2</span></span></code></pre></div>
+<div class="sourceCode" id="cb144"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb144-1"><a href="multivariate-matrices.html#cb144-1" aria-hidden="true" tabindex="-1"></a><span class="fu">diag</span>(<span class="fu">diag</span>(income_stats<span class="sc">$</span>S))  <span class="co"># 方差对角矩阵 D_s^2</span></span></code></pre></div>
 </details>
 <pre><code>#&gt;         [,1]    [,2]     [,3]
 #&gt; [1,] 2253606       0      0.0
 #&gt; [2,]       0 1246554      0.0
 #&gt; [3,]       0       0 345929.4</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb141"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb141-1"><a href="multivariate-matrices.html#cb141-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(income_stats<span class="sc">$</span>R, <span class="dv">4</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb146"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb146-1"><a href="multivariate-matrices.html#cb146-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(income_stats<span class="sc">$</span>R, <span class="dv">4</span>)</span></code></pre></div>
 </details>
 <pre><code>#&gt;                 gdp urban_income rural_income
 #&gt; gdp          1.0000       0.6169       0.8920
@@ -756,54 +756,54 @@ r_{jk}=\frac{s_{jk}}{s_j s_k}.
 #&gt; rural_income 0.8920       0.7701       1.0000</code></pre>
 <p><code>eigen(..., symmetric = TRUE)</code> 处理实对称矩阵，按降序给出特征值。<code>vectors</code> 的每一列对应同位置的特征值。特征向量整体乘以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math> 后仍对应同一个特征值。下面把每列绝对值最大的分量调整为正，便于核对这两例的输出。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb143"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb143-1"><a href="multivariate-matrices.html#cb143-1" aria-hidden="true" tabindex="-1"></a>spectral <span class="ot">&lt;-</span> <span class="cf">function</span>(A) {</span>
-<span id="cb143-2"><a href="multivariate-matrices.html#cb143-2" aria-hidden="true" tabindex="-1"></a>  eig <span class="ot">&lt;-</span> <span class="fu">eigen</span>(A, <span class="at">symmetric =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb143-3"><a href="multivariate-matrices.html#cb143-3" aria-hidden="true" tabindex="-1"></a>  lambda <span class="ot">&lt;-</span> eig<span class="sc">$</span>values</span>
-<span id="cb143-4"><a href="multivariate-matrices.html#cb143-4" aria-hidden="true" tabindex="-1"></a>  Q <span class="ot">&lt;-</span> eig<span class="sc">$</span>vectors</span>
-<span id="cb143-5"><a href="multivariate-matrices.html#cb143-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (j <span class="cf">in</span> <span class="fu">seq_along</span>(lambda)) {</span>
-<span id="cb143-6"><a href="multivariate-matrices.html#cb143-6" aria-hidden="true" tabindex="-1"></a>    i <span class="ot">&lt;-</span> <span class="fu">which.max</span>(<span class="fu">abs</span>(Q[, j]))</span>
-<span id="cb143-7"><a href="multivariate-matrices.html#cb143-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (Q[i, j] <span class="sc">&lt;</span> <span class="dv">0</span>) Q[, j] <span class="ot">&lt;-</span> <span class="sc">-</span>Q[, j]</span>
-<span id="cb143-8"><a href="multivariate-matrices.html#cb143-8" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb143-9"><a href="multivariate-matrices.html#cb143-9" aria-hidden="true" tabindex="-1"></a>  rebuilt <span class="ot">&lt;-</span> Q <span class="sc">%*%</span> <span class="fu">diag</span>(lambda, <span class="at">nrow =</span> <span class="fu">length</span>(lambda)) <span class="sc">%*%</span> <span class="fu">t</span>(Q)</span>
-<span id="cb143-10"><a href="multivariate-matrices.html#cb143-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">lambda =</span> lambda, <span class="at">Q =</span> Q, <span class="at">rebuilt =</span> rebuilt)</span>
-<span id="cb143-11"><a href="multivariate-matrices.html#cb143-11" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb143-12"><a href="multivariate-matrices.html#cb143-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb143-13"><a href="multivariate-matrices.html#cb143-13" aria-hidden="true" tabindex="-1"></a>R_income <span class="ot">&lt;-</span> income_stats<span class="sc">$</span>R</span>
-<span id="cb143-14"><a href="multivariate-matrices.html#cb143-14" aria-hidden="true" tabindex="-1"></a>income_eig <span class="ot">&lt;-</span> <span class="fu">spectral</span>(R_income)</span>
-<span id="cb143-15"><a href="multivariate-matrices.html#cb143-15" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(income_eig<span class="sc">$</span>lambda, <span class="dv">6</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb148"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb148-1"><a href="multivariate-matrices.html#cb148-1" aria-hidden="true" tabindex="-1"></a>spectral <span class="ot">&lt;-</span> <span class="cf">function</span>(A) {</span>
+<span id="cb148-2"><a href="multivariate-matrices.html#cb148-2" aria-hidden="true" tabindex="-1"></a>  eig <span class="ot">&lt;-</span> <span class="fu">eigen</span>(A, <span class="at">symmetric =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb148-3"><a href="multivariate-matrices.html#cb148-3" aria-hidden="true" tabindex="-1"></a>  lambda <span class="ot">&lt;-</span> eig<span class="sc">$</span>values</span>
+<span id="cb148-4"><a href="multivariate-matrices.html#cb148-4" aria-hidden="true" tabindex="-1"></a>  Q <span class="ot">&lt;-</span> eig<span class="sc">$</span>vectors</span>
+<span id="cb148-5"><a href="multivariate-matrices.html#cb148-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (j <span class="cf">in</span> <span class="fu">seq_along</span>(lambda)) {</span>
+<span id="cb148-6"><a href="multivariate-matrices.html#cb148-6" aria-hidden="true" tabindex="-1"></a>    i <span class="ot">&lt;-</span> <span class="fu">which.max</span>(<span class="fu">abs</span>(Q[, j]))</span>
+<span id="cb148-7"><a href="multivariate-matrices.html#cb148-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (Q[i, j] <span class="sc">&lt;</span> <span class="dv">0</span>) Q[, j] <span class="ot">&lt;-</span> <span class="sc">-</span>Q[, j]</span>
+<span id="cb148-8"><a href="multivariate-matrices.html#cb148-8" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb148-9"><a href="multivariate-matrices.html#cb148-9" aria-hidden="true" tabindex="-1"></a>  rebuilt <span class="ot">&lt;-</span> Q <span class="sc">%*%</span> <span class="fu">diag</span>(lambda, <span class="at">nrow =</span> <span class="fu">length</span>(lambda)) <span class="sc">%*%</span> <span class="fu">t</span>(Q)</span>
+<span id="cb148-10"><a href="multivariate-matrices.html#cb148-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">lambda =</span> lambda, <span class="at">Q =</span> Q, <span class="at">rebuilt =</span> rebuilt)</span>
+<span id="cb148-11"><a href="multivariate-matrices.html#cb148-11" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb148-12"><a href="multivariate-matrices.html#cb148-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb148-13"><a href="multivariate-matrices.html#cb148-13" aria-hidden="true" tabindex="-1"></a>R_income <span class="ot">&lt;-</span> income_stats<span class="sc">$</span>R</span>
+<span id="cb148-14"><a href="multivariate-matrices.html#cb148-14" aria-hidden="true" tabindex="-1"></a>income_eig <span class="ot">&lt;-</span> <span class="fu">spectral</span>(R_income)</span>
+<span id="cb148-15"><a href="multivariate-matrices.html#cb148-15" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(income_eig<span class="sc">$</span>lambda, <span class="dv">6</span>)</span></code></pre></div>
 </details>
 <pre><code>#&gt; [1] 2.524887 0.397082 0.078031</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb145"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb145-1"><a href="multivariate-matrices.html#cb145-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(income_eig<span class="sc">$</span>Q, <span class="dv">6</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb150"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb150-1"><a href="multivariate-matrices.html#cb150-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(income_eig<span class="sc">$</span>Q, <span class="dv">6</span>)</span></code></pre></div>
 </details>
 <pre><code>#&gt;          [,1]      [,2]      [,3]
 #&gt; [1,] 0.576799 -0.581561 -0.573664
 #&gt; [2,] 0.542025  0.797864 -0.263860
 #&gt; [3,] 0.611156 -0.158746  0.775428</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb147"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb147-1"><a href="multivariate-matrices.html#cb147-1" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(R_income <span class="sc">-</span> income_eig<span class="sc">$</span>rebuilt))</span></code></pre></div>
+<div class="sourceCode" id="cb152"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb152-1"><a href="multivariate-matrices.html#cb152-1" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(R_income <span class="sc">-</span> income_eig<span class="sc">$</span>rebuilt))</span></code></pre></div>
 </details>
 <pre><code>#&gt; [1] 2.220446e-16</code></pre>
 <p>三个特征值约为 2.524887、0.397082、0.078031。重建后矩阵与原矩阵的最大元素差用于检验计算，通常只有机器舍入量级。本例特征值均为正。函数文档 <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/eigen.html">eigen()</a></p>
 <p>讲义同时要求奇异值分解。下面分别对相关矩阵和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">3\times2</annotation></semantics></math> 矩形例子计算奇异值。R 的 <code>svd()</code> 返回右奇异向量矩阵 <code>v</code>，相乘前须转置。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb149"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb149-1"><a href="multivariate-matrices.html#cb149-1" aria-hidden="true" tabindex="-1"></a>income_svd <span class="ot">&lt;-</span> <span class="fu">svd</span>(R_income)</span>
-<span id="cb149-2"><a href="multivariate-matrices.html#cb149-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(income_svd<span class="sc">$</span>d, <span class="dv">6</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb154"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb154-1"><a href="multivariate-matrices.html#cb154-1" aria-hidden="true" tabindex="-1"></a>income_svd <span class="ot">&lt;-</span> <span class="fu">svd</span>(R_income)</span>
+<span id="cb154-2"><a href="multivariate-matrices.html#cb154-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(income_svd<span class="sc">$</span>d, <span class="dv">6</span>)</span></code></pre></div>
 </details>
 <pre><code>#&gt; [1] 2.524887 0.397082 0.078031</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb151"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb151-1"><a href="multivariate-matrices.html#cb151-1" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(income_svd<span class="sc">$</span>d <span class="sc">-</span> income_eig<span class="sc">$</span>lambda))</span></code></pre></div>
+<div class="sourceCode" id="cb156"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb156-1"><a href="multivariate-matrices.html#cb156-1" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(income_svd<span class="sc">$</span>d <span class="sc">-</span> income_eig<span class="sc">$</span>lambda))</span></code></pre></div>
 </details>
 <pre><code>#&gt; [1] 4.440892e-16</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb153"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb153-1"><a href="multivariate-matrices.html#cb153-1" aria-hidden="true" tabindex="-1"></a>A_rect <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>, <span class="at">nrow =</span> <span class="dv">3</span>)</span>
-<span id="cb153-2"><a href="multivariate-matrices.html#cb153-2" aria-hidden="true" tabindex="-1"></a>parts <span class="ot">&lt;-</span> <span class="fu">svd</span>(A_rect)</span>
-<span id="cb153-3"><a href="multivariate-matrices.html#cb153-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(parts<span class="sc">$</span>d, <span class="dv">6</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb158"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb158-1"><a href="multivariate-matrices.html#cb158-1" aria-hidden="true" tabindex="-1"></a>A_rect <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>, <span class="at">nrow =</span> <span class="dv">3</span>)</span>
+<span id="cb158-2"><a href="multivariate-matrices.html#cb158-2" aria-hidden="true" tabindex="-1"></a>parts <span class="ot">&lt;-</span> <span class="fu">svd</span>(A_rect)</span>
+<span id="cb158-3"><a href="multivariate-matrices.html#cb158-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(parts<span class="sc">$</span>d, <span class="dv">6</span>)</span></code></pre></div>
 </details>
 <pre><code>#&gt; [1] 9.508032 0.772870</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb155"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb155-1"><a href="multivariate-matrices.html#cb155-1" aria-hidden="true" tabindex="-1"></a>rebuilt <span class="ot">&lt;-</span> parts<span class="sc">$</span>u <span class="sc">%*%</span> <span class="fu">diag</span>(parts<span class="sc">$</span>d) <span class="sc">%*%</span> <span class="fu">t</span>(parts<span class="sc">$</span>v)</span>
-<span id="cb155-2"><a href="multivariate-matrices.html#cb155-2" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(A_rect <span class="sc">-</span> rebuilt))</span></code></pre></div>
+<div class="sourceCode" id="cb160"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb160-1"><a href="multivariate-matrices.html#cb160-1" aria-hidden="true" tabindex="-1"></a>rebuilt <span class="ot">&lt;-</span> parts<span class="sc">$</span>u <span class="sc">%*%</span> <span class="fu">diag</span>(parts<span class="sc">$</span>d) <span class="sc">%*%</span> <span class="fu">t</span>(parts<span class="sc">$</span>v)</span>
+<span id="cb160-2"><a href="multivariate-matrices.html#cb160-2" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(A_rect <span class="sc">-</span> rebuilt))</span></code></pre></div>
 </details>
 <pre><code>#&gt; [1] 9.992007e-16</code></pre>
 <p>函数文档 <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/svd.html">svd()</a></p>
@@ -843,21 +843,21 @@ r_{jk}=\frac{s_{jk}}{s_j s_k}.
 </tbody>
 </table>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb157"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb157-1"><a href="multivariate-matrices.html#cb157-1" aria-hidden="true" tabindex="-1"></a>agriculture_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;grain_sales&quot;</span>, <span class="st">&quot;small_tractors&quot;</span>, <span class="st">&quot;fixed_assets&quot;</span>, <span class="st">&quot;grain_yield&quot;</span>)</span>
-<span id="cb157-2"><a href="multivariate-matrices.html#cb157-2" aria-hidden="true" tabindex="-1"></a>X_agri <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(agriculture[agriculture_cols])</span>
-<span id="cb157-3"><a href="multivariate-matrices.html#cb157-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(X_agri) <span class="ot">&lt;-</span> agriculture<span class="sc">$</span>region</span>
-<span id="cb157-4"><a href="multivariate-matrices.html#cb157-4" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(X_agri) <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;X&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>)</span>
-<span id="cb157-5"><a href="multivariate-matrices.html#cb157-5" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(X_agri)</span></code></pre></div>
+<div class="sourceCode" id="cb162"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb162-1"><a href="multivariate-matrices.html#cb162-1" aria-hidden="true" tabindex="-1"></a>agriculture_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;grain_sales&quot;</span>, <span class="st">&quot;small_tractors&quot;</span>, <span class="st">&quot;fixed_assets&quot;</span>, <span class="st">&quot;grain_yield&quot;</span>)</span>
+<span id="cb162-2"><a href="multivariate-matrices.html#cb162-2" aria-hidden="true" tabindex="-1"></a>X_agri <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(agriculture[agriculture_cols])</span>
+<span id="cb162-3"><a href="multivariate-matrices.html#cb162-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(X_agri) <span class="ot">&lt;-</span> agriculture<span class="sc">$</span>region</span>
+<span id="cb162-4"><a href="multivariate-matrices.html#cb162-4" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(X_agri) <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;X&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>)</span>
+<span id="cb162-5"><a href="multivariate-matrices.html#cb162-5" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(X_agri)</span></code></pre></div>
 </details>
 <pre><code>#&gt; [1] 31  4</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb159"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb159-1"><a href="multivariate-matrices.html#cb159-1" aria-hidden="true" tabindex="-1"></a>agri_stats <span class="ot">&lt;-</span> <span class="fu">sample_matrices</span>(X_agri)</span>
-<span id="cb159-2"><a href="multivariate-matrices.html#cb159-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(agri_stats<span class="sc">$</span>xbar, <span class="dv">4</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb164"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb164-1"><a href="multivariate-matrices.html#cb164-1" aria-hidden="true" tabindex="-1"></a>agri_stats <span class="ot">&lt;-</span> <span class="fu">sample_matrices</span>(X_agri)</span>
+<span id="cb164-2"><a href="multivariate-matrices.html#cb164-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(agri_stats<span class="sc">$</span>xbar, <span class="dv">4</span>)</span></code></pre></div>
 </details>
 <pre><code>#&gt;        X1        X2        X3        X4 
 #&gt;  467.9637   20.8790 8455.4365 5390.4839</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb161"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb161-1"><a href="multivariate-matrices.html#cb161-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(agri_stats<span class="sc">$</span>S, <span class="dv">2</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb166"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb166-1"><a href="multivariate-matrices.html#cb166-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(agri_stats<span class="sc">$</span>S, <span class="dv">2</span>)</span></code></pre></div>
 </details>
 <pre><code>#&gt;            X1       X2          X3        X4
 #&gt; X1  448996.73  6195.75  1604007.23 172221.80
@@ -865,7 +865,7 @@ r_{jk}=\frac{s_{jk}}{s_j s_k}.
 #&gt; X3 1604007.23 79338.87 37790131.42 162473.22
 #&gt; X4  172221.80 -2239.59   162473.22 768312.72</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb163"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb163-1"><a href="multivariate-matrices.html#cb163-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(agri_stats<span class="sc">$</span>R, <span class="dv">6</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb168"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb168-1"><a href="multivariate-matrices.html#cb168-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(agri_stats<span class="sc">$</span>R, <span class="dv">6</span>)</span></code></pre></div>
 </details>
 <pre><code>#&gt;          X1        X2       X3        X4
 #&gt; X1 1.000000  0.495757 0.389400  0.293223
@@ -873,13 +873,13 @@ r_{jk}=\frac{s_{jk}}{s_j s_k}.
 #&gt; X3 0.389400  0.691980 1.000000  0.030153
 #&gt; X4 0.293223 -0.136992 0.030153  1.000000</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb165"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb165-1"><a href="multivariate-matrices.html#cb165-1" aria-hidden="true" tabindex="-1"></a>R_agri <span class="ot">&lt;-</span> agri_stats<span class="sc">$</span>R</span>
-<span id="cb165-2"><a href="multivariate-matrices.html#cb165-2" aria-hidden="true" tabindex="-1"></a>agri_eig <span class="ot">&lt;-</span> <span class="fu">spectral</span>(R_agri)</span>
-<span id="cb165-3"><a href="multivariate-matrices.html#cb165-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(agri_eig<span class="sc">$</span>lambda, <span class="dv">6</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb170"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb170-1"><a href="multivariate-matrices.html#cb170-1" aria-hidden="true" tabindex="-1"></a>R_agri <span class="ot">&lt;-</span> agri_stats<span class="sc">$</span>R</span>
+<span id="cb170-2"><a href="multivariate-matrices.html#cb170-2" aria-hidden="true" tabindex="-1"></a>agri_eig <span class="ot">&lt;-</span> <span class="fu">spectral</span>(R_agri)</span>
+<span id="cb170-3"><a href="multivariate-matrices.html#cb170-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(agri_eig<span class="sc">$</span>lambda, <span class="dv">6</span>)</span></code></pre></div>
 </details>
 <pre><code>#&gt; [1] 2.068623 1.160707 0.527445 0.243225</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb167"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb167-1"><a href="multivariate-matrices.html#cb167-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(agri_eig<span class="sc">$</span>Q, <span class="dv">6</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb172"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb172-1"><a href="multivariate-matrices.html#cb172-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(agri_eig<span class="sc">$</span>Q, <span class="dv">6</span>)</span></code></pre></div>
 </details>
 <pre><code>#&gt;          [,1]      [,2]      [,3]      [,4]
 #&gt; [1,] 0.520999  0.364923  0.699600 -0.325501
@@ -887,7 +887,7 @@ r_{jk}=\frac{s_{jk}}{s_j s_k}.
 #&gt; [3,] 0.588822 -0.153025 -0.600250 -0.519204
 #&gt; [4,] 0.081040  0.874964 -0.386223  0.280539</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb169"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb169-1"><a href="multivariate-matrices.html#cb169-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(agri_eig<span class="sc">$</span>rebuilt, <span class="dv">6</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb174"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb174-1"><a href="multivariate-matrices.html#cb174-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(agri_eig<span class="sc">$</span>rebuilt, <span class="dv">6</span>)</span></code></pre></div>
 </details>
 <pre><code>#&gt;          [,1]      [,2]     [,3]      [,4]
 #&gt; [1,] 1.000000  0.495757 0.389400  0.293223
@@ -895,16 +895,16 @@ r_{jk}=\frac{s_{jk}}{s_j s_k}.
 #&gt; [3,] 0.389400  0.691980 1.000000  0.030153
 #&gt; [4,] 0.293223 -0.136992 0.030153  1.000000</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb171"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb171-1"><a href="multivariate-matrices.html#cb171-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 核对 Q 的列正交归一、谱分解重建及特征值之和。</span></span>
-<span id="cb171-2"><a href="multivariate-matrices.html#cb171-2" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(<span class="fu">crossprod</span>(agri_eig<span class="sc">$</span>Q) <span class="sc">-</span> <span class="fu">diag</span>(<span class="fu">ncol</span>(R_agri))))</span></code></pre></div>
+<div class="sourceCode" id="cb176"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb176-1"><a href="multivariate-matrices.html#cb176-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 核对 Q 的列正交归一、谱分解重建及特征值之和。</span></span>
+<span id="cb176-2"><a href="multivariate-matrices.html#cb176-2" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(<span class="fu">crossprod</span>(agri_eig<span class="sc">$</span>Q) <span class="sc">-</span> <span class="fu">diag</span>(<span class="fu">ncol</span>(R_agri))))</span></code></pre></div>
 </details>
 <pre><code>#&gt; [1] 4.317652e-16</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb173"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb173-1"><a href="multivariate-matrices.html#cb173-1" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(R_agri <span class="sc">-</span> agri_eig<span class="sc">$</span>rebuilt))</span></code></pre></div>
+<div class="sourceCode" id="cb178"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb178-1"><a href="multivariate-matrices.html#cb178-1" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(R_agri <span class="sc">-</span> agri_eig<span class="sc">$</span>rebuilt))</span></code></pre></div>
 </details>
 <pre><code>#&gt; [1] 8.881784e-16</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb175"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb175-1"><a href="multivariate-matrices.html#cb175-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">trace =</span> <span class="fu">sum</span>(<span class="fu">diag</span>(R_agri)), <span class="at">sum_lambda =</span> <span class="fu">sum</span>(agri_eig<span class="sc">$</span>lambda))</span></code></pre></div>
+<div class="sourceCode" id="cb180"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb180-1"><a href="multivariate-matrices.html#cb180-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">trace =</span> <span class="fu">sum</span>(<span class="fu">diag</span>(R_agri)), <span class="at">sum_lambda =</span> <span class="fu">sum</span>(agri_eig<span class="sc">$</span>lambda))</span></code></pre></div>
 </details>
 <pre><code>#&gt;      trace sum_lambda 
 #&gt;          4          4</code></pre>
@@ -917,94 +917,94 @@ r_{jk}=\frac{s_{jk}}{s_j s_k}.
 <h3><span class="header-section-number">2.3.1</span> 创建矩阵与基本运算<a href="multivariate-matrices.html#ch02-py-basic" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>NumPy 的二维数组用内层列表表示各行。<code>.T</code> 是转置，<code>*</code> 按元素乘，<code>@</code> 作矩阵乘法。地区名称单独存放在 pandas 数据框中。从表格中选出数值列后，再用 <code>.to_numpy()</code> 转为数组。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb177"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb177-1"><a href="multivariate-matrices.html#cb177-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb177-2"><a href="multivariate-matrices.html#cb177-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb177-3"><a href="multivariate-matrices.html#cb177-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb177-4"><a href="multivariate-matrices.html#cb177-4" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.array([[<span class="dv">2</span>, <span class="dv">5</span>], [<span class="dv">9</span>, <span class="dv">4</span>], [<span class="dv">3</span>, <span class="dv">1</span>]])</span>
-<span id="cb177-5"><a href="multivariate-matrices.html#cb177-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(A)</span></code></pre></div>
+<div class="sourceCode" id="cb182"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb182-1"><a href="multivariate-matrices.html#cb182-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb182-2"><a href="multivariate-matrices.html#cb182-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb182-3"><a href="multivariate-matrices.html#cb182-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb182-4"><a href="multivariate-matrices.html#cb182-4" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.array([[<span class="dv">2</span>, <span class="dv">5</span>], [<span class="dv">9</span>, <span class="dv">4</span>], [<span class="dv">3</span>, <span class="dv">1</span>]])</span>
+<span id="cb182-5"><a href="multivariate-matrices.html#cb182-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(A)</span></code></pre></div>
 </details>
 <pre><code>#&gt; [[2 5]
 #&gt;  [9 4]
 #&gt;  [3 1]]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb179"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb179-1"><a href="multivariate-matrices.html#cb179-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(A.T)</span></code></pre></div>
+<div class="sourceCode" id="cb184"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb184-1"><a href="multivariate-matrices.html#cb184-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(A.T)</span></code></pre></div>
 </details>
 <pre><code>#&gt; [[2 9 3]
 #&gt;  [5 4 1]]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb181"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb181-1"><a href="multivariate-matrices.html#cb181-1" aria-hidden="true" tabindex="-1"></a>matrix_data <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/chapter02_matrix.csv&quot;</span>)</span>
-<span id="cb181-2"><a href="multivariate-matrices.html#cb181-2" aria-hidden="true" tabindex="-1"></a>X_demo <span class="op">=</span> matrix_data[[<span class="st">&quot;X1&quot;</span>, <span class="st">&quot;X2&quot;</span>, <span class="st">&quot;X3&quot;</span>, <span class="st">&quot;Y&quot;</span>]].to_numpy()</span>
-<span id="cb181-3"><a href="multivariate-matrices.html#cb181-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(X_demo.shape)</span></code></pre></div>
+<div class="sourceCode" id="cb186"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb186-1"><a href="multivariate-matrices.html#cb186-1" aria-hidden="true" tabindex="-1"></a>matrix_data <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/chapter02_matrix.csv&quot;</span>)</span>
+<span id="cb186-2"><a href="multivariate-matrices.html#cb186-2" aria-hidden="true" tabindex="-1"></a>X_demo <span class="op">=</span> matrix_data[[<span class="st">&quot;X1&quot;</span>, <span class="st">&quot;X2&quot;</span>, <span class="st">&quot;X3&quot;</span>, <span class="st">&quot;Y&quot;</span>]].to_numpy()</span>
+<span id="cb186-3"><a href="multivariate-matrices.html#cb186-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(X_demo.shape)</span></code></pre></div>
 </details>
 <pre><code>#&gt; (10, 4)</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb183"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb183-1"><a href="multivariate-matrices.html#cb183-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(X_demo[:<span class="dv">3</span>])</span></code></pre></div>
+<div class="sourceCode" id="cb188"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb188-1"><a href="multivariate-matrices.html#cb188-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(X_demo[:<span class="dv">3</span>])</span></code></pre></div>
 </details>
 <pre><code>#&gt; [[80 27 89 42]
 #&gt;  [80 27 88 37]
 #&gt;  [75 25 90 37]]</code></pre>
 <p>函数文档 <a href="https://numpy.org/doc/stable/reference/generated/numpy.array.html">NumPy 数组</a> · <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.to_numpy.html">pandas 转 NumPy</a></p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb185"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb185-1"><a href="multivariate-matrices.html#cb185-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 直接按行写出与 R 例子相同的两个矩阵。</span></span>
-<span id="cb185-2"><a href="multivariate-matrices.html#cb185-2" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.array([[<span class="dv">1</span>, <span class="dv">3</span>], [<span class="dv">2</span>, <span class="dv">4</span>]])</span>
-<span id="cb185-3"><a href="multivariate-matrices.html#cb185-3" aria-hidden="true" tabindex="-1"></a>B <span class="op">=</span> np.array([[<span class="dv">5</span>, <span class="dv">7</span>], [<span class="dv">6</span>, <span class="dv">8</span>]])</span>
-<span id="cb185-4"><a href="multivariate-matrices.html#cb185-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(A <span class="op">+</span> B)</span></code></pre></div>
+<div class="sourceCode" id="cb190"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb190-1"><a href="multivariate-matrices.html#cb190-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 直接按行写出与 R 例子相同的两个矩阵。</span></span>
+<span id="cb190-2"><a href="multivariate-matrices.html#cb190-2" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.array([[<span class="dv">1</span>, <span class="dv">3</span>], [<span class="dv">2</span>, <span class="dv">4</span>]])</span>
+<span id="cb190-3"><a href="multivariate-matrices.html#cb190-3" aria-hidden="true" tabindex="-1"></a>B <span class="op">=</span> np.array([[<span class="dv">5</span>, <span class="dv">7</span>], [<span class="dv">6</span>, <span class="dv">8</span>]])</span>
+<span id="cb190-4"><a href="multivariate-matrices.html#cb190-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(A <span class="op">+</span> B)</span></code></pre></div>
 </details>
 <pre><code>#&gt; [[ 6 10]
 #&gt;  [ 8 12]]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb187"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb187-1"><a href="multivariate-matrices.html#cb187-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(A <span class="op">-</span> B)</span></code></pre></div>
+<div class="sourceCode" id="cb192"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb192-1"><a href="multivariate-matrices.html#cb192-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(A <span class="op">-</span> B)</span></code></pre></div>
 </details>
 <pre><code>#&gt; [[-4 -4]
 #&gt;  [-4 -4]]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb189"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb189-1"><a href="multivariate-matrices.html#cb189-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="dv">2</span> <span class="op">*</span> A)</span></code></pre></div>
+<div class="sourceCode" id="cb194"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb194-1"><a href="multivariate-matrices.html#cb194-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="dv">2</span> <span class="op">*</span> A)</span></code></pre></div>
 </details>
 <pre><code>#&gt; [[2 6]
 #&gt;  [4 8]]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb191"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb191-1"><a href="multivariate-matrices.html#cb191-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(A <span class="op">*</span> B)</span></code></pre></div>
+<div class="sourceCode" id="cb196"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb196-1"><a href="multivariate-matrices.html#cb196-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(A <span class="op">*</span> B)</span></code></pre></div>
 </details>
 <pre><code>#&gt; [[ 5 21]
 #&gt;  [12 32]]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb193"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb193-1"><a href="multivariate-matrices.html#cb193-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(A <span class="op">@</span> B)</span></code></pre></div>
+<div class="sourceCode" id="cb198"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb198-1"><a href="multivariate-matrices.html#cb198-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(A <span class="op">@</span> B)</span></code></pre></div>
 </details>
 <pre><code>#&gt; [[23 31]
 #&gt;  [34 46]]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb195"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb195-1"><a href="multivariate-matrices.html#cb195-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.eye(<span class="dv">3</span>))                   <span class="co"># 单位矩阵</span></span></code></pre></div>
+<div class="sourceCode" id="cb200"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb200-1"><a href="multivariate-matrices.html#cb200-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.eye(<span class="dv">3</span>))                   <span class="co"># 单位矩阵</span></span></code></pre></div>
 </details>
 <pre><code>#&gt; [[1. 0. 0.]
 #&gt;  [0. 1. 0.]
 #&gt;  [0. 0. 1.]]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb197"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb197-1"><a href="multivariate-matrices.html#cb197-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.diag(np.diag(A)))          <span class="co"># 先提取对角元素，再构造对角矩阵</span></span></code></pre></div>
+<div class="sourceCode" id="cb202"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb202-1"><a href="multivariate-matrices.html#cb202-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.diag(np.diag(A)))          <span class="co"># 先提取对角元素，再构造对角矩阵</span></span></code></pre></div>
 </details>
 <pre><code>#&gt; [[1 0]
 #&gt;  [0 4]]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb199"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb199-1"><a href="multivariate-matrices.html#cb199-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.trace(A))</span></code></pre></div>
+<div class="sourceCode" id="cb204"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb204-1"><a href="multivariate-matrices.html#cb204-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.trace(A))</span></code></pre></div>
 </details>
 <pre><code>#&gt; 5</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb201"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb201-1"><a href="multivariate-matrices.html#cb201-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.linalg.det(A))</span></code></pre></div>
+<div class="sourceCode" id="cb206"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb206-1"><a href="multivariate-matrices.html#cb206-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.linalg.det(A))</span></code></pre></div>
 </details>
 <pre><code>#&gt; -2.0</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb203"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb203-1"><a href="multivariate-matrices.html#cb203-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.linalg.inv(A))</span></code></pre></div>
+<div class="sourceCode" id="cb208"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb208-1"><a href="multivariate-matrices.html#cb208-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.linalg.inv(A))</span></code></pre></div>
 </details>
 <pre><code>#&gt; [[-2.   1.5]
 #&gt;  [ 1.  -0.5]]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb205"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb205-1"><a href="multivariate-matrices.html#cb205-1" aria-hidden="true" tabindex="-1"></a>C <span class="op">=</span> np.array([[<span class="dv">2</span>, <span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>], [<span class="op">-</span><span class="dv">3</span>, <span class="op">-</span><span class="dv">1</span>, <span class="dv">2</span>], [<span class="op">-</span><span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">2</span>]])</span>
-<span id="cb205-2"><a href="multivariate-matrices.html#cb205-2" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> np.array([<span class="dv">8</span>, <span class="op">-</span><span class="dv">11</span>, <span class="op">-</span><span class="dv">3</span>])</span>
-<span id="cb205-3"><a href="multivariate-matrices.html#cb205-3" aria-hidden="true" tabindex="-1"></a>solution <span class="op">=</span> np.linalg.solve(C, b)</span>
-<span id="cb205-4"><a href="multivariate-matrices.html#cb205-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(solution)</span></code></pre></div>
+<div class="sourceCode" id="cb210"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb210-1"><a href="multivariate-matrices.html#cb210-1" aria-hidden="true" tabindex="-1"></a>C <span class="op">=</span> np.array([[<span class="dv">2</span>, <span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>], [<span class="op">-</span><span class="dv">3</span>, <span class="op">-</span><span class="dv">1</span>, <span class="dv">2</span>], [<span class="op">-</span><span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">2</span>]])</span>
+<span id="cb210-2"><a href="multivariate-matrices.html#cb210-2" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> np.array([<span class="dv">8</span>, <span class="op">-</span><span class="dv">11</span>, <span class="op">-</span><span class="dv">3</span>])</span>
+<span id="cb210-3"><a href="multivariate-matrices.html#cb210-3" aria-hidden="true" tabindex="-1"></a>solution <span class="op">=</span> np.linalg.solve(C, b)</span>
+<span id="cb210-4"><a href="multivariate-matrices.html#cb210-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(solution)</span></code></pre></div>
 </details>
 <pre><code>#&gt; [ 2.  3. -1.]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb207"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb207-1"><a href="multivariate-matrices.html#cb207-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(C <span class="op">@</span> solution)               <span class="co"># 将解代回原方程组</span></span></code></pre></div>
+<div class="sourceCode" id="cb212"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb212-1"><a href="multivariate-matrices.html#cb212-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(C <span class="op">@</span> solution)               <span class="co"># 将解代回原方程组</span></span></code></pre></div>
 </details>
 <pre><code>#&gt; [  8. -11.  -3.]</code></pre>
 <p>函数文档 <a href="https://numpy.org/doc/stable/reference/generated/numpy.matmul.html">矩阵乘法</a> · <a href="https://numpy.org/doc/stable/reference/generated/numpy.diag.html">对角元素和对角矩阵</a> · <a href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.inv.html">矩阵求逆</a> · <a href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.solve.html">线性方程组</a></p>
@@ -1013,84 +1013,84 @@ r_{jk}=\frac{s_{jk}}{s_j s_k}.
 <h3><span class="header-section-number">2.3.2</span> 两个小矩阵的分解与重建<a href="multivariate-matrices.html#ch02-py-decompositions" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p><code>np.linalg.eigh()</code> 用于实对称矩阵，按从小到大返回特征值。要按手算的顺序显示结果，需要将特征值及相应的特征向量列一起反序。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb209"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb209-1"><a href="multivariate-matrices.html#cb209-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb209-2"><a href="multivariate-matrices.html#cb209-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb209-3"><a href="multivariate-matrices.html#cb209-3" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.array([[<span class="dv">2</span>, <span class="dv">1</span>], [<span class="dv">1</span>, <span class="dv">2</span>]])</span>
-<span id="cb209-4"><a href="multivariate-matrices.html#cb209-4" aria-hidden="true" tabindex="-1"></a>values, Q <span class="op">=</span> np.linalg.eigh(A)</span>
-<span id="cb209-5"><a href="multivariate-matrices.html#cb209-5" aria-hidden="true" tabindex="-1"></a>values <span class="op">=</span> values[::<span class="op">-</span><span class="dv">1</span>]</span>
-<span id="cb209-6"><a href="multivariate-matrices.html#cb209-6" aria-hidden="true" tabindex="-1"></a>Q <span class="op">=</span> Q[:, ::<span class="op">-</span><span class="dv">1</span>]</span>
-<span id="cb209-7"><a href="multivariate-matrices.html#cb209-7" aria-hidden="true" tabindex="-1"></a>Q <span class="op">=</span> Q <span class="op">*</span> np.sign(Q[<span class="dv">0</span>, :])           <span class="co"># 使每列第一个分量为正</span></span>
-<span id="cb209-8"><a href="multivariate-matrices.html#cb209-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb209-9"><a href="multivariate-matrices.html#cb209-9" aria-hidden="true" tabindex="-1"></a>A_rebuilt <span class="op">=</span> Q <span class="op">@</span> np.diag(values) <span class="op">@</span> Q.T</span>
-<span id="cb209-10"><a href="multivariate-matrices.html#cb209-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(values)                      <span class="co"># 特征值 3 和 1</span></span></code></pre></div>
+<div class="sourceCode" id="cb214"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb214-1"><a href="multivariate-matrices.html#cb214-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb214-2"><a href="multivariate-matrices.html#cb214-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb214-3"><a href="multivariate-matrices.html#cb214-3" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.array([[<span class="dv">2</span>, <span class="dv">1</span>], [<span class="dv">1</span>, <span class="dv">2</span>]])</span>
+<span id="cb214-4"><a href="multivariate-matrices.html#cb214-4" aria-hidden="true" tabindex="-1"></a>values, Q <span class="op">=</span> np.linalg.eigh(A)</span>
+<span id="cb214-5"><a href="multivariate-matrices.html#cb214-5" aria-hidden="true" tabindex="-1"></a>values <span class="op">=</span> values[::<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb214-6"><a href="multivariate-matrices.html#cb214-6" aria-hidden="true" tabindex="-1"></a>Q <span class="op">=</span> Q[:, ::<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb214-7"><a href="multivariate-matrices.html#cb214-7" aria-hidden="true" tabindex="-1"></a>Q <span class="op">=</span> Q <span class="op">*</span> np.sign(Q[<span class="dv">0</span>, :])           <span class="co"># 使每列第一个分量为正</span></span>
+<span id="cb214-8"><a href="multivariate-matrices.html#cb214-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb214-9"><a href="multivariate-matrices.html#cb214-9" aria-hidden="true" tabindex="-1"></a>A_rebuilt <span class="op">=</span> Q <span class="op">@</span> np.diag(values) <span class="op">@</span> Q.T</span>
+<span id="cb214-10"><a href="multivariate-matrices.html#cb214-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(values)                      <span class="co"># 特征值 3 和 1</span></span></code></pre></div>
 </details>
 <pre><code>#&gt; [3. 1.]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb211"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb211-1"><a href="multivariate-matrices.html#cb211-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(Q.<span class="bu">round</span>(<span class="dv">6</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb216"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb216-1"><a href="multivariate-matrices.html#cb216-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(Q.<span class="bu">round</span>(<span class="dv">6</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt; [[ 0.707107  0.707107]
 #&gt;  [ 0.707107 -0.707107]]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb213"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb213-1"><a href="multivariate-matrices.html#cb213-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(A_rebuilt.<span class="bu">round</span>(<span class="dv">6</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb218"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb218-1"><a href="multivariate-matrices.html#cb218-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(A_rebuilt.<span class="bu">round</span>(<span class="dv">6</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt; [[2. 1.]
 #&gt;  [1. 2.]]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb215"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb215-1"><a href="multivariate-matrices.html#cb215-1" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.allclose(Q.T <span class="op">@</span> Q, np.eye(<span class="dv">2</span>))</span>
-<span id="cb215-2"><a href="multivariate-matrices.html#cb215-2" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.allclose(A, A_rebuilt)</span></code></pre></div>
+<div class="sourceCode" id="cb220"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb220-1"><a href="multivariate-matrices.html#cb220-1" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.allclose(Q.T <span class="op">@</span> Q, np.eye(<span class="dv">2</span>))</span>
+<span id="cb220-2"><a href="multivariate-matrices.html#cb220-2" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.allclose(A, A_rebuilt)</span></code></pre></div>
 </details>
 <p><code>full_matrices=False</code> 表示取经济型 SVD。NumPy 返回的 <code>Vh</code> 已是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mstyle mathvariant="bold-italic"><mi>𝑽</mi></mstyle><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup><annotation encoding="application/x-tex">\mathbfit{V}^{\mathsf T}</annotation></semantics></math>，它的第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 行就是第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 个右奇异向量的转置。重建公式中可以直接用 <code>Vh</code>。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb216"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb216-1"><a href="multivariate-matrices.html#cb216-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb216-2"><a href="multivariate-matrices.html#cb216-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb216-3"><a href="multivariate-matrices.html#cb216-3" aria-hidden="true" tabindex="-1"></a>B <span class="op">=</span> np.array([[<span class="dv">1</span>, <span class="dv">1</span>], [<span class="dv">1</span>, <span class="dv">1</span>], [<span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>]])</span>
-<span id="cb216-4"><a href="multivariate-matrices.html#cb216-4" aria-hidden="true" tabindex="-1"></a>U, d, Vh <span class="op">=</span> np.linalg.svd(B, full_matrices<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb216-5"><a href="multivariate-matrices.html#cb216-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb216-6"><a href="multivariate-matrices.html#cb216-6" aria-hidden="true" tabindex="-1"></a><span class="co"># 右奇异向量存成行，因此取 Vh 每行的第一项判断方向。</span></span>
-<span id="cb216-7"><a href="multivariate-matrices.html#cb216-7" aria-hidden="true" tabindex="-1"></a>direction <span class="op">=</span> np.sign(Vh[:, <span class="dv">0</span>])</span>
-<span id="cb216-8"><a href="multivariate-matrices.html#cb216-8" aria-hidden="true" tabindex="-1"></a>U <span class="op">=</span> U <span class="op">*</span> direction</span>
-<span id="cb216-9"><a href="multivariate-matrices.html#cb216-9" aria-hidden="true" tabindex="-1"></a>Vh <span class="op">=</span> Vh <span class="op">*</span> direction[:, <span class="va">None</span>]       <span class="co"># U 的列与 Vh 的行配对翻号</span></span>
-<span id="cb216-10"><a href="multivariate-matrices.html#cb216-10" aria-hidden="true" tabindex="-1"></a>B_rebuilt <span class="op">=</span> U <span class="op">@</span> np.diag(d) <span class="op">@</span> Vh</span>
-<span id="cb216-11"><a href="multivariate-matrices.html#cb216-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(B.T <span class="op">@</span> B)</span></code></pre></div>
+<div class="sourceCode" id="cb221"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb221-1"><a href="multivariate-matrices.html#cb221-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb221-2"><a href="multivariate-matrices.html#cb221-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb221-3"><a href="multivariate-matrices.html#cb221-3" aria-hidden="true" tabindex="-1"></a>B <span class="op">=</span> np.array([[<span class="dv">1</span>, <span class="dv">1</span>], [<span class="dv">1</span>, <span class="dv">1</span>], [<span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>]])</span>
+<span id="cb221-4"><a href="multivariate-matrices.html#cb221-4" aria-hidden="true" tabindex="-1"></a>U, d, Vh <span class="op">=</span> np.linalg.svd(B, full_matrices<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb221-5"><a href="multivariate-matrices.html#cb221-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb221-6"><a href="multivariate-matrices.html#cb221-6" aria-hidden="true" tabindex="-1"></a><span class="co"># 右奇异向量存成行，因此取 Vh 每行的第一项判断方向。</span></span>
+<span id="cb221-7"><a href="multivariate-matrices.html#cb221-7" aria-hidden="true" tabindex="-1"></a>direction <span class="op">=</span> np.sign(Vh[:, <span class="dv">0</span>])</span>
+<span id="cb221-8"><a href="multivariate-matrices.html#cb221-8" aria-hidden="true" tabindex="-1"></a>U <span class="op">=</span> U <span class="op">*</span> direction</span>
+<span id="cb221-9"><a href="multivariate-matrices.html#cb221-9" aria-hidden="true" tabindex="-1"></a>Vh <span class="op">=</span> Vh <span class="op">*</span> direction[:, <span class="va">None</span>]       <span class="co"># U 的列与 Vh 的行配对翻号</span></span>
+<span id="cb221-10"><a href="multivariate-matrices.html#cb221-10" aria-hidden="true" tabindex="-1"></a>B_rebuilt <span class="op">=</span> U <span class="op">@</span> np.diag(d) <span class="op">@</span> Vh</span>
+<span id="cb221-11"><a href="multivariate-matrices.html#cb221-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(B.T <span class="op">@</span> B)</span></code></pre></div>
 </details>
 <pre><code>#&gt; [[3 1]
 #&gt;  [1 3]]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb218"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb218-1"><a href="multivariate-matrices.html#cb218-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(d.<span class="bu">round</span>(<span class="dv">6</span>))                   <span class="co"># 奇异值 2 和 sqrt(2)</span></span></code></pre></div>
+<div class="sourceCode" id="cb223"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb223-1"><a href="multivariate-matrices.html#cb223-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(d.<span class="bu">round</span>(<span class="dv">6</span>))                   <span class="co"># 奇异值 2 和 sqrt(2)</span></span></code></pre></div>
 </details>
 <pre><code>#&gt; [2.       1.414214]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb220"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb220-1"><a href="multivariate-matrices.html#cb220-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(U.<span class="bu">round</span>(<span class="dv">6</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb225"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb225-1"><a href="multivariate-matrices.html#cb225-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(U.<span class="bu">round</span>(<span class="dv">6</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt; [[ 0.707107 -0.      ]
 #&gt;  [ 0.707107 -0.      ]
 #&gt;  [ 0.        1.      ]]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb222"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb222-1"><a href="multivariate-matrices.html#cb222-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(Vh.T.<span class="bu">round</span>(<span class="dv">6</span>))                <span class="co"># 显示 V，便于对照手算的列</span></span></code></pre></div>
+<div class="sourceCode" id="cb227"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb227-1"><a href="multivariate-matrices.html#cb227-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(Vh.T.<span class="bu">round</span>(<span class="dv">6</span>))                <span class="co"># 显示 V，便于对照手算的列</span></span></code></pre></div>
 </details>
 <pre><code>#&gt; [[ 0.707107  0.707107]
 #&gt;  [ 0.707107 -0.707107]]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb224"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb224-1"><a href="multivariate-matrices.html#cb224-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(B_rebuilt.<span class="bu">round</span>(<span class="dv">6</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb229"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb229-1"><a href="multivariate-matrices.html#cb229-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(B_rebuilt.<span class="bu">round</span>(<span class="dv">6</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt; [[ 1.  1.]
 #&gt;  [ 1.  1.]
 #&gt;  [ 1. -1.]]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb226"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb226-1"><a href="multivariate-matrices.html#cb226-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Python 下标从 0 开始，取第一对向量作外积。</span></span>
-<span id="cb226-2"><a href="multivariate-matrices.html#cb226-2" aria-hidden="true" tabindex="-1"></a>B_1 <span class="op">=</span> d[<span class="dv">0</span>] <span class="op">*</span> np.outer(U[:, <span class="dv">0</span>], Vh[<span class="dv">0</span>, :])</span>
-<span id="cb226-3"><a href="multivariate-matrices.html#cb226-3" aria-hidden="true" tabindex="-1"></a>error <span class="op">=</span> np.sqrt(np.<span class="bu">sum</span>((B <span class="op">-</span> B_1) <span class="op">**</span> <span class="dv">2</span>))</span>
-<span id="cb226-4"><a href="multivariate-matrices.html#cb226-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(B_1.<span class="bu">round</span>(<span class="dv">6</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb231"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb231-1"><a href="multivariate-matrices.html#cb231-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Python 下标从 0 开始，取第一对向量作外积。</span></span>
+<span id="cb231-2"><a href="multivariate-matrices.html#cb231-2" aria-hidden="true" tabindex="-1"></a>B_1 <span class="op">=</span> d[<span class="dv">0</span>] <span class="op">*</span> np.outer(U[:, <span class="dv">0</span>], Vh[<span class="dv">0</span>, :])</span>
+<span id="cb231-3"><a href="multivariate-matrices.html#cb231-3" aria-hidden="true" tabindex="-1"></a>error <span class="op">=</span> np.sqrt(np.<span class="bu">sum</span>((B <span class="op">-</span> B_1) <span class="op">**</span> <span class="dv">2</span>))</span>
+<span id="cb231-4"><a href="multivariate-matrices.html#cb231-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(B_1.<span class="bu">round</span>(<span class="dv">6</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt; [[1. 1.]
 #&gt;  [1. 1.]
 #&gt;  [0. 0.]]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb228"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb228-1"><a href="multivariate-matrices.html#cb228-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">round</span>(error, <span class="dv">6</span>))              <span class="co"># Frobenius 误差 sqrt(2)</span></span></code></pre></div>
+<div class="sourceCode" id="cb233"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb233-1"><a href="multivariate-matrices.html#cb233-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">round</span>(error, <span class="dv">6</span>))              <span class="co"># Frobenius 误差 sqrt(2)</span></span></code></pre></div>
 </details>
 <pre><code>#&gt; 1.414214</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb230"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb230-1"><a href="multivariate-matrices.html#cb230-1" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.allclose(B, B_rebuilt)</span></code></pre></div>
+<div class="sourceCode" id="cb235"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb235-1"><a href="multivariate-matrices.html#cb235-1" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.allclose(B, B_rebuilt)</span></code></pre></div>
 </details>
 <p>直接核对重建值和误差，也能验证符号约定不同的输出。函数文档 <a href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.eigh.html">eigh()</a> · <a href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.svd.html">svd()</a></p>
 </div>
@@ -1098,48 +1098,48 @@ r_{jk}=\frac{s_{jk}}{s_j s_k}.
 <h3><span class="header-section-number">2.3.3</span> 由观测矩阵得到统计矩阵<a href="multivariate-matrices.html#ch02-py-moments" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p><code>axis=0</code> 表示沿行求均值，给每一列一个均值。用 <code>X - xbar</code> 使每行减去同一个均值向量。NumPy 会将长度为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> 的均值向量沿各观测行重复应用，称为广播。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb231"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb231-1"><a href="multivariate-matrices.html#cb231-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> sample_matrices(X):</span>
-<span id="cb231-2"><a href="multivariate-matrices.html#cb231-2" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> X.shape[<span class="dv">0</span>]                 <span class="co"># 总行数</span></span>
-<span id="cb231-3"><a href="multivariate-matrices.html#cb231-3" aria-hidden="true" tabindex="-1"></a>    xbar <span class="op">=</span> X.mean(axis<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb231-4"><a href="multivariate-matrices.html#cb231-4" aria-hidden="true" tabindex="-1"></a>    X_c <span class="op">=</span> X <span class="op">-</span> xbar</span>
-<span id="cb231-5"><a href="multivariate-matrices.html#cb231-5" aria-hidden="true" tabindex="-1"></a>    S <span class="op">=</span> X_c.T <span class="op">@</span> X_c <span class="op">/</span> (n <span class="op">-</span> <span class="dv">1</span>)</span>
-<span id="cb231-6"><a href="multivariate-matrices.html#cb231-6" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> np.sqrt(np.diag(S))</span>
-<span id="cb231-7"><a href="multivariate-matrices.html#cb231-7" aria-hidden="true" tabindex="-1"></a>    R <span class="op">=</span> S <span class="op">/</span> np.outer(s, s)</span>
-<span id="cb231-8"><a href="multivariate-matrices.html#cb231-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> xbar, X_c, S, R</span>
-<span id="cb231-9"><a href="multivariate-matrices.html#cb231-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb231-10"><a href="multivariate-matrices.html#cb231-10" aria-hidden="true" tabindex="-1"></a>X_small <span class="op">=</span> np.array([</span>
-<span id="cb231-11"><a href="multivariate-matrices.html#cb231-11" aria-hidden="true" tabindex="-1"></a>    [<span class="dv">42</span>, <span class="dv">43</span>, <span class="dv">31</span>, <span class="dv">25</span>], [<span class="dv">32</span>, <span class="dv">30</span>, <span class="dv">34</span>, <span class="dv">28</span>], [<span class="dv">63</span>, <span class="dv">45</span>, <span class="dv">74</span>, <span class="dv">63</span>],</span>
-<span id="cb231-12"><a href="multivariate-matrices.html#cb231-12" aria-hidden="true" tabindex="-1"></a>    [<span class="dv">54</span>, <span class="dv">46</span>, <span class="dv">60</span>, <span class="dv">52</span>], [<span class="dv">47</span>, <span class="dv">51</span>, <span class="dv">52</span>, <span class="dv">43</span>], [<span class="dv">48</span>, <span class="dv">54</span>, <span class="dv">57</span>, <span class="dv">43</span>],</span>
-<span id="cb231-13"><a href="multivariate-matrices.html#cb231-13" aria-hidden="true" tabindex="-1"></a>])</span>
-<span id="cb231-14"><a href="multivariate-matrices.html#cb231-14" aria-hidden="true" tabindex="-1"></a>xbar, X_c, S, R <span class="op">=</span> sample_matrices(X_small)</span>
-<span id="cb231-15"><a href="multivariate-matrices.html#cb231-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(xbar.<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb236"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb236-1"><a href="multivariate-matrices.html#cb236-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> sample_matrices(X):</span>
+<span id="cb236-2"><a href="multivariate-matrices.html#cb236-2" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> X.shape[<span class="dv">0</span>]                 <span class="co"># 总行数</span></span>
+<span id="cb236-3"><a href="multivariate-matrices.html#cb236-3" aria-hidden="true" tabindex="-1"></a>    xbar <span class="op">=</span> X.mean(axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb236-4"><a href="multivariate-matrices.html#cb236-4" aria-hidden="true" tabindex="-1"></a>    X_c <span class="op">=</span> X <span class="op">-</span> xbar</span>
+<span id="cb236-5"><a href="multivariate-matrices.html#cb236-5" aria-hidden="true" tabindex="-1"></a>    S <span class="op">=</span> X_c.T <span class="op">@</span> X_c <span class="op">/</span> (n <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb236-6"><a href="multivariate-matrices.html#cb236-6" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> np.sqrt(np.diag(S))</span>
+<span id="cb236-7"><a href="multivariate-matrices.html#cb236-7" aria-hidden="true" tabindex="-1"></a>    R <span class="op">=</span> S <span class="op">/</span> np.outer(s, s)</span>
+<span id="cb236-8"><a href="multivariate-matrices.html#cb236-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> xbar, X_c, S, R</span>
+<span id="cb236-9"><a href="multivariate-matrices.html#cb236-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb236-10"><a href="multivariate-matrices.html#cb236-10" aria-hidden="true" tabindex="-1"></a>X_small <span class="op">=</span> np.array([</span>
+<span id="cb236-11"><a href="multivariate-matrices.html#cb236-11" aria-hidden="true" tabindex="-1"></a>    [<span class="dv">42</span>, <span class="dv">43</span>, <span class="dv">31</span>, <span class="dv">25</span>], [<span class="dv">32</span>, <span class="dv">30</span>, <span class="dv">34</span>, <span class="dv">28</span>], [<span class="dv">63</span>, <span class="dv">45</span>, <span class="dv">74</span>, <span class="dv">63</span>],</span>
+<span id="cb236-12"><a href="multivariate-matrices.html#cb236-12" aria-hidden="true" tabindex="-1"></a>    [<span class="dv">54</span>, <span class="dv">46</span>, <span class="dv">60</span>, <span class="dv">52</span>], [<span class="dv">47</span>, <span class="dv">51</span>, <span class="dv">52</span>, <span class="dv">43</span>], [<span class="dv">48</span>, <span class="dv">54</span>, <span class="dv">57</span>, <span class="dv">43</span>],</span>
+<span id="cb236-13"><a href="multivariate-matrices.html#cb236-13" aria-hidden="true" tabindex="-1"></a>])</span>
+<span id="cb236-14"><a href="multivariate-matrices.html#cb236-14" aria-hidden="true" tabindex="-1"></a>xbar, X_c, S, R <span class="op">=</span> sample_matrices(X_small)</span>
+<span id="cb236-15"><a href="multivariate-matrices.html#cb236-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(xbar.<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt; [47.6667 44.8333 51.3333 42.3333]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb233"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb233-1"><a href="multivariate-matrices.html#cb233-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(X_c.mean(axis<span class="op">=</span><span class="dv">0</span>).<span class="bu">round</span>(<span class="dv">12</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb238"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb238-1"><a href="multivariate-matrices.html#cb238-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(X_c.mean(axis<span class="op">=</span><span class="dv">0</span>).<span class="bu">round</span>(<span class="dv">12</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt; [ 0. -0. -0. -0.]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb235"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb235-1"><a href="multivariate-matrices.html#cb235-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(S.<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb240"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb240-1"><a href="multivariate-matrices.html#cb240-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(S.<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt; [[110.6667  50.3333 158.1333 140.1333]
 #&gt;  [ 50.3333  69.3667  72.8667  53.8667]
 #&gt;  [158.1333  72.8667 267.0667 231.4667]
 #&gt;  [140.1333  53.8667 231.4667 205.4667]]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb237"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb237-1"><a href="multivariate-matrices.html#cb237-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(R.<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb242"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb242-1"><a href="multivariate-matrices.html#cb242-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(R.<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt; [[1.     0.5745 0.9198 0.9293]
 #&gt;  [0.5745 1.     0.5354 0.4512]
 #&gt;  [0.9198 0.5354 1.     0.9881]
 #&gt;  [0.9293 0.4512 0.9881 1.    ]]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb239"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb239-1"><a href="multivariate-matrices.html#cb239-1" aria-hidden="true" tabindex="-1"></a><span class="co"># rowvar=False 指定变量位于列上，ddof=1 使分母为 n-1。</span></span>
-<span id="cb239-2"><a href="multivariate-matrices.html#cb239-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.allclose(S, np.cov(X_small, rowvar<span class="op">=</span><span class="va">False</span>, ddof<span class="op">=</span><span class="dv">1</span>)))</span></code></pre></div>
+<div class="sourceCode" id="cb244"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb244-1"><a href="multivariate-matrices.html#cb244-1" aria-hidden="true" tabindex="-1"></a><span class="co"># rowvar=False 指定变量位于列上，ddof=1 使分母为 n-1。</span></span>
+<span id="cb244-2"><a href="multivariate-matrices.html#cb244-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.allclose(S, np.cov(X_small, rowvar<span class="op">=</span><span class="va">False</span>, ddof<span class="op">=</span><span class="dv">1</span>)))</span></code></pre></div>
 </details>
 <pre><code>#&gt; True</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb241"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb241-1"><a href="multivariate-matrices.html#cb241-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.allclose(R, np.corrcoef(X_small, rowvar<span class="op">=</span><span class="va">False</span>)))</span></code></pre></div>
+<div class="sourceCode" id="cb246"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb246-1"><a href="multivariate-matrices.html#cb246-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.allclose(R, np.corrcoef(X_small, rowvar<span class="op">=</span><span class="va">False</span>)))</span></code></pre></div>
 </details>
 <pre><code>#&gt; True</code></pre>
 <p>函数文档 <a href="https://numpy.org/doc/stable/user/basics.broadcasting.html">广播规则</a> · <a href="https://numpy.org/doc/stable/reference/generated/numpy.outer.html">向量外积</a> · <a href="https://numpy.org/doc/stable/reference/generated/numpy.cov.html">样本协方差</a> · <a href="https://numpy.org/doc/stable/reference/generated/numpy.corrcoef.html">相关矩阵</a></p>
@@ -1147,17 +1147,17 @@ r_{jk}=\frac{s_{jk}}{s_j s_k}.
 <div id="ch02-py-rank" class="section level3 hasAnchor" number="2.3.4">
 <h3><span class="header-section-number">2.3.4</span> 可逆矩阵与奇异的相关矩阵<a href="multivariate-matrices.html#ch02-py-rank" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb243"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb243-1"><a href="multivariate-matrices.html#cb243-1" aria-hidden="true" tabindex="-1"></a>A_rank <span class="op">=</span> np.array([[<span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">1</span>], [<span class="dv">3</span>, <span class="dv">6</span>, <span class="dv">3</span>], [<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">12</span>]])</span>
-<span id="cb243-2"><a href="multivariate-matrices.html#cb243-2" aria-hidden="true" tabindex="-1"></a>R_rank <span class="op">=</span> np.corrcoef(A_rank, rowvar<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb243-3"><a href="multivariate-matrices.html#cb243-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">round</span>(np.linalg.det(A_rank), <span class="dv">8</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb248"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb248-1"><a href="multivariate-matrices.html#cb248-1" aria-hidden="true" tabindex="-1"></a>A_rank <span class="op">=</span> np.array([[<span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">1</span>], [<span class="dv">3</span>, <span class="dv">6</span>, <span class="dv">3</span>], [<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">12</span>]])</span>
+<span id="cb248-2"><a href="multivariate-matrices.html#cb248-2" aria-hidden="true" tabindex="-1"></a>R_rank <span class="op">=</span> np.corrcoef(A_rank, rowvar<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb248-3"><a href="multivariate-matrices.html#cb248-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">round</span>(np.linalg.det(A_rank), <span class="dv">8</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt; 156.0</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb245"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb245-1"><a href="multivariate-matrices.html#cb245-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.linalg.matrix_rank(R_rank))</span></code></pre></div>
+<div class="sourceCode" id="cb250"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb250-1"><a href="multivariate-matrices.html#cb250-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.linalg.matrix_rank(R_rank))</span></code></pre></div>
 </details>
 <pre><code>#&gt; 2</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb247"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb247-1"><a href="multivariate-matrices.html#cb247-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.linalg.eigvalsh(R_rank)[::<span class="op">-</span><span class="dv">1</span>].<span class="bu">round</span>(<span class="dv">8</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb252"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb252-1"><a href="multivariate-matrices.html#cb252-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.linalg.eigvalsh(R_rank)[::<span class="op">-</span><span class="dv">1</span>].<span class="bu">round</span>(<span class="dv">8</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt; [2.11533794 0.88466206 0.        ]</code></pre>
 <p><code>eigvalsh()</code> 只计算实对称矩阵的特征值。函数文档 <a href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.matrix_rank.html">矩阵秩</a> · <a href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.eigvalsh.html">eigvalsh()</a></p>
@@ -1165,32 +1165,32 @@ r_{jk}=\frac{s_{jk}}{s_j s_k}.
 <div id="ch02-py-income" class="section level3 hasAnchor" number="2.3.5">
 <h3><span class="header-section-number">2.3.5</span> 地区收入例题<a href="multivariate-matrices.html#ch02-py-income" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb249"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb249-1"><a href="multivariate-matrices.html#cb249-1" aria-hidden="true" tabindex="-1"></a>income <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/chapter02_income.csv&quot;</span>)</span>
-<span id="cb249-2"><a href="multivariate-matrices.html#cb249-2" aria-hidden="true" tabindex="-1"></a>income_cols <span class="op">=</span> [<span class="st">&quot;gdp&quot;</span>, <span class="st">&quot;urban_income&quot;</span>, <span class="st">&quot;rural_income&quot;</span>]</span>
-<span id="cb249-3"><a href="multivariate-matrices.html#cb249-3" aria-hidden="true" tabindex="-1"></a>X_income <span class="op">=</span> income[income_cols].to_numpy()</span>
-<span id="cb249-4"><a href="multivariate-matrices.html#cb249-4" aria-hidden="true" tabindex="-1"></a>xbar, X_c, S_income, R_income <span class="op">=</span> sample_matrices(X_income)</span>
-<span id="cb249-5"><a href="multivariate-matrices.html#cb249-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb249-6"><a href="multivariate-matrices.html#cb249-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.Series(xbar, index<span class="op">=</span>income_cols).<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb254"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb254-1"><a href="multivariate-matrices.html#cb254-1" aria-hidden="true" tabindex="-1"></a>income <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/chapter02_income.csv&quot;</span>)</span>
+<span id="cb254-2"><a href="multivariate-matrices.html#cb254-2" aria-hidden="true" tabindex="-1"></a>income_cols <span class="op">=</span> [<span class="st">&quot;gdp&quot;</span>, <span class="st">&quot;urban_income&quot;</span>, <span class="st">&quot;rural_income&quot;</span>]</span>
+<span id="cb254-3"><a href="multivariate-matrices.html#cb254-3" aria-hidden="true" tabindex="-1"></a>X_income <span class="op">=</span> income[income_cols].to_numpy()</span>
+<span id="cb254-4"><a href="multivariate-matrices.html#cb254-4" aria-hidden="true" tabindex="-1"></a>xbar, X_c, S_income, R_income <span class="op">=</span> sample_matrices(X_income)</span>
+<span id="cb254-5"><a href="multivariate-matrices.html#cb254-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb254-6"><a href="multivariate-matrices.html#cb254-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.Series(xbar, index<span class="op">=</span>income_cols).<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt; gdp             3427.40
 #&gt; urban_income    4023.90
 #&gt; rural_income    1508.35
 #&gt; dtype: float64</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb251"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb251-1"><a href="multivariate-matrices.html#cb251-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.DataFrame(S_income, index<span class="op">=</span>income_cols, columns<span class="op">=</span>income_cols).<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb256"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb256-1"><a href="multivariate-matrices.html#cb256-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.DataFrame(S_income, index<span class="op">=</span>income_cols, columns<span class="op">=</span>income_cols).<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt;                      gdp  urban_income  rural_income
 #&gt; gdp           2253606.15    1034044.20     787590.85
 #&gt; urban_income  1034044.20    1246554.31     505730.25
 #&gt; rural_income   787590.85     505730.25     345929.40</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb253"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb253-1"><a href="multivariate-matrices.html#cb253-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.diag(np.diag(S_income)).<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb258"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb258-1"><a href="multivariate-matrices.html#cb258-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.diag(np.diag(S_income)).<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt; [[2253606.15       0.         0.  ]
 #&gt;  [      0.   1246554.31       0.  ]
 #&gt;  [      0.         0.    345929.4 ]]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb255"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb255-1"><a href="multivariate-matrices.html#cb255-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.DataFrame(R_income, index<span class="op">=</span>income_cols, columns<span class="op">=</span>income_cols).<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb260"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb260-1"><a href="multivariate-matrices.html#cb260-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.DataFrame(R_income, index<span class="op">=</span>income_cols, columns<span class="op">=</span>income_cols).<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt;                  gdp  urban_income  rural_income
 #&gt; gdp           1.0000        0.6169        0.8920
@@ -1198,50 +1198,50 @@ r_{jk}=\frac{s_{jk}}{s_j s_k}.
 #&gt; rural_income  0.8920        0.7701        1.0000</code></pre>
 <p><code>np.linalg.eigh()</code> 计算实对称矩阵的特征值，默认从小到大排列。用反向切片将特征值和特征向量的列顺序一起调换，再使用与 R 相同的正负号约定。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb257"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb257-1"><a href="multivariate-matrices.html#cb257-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> spectral(A):</span>
-<span id="cb257-2"><a href="multivariate-matrices.html#cb257-2" aria-hidden="true" tabindex="-1"></a>    values, Q <span class="op">=</span> np.linalg.eigh(A)</span>
-<span id="cb257-3"><a href="multivariate-matrices.html#cb257-3" aria-hidden="true" tabindex="-1"></a>    values <span class="op">=</span> values[::<span class="op">-</span><span class="dv">1</span>]</span>
-<span id="cb257-4"><a href="multivariate-matrices.html#cb257-4" aria-hidden="true" tabindex="-1"></a>    Q <span class="op">=</span> Q[:, ::<span class="op">-</span><span class="dv">1</span>]</span>
-<span id="cb257-5"><a href="multivariate-matrices.html#cb257-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(values)):</span>
-<span id="cb257-6"><a href="multivariate-matrices.html#cb257-6" aria-hidden="true" tabindex="-1"></a>        i <span class="op">=</span> np.argmax(np.<span class="bu">abs</span>(Q[:, j]))</span>
-<span id="cb257-7"><a href="multivariate-matrices.html#cb257-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> Q[i, j] <span class="op">&lt;</span> <span class="dv">0</span>:</span>
-<span id="cb257-8"><a href="multivariate-matrices.html#cb257-8" aria-hidden="true" tabindex="-1"></a>            Q[:, j] <span class="op">=</span> <span class="op">-</span>Q[:, j]</span>
-<span id="cb257-9"><a href="multivariate-matrices.html#cb257-9" aria-hidden="true" tabindex="-1"></a>    rebuilt <span class="op">=</span> Q <span class="op">@</span> np.diag(values) <span class="op">@</span> Q.T</span>
-<span id="cb257-10"><a href="multivariate-matrices.html#cb257-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> values, Q, rebuilt</span>
-<span id="cb257-11"><a href="multivariate-matrices.html#cb257-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb257-12"><a href="multivariate-matrices.html#cb257-12" aria-hidden="true" tabindex="-1"></a>income_values, income_vectors, income_rebuilt <span class="op">=</span> spectral(R_income)</span>
-<span id="cb257-13"><a href="multivariate-matrices.html#cb257-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(income_values.<span class="bu">round</span>(<span class="dv">6</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb262"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb262-1"><a href="multivariate-matrices.html#cb262-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> spectral(A):</span>
+<span id="cb262-2"><a href="multivariate-matrices.html#cb262-2" aria-hidden="true" tabindex="-1"></a>    values, Q <span class="op">=</span> np.linalg.eigh(A)</span>
+<span id="cb262-3"><a href="multivariate-matrices.html#cb262-3" aria-hidden="true" tabindex="-1"></a>    values <span class="op">=</span> values[::<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb262-4"><a href="multivariate-matrices.html#cb262-4" aria-hidden="true" tabindex="-1"></a>    Q <span class="op">=</span> Q[:, ::<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb262-5"><a href="multivariate-matrices.html#cb262-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(values)):</span>
+<span id="cb262-6"><a href="multivariate-matrices.html#cb262-6" aria-hidden="true" tabindex="-1"></a>        i <span class="op">=</span> np.argmax(np.<span class="bu">abs</span>(Q[:, j]))</span>
+<span id="cb262-7"><a href="multivariate-matrices.html#cb262-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> Q[i, j] <span class="op">&lt;</span> <span class="dv">0</span>:</span>
+<span id="cb262-8"><a href="multivariate-matrices.html#cb262-8" aria-hidden="true" tabindex="-1"></a>            Q[:, j] <span class="op">=</span> <span class="op">-</span>Q[:, j]</span>
+<span id="cb262-9"><a href="multivariate-matrices.html#cb262-9" aria-hidden="true" tabindex="-1"></a>    rebuilt <span class="op">=</span> Q <span class="op">@</span> np.diag(values) <span class="op">@</span> Q.T</span>
+<span id="cb262-10"><a href="multivariate-matrices.html#cb262-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> values, Q, rebuilt</span>
+<span id="cb262-11"><a href="multivariate-matrices.html#cb262-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb262-12"><a href="multivariate-matrices.html#cb262-12" aria-hidden="true" tabindex="-1"></a>income_values, income_vectors, income_rebuilt <span class="op">=</span> spectral(R_income)</span>
+<span id="cb262-13"><a href="multivariate-matrices.html#cb262-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(income_values.<span class="bu">round</span>(<span class="dv">6</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt; [2.524887 0.397082 0.078031]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb259"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb259-1"><a href="multivariate-matrices.html#cb259-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(income_vectors.<span class="bu">round</span>(<span class="dv">6</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb264"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb264-1"><a href="multivariate-matrices.html#cb264-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(income_vectors.<span class="bu">round</span>(<span class="dv">6</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt; [[ 0.576799 -0.581561 -0.573664]
 #&gt;  [ 0.542025  0.797864 -0.26386 ]
 #&gt;  [ 0.611156 -0.158746  0.775428]]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb261"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb261-1"><a href="multivariate-matrices.html#cb261-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.<span class="bu">abs</span>(R_income <span class="op">-</span> income_rebuilt).<span class="bu">max</span>())</span></code></pre></div>
+<div class="sourceCode" id="cb266"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb266-1"><a href="multivariate-matrices.html#cb266-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.<span class="bu">abs</span>(R_income <span class="op">-</span> income_rebuilt).<span class="bu">max</span>())</span></code></pre></div>
 </details>
-<pre><code>#&gt; 7.771561172376096e-16</code></pre>
+<pre><code>#&gt; 8.881784197001252e-16</code></pre>
 <p>函数文档 <a href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.eigh.html">eigh()</a> · <a href="https://numpy.org/doc/stable/reference/generated/numpy.argmax.html">argmax()</a></p>
 <p><code>np.linalg.svd()</code> 返回的第三项已经是右奇异向量矩阵的转置。对矩形矩阵使用 <code>full_matrices=False</code> 取经济型分解。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb263"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb263-1"><a href="multivariate-matrices.html#cb263-1" aria-hidden="true" tabindex="-1"></a>U, d, Vt <span class="op">=</span> np.linalg.svd(R_income, full_matrices<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb263-2"><a href="multivariate-matrices.html#cb263-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(d.<span class="bu">round</span>(<span class="dv">6</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb268"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb268-1"><a href="multivariate-matrices.html#cb268-1" aria-hidden="true" tabindex="-1"></a>U, d, Vt <span class="op">=</span> np.linalg.svd(R_income, full_matrices<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb268-2"><a href="multivariate-matrices.html#cb268-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(d.<span class="bu">round</span>(<span class="dv">6</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt; [2.524887 0.397082 0.078031]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb265"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb265-1"><a href="multivariate-matrices.html#cb265-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.<span class="bu">abs</span>(d <span class="op">-</span> income_values).<span class="bu">max</span>())</span></code></pre></div>
+<div class="sourceCode" id="cb270"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb270-1"><a href="multivariate-matrices.html#cb270-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.<span class="bu">abs</span>(d <span class="op">-</span> income_values).<span class="bu">max</span>())</span></code></pre></div>
 </details>
 <pre><code>#&gt; 8.881784197001252e-16</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb267"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb267-1"><a href="multivariate-matrices.html#cb267-1" aria-hidden="true" tabindex="-1"></a>A_rect <span class="op">=</span> np.array([[<span class="dv">1</span>, <span class="dv">4</span>], [<span class="dv">2</span>, <span class="dv">5</span>], [<span class="dv">3</span>, <span class="dv">6</span>]])</span>
-<span id="cb267-2"><a href="multivariate-matrices.html#cb267-2" aria-hidden="true" tabindex="-1"></a>U, d, Vt <span class="op">=</span> np.linalg.svd(A_rect, full_matrices<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb267-3"><a href="multivariate-matrices.html#cb267-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(d.<span class="bu">round</span>(<span class="dv">6</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb272"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb272-1"><a href="multivariate-matrices.html#cb272-1" aria-hidden="true" tabindex="-1"></a>A_rect <span class="op">=</span> np.array([[<span class="dv">1</span>, <span class="dv">4</span>], [<span class="dv">2</span>, <span class="dv">5</span>], [<span class="dv">3</span>, <span class="dv">6</span>]])</span>
+<span id="cb272-2"><a href="multivariate-matrices.html#cb272-2" aria-hidden="true" tabindex="-1"></a>U, d, Vt <span class="op">=</span> np.linalg.svd(A_rect, full_matrices<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb272-3"><a href="multivariate-matrices.html#cb272-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(d.<span class="bu">round</span>(<span class="dv">6</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt; [9.508032 0.77287 ]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb269"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb269-1"><a href="multivariate-matrices.html#cb269-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.<span class="bu">abs</span>(A_rect <span class="op">-</span> U <span class="op">@</span> np.diag(d) <span class="op">@</span> Vt).<span class="bu">max</span>())</span></code></pre></div>
+<div class="sourceCode" id="cb274"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb274-1"><a href="multivariate-matrices.html#cb274-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.<span class="bu">abs</span>(A_rect <span class="op">-</span> U <span class="op">@</span> np.diag(d) <span class="op">@</span> Vt).<span class="bu">max</span>())</span></code></pre></div>
 </details>
 <pre><code>#&gt; 3.1086244689504383e-15</code></pre>
 <p>函数文档 <a href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.svd.html">svd()</a></p>
@@ -1249,16 +1249,16 @@ r_{jk}=\frac{s_{jk}}{s_j s_k}.
 <div id="ch02-py-agriculture" class="section level3 hasAnchor" number="2.3.6">
 <h3><span class="header-section-number">2.3.6</span> 地区农业生产指标案例<a href="multivariate-matrices.html#ch02-py-agriculture" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb271"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb271-1"><a href="multivariate-matrices.html#cb271-1" aria-hidden="true" tabindex="-1"></a>agriculture <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/chapter02_agriculture.csv&quot;</span>)</span>
-<span id="cb271-2"><a href="multivariate-matrices.html#cb271-2" aria-hidden="true" tabindex="-1"></a>agriculture_cols <span class="op">=</span> [<span class="st">&quot;grain_sales&quot;</span>, <span class="st">&quot;small_tractors&quot;</span>, <span class="st">&quot;fixed_assets&quot;</span>, <span class="st">&quot;grain_yield&quot;</span>]</span>
-<span id="cb271-3"><a href="multivariate-matrices.html#cb271-3" aria-hidden="true" tabindex="-1"></a>X_agri <span class="op">=</span> agriculture[agriculture_cols].to_numpy()</span>
-<span id="cb271-4"><a href="multivariate-matrices.html#cb271-4" aria-hidden="true" tabindex="-1"></a>labels <span class="op">=</span> [<span class="st">&quot;X1&quot;</span>, <span class="st">&quot;X2&quot;</span>, <span class="st">&quot;X3&quot;</span>, <span class="st">&quot;X4&quot;</span>]</span>
-<span id="cb271-5"><a href="multivariate-matrices.html#cb271-5" aria-hidden="true" tabindex="-1"></a>xbar, X_c, S_agri, R_agri <span class="op">=</span> sample_matrices(X_agri)</span>
-<span id="cb271-6"><a href="multivariate-matrices.html#cb271-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(X_agri.shape)</span></code></pre></div>
+<div class="sourceCode" id="cb276"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb276-1"><a href="multivariate-matrices.html#cb276-1" aria-hidden="true" tabindex="-1"></a>agriculture <span class="op">=</span> pd.read_csv(<span class="st">&quot;data/chapter02_agriculture.csv&quot;</span>)</span>
+<span id="cb276-2"><a href="multivariate-matrices.html#cb276-2" aria-hidden="true" tabindex="-1"></a>agriculture_cols <span class="op">=</span> [<span class="st">&quot;grain_sales&quot;</span>, <span class="st">&quot;small_tractors&quot;</span>, <span class="st">&quot;fixed_assets&quot;</span>, <span class="st">&quot;grain_yield&quot;</span>]</span>
+<span id="cb276-3"><a href="multivariate-matrices.html#cb276-3" aria-hidden="true" tabindex="-1"></a>X_agri <span class="op">=</span> agriculture[agriculture_cols].to_numpy()</span>
+<span id="cb276-4"><a href="multivariate-matrices.html#cb276-4" aria-hidden="true" tabindex="-1"></a>labels <span class="op">=</span> [<span class="st">&quot;X1&quot;</span>, <span class="st">&quot;X2&quot;</span>, <span class="st">&quot;X3&quot;</span>, <span class="st">&quot;X4&quot;</span>]</span>
+<span id="cb276-5"><a href="multivariate-matrices.html#cb276-5" aria-hidden="true" tabindex="-1"></a>xbar, X_c, S_agri, R_agri <span class="op">=</span> sample_matrices(X_agri)</span>
+<span id="cb276-6"><a href="multivariate-matrices.html#cb276-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(X_agri.shape)</span></code></pre></div>
 </details>
 <pre><code>#&gt; (31, 4)</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb273"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb273-1"><a href="multivariate-matrices.html#cb273-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.Series(xbar, index<span class="op">=</span>labels).<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb278"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb278-1"><a href="multivariate-matrices.html#cb278-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.Series(xbar, index<span class="op">=</span>labels).<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt; X1     467.9637
 #&gt; X2      20.8790
@@ -1266,7 +1266,7 @@ r_{jk}=\frac{s_{jk}}{s_j s_k}.
 #&gt; X4    5390.4839
 #&gt; dtype: float64</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb275"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb275-1"><a href="multivariate-matrices.html#cb275-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.DataFrame(S_agri, index<span class="op">=</span>labels, columns<span class="op">=</span>labels).<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb280"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb280-1"><a href="multivariate-matrices.html#cb280-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.DataFrame(S_agri, index<span class="op">=</span>labels, columns<span class="op">=</span>labels).<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt;             X1        X2           X3         X4
 #&gt; X1   448996.73   6195.75   1604007.23  172221.80
@@ -1274,7 +1274,7 @@ r_{jk}=\frac{s_{jk}}{s_j s_k}.
 #&gt; X3  1604007.23  79338.87  37790131.42  162473.22
 #&gt; X4   172221.80  -2239.59    162473.22  768312.72</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb277"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb277-1"><a href="multivariate-matrices.html#cb277-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.DataFrame(R_agri, index<span class="op">=</span>labels, columns<span class="op">=</span>labels).<span class="bu">round</span>(<span class="dv">6</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb282"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb282-1"><a href="multivariate-matrices.html#cb282-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.DataFrame(R_agri, index<span class="op">=</span>labels, columns<span class="op">=</span>labels).<span class="bu">round</span>(<span class="dv">6</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt;           X1        X2        X3        X4
 #&gt; X1  1.000000  0.495757  0.389400  0.293223
@@ -1282,35 +1282,35 @@ r_{jk}=\frac{s_{jk}}{s_j s_k}.
 #&gt; X3  0.389400  0.691980  1.000000  0.030153
 #&gt; X4  0.293223 -0.136992  0.030153  1.000000</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb279"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb279-1"><a href="multivariate-matrices.html#cb279-1" aria-hidden="true" tabindex="-1"></a>agri_values, Q, rebuilt <span class="op">=</span> spectral(R_agri)</span>
-<span id="cb279-2"><a href="multivariate-matrices.html#cb279-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(agri_values.<span class="bu">round</span>(<span class="dv">6</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb284"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb284-1"><a href="multivariate-matrices.html#cb284-1" aria-hidden="true" tabindex="-1"></a>agri_values, Q, rebuilt <span class="op">=</span> spectral(R_agri)</span>
+<span id="cb284-2"><a href="multivariate-matrices.html#cb284-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(agri_values.<span class="bu">round</span>(<span class="dv">6</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt; [2.068623 1.160707 0.527445 0.243225]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb281"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb281-1"><a href="multivariate-matrices.html#cb281-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(Q.<span class="bu">round</span>(<span class="dv">6</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb286"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb286-1"><a href="multivariate-matrices.html#cb286-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(Q.<span class="bu">round</span>(<span class="dv">6</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt; [[ 0.520999  0.364923  0.6996   -0.325501]
 #&gt;  [ 0.612602 -0.279019  0.033054  0.738766]
 #&gt;  [ 0.588822 -0.153025 -0.60025  -0.519204]
 #&gt;  [ 0.08104   0.874964 -0.386223  0.280539]]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb283"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb283-1"><a href="multivariate-matrices.html#cb283-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(rebuilt.<span class="bu">round</span>(<span class="dv">6</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb288"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb288-1"><a href="multivariate-matrices.html#cb288-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(rebuilt.<span class="bu">round</span>(<span class="dv">6</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt; [[ 1.        0.495757  0.3894    0.293223]
 #&gt;  [ 0.495757  1.        0.69198  -0.136992]
 #&gt;  [ 0.3894    0.69198   1.        0.030153]
 #&gt;  [ 0.293223 -0.136992  0.030153  1.      ]]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb285"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb285-1"><a href="multivariate-matrices.html#cb285-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 依次检验正交归一、重建和迹等式。</span></span>
-<span id="cb285-2"><a href="multivariate-matrices.html#cb285-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.allclose(Q.T <span class="op">@</span> Q, np.eye(<span class="dv">4</span>)))</span></code></pre></div>
+<div class="sourceCode" id="cb290"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb290-1"><a href="multivariate-matrices.html#cb290-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 依次检验正交归一、重建和迹等式。</span></span>
+<span id="cb290-2"><a href="multivariate-matrices.html#cb290-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.allclose(Q.T <span class="op">@</span> Q, np.eye(<span class="dv">4</span>)))</span></code></pre></div>
 </details>
 <pre><code>#&gt; True</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb287"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb287-1"><a href="multivariate-matrices.html#cb287-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.allclose(rebuilt, R_agri))</span></code></pre></div>
+<div class="sourceCode" id="cb292"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb292-1"><a href="multivariate-matrices.html#cb292-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.allclose(rebuilt, R_agri))</span></code></pre></div>
 </details>
 <pre><code>#&gt; True</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
-<div class="sourceCode" id="cb289"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb289-1"><a href="multivariate-matrices.html#cb289-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.trace(R_agri), agri_values.<span class="bu">sum</span>())</span></code></pre></div>
+<div class="sourceCode" id="cb294"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb294-1"><a href="multivariate-matrices.html#cb294-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.trace(R_agri), agri_values.<span class="bu">sum</span>())</span></code></pre></div>
 </details>
 <pre><code>#&gt; 4.0 4.0</code></pre>
 <p>两种语言的特征值和重建结果在浮点误差范围内一致。检验分解时，以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mstyle mathvariant="bold-italic"><mi>𝑸</mi></mstyle><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup><mstyle mathvariant="bold-italic"><mi>𝑸</mi></mstyle></mrow><annotation encoding="application/x-tex">\mathbfit{Q}^{\mathsf T}\mathbfit{Q}</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="bold-italic"><mi>𝑸</mi></mstyle><mstyle mathvariant="bold-italic"><mi>𝜦</mi></mstyle><msup><mstyle mathvariant="bold-italic"><mi>𝑸</mi></mstyle><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup></mrow><annotation encoding="application/x-tex">\mathbfit{Q}\mathbfit{\Lambda}\mathbfit{Q}^{\mathsf T}</annotation></semantics></math> 为准。若遇到重根，同一特征子空间也可以用不同的正交基表示。</p>

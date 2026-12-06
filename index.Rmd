@@ -1,7 +1,7 @@
 ---
 title: "实用多元统计分析案例"
 subtitle: "R 与 Python 配套实验"
-author: "王建军、王芝皓、刘茜"
+author: "王芝皓、刘茜、王建军"
 lang: zh-CN
 site: bookdown::bookdown_site
 description: "《实用多元统计分析案例》的 R 与 Python 代码讲义。"
@@ -13,6 +13,6 @@ description: "《实用多元统计分析案例》的 R 与 Python 代码讲义�
 
 第八章[偏最小二乘路径建模](#pls-path-modeling)从八人手算例出发，用银行客户和西甲球队数据练习估计载荷、构念得分与路径系数，并绘制内外模型图。
 
-第一章使用学生身高与体重、各地区城镇居民家庭电脑拥有量两组数据。R 读取项目内的 `data/chapter01.rda`，Python 读取对应的 UTF-8 CSV。配套数据的字段和来源见项目中的数据说明。
+第一章以三个国家的经济与人口指标说明数据表的结构，并用学生身高与体重、31 个省级地区城镇居民家庭计算机拥有量练习描述统计。R 读取项目内的 `data/chapter01.rda`，Python 读取对应的 UTF-8 CSV。配套数据的字段和来源见项目中的数据说明。
 
 在项目根目录运行 `Rscript build.R` 可重新生成本书，默认从 `_book/index.html` 进入。数据与代码采用项目相对路径。

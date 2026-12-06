@@ -1,6 +1,6 @@
 # 多元统计概述 {#multivariate-overview}
 
-本章以 30 名学生的身高与体重和 31 个地区的家庭电脑拥有量为例，练习计算描述统计量、检查分布、构造新变量，以及用散点图和相关系数描述变量间的关系。
+本章以 30 名学生的身高与体重和 31 个省级地区城镇居民家庭的计算机拥有量为例，练习计算描述统计量、检查分布、构造新变量，以及用散点图和相关系数描述变量间的关系。
 
 从项目根目录打开 R 或 Python，按各自小节从上往下运行。每段代码后可先核对结果，再继续下一步。
 
@@ -21,7 +21,7 @@ s_x = \sqrt{\frac{1}{n-1}\sum_{i=1}^n (x_i-\bar{x})^2},\qquad
 z_i = \frac{x_i-\bar{x}}{s_x}\quad (s_x>0).
 $$
 
-当均值为正且比例比较有实际意义时，用 $\mathrm{CV}=100\%\,s_x/\bar{x}$ 表示相对离散程度。四分位距 $\mathrm{IQR}=Q_3-Q_1$ 描述中间一半观测的分散程度。两种语言都采用 R 中 `quantile(..., type = 2)` 的四分位数约定。以 $n=30$、下四分位数为例，$30\times0.25=7.5$，向上取整后取排序第 8 个值。若 $np$ 恰好是整数，就取第 $np$ 和下一位置的平均值。
+当均值为正且比例比较有实际意义时，用 $\mathrm{CV}=(s_x/\bar{x})\times 100\%$ 表示相对离散程度。四分位距 $\mathrm{IQR}=q_{0.75}-q_{0.25}$ 描述中间一半观测的分散程度。两种语言都采用 R 中 `quantile(..., type = 2)` 的四分位数约定。以 $n=30$、下四分位数为例，$30\times0.25=7.5$，向上取整后取排序第 8 个值。若 $np$ 恰好是整数，就取第 $np$ 和下一位置的平均值。
 
 对成对数值变量，样本协方差及 Pearson 相关系数为
 
@@ -30,7 +30,7 @@ s_{xy}=\frac{1}{n-1}\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y),
 \qquad r_{xy}=\frac{s_{xy}}{s_x s_y}\quad(s_x,s_y>0).
 $$
 
-表中均值的 95% $t$ 区间按 $\bar x\pm t_{0.975,n-1}s_x/\sqrt n$ 计算。要作总体推断，需有适用的抽样或模型假设。Shapiro–Wilk 检验用于考察一列变量的正态性，可结合直方图和正态 Q–Q 图解读。
+表中均值的 95% $t$ 区间按 $\bar x\pm t_{n-1,0.975}s_x/\sqrt n$ 计算。要作总体推断，需有适用的抽样或模型假设。Shapiro–Wilk 检验用于考察一列变量的正态性，可结合直方图和正态 Q–Q 图解读。
 
 ## R 实验
 
@@ -48,7 +48,7 @@ head(students, 3)
 head(regions, 3)
 ```
 
-学生表的 `height` 和 `weight` 分别以厘米和千克计，`sex` 用 1 表示男生、2 表示女生。地区表的 `computers` 是每百户城镇居民家庭的家用电脑数，`consumption` 和 `gdp` 以元计。
+学生表的 `height` 和 `weight` 分别以厘米和千克计，`sex` 用 1 表示男生、2 表示女生。地区表的 `computers` 是城镇居民年末平均每百户计算机拥有量（台/百户），`consumption` 是城镇居民人均消费支出（元/人），`gdp` 是全地区人均地区生产总值（元/人）。
 
 函数文档 [load()][r-load] · [原生管道 |>][r-pipe]
 
@@ -56,7 +56,7 @@ head(regions, 3)
 
 #### 描述统计和正态性检验
 
-下面定义一个本章内可见的小函数。输入 `x` 是一列数值，输出是一行统计量。读代码时可以先把 `x` 当作 `students$height`，再看体重和电脑拥有量怎样复用同一算法。
+下面定义一个本章内可见的小函数。输入 `x` 是一列数值，输出是一行统计量。读代码时可以先把 `x` 当作 `students$height`，再看体重和计算机拥有量怎样复用同一算法。
 
 ```{r ch01-student-summary}
 describe <- function(x) {
@@ -247,9 +247,11 @@ ggplot(students_plot, aes(x = sex_group, y = height, fill = sex_group)) +
 
 函数文档 [cov() 和 cor()][r-cor] · [geom_point()][r-point]
 
-### 各地区家庭电脑拥有量
+### 各地区城镇居民家庭计算机拥有量
 
 #### 描述统计与分布
+
+本例按地区名称合并《中国统计年鉴2025》的三张 2024 年表。表 6-29 取城镇居民年末每百户计算机拥有量（台），表 6-26 取城镇居民人均消费支出（元/人），表 3-9 取人均地区生产总值（元/人）。去掉全国汇总行，每个省级地区占一行，地区间等权。
 
 把 `computers` 这一列交给本章前面定义的 `describe()`。直方图沿用密度尺度，分组边界相隔 10 台。图中曲线按这组数据的均值、样本标准差重新计算。
 
@@ -260,8 +262,10 @@ summary_y |> select(sd, cv, min, q1, q3, max) |> knitr::kable(digits = 2)
 summary_y |> select(shapiro_w, shapiro_p) |> knitr::kable(digits = 4)
 ```
 
-```{r ch01-region-hist, fig.cap="各地区每百户电脑拥有量的直方图与拟合正态密度"}
-region_breaks <- seq(25, 135, by = 10)
+```{r ch01-region-hist, fig.cap="各地区每百户计算机拥有量的直方图与拟合正态密度"}
+# 两端向外取整，保证新数据中每个地区都落入一个宽 10 台的区间。
+region_breaks <- seq(floor(min(regions$computers) / 10) * 10,
+                     (floor(max(regions$computers) / 10) + 1) * 10, by = 10)
 ggplot(regions, aes(x = computers)) +
   geom_histogram(aes(y = after_stat(density)), breaks = region_breaks,
                  closed = "left", fill = pale_blue, colour = "white") +
@@ -271,11 +275,11 @@ ggplot(regions, aes(x = computers)) +
   labs(x = "Y (computers per 100 households)", y = "Density")
 ```
 
-均值约为每百户 66.05 台，中位数为 59.91 台。Shapiro–Wilk 检验 $p\approx0.0091$。按独立正态样本的参照模型，在 0.05 水平下拒绝正态性假设。直方图显示分布右尾较长。
+31 个地区的等权均值为每百户 56.01 台，中位数为 54.40 台。年鉴表 6-29 的全国城镇值为每百户 58.7 台，它对应全国城镇家庭。直方图中的观测主要集中在每百户 40 至 70 台之间。Shapiro–Wilk 检验 $p\approx0.5303$，以独立正态样本为参照，在 0.05 水平下没有足够证据拒绝正态性假设。
 
 #### 筛查与散点图
 
-先为每个地区计算标准分数，再用 `abs(z) > 2.5` 做标记。筛查结果中只有上海，标准分数约为 2.97。保留原观测，在散点图上用不同点形标记。
+先为每个地区计算标准分数，再用 `abs(z) > 2.5` 做标记。可以用拥有量最低和最高的地区核对筛查程序。上海的标准分数最大，约为 2.4794；吉林的标准分数最小，约为 −1.9276。绝对值均小于 2.5，31 个地区均保留。
 
 ```{r ch01-region-flag}
 regions_z <- regions |>
@@ -284,8 +288,10 @@ regions_z <- regions |>
     flagged = abs(z) > 2.5
   )
 
-# 查看被标记的地区及其标准分数。
-regions_z |> filter(flagged) |> select(region, computers, z) |> knitr::kable(digits = 4)
+# 查看两个端点和被标记的地区数，即使没有地区超过阈值，也能核对结果。
+regions_z |> arrange(z) |> slice(c(1, n())) |>
+  select(region, computers, z) |> knitr::kable(digits = 4)
+sum(regions_z$flagged)
 ```
 
 ```{r ch01-region-correlation}
@@ -298,7 +304,7 @@ round(c(
 
 两张图使用同一个纵轴和标记方式。先写出这些共同设置，再分别添加横轴映射。`expression()` 把轴标题的数字排成下标。
 
-```{r ch01-region-expense, fig.cap="每百户电脑拥有量与城镇人均消费性支出"}
+```{r ch01-region-expense, fig.cap="每百户计算机拥有量与城镇人均消费支出"}
 region_points <- ggplot(regions_z, aes(y = computers, colour = flagged, shape = flagged)) +
   geom_point(size = 2.35) +
   scale_colour_manual(values = c("FALSE" = blue, "TRUE" = rust), guide = "none") +
@@ -308,12 +314,12 @@ region_points <- ggplot(regions_z, aes(y = computers, colour = flagged, shape = 
 region_points + aes(x = consumption) + labs(x = expression(X[1] ~ "(yuan)"))
 ```
 
-```{r ch01-region-gdp, fig.cap="每百户电脑拥有量与人均 GDP"}
+```{r ch01-region-gdp, fig.cap="每百户计算机拥有量与人均地区生产总值"}
 # 换横轴，其余映射、点形和颜色沿用上一张图。
 region_points + aes(x = gdp) + labs(x = expression(X[2] ~ "(yuan)"))
 ```
 
-两项相关系数分别约为 0.909 和 0.797，反映地区层面的线性关联。因果解释需要另外的研究设计和证据。
+两项相关系数分别约为 0.823 和 0.796，反映地区层面的线性关联。上海与吉林每百户计算机拥有量相差 54.9 台。为了了解这种地区差距是否影响学生在线学习，还需知道哪些家庭有学龄儿童、孩子能否使用计算机以及是否接入网络。该表只记录每百户拥有的设备总量。
 
 函数文档 [手动设置颜色与点形][r-scale] · [R 数学标注][r-plotmath]
 
@@ -341,7 +347,7 @@ region_points + aes(x = gdp) + labs(x = expression(X[2] ~ "(yuan)"))
 
 <span id="python-复算"></span>
 
-用 Python 重算两组案例的数值结果。运行时将工作目录设为项目根目录，并按页面顺序执行代码块。统计图见本章 R 实验。
+用 Python 独立计算学生体格和地区计算机拥有量的统计结果，并绘制地区案例的分布图与散点图。运行时将工作目录设为项目根目录，按页面顺序执行代码块。
 
 ### 读取数据与选择变量
 
@@ -406,7 +412,7 @@ print(hw[["shapiro_w", "shapiro_p"]].round(4))
 
 #### 稳健统计量
 
-将身高排序，再从两端各去掉 $\lceil 0.05n\rceil$ 条。本例两端各去掉两条。四分位距利用刚算出的 $Q_1$ 和 $Q_3$。中位数绝对偏差 MAD 是所有 $|x_i-\operatorname{median}(x)|$ 的中位数，此处使用未乘校正系数的值。
+将身高排序，再从两端各去掉 $\lceil 0.05n\rceil$ 条。本例两端各去掉两条。四分位距利用刚算出的 $q_{0.25}$ 和 $q_{0.75}$。中位数绝对偏差 MAD 是所有 $|x_i-\operatorname{median}(x)|$ 的中位数，此处使用未乘校正系数的值。
 
 ```{python ch01-python-robust}
 # 切片 [k:-k] 从第 k 个位置起保留，直到末尾 k 个值之前。
@@ -478,9 +484,9 @@ print(measurements.corr(method="pearson").round(3))
 
 身高与体重的样本相关系数约为 0.939。[分组操作](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.groupby.html) · [协方差矩阵](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.cov.html) · [相关矩阵](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.corr.html)
 
-### 各地区家庭电脑拥有量
+### 各地区城镇居民家庭计算机拥有量
 
-用相同的函数计算 31 个地区每百户家庭电脑拥有量的描述统计。对电脑拥有量计算标准分数，再把每个地区的值放回原数据框，按 $|z|>2.5$ 筛查。
+用相同的函数计算 31 个地区城镇居民每百户计算机拥有量的描述统计。对计算机拥有量计算标准分数，再把每个地区的值放回原数据框，按 $|z|>2.5$ 筛查。
 
 ```{python ch01-python-regions}
 y = regions["computers"]
@@ -489,12 +495,35 @@ print(pd.Series(region_stats).round(4))
 
 # 使用地区案例的 2.5 阈值。为便于核对，同时显示原指标及标准分数。
 region_scores = regions.assign(z=z_score(y))
-flagged_regions = region_scores.loc[region_scores["z"].abs() > 2.5]
-print(flagged_regions.round(4))
+print(region_scores.sort_values("z").iloc[[0, -1]].round(4))
+print("超过阈值的地区数 =", (region_scores["z"].abs() > 2.5).sum())
 
 # corrwith 分别计算两列经济指标与同一列 y 的 Pearson 相关。
 indicators = regions[["consumption", "gdp"]]
 print(indicators.corrwith(y, method="pearson").round(3))
 ```
 
-电脑拥有量的均值和中位数分别为 66.05 台和 59.91 台。Shapiro–Wilk 检验 $p\approx0.0091$。按独立正态样本的参照模型，在 0.05 水平下拒绝正态性假设。上海的标准分数约为 2.97。消费性支出、人均 GDP 与电脑拥有量的相关系数分别约为 0.909 和 0.797。[逐列相关](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.corrwith.html)
+2024 年这 31 个地区的计算机拥有量均值和中位数分别为每百户 56.01 台和 54.40 台。Shapiro–Wilk 检验 $p\approx0.5303$。上海拥有量最高，标准分数约为 2.4794。城镇居民人均消费支出、人均地区生产总值与计算机拥有量的相关系数分别约为 0.823 和 0.796。[逐列相关](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.corrwith.html)
+
+
+```{python ch01-python-region-fig, fig.cap="地区计算机拥有量的分布及其与两项经济指标的关系（Python 实验）", fig.width=9, fig.height=3.0}
+import matplotlib.pyplot as plt
+
+# 两种语言都使用每组 10 台的区间，散点图共用拥有量的纵轴范围。
+bins = np.arange(np.floor(y.min() / 10) * 10, np.floor(y.max() / 10) * 10 + 11, 10)
+fig, axes = plt.subplots(1, 3, figsize=(9, 3.0), layout="constrained")
+axes[0].hist(y, bins=bins, density=True, color="#C7DEEB", edgecolor="white")
+grid = np.linspace(bins[0], bins[-1], 250)
+axes[0].plot(grid, stats.norm.pdf(grid, y.mean(), y.std(ddof=1)), color="#24577B")
+axes[0].set(xlabel="Computers per 100 households", ylabel="Density")
+
+# 按标准分数筛查，同一地区在两个散点图中的颜色一致。
+flagged = region_scores["z"].abs() > 2.5
+for ax, column, label in zip(axes[1:], ["consumption", "gdp"],
+                             ["Urban spending per capita (yuan)", "GDP per capita (yuan)"]):
+    ax.scatter(regions.loc[~flagged, column], y[~flagged], color="#24577B", s=17)
+    ax.scatter(regions.loc[flagged, column], y[flagged], color="#A34B32", marker="^", s=27)
+    ax.set(xlabel=label, ylabel="Computers per 100 households")
+    ax.tick_params(axis="x", labelrotation=20)
+plt.show()
+```
