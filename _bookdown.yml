@@ -11,6 +11,7 @@ rmd_files:
   - chapter08-pls.Rmd
   - chapter08.Rmd
   - chapter09.Rmd
+  - chapter11.Rmd
 output_dir: _book
 language:
   label:

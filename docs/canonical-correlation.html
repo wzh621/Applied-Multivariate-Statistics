@@ -30,7 +30,7 @@
   
   
 <link rel="prev" href="correspondence-analysis.html"/>
-
+<link rel="next" href="gradient-boosting.html"/>
 <script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/fuse.js@6.4.6/dist/fuse.min.js"></script>
 <link href="libs/gitbook-2.6.7/css/style.css" rel="stylesheet" />
@@ -54,6 +54,13 @@
 <link href="libs/anchor-sections-1.1.0/anchor-sections.css" rel="stylesheet" />
 <link href="libs/anchor-sections-1.1.0/anchor-sections-hash.css" rel="stylesheet" />
 <script src="libs/anchor-sections-1.1.0/anchor-sections.js"></script>
+<script src="libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+<script src="libs/plotly-binding-4.12.1/plotly.js"></script>
+<script src="libs/typedarray-0.1/typedarray.min.js"></script>
+<link href="libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet" />
+<script src="libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
+<link href="libs/plotly-htmlwidgets-css-2.25.2/plotly-htmlwidgets.css" rel="stylesheet" />
+<script src="libs/plotly-main-2.25.2/plotly-latest.min.js"></script>
 
 
 <style type="text/css">
@@ -341,6 +348,48 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 <li class="chapter" data-level="10.3.2" data-path="canonical-correlation.html"><a href="canonical-correlation.html#ch09-py-results"><i class="fa fa-check"></i><b>10.3.2</b> 原始数据与主要结果</a></li>
 <li class="chapter" data-level="10.3.3" data-path="canonical-correlation.html"><a href="canonical-correlation.html#ch09-py-plots"><i class="fa fa-check"></i><b>10.3.3</b> 绘制典型得分并比较模型</a></li>
 </ul></li>
+</ul></li>
+<li class="chapter" data-level="11" data-path="gradient-boosting.html"><a href="gradient-boosting.html"><i class="fa fa-check"></i><b>11</b> 分类与回归：梯度提升方法</a>
+<ul>
+<li class="chapter" data-level="11.1" data-path="gradient-boosting.html"><a href="gradient-boosting.html#简单预测模型与弱学习器"><i class="fa fa-check"></i><b>11.1</b> 简单预测模型与弱学习器</a>
+<ul>
+<li class="chapter" data-level="11.1.1" data-path="gradient-boosting.html"><a href="gradient-boosting.html#boost-example-1"><i class="fa fa-check"></i><b>11.1.1</b> 例 11-1　线性模型与树桩的比较</a></li>
+</ul></li>
+<li class="chapter" data-level="11.2" data-path="gradient-boosting.html"><a href="gradient-boosting.html#从单一模型到逐步加法模型"><i class="fa fa-check"></i><b>11.2</b> 从单一模型到逐步加法模型</a></li>
+<li class="chapter" data-level="11.3" data-path="gradient-boosting.html"><a href="gradient-boosting.html#梯度提升的基本原理"><i class="fa fa-check"></i><b>11.3</b> 梯度提升的基本原理</a></li>
+<li class="chapter" data-level="11.4" data-path="gradient-boosting.html"><a href="gradient-boosting.html#平方损失下的回归提升"><i class="fa fa-check"></i><b>11.4</b> 平方损失下的回归提升</a>
+<ul>
+<li class="chapter" data-level="11.4.1" data-path="gradient-boosting.html"><a href="gradient-boosting.html#boost-example-2"><i class="fa fa-check"></i><b>11.4.1</b> 例 11-2　两轮回归树提升</a></li>
+<li class="chapter" data-level="11.4.2" data-path="gradient-boosting.html"><a href="gradient-boosting.html#boost-example-3"><i class="fa fa-check"></i><b>11.4.2</b> 例 11-3　分量式线性提升</a></li>
+</ul></li>
+<li class="chapter" data-level="11.5" data-path="gradient-boosting.html"><a href="gradient-boosting.html#稳健回归提升"><i class="fa fa-check"></i><b>11.5</b> 稳健回归提升</a>
+<ul>
+<li class="chapter" data-level="11.5.1" data-path="gradient-boosting.html"><a href="gradient-boosting.html#boost-example-4"><i class="fa fa-check"></i><b>11.5.1</b> 例 11-4　异常值下的稳健提升</a></li>
+</ul></li>
+<li class="chapter" data-level="11.6" data-path="gradient-boosting.html"><a href="gradient-boosting.html#二分类的梯度提升"><i class="fa fa-check"></i><b>11.6</b> 二分类的梯度提升</a>
+<ul>
+<li class="chapter" data-level="11.6.1" data-path="gradient-boosting.html"><a href="gradient-boosting.html#boost-example-5"><i class="fa fa-check"></i><b>11.6.1</b> 例 11-5　两个变量上的 Logistic TreeBoost</a></li>
+</ul></li>
+<li class="chapter" data-level="11.7" data-path="gradient-boosting.html"><a href="gradient-boosting.html#多分类梯度提升"><i class="fa fa-check"></i><b>11.7</b> 多分类梯度提升</a>
+<ul>
+<li class="chapter" data-level="11.7.1" data-path="gradient-boosting.html"><a href="gradient-boosting.html#boost-example-6"><i class="fa fa-check"></i><b>11.7.1</b> 例 11-6　多分类的一次概率更新</a></li>
+</ul></li>
+<li class="chapter" data-level="11.8" data-path="gradient-boosting.html"><a href="gradient-boosting.html#模型复杂度正则化与预测评价"><i class="fa fa-check"></i><b>11.8</b> 模型复杂度、正则化与预测评价</a></li>
+<li class="chapter" data-level="11.9" data-path="gradient-boosting.html"><a href="gradient-boosting.html#boost-example-7"><i class="fa fa-check"></i><b>11.9</b> 案例：鸢尾花的三分类预测</a>
+<ul>
+<li class="chapter" data-level="11.9.1" data-path="gradient-boosting.html"><a href="gradient-boosting.html#例-11-7-用验证集选择提升轮数"><i class="fa fa-check"></i><b>11.9.1</b> 例 11-7　用验证集选择提升轮数</a></li>
+<li class="chapter" data-level="11.9.2" data-path="gradient-boosting.html"><a href="gradient-boosting.html#r-实验-6"><i class="fa fa-check"></i><b>11.9.2</b> R 实验</a></li>
+<li class="chapter" data-level="11.9.3" data-path="gradient-boosting.html"><a href="gradient-boosting.html#python-实验-6"><i class="fa fa-check"></i><b>11.9.3</b> Python 实验</a></li>
+</ul></li>
+<li class="chapter" data-level="11.10" data-path="gradient-boosting.html"><a href="gradient-boosting.html#boost-r-interactions"><i class="fa fa-check"></i><b>11.10</b> 案例：两个协变量上的预测面与交互</a>
+<ul>
+<li class="chapter" data-level="11.10.1" data-path="gradient-boosting.html"><a href="gradient-boosting.html#例-11-8-一个变量的作用为何会改变方向"><i class="fa fa-check"></i><b>11.10.1</b> 例 11-8　一个变量的作用为何会改变方向</a></li>
+<li class="chapter" data-level="11.10.2" data-path="gradient-boosting.html"><a href="gradient-boosting.html#r-实验-7"><i class="fa fa-check"></i><b>11.10.2</b> R 实验</a></li>
+<li class="chapter" data-level="11.10.3" data-path="gradient-boosting.html"><a href="gradient-boosting.html#python-实验-7"><i class="fa fa-check"></i><b>11.10.3</b> Python 实验</a></li>
+</ul></li>
+<li class="chapter" data-level="" data-path="gradient-boosting.html"><a href="gradient-boosting.html#本章小结"><i class="fa fa-check"></i>本章小结</a></li>
+<li class="chapter" data-level="" data-path="gradient-boosting.html"><a href="gradient-boosting.html#配套练习"><i class="fa fa-check"></i>配套练习</a></li>
+<li class="chapter" data-level="" data-path="gradient-boosting.html"><a href="gradient-boosting.html#参考文献"><i class="fa fa-check"></i>参考文献</a></li>
 </ul></li>
 <li class="divider"></li>
 <li class="course-meta">王芝皓、刘茜、王建军</li>
@@ -1491,14 +1540,14 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 <span id="cb1034-11"><a href="canonical-correlation.html#cb1034-11" aria-hidden="true" tabindex="-1"></a>           xlabel<span class="op">=</span><span class="st">&quot;First X score&quot;</span>)</span>
 <span id="cb1034-12"><a href="canonical-correlation.html#cb1034-12" aria-hidden="true" tabindex="-1"></a>    ax.grid(alpha<span class="op">=</span><span class="fl">0.18</span>)</span></code></pre></div>
 </details>
-<pre><code>#&gt; [&lt;matplotlib.lines.Line2D object at 0x16b5db910&gt;]
-#&gt; &lt;matplotlib.collections.PathCollection object at 0x70e07e2510&gt;
+<pre><code>#&gt; [&lt;matplotlib.lines.Line2D object at 0x702ebeb710&gt;]
+#&gt; &lt;matplotlib.collections.PathCollection object at 0x14b2deb90&gt;
 #&gt; [(-3.1540449341334655, 3.4265305479557084), (-3.1540449341334655, 3.4265305479557084), None, Text(0.5, 1.0, &#39;Industry\nCanonical r = 0.99998&#39;), Text(0.5, 0, &#39;First X score&#39;)]
-#&gt; [&lt;matplotlib.lines.Line2D object at 0x14bc99d50&gt;]
-#&gt; &lt;matplotlib.collections.PathCollection object at 0x70e0722fd0&gt;
+#&gt; [&lt;matplotlib.lines.Line2D object at 0x702ed07710&gt;]
+#&gt; &lt;matplotlib.collections.PathCollection object at 0x702ed8cfd0&gt;
 #&gt; [(-3.1540449341334655, 3.4265305479557084), (-3.1540449341334655, 3.4265305479557084), None, Text(0.5, 1.0, &#39;Agriculture\nCanonical r = 0.73022&#39;), Text(0.5, 0, &#39;First X score&#39;)]
-#&gt; [&lt;matplotlib.lines.Line2D object at 0x70e0775ad0&gt;]
-#&gt; &lt;matplotlib.collections.PathCollection object at 0x16b5fd210&gt;
+#&gt; [&lt;matplotlib.lines.Line2D object at 0x702ed8d010&gt;]
+#&gt; &lt;matplotlib.collections.PathCollection object at 0x702ece1890&gt;
 #&gt; [(-3.1540449341334655, 3.4265305479557084), (-3.1540449341334655, 3.4265305479557084), None, Text(0.5, 1.0, &#39;Sector investment\nCanonical r = 0.95517&#39;), Text(0.5, 0, &#39;First X score&#39;)]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb1036"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1036-1"><a href="canonical-correlation.html#cb1036-1" aria-hidden="true" tabindex="-1"></a>axes_cca[<span class="dv">0</span>].set_ylabel(<span class="st">&quot;First Y score&quot;</span>)</span></code></pre></div>
@@ -1530,19 +1579,13 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 </div>
 </div>
 </div>
-
-
-
-
-
-
             </section>
 
           </div>
         </div>
       </div>
-<a href="correspondence-analysis.html" class="navigation navigation-prev navigation-unique" aria-label="Previous page"><i class="fa fa-angle-left"></i></a>
-
+<a href="correspondence-analysis.html" class="navigation navigation-prev " aria-label="Previous page"><i class="fa fa-angle-left"></i></a>
+<a href="gradient-boosting.html" class="navigation navigation-next " aria-label="Next page"><i class="fa fa-angle-right"></i></a>
     </div>
   </div>
 <script src="libs/gitbook-2.6.7/js/app.min.js"></script>

@@ -94,3 +94,11 @@ x6 的单位据 CH6.xls D2_0 对应列改为万吨，同地区 31 个值仅有�
 ## 第 10 章数据
 
 `chapter09.rda` 包含规上工业、农业投入产出、行业投资与产值三个数据框，各有 31 个地区。Python 读取三份同源 CSV。各组字段、单位、年鉴来源和数据重建方法见[典型相关分析数据字典](chapter09_dictionary.md)。
+
+## 第 11 章数据
+
+手算例的数据在章内完整列出。鸢尾花实验采用 R 随附的 `datasets::iris`，共 150 朵、3 个品种，每个品种 50 朵。四个测量变量依次是萼片长、萼片宽、花瓣长、花瓣宽（厘米），`Species` 是品种。R 使用的 `chapter11.rda` 保存数据框 `flowers`，可用 `flowers <- datasets::iris; save(flowers, file = "data/chapter11.rda")` 重建。供 Python 读取的 `chapter11_iris.csv` 可在项目根目录用 `write.csv(datasets::iris, "data/chapter11_iris.csv", row.names = FALSE)` 重建。两种语言保留原表行序，按章内给定的品种内序号划分训练、验证和测试集。[R 数据说明](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/iris.html)
+
+### 第 11 章双协变量交互实验
+
+`chapter11_interactions.rda` 保存 `interaction_data`，同源 CSV 为 `chapter11_interactions.csv`。这是为展示交互设计的 1000 行模拟数据，随机种子 20261206，前600行训练、中间200行验证、最后200行测试。x1、x2 和 noise 是独立的 U(-1,1) 变量。mean_y 为 1.5*x1+2*x1*x2+sin(pi*x2)，y 加上标准差0.25的正态误差。true_p 是 plogis(x1+4*x1*x2)，class_y 按该概率生成。noise 只用于额外的变量重要性实验。章内给出完整重建代码。

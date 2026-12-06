@@ -1,0 +1,995 @@
+# 分类与回归：梯度提升方法 {#gradient-boosting}
+
+本讲义按书稿第十一章的十节顺序编排，例题号与书稿一致。每个案例先交代计算目标，再展示 R 与 Python 的可见代码及结果。同一语言按本页顺序执行。双协变量实验使用同源数据，纸书与两种语言均比较真实面、线性主效应、树桩提升和双分裂浅树提升。
+
+可以直接查看[两轮回归](#boost-example-2)、[二分类两轮更新](#boost-example-5)、[鸢尾花分类](#boost-example-7)和[双协变量三维实验](#boost-r-interactions)。
+
+## 简单预测模型与弱学习器
+
+线性模型为 $F(\mathbfit{x})=\beta_0+\sum_j\beta_jx_j$。树把输入空间分成若干叶区域，预测为 $h(\mathbfit{x})=\sum_j b_j I(\mathbfit{x}\in R_j)$。树桩只进行一次分裂，是本章最基本的弱学习器。回归叶在平方损失下取均值。分类树可以用 Gini 不纯度 $1-\sum_k\widehat p_k^2$ 选分裂，分类提升则用回归树拟合连续的伪响应。
+
+### 例 11-1　线性模型与树桩的比较 {#boost-example-1}
+
+四个自变量为 1、2、3、4，响应为 0、0、4、4。线性模型的残差平方和为 3.2，树桩在 2.5 分裂可精确表达该阈值。以下枚举相邻值中点；并列收益取列序较前、阈值较小的切分。
+
+#### R 实验 {#ch11-r}
+
+```{r ch11-r-stump}
+library(ggplot2)
+
+find_stump <- function(x, u, min_leaf = 1) {
+  best <- list(gain = -Inf)
+  for (j in seq_len(ncol(x))) {
+    values <- sort(unique(x[, j]))
+    cuts <- (head(values, -1) + tail(values, -1)) / 2
+    for (cut in cuts) {
+      left <- x[, j] <= cut
+      n_left <- sum(left)
+      n_right <- sum(!left)
+      if (min(n_left, n_right) < min_leaf) next
+      gain <- n_left * n_right / length(u) * (mean(u[left]) - mean(u[!left]))^2
+      # 同等收益时，依次保留列序较前的变量和较小的切分点。
+      if (gain > best$gain + 1e-12) best <- list(j = j, cut = cut, gain = gain)
+    }
+  }
+  if (is.null(best$j)) stop("没有满足叶节点样本数要求的切分")
+  best
+}
+
+# 第一个叶值用于左侧，第二个用于右侧。预测新样本时沿用训练得到的阈值。
+leaf_prediction <- function(tree, new_x) {
+  ifelse(new_x[, tree$j] <= tree$cut, tree$leaf[1], tree$leaf[2])
+}
+
+x <- cbind(x = 1:4)
+step_y <- c(0, 0, 4, 4)
+line <- lm(step_y ~ x)
+tree <- find_stump(x, step_y)
+left <- x[, 1] <= tree$cut
+tree$leaf <- c(mean(step_y[left]), mean(step_y[!left]))
+knitr::kable(data.frame(x = x[, 1], 观测 = step_y, 直线预测 = fitted(line),
+                        树桩预测 = leaf_prediction(tree, x)), digits = 2)
+```
+
+#### Python 实验 {#boost-python}
+
+```{python boost-py-linear-stump}
+import numpy as np
+import pandas as pd
+
+example1_x = np.arange(1., 5.)
+example1_y = np.array([0., 0., 4., 4.])
+design1 = np.column_stack([np.ones(4), example1_x])
+beta1 = np.linalg.lstsq(design1, example1_y, rcond=None)[0]
+line1 = design1 @ beta1
+split_rows1 = []
+for threshold1 in (1.5, 2.5, 3.5):
+    group1 = example1_x <= threshold1
+    stump1 = np.where(group1, example1_y[group1].mean(),
+                       example1_y[~group1].mean())
+    split_rows1.append([threshold1, np.sum((example1_y-stump1)**2)])
+print(pd.DataFrame(split_rows1, columns=["切分点", "残差平方和"]).round(4).to_string(index=False))
+print("直线截距与斜率", beta1.round(4))
+print("直线预测", line1.round(4), "残差平方和", round(np.sum((example1_y-line1)**2), 4))
+print("最优树桩预测", np.where(example1_x <= 2.5, 0., 4.))
+```
+
+## 从单一模型到逐步加法模型
+
+从一个常数预测出发，每轮增加一个基学习器：
+$$
+F_M(\mathbfit{x})=F_0+\sum_{m=1}^M\nu\rho_m h_m(\mathbfit{x})
+               =F_0+\sum_{m=1}^M\beta_m b(\mathbfit{x};\mathbfit{\theta}_m).
+$$
+$\nu$ 为学习率，$\mathbfit{\theta}_m$ 描述本轮分裂变量和阈值。给定基函数后，模型是其线性组合；基函数的形状与选择由数据决定。树提升因此是自适应基展开，可估计输入变量上的非线性函数。神经网络也由简单单元构造复杂函数，其多层组合与提升逐轮加法的优化结构各有特点。
+
+损失决定估计目标。平方损失的总体最优预测是条件均值，绝对损失对应条件中位数，二分类交叉熵对应条件概率的对数优势。选择基学习器还要考虑输入变量上的关系与样本外评价。
+
+## 梯度提升的基本原理
+
+第 $m$ 轮的伪响应（负梯度）定义为
+$$
+u_{im}=-\left.\frac{\partial L(y_i,f)}{\partial f}\right|_{f=F_{m-1}(\mathbfit{x}_i)}.
+$$
+在样本点上得到的 $u_{im}$ 需要由函数逼近，才能对新个体预测。每轮执行以下计算。
+
+1. 用已有预测计算伪响应。
+2. 以输入变量预测伪响应，最小二乘拟合 $h_m$。
+3. 在原损失下确定步长 $\rho_m$，或分别更新树的各叶。
+4. 更新 $F_m=F_{m-1}+\nu\rho_mh_m$。
+
+初始化为使常数模型损失最小的值。拟合伪响应的平方损失用于寻找方向，叶值与步长则依据原始损失计算。下面各节用同一思路更换损失，核对预测值、残差与目标函数。
+
+## 平方损失下的回归提升
+
+取 $L=(y-f)^2/2$，伪响应就是残差 $y-F$，初始预测为 $\bar y$。已最小二乘拟合的非零方向可取 $\rho_m=1$。
+
+### 例 11-2　两轮回归树提升 {#boost-example-2}
+
+四个响应改为 $(0,2,4,6)$，学习率取 1。第一轮在 2.5 分裂，第二轮在 1.5 分裂，残差平方和由 20 降为 4，再降为 $8/3$。
+
+#### R 实验
+
+```{r ch11-r-regression}
+y <- c(0, 2, 4, 6)
+pred <- rep(mean(y), length(y))
+fit_table <- data.frame(x = x[, 1], y, F0 = pred)
+trees <- list()
+rss <- sum((y - pred)^2)
+for (m in 1:2) {
+  residual <- y - pred
+  tree <- find_stump(x, residual)
+  left <- x[, tree$j] <= tree$cut
+  tree$leaf <- c(mean(residual[left]), mean(residual[!left]))
+  pred <- pred + leaf_prediction(tree, x)
+  trees[[m]] <- tree
+  fit_table[[paste0("F", m)]] <- pred
+  rss[m + 1] <- sum((y - pred)^2)
+}
+knitr::kable(fit_table, digits = 4)
+knitr::kable(data.frame(轮数 = 0:2, 残差平方和 = rss), digits = 4)
+```
+
+```{r ch11-r-new-prediction}
+predict_two <- function(values) {
+  new_x <- cbind(x = values)
+  mean(y) + leaf_prediction(trees[[1]], new_x) + leaf_prediction(trees[[2]], new_x)
+}
+knitr::kable(data.frame(x = c(2.2, 3.8), 预测 = predict_two(c(2.2, 3.8))), digits = 4)
+```
+
+```{r ch11-r-steps, fig.cap="两轮提升后的分段预测。点为训练观测，线为两棵树桩相加后的预测。"}
+grid_x <- seq(0.8, 4.2, length.out = 500)
+ggplot(data.frame(x = grid_x, pred = predict_two(grid_x)), aes(x, pred)) +
+  geom_step(colour = "#226275", linewidth = 1) +
+  geom_point(data = fit_table, aes(x, y), size = 2.5) +
+  labs(x = "x", y = "y") +
+  theme_minimal(base_size = 12)
+```
+
+#### Python 实验
+
+```{python boost-py-stumps}
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from scipy.optimize import brentq
+from scipy.special import expit, softmax
+
+def best_split(X, target, min_leaf=1):
+    # 特征按列、切分点从小到大依次尝试；收益相同则保留先遇到的切分。
+    best_gain = -np.inf
+    for j in range(X.shape[1]):
+        values = np.unique(X[:, j])
+        for cut in (values[:-1] + values[1:]) / 2:
+            left = X[:, j] <= cut
+            n_left = left.sum()
+            n_right = len(target) - n_left
+            if min(n_left, n_right) < min_leaf:
+                continue
+            gap = target[left].mean() - target[~left].mean()
+            gain = n_left * n_right / len(target) * gap**2
+            if gain > best_gain + 1e-12:
+                best_gain, best = gain, (j, cut)
+    if best_gain == -np.inf:
+        raise ValueError("没有满足叶节点最少样本数的切分")
+    return best
+
+X = np.arange(1, 5).reshape(-1, 1)
+y = np.array([0., 2., 4., 6.])
+score = np.full(len(y), y.mean())
+new_x = np.array([2.2, 3.8])
+new_score = np.full(len(new_x), y.mean())
+for m in range(1, 3):
+    residual = y - score
+    j, cut = best_split(X, residual)
+    left = X[:, j] <= cut
+    lo, hi = residual[left].mean(), residual[~left].mean()
+    score += np.where(left, lo, hi)
+    new_score += np.where(new_x <= cut, lo, hi)
+    print(f"第{m}轮，切分点 {cut}，预测值 {score.round(4)}，残差平方和 {sum((y-score)**2):.4f}")
+print("新观测的预测值", new_score.round(4))
+```
+
+新观测 $x=2.2$、$x=3.8$ 的预测分别为 $4/3$、$16/3$。预测时从初始均值出发，累加每棵树对应的叶值。[条件取值函数](https://numpy.org/doc/stable/reference/generated/numpy.where.html)
+
+### 例 11-3　分量式线性提升 {#boost-example-3}
+
+每轮仅选一个中心化变量，以 $b_j=\sum_i x_{ij}u_i/\sum_i x_{ij}^2$ 拟合残差。选择 $b_j^2\sum_i x_{ij}^2$ 最大的变量。当前四行数据满足 $y=3+2x_1+x_2$，两轮依次选入 $x_1,x_2$。如果每轮直接使用全变量的无惩罚最小二乘模型且学习率为 1，第一轮便得到普通最小二乘拟合，后续残差与设计矩阵正交。
+
+#### R 实验
+
+```{r ch11-r-component}
+z <- cbind(x1 = c(-1, -1, 1, 1), x2 = c(-1, 1, -1, 1))
+pred <- rep(mean(y), length(y))
+linear_steps <- list()
+for (m in 1:2) {
+  b <- drop(crossprod(z, y - pred)) / colSums(z^2)
+  gain <- b^2 * colSums(z^2)
+  j <- which.max(gain)
+  pred <- pred + b[j] * z[, j]
+  linear_steps[[m]] <- data.frame(轮数 = m, 入选变量 = colnames(z)[j],
+                                  斜率 = unname(b[j]), 残差平方和 = sum((y - pred)^2))
+}
+knitr::kable(dplyr::bind_rows(linear_steps))
+```
+
+#### Python 实验
+
+```{python boost-py-linear}
+A = np.array([[-1, -1], [-1, 1], [1, -1], [1, 1]])
+score = np.full(len(y), y.mean())
+for m in range(1, 3):
+    residual = y - score
+    slopes = (A.T @ residual) / (A**2).sum(axis=0)
+    j = np.argmax(slopes**2 * (A**2).sum(axis=0))
+    score += slopes[j] * A[:, j]
+    print(f"第{m}轮，候选斜率 {slopes}，选择 x{j+1}，残差平方和 {sum((y-score)**2):.1f}")
+```
+
+## 稳健回归提升
+
+### 例 11-4　异常值下的稳健提升 {#boost-example-4}
+
+绝对损失的负次梯度可取 $\operatorname{sign}(y-F)$，残差为零时取零。先用符号确定树结构，再以叶内原始残差的中位数更新叶值。对六个响应 $(0,0,0,4,4,40)$，绝对误差和由 48 降至 36。
+
+Huber 负梯度为 $\operatorname{sign}(r)\min(|r|,\delta)$。本例固定初值 2 和阈值 3，以比较梯度与叶更新。一般固定阈值模型的最优常数初值还需最小化 Huber 损失。右叶更新的一次近似为 3，精确解为 3.5。
+
+#### R 实验
+
+```{r ch11-r-robust}
+x6 <- cbind(x = 1:6)
+out_y <- c(0, 0, 0, 4, 4, 40)
+initial <- median(out_y)
+residual <- out_y - initial
+tree <- find_stump(x6, sign(residual))
+left <- x6[, 1] <= tree$cut
+tree$leaf <- c(median(residual[left]), median(residual[!left]))
+lad <- initial + leaf_prediction(tree, x6)
+clip <- function(r, delta) pmax(-delta, pmin(delta, r))
+knitr::kable(data.frame(x = x6[, 1], y = out_y, 残差 = residual,
+                        LAD伪响应 = sign(residual), Huber伪响应 = clip(residual, 3),
+                        LAD预测 = lad))
+
+# 固定同一个右叶，比较原始残差上的三种叶更新量。
+r_right <- residual[!left]
+a <- median(r_right)
+approx_step <- a + mean(clip(r_right - a, 3))
+exact_step <- uniroot(function(g) sum(clip(r_right - g, 3)), range(r_right))$root
+knitr::kable(data.frame(方法 = c("平方损失", "LAD", "Huber 一步近似", "Huber 精确解"),
+                        右叶更新量 = c(mean(r_right), a, approx_step, exact_step)), digits = 3)
+```
+
+#### Python 实验
+
+```{python boost-py-robust}
+X_robust = np.arange(1, 7).reshape(-1, 1)
+y_robust = np.array([0, 0, 0, 4, 4, 40])
+f0 = np.median(y_robust)
+r = y_robust - f0
+j, cut = best_split(X_robust, np.sign(r))
+left = X_robust[:, j] <= cut
+f_lad = f0 + np.where(left, np.median(r[left]), np.median(r[~left]))
+print("切分点", cut, "LAD 预测", f_lad)
+print("更新前后绝对误差之和", abs(r).sum(), abs(y_robust-f_lad).sum())
+print("右叶观测均值", y_robust[~left].mean())
+
+right = r[~left]
+delta = 3
+a = np.median(right)
+approx = a + np.clip(right-a, -delta, delta).mean()
+exact = brentq(lambda g: np.clip(right-g, -delta, delta).sum(), right.min(), right.max())
+print("Huber 伪响应", np.clip(r, -delta, delta))
+print("右叶 Huber 更新量（一次近似、精确值）", approx, exact)
+```
+
+这里在相同的分裂区域比较叶内估计，平方损失右叶的预测是16，LAD预测是4。[R 求根](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/uniroot.html) · [Python 求根](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.brentq.html)
+
+## 二分类的梯度提升
+
+对于 $y\in\{0,1\}$，得分 $F$ 是对数优势，概率为 $p=1/(1+e^{-F})$。交叉熵为 $\log(1+e^F)-yF$，负梯度为 $y-p$，二阶导数为 $p(1-p)$。每叶从零出发的一次 Newton 更新为
+$$
+\gamma=\frac{\sum(y-p)}{\sum p(1-p)}.
+$$
+叶内纯类别时原损失的无约束最优更新可趋向无穷，本章使用有限的一次 Newton 近似。所有分子、分母都按更新前概率计算。
+
+### 例 11-5　两个变量上的 Logistic TreeBoost {#boost-example-5}
+
+正负类各半，初始得分为零，学习率为 $1/2$。两轮都在 $x_2=0.5$ 处分裂。第一轮已全部分对，第二轮仍能通过改善概率降低交叉熵。
+
+#### R 实验
+
+```{r ch11-r-logistic}
+xb <- cbind(x1 = c(0, 0, 0, 1, 1, 1), x2 = c(0, 0, 1, 0, 1, 1))
+yb <- c(0, 0, 1, 0, 1, 1)
+score <- rep(qlogis(mean(yb)), length(yb))
+binary_table <- data.frame(xb, y = yb)
+loss_sum <- function(y, p) -sum(ifelse(y == 1, log(p), log1p(-p)))
+cross_entropy <- loss_sum(yb, plogis(score))
+for (m in 1:2) {
+  p <- plogis(score)
+  u <- yb - p
+  tree <- find_stump(xb, u)
+  left <- xb[, tree$j] <= tree$cut
+  gamma <- function(ids) sum(u[ids]) / sum(p[ids] * (1 - p[ids]))
+  tree$leaf <- c(gamma(left), gamma(!left))
+  score <- score + 0.5 * leaf_prediction(tree, xb)
+  binary_table[[paste0("F", m)]] <- score
+  binary_table[[paste0("p", m)]] <- plogis(score)
+  cross_entropy[m + 1] <- loss_sum(yb, plogis(score))
+}
+knitr::kable(binary_table, digits = 4)
+knitr::kable(data.frame(轮数 = 0:2, 交叉熵总和 = cross_entropy), digits = 4)
+```
+
+```{r ch11-r-linear-logistic}
+zc <- scale(xb, center = TRUE, scale = FALSE)
+p0 <- rep(mean(yb), length(yb))
+b <- drop(crossprod(zc, yb - p0)) / colSums(zc^2)
+j <- which.max(b^2 * colSums(zc^2))
+direction <- b[j] * zc[, j]
+rho <- sum(direction * (yb - p0)) / sum(direction^2 * p0 * (1 - p0))
+linear_p <- plogis(qlogis(p0) + 0.5 * rho * direction)
+knitr::kable(data.frame(变量 = colnames(zc)[j], Newton步长 = rho,
+                        最低概率 = min(linear_p), 最高概率 = max(linear_p)), digits = 4)
+```
+
+#### Python 实验
+
+```{python boost-py-binary}
+X_bin = np.array([[0, 0], [0, 0], [0, 1], [1, 0], [1, 1], [1, 1]])
+y_bin = np.array([0, 0, 1, 0, 1, 1])
+score = np.full(len(y_bin), np.log(y_bin.mean() / (1-y_bin.mean())))
+for m in range(1, 3):
+    p = expit(score)
+    u = y_bin - p
+    j, cut = best_split(X_bin, u)
+    left = X_bin[:, j] <= cut
+    curvature = p * (1-p)
+    lo = u[left].sum() / curvature[left].sum()
+    hi = u[~left].sum() / curvature[~left].sum()
+    score += 0.5 * np.where(left, lo, hi)
+    prob = expit(score)
+    loss = (np.logaddexp(0, score) - y_bin*score).sum()
+    error = np.mean((prob >= 0.5) != y_bin)
+    print(f"第{m}轮，选 x{j+1}，两叶更新量 {lo:.4f}, {hi:.4f}")
+    print("概率", prob.round(4), f"交叉熵总和 {loss:.4f}，错误率 {error:.2f}")
+```
+
+```{python boost-py-linear-binary}
+centered = X_bin - X_bin.mean(axis=0)
+p0 = np.full(len(y_bin), y_bin.mean())
+slopes = centered.T @ (y_bin - p0) / (centered**2).sum(axis=0)
+j = np.argmax(slopes**2 * (centered**2).sum(axis=0))
+direction = slopes[j] * centered[:, j]
+rho = (direction @ (y_bin - p0)) / np.sum(direction**2 * p0 * (1-p0))
+linear_prob = expit(np.log(p0 / (1-p0)) + 0.5 * rho * direction)
+print("入选变量", j + 1, "Newton 步长", round(rho, 4))
+print("第一轮线性方向的分类概率", linear_prob.round(4))
+```
+
+第一轮与第二轮交叉熵总和分别约为1.8796、1.0217。当前二值特征中，线性方向第一轮的两组概率与树桩相同；连续变量上的线性方向则随输入平滑变化。[R Logistic 函数](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/Logistic.html)
+
+## 多分类梯度提升
+
+第 $k$ 类概率由 Softmax 给出，$p_k=\exp(F_k)/\sum_l\exp(F_l)$，伪响应为 $I(y=k)-p_k$。每轮使用轮初同一组概率，分别拟合各类回归树，叶更新乘以 $(K-1)/K$：
+$$
+\gamma_{jk}=\frac{K-1}{K}\frac{\sum_{i\in R_{jk}}[I(y_i=k)-p_{ik}]}{\sum_{i\in R_{jk}}p_{ik}(1-p_{ik})}.
+$$
+所有得分加上共同常数不改变概率，可减去各类别得分均值作中心化。计算指数前减去最大得分，可以提高数值稳定性。
+
+### 例 11-6　多分类的一次概率更新 {#boost-example-6}
+
+三类初始概率均为 $1/3$，某个观测属于第一类。为核对公式，假设各类树都把该观测单独分到一叶，学习率取 $1/2$。这只演示给定叶区域的更新，实际建树应限制最小叶样本数。
+
+#### R 实验
+
+```{r ch11-r-multi-functions}
+softmax <- function(f) {
+  e <- exp(f - apply(f, 1, max))
+  e / rowSums(e)
+}
+avg_loss <- function(f, labels) {
+  p <- softmax(f)
+  -mean(log(p[cbind(seq_along(labels), labels)]))
+}
+fit_round <- function(x, labels, f) {
+  p <- softmax(f)
+  K <- ncol(p)
+  lapply(seq_len(K), function(k) {
+    u <- (labels == k) - p[, k]
+    tree <- find_stump(x, u, min_leaf = 3)
+    left <- x[, tree$j] <= tree$cut
+    gamma <- function(ids) {
+      (K - 1) / K * sum(u[ids]) / sum(p[ids, k] * (1 - p[ids, k]))
+    }
+    tree$leaf <- c(gamma(left), gamma(!left))
+    tree
+  })
+}
+round_update <- function(trees, x) {
+  vapply(trees, leaf_prediction, numeric(nrow(x)), new_x = x)
+}
+```
+
+```{r ch11-r-example6}
+p_initial <- rep(1/3, 3)
+negative_gradient <- c(1, 0, 0) - p_initial
+leaf_update <- (2/3) * negative_gradient / (p_initial * (1-p_initial))
+score_update <- 0.5 * leaf_update
+new_probability <- drop(softmax(matrix(score_update, nrow = 1)))
+knitr::kable(data.frame(类别 = 1:3, 伪响应 = negative_gradient, 叶更新 = leaf_update,
+                        新得分 = score_update, 新概率 = new_probability), digits = 4)
+```
+
+#### Python 实验
+
+```{python boost-py-multiclass-one}
+p_example6 = np.full(3, 1/3)
+label_example6 = np.array([1., 0., 0.])
+u_example6 = label_example6 - p_example6
+gamma_example6 = (2/3) * u_example6 / (p_example6 * (1-p_example6))
+score_example6 = 0.5 * gamma_example6
+prob_example6 = softmax(score_example6)
+print(pd.DataFrame({"初始概率": p_example6, "伪响应": u_example6,
+                    "叶更新量": gamma_example6, "新得分": score_example6,
+                    "新概率": prob_example6}, index=[1, 2, 3]).round(4))
+```
+
+## 模型复杂度、正则化与预测评价
+
+学习率 $\nu$、树的分裂次数和轮数 $M$ 共同决定复杂度。平方损失下，对已最小二乘拟合的方向，残差平方和下降量为 $(2\nu-\nu^2)\|h\|^2$。例如例11-2第一轮取 $\nu=1/2$，残差平方和由20降到8。用验证损失选轮，最后用独立测试数据评价。
+
+树桩之和在回归均值或分类得分尺度上呈加性形式 $c+\sum_jf_j(x_j)$。两个变量的交互可以用交叉差分
+$$
+D_g=g(b,c)-g(a,c)-g(b,d)+g(a,d)
+$$
+判断。若某组取值使其非零，则一个变量的作用随另一个变量改变。允许条件分裂的浅树可产生同时含两个变量的叶区域。异或关系提供了树桩加性得分无法严格分离的例子。
+
+验证集置换重要性为打乱一列后的平均损失增量，再对多次置换求平均。验证集为 $\mathcal V$，第 $b$ 次打乱第 $j$ 列后，
+$$
+\Delta_{jb}=\frac{1}{|\mathcal V|}\sum_{i\in\mathcal V}
+\left[L\{y_i,\widehat F(\mathbfit{x}_i^{\pi_{jb}})\}-L\{y_i,\widehat F(\mathbfit{x}_i)\}\right],
+\qquad \overline\Delta_j=\frac1B\sum_{b=1}^B\Delta_{jb}.
+$$
+它描述当前模型的预测依赖。相关变量可能互相替代，若据此筛选变量，应在训练和验证阶段重新拟合，并通过重复划分检查稳定性。第十节给出完整计算。
+
+回归评价使用 MSE、MAE，分类同时查看错误率与交叉熵。准确率相同的概率模型，交叉熵仍可不同。
+
+## 案例：鸢尾花的三分类预测 {#boost-example-7}
+
+### 例 11-7　用验证集选择提升轮数
+
+例11-7使用150朵花的四个形态测量。每类按原行序划分30朵训练、10朵验证、10朵测试。验证集从0至100轮中选轮，测试集最后评价。
+
+### R 实验
+
+```{r ch11-r-iris-data}
+# data/chapter11.rda 中的 flowers 来自 datasets::iris。
+load("data/chapter11.rda")
+x_iris <- as.matrix(flowers[, 1:4])
+species <- levels(flowers$Species)
+target <- as.integer(flowers$Species)
+within_class <- ave(seq_len(nrow(flowers)), flowers$Species, FUN = seq_along)
+role <- ifelse(within_class %% 5 == 0, "test", ifelse(within_class %% 5 == 4, "valid", "train"))
+train <- which(role == "train")
+valid <- which(role == "valid")
+test <- which(role == "test")
+knitr::kable(table(物种 = flowers$Species, 分组 = role))
+```
+
+```{r ch11-r-early-stop}
+nu <- 0.1
+M <- 100
+xt <- x_iris[train, , drop = FALSE]
+xv <- x_iris[valid, , drop = FALSE]
+ft <- matrix(0, nrow(xt), length(species))
+fv <- matrix(0, nrow(xv), length(species))
+history <- data.frame(m = 0:M, train_loss = NA_real_, valid_loss = NA_real_)
+history[1, 2:3] <- c(avg_loss(ft, target[train]), avg_loss(fv, target[valid]))
+ensemble <- vector("list", M)
+for (m in seq_len(M)) {
+  ensemble[[m]] <- fit_round(xt, target[train], ft)
+  ft <- ft + nu * round_update(ensemble[[m]], xt)
+  fv <- fv + nu * round_update(ensemble[[m]], xv)
+  history[m + 1, 2:3] <- c(avg_loss(ft, target[train]), avg_loss(fv, target[valid]))
+}
+best_m <- history$m[which.min(history$valid_loss)]
+knitr::kable(subset(history, m %in% c(0, best_m, M)), digits = 4,
+             col.names = c("轮数", "训练平均交叉熵", "验证平均交叉熵"), row.names = FALSE)
+```
+
+```{r ch11-r-loss-curve, fig.cap="鸢尾花训练集与验证集的平均交叉熵。竖虚线标出验证集选定的轮数。"}
+curves <- rbind(data.frame(m = history$m, split = "train_loss", loss = history$train_loss),
+                data.frame(m = history$m, split = "valid_loss", loss = history$valid_loss))
+iris_loss_plot <- ggplot(curves, aes(m, loss, colour = split)) +
+  geom_line(linewidth = 0.9) +
+  geom_vline(xintercept = best_m, linetype = "dashed") +
+  scale_colour_manual(values = c(train_loss = "#245E77", valid_loss = "#AD652E"),
+                      labels = c("Training", "Validation")) +
+  labs(x = "Boosting rounds", y = "Mean cross-entropy", colour = NULL) +
+  theme_minimal(base_size = 12)
+iris_loss_plot
+```
+
+```{r ch11-r-test}
+x_test <- x_iris[test, , drop = FALSE]
+f_test <- matrix(0, nrow(x_test), length(species))
+for (m in seq_len(best_m)) {
+  f_test <- f_test + nu * round_update(ensemble[[m]], x_test)
+}
+prob <- softmax(f_test)
+pred_class <- max.col(prob, ties.method = "first")
+cm <- table(实际 = flowers$Species[test], 预测 = factor(species[pred_class], levels = species))
+knitr::kable(cm)
+knitr::kable(data.frame(选定轮数 = best_m, 正确数 = sum(pred_class == target[test]),
+                        测试样本数 = length(test), 准确率 = mean(pred_class == target[test]),
+                        平均交叉熵 = avg_loss(f_test, target[test])), digits = 4)
+```
+
+在候选区间中，验证损失最低的是100轮，位于搜索上界。30朵测试花中27朵分对，三次误判均为virginica分成versicolor，测试平均交叉熵为0.2781。这是固定划分下的预测表现。[iris 数据说明](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/iris.html)
+
+### Python 实验
+
+```{python boost-py-iris-data}
+iris = pd.read_csv("data/chapter11_iris.csv")
+features = ["Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"]
+X_iris = iris[features].to_numpy()
+names = ["setosa", "versicolor", "virginica"]
+labels = pd.Categorical(iris["Species"], categories=names).codes
+number = iris.groupby("Species").cumcount().to_numpy() + 1
+test = number % 5 == 0
+valid = number % 5 == 4
+train = ~(valid | test)
+print(pd.crosstab(iris["Species"], np.select([train, valid], ["训练", "验证"], default="测试")))
+```
+
+```{python boost-py-iris-fit}
+K = len(names)
+Y = np.eye(K)[labels[train]]
+fit_score = np.zeros_like(Y)
+val_score = np.zeros((valid.sum(), K))
+nu = 0.1
+
+def mean_loss(scores, true_class):
+    prob = softmax(scores, axis=1)
+    return -np.log(prob[np.arange(len(true_class)), true_class]).mean()
+
+train_loss = [mean_loss(fit_score, labels[train])]
+val_loss = [mean_loss(val_score, labels[valid])]
+rounds = []
+for m in range(100):
+    p = softmax(fit_score, axis=1)  # 本轮所有类别共用这组概率
+    trees = []
+    for k in range(K):
+        u = Y[:, k] - p[:, k]
+        weight = p[:, k] * (1-p[:, k])
+        j, cut = best_split(X_iris[train], u, min_leaf=3)
+        left = X_iris[train, j] <= cut
+        lo = (K-1)/K * u[left].sum() / weight[left].sum()
+        hi = (K-1)/K * u[~left].sum() / weight[~left].sum()
+        trees.append((j, cut, lo, hi))
+        fit_score[:, k] += nu * np.where(left, lo, hi)
+        val_score[:, k] += nu * np.where(X_iris[valid, j] <= cut, lo, hi)
+    rounds.append(trees)
+    train_loss.append(mean_loss(fit_score, labels[train]))
+    val_loss.append(mean_loss(val_score, labels[valid]))
+
+best_m = int(np.argmin(val_loss))
+print("验证集选择的轮数", best_m, "最小验证交叉熵", round(val_loss[best_m], 4))
+```
+
+```{python boost-py-iris-fig, fig.cap="鸢尾花三分类的训练与验证平均交叉熵（Python 实验）"}
+fig, ax = plt.subplots(figsize=(6.5, 3.4), layout="constrained")
+ax.plot(train_loss, label="Training", color="#25698B")
+ax.plot(val_loss, label="Validation", color="#A65630")
+ax.axvline(best_m, color="#536570", linestyle=":", label=f"Selected round {best_m}")
+ax.set(xlabel="Boosting round", ylabel="Mean cross-entropy")
+ax.legend()
+plt.show()
+```
+
+```{python boost-py-iris-test}
+test_score = np.zeros((test.sum(), K))
+for trees in rounds[:best_m]:
+    for k, (j, cut, lo, hi) in enumerate(trees):
+        test_score[:, k] += nu * np.where(X_iris[test, j] <= cut, lo, hi)
+pred = test_score.argmax(axis=1)
+counts = np.zeros((K, K), dtype=int)
+np.add.at(counts, (labels[test], pred), 1)
+print(pd.DataFrame(counts, index=names, columns=names))
+print("测试准确率", round(np.mean(pred == labels[test]), 4))
+print("测试平均交叉熵", round(mean_loss(test_score, labels[test]), 4))
+```
+
+## 案例：两个协变量上的预测面与交互 {#boost-r-interactions}
+
+### 例 11-8　一个变量的作用为何会改变方向
+
+例11-8对应书稿的三维响应面、概率面及置换重要性结果。
+
+### R 实验
+
+设 $x_1,x_2$ 在 $[-1,1]$ 上独立均匀取值。回归的真实均值为 $f(x_1,x_2)=1.5x_1+2x_1x_2+\sin(\pi x_2)$，另加标准差为 0.25 的正态误差。分类的真实概率为 $\operatorname{logit}^{-1}(x_1+4x_1x_2)$，再按该概率生成 0/1 标签。乘积项使一个变量的作用随另一个变量改变。已知生成机制便于把拟合面与真值对照。
+
+同一 CSV 保存 1000 个模拟观测，前 600 个训练、中间 200 个验证、最后 200 个测试。`noise` 是额外生成的无关变量，仅在重要性扩展实验使用。R 数据包可用以下代码重建。
+
+```{r ch11-int-data}
+# 所有随机量使用同一个种子，先生成两个协变量和独立的无关变量。
+set.seed(20261206)
+interaction_data <- data.frame(x1 = runif(1000, -1, 1), x2 = runif(1000, -1, 1),
+                               noise = runif(1000, -1, 1))
+interaction_data$mean_y <- with(interaction_data, 1.5*x1 + 2*x1*x2 + sin(pi*x2))
+interaction_data$true_p <- with(interaction_data, plogis(x1 + 4*x1*x2))
+interaction_data$y <- interaction_data$mean_y + rnorm(1000, sd = 0.25)
+interaction_data$class_y <- rbinom(1000, 1, interaction_data$true_p)
+interaction_data$split <- rep(c("train", "valid", "test"), c(600, 200, 200))
+write.csv(interaction_data, "data/chapter11_interactions.csv", row.names = FALSE)
+save(interaction_data, file = "data/chapter11_interactions.rda")
+head(interaction_data, 4) |> knitr::kable(digits = 3)
+```
+
+#### 用验证损失比较基学习器
+
+树桩每轮只分裂一次；`gbm` 中 `interaction.depth = 2` 的树每轮最多分裂两次，能在前一次分裂产生的区域内继续按另一个变量分裂。这里称为“双分裂浅树”。学习率取 0.05，候选轮数为 1 至 600，每叶至少 10 个训练观测。`bag.fraction = 1` 表示每轮使用全部训练样本。[gbm() 参数文档](https://search.r-project.org/CRAN/refmans/gbm/html/gbm.html)
+
+```{r ch11-int-fit}
+tr_int <- subset(interaction_data, split == "train")
+va_int <- subset(interaction_data, split == "valid")
+te_int <- subset(interaction_data, split == "test")
+int_loss <- function(y, pred, distribution) {
+  if (distribution == "gaussian") return(mean((y - pred)^2))
+  # 避免 log(0)；这只限制用于计算损失的数值边界。
+  p <- pmax(1e-12, pmin(1 - 1e-12, pred))
+  -mean(y * log(p) + (1-y) * log1p(-p))
+}
+fit_int <- function(response, distribution, depth, variables = c("x1", "x2")) {
+  model <- gbm::gbm(reformulate(variables, response), data = tr_int,
+    distribution = distribution, n.trees = 600, interaction.depth = depth,
+    shrinkage = 0.05, n.minobsinnode = 10, bag.fraction = 1, verbose = FALSE)
+  validation <- sapply(1:600, function(m) {
+    pred <- predict(model, va_int, n.trees = m, type = "response")
+    int_loss(va_int[[response]], pred, distribution)
+  })
+  list(model = model, m = which.min(validation), validation = validation,
+       response = response, distribution = distribution)
+}
+reg_stump <- fit_int("y", "gaussian", 1)
+reg_shallow <- fit_int("y", "gaussian", 2)
+cls_stump <- fit_int("class_y", "bernoulli", 1)
+cls_shallow <- fit_int("class_y", "bernoulli", 2)
+int_predict <- function(fit, newdata) {
+  predict(fit$model, newdata, n.trees = fit$m, type = "response")
+}
+```
+
+只含线性主效应的普通回归和 Logistic 回归作为基准。下表的测试损失在验证选轮完成后计算，回归用均方误差，分类用平均交叉熵。
+
+```{r ch11-int-results}
+reg_linear <- lm(y ~ x1 + x2, data = tr_int)
+cls_linear <- glm(class_y ~ x1 + x2, data = tr_int, family = binomial())
+int_fits <- list(reg_stump, reg_shallow, cls_stump, cls_shallow)
+int_results <- data.frame(
+  task = rep(c("回归", "分类"), each = 3),
+  model = rep(c("线性主效应", "树桩提升", "双分裂浅树提升"), 2),
+  rounds = c(NA, reg_stump$m, reg_shallow$m, NA, cls_stump$m, cls_shallow$m),
+  validation_loss = c(int_loss(va_int$y, predict(reg_linear, va_int), "gaussian"),
+    min(reg_stump$validation), min(reg_shallow$validation),
+    int_loss(va_int$class_y, predict(cls_linear, va_int, type = "response"), "bernoulli"),
+    min(cls_stump$validation), min(cls_shallow$validation)),
+  test_loss = c(int_loss(te_int$y, predict(reg_linear, te_int), "gaussian"),
+    int_loss(te_int$y, int_predict(reg_stump, te_int), "gaussian"),
+    int_loss(te_int$y, int_predict(reg_shallow, te_int), "gaussian"),
+    int_loss(te_int$class_y, predict(cls_linear, te_int, type = "response"), "bernoulli"),
+    int_loss(te_int$class_y, int_predict(cls_stump, te_int), "bernoulli"),
+    int_loss(te_int$class_y, int_predict(cls_shallow, te_int), "bernoulli")))
+int_results$test_accuracy <- c(rep(NA_real_, 3),
+  mean((predict(cls_linear, te_int, type = "response") >= 0.5) == te_int$class_y),
+  mean((int_predict(cls_stump, te_int) >= 0.5) == te_int$class_y),
+  mean((int_predict(cls_shallow, te_int) >= 0.5) == te_int$class_y))
+knitr::kable(int_results, digits = 4,
+             col.names = c("任务", "模型", "验证选定轮数", "验证损失", "测试损失", "测试准确率"))
+```
+
+树桩提升能改善单变量非线性，但回归预测均值、分类的 logit 得分仍受加性形式约束。Logistic 变换后的概率面可以弯曲，判断本例交互还需比较 logit 关系及真值结构。双分裂浅树允许一个变量的分裂取决于另一个变量所在的区域。在这个有交互项的数据生成机制下，两项任务的双分裂浅树都获得更低的测试损失。三个模型的复杂度和拟合方式不同，比较针对这份同源数据与固定划分。
+
+#### 旋转三维响应面与概率面
+
+在下面的图中拖动鼠标可以旋转，滚轮可以缩放。两个横轴是协变量，竖轴在回归中是预测均值，在分类中是第 1 类概率。各组面板共用竖轴范围，可用相同视角比较面如何弯曲。
+
+```{r ch11-int-surfaces}
+axis_int <- seq(-1, 1, length.out = 41)
+grid_int <- expand.grid(x1 = axis_int, x2 = axis_int)
+# expand.grid() 让 x1 先变化。矩阵的行对应 x1、列对应 x2。
+as_surface <- function(z) matrix(z, nrow = length(axis_int))
+reg_surfaces <- list(
+  "真实均值" = as_surface(with(grid_int, 1.5*x1 + 2*x1*x2 + sin(pi*x2))),
+  "线性主效应" = as_surface(predict(reg_linear, grid_int)),
+  "树桩提升" = as_surface(int_predict(reg_stump, grid_int)),
+  "双分裂浅树提升" = as_surface(int_predict(reg_shallow, grid_int)))
+cls_surfaces <- list(
+  "真实概率" = as_surface(with(grid_int, plogis(x1 + 4*x1*x2))),
+  "Logistic 主效应" = as_surface(predict(cls_linear, grid_int, type = "response")),
+  "树桩提升" = as_surface(int_predict(cls_stump, grid_int)),
+  "双分裂浅树提升" = as_surface(int_predict(cls_shallow, grid_int)))
+interactive_surface <- function(surfaces, ztitle, limits) {
+  # 四个场景按两行两列排布，与书稿的真值、线性、树桩、浅树四面板对应。
+  chart <- plotly::plot_ly(height = 740)
+  scenes <- list()
+  for (j in seq_along(surfaces)) {
+    id <- if (j == 1) "scene" else paste0("scene", j)
+    column <- (j - 1) %% 2
+    row <- (j - 1) %/% 2
+    chart <- plotly::add_surface(chart, x = axis_int, y = axis_int,
+      z = t(surfaces[[j]]), scene = id, colorscale = "Viridis",
+      cmin = limits[1], cmax = limits[2], showscale = FALSE)
+    scenes[[id]] <- list(domain = list(x = c(column/2 + 0.01, (column+1)/2 - 0.01),
+                                 y = c(0.52 - row*0.52, 0.95 - row*0.52)),
+      xaxis = list(title = "x1", range = c(-1, 1)),
+      yaxis = list(title = "x2", range = c(-1, 1)),
+      zaxis = list(title = ztitle, range = limits),
+      camera = list(eye = list(x = 1.6, y = 1.6, z = 1.2)))
+  }
+  titles <- lapply(seq_along(surfaces), function(j) {
+    list(x = 0.25 + ((j-1) %% 2)*0.5, y = 0.99 - ((j-1) %/% 2)*0.52,
+         xref = "paper", yref = "paper",
+         text = names(surfaces)[j], showarrow = FALSE)
+  })
+  do.call(plotly::layout, c(list(chart), scenes,
+                          list(annotations = titles, margin = list(l=0, r=0, b=0, t=15))))
+}
+interactive_surface(reg_surfaces, "预测均值", range(unlist(reg_surfaces)))
+```
+
+```{r ch11-int-probability-surface}
+interactive_surface(cls_surfaces, "第 1 类概率", c(0, 1))
+```
+
+回归真值中的交互项 $2x_1x_2$ 使得沿 $x_1$ 方向的斜率随 $x_2$ 改变。分类真值中，$x_2$ 取 -1 与 1 时，沿 $x_1$ 的 logit 斜率分别为 -3 与 5，方向发生反转。只有单变量相加的树桩模型难以恢复这种关系。
+
+#### 加入无关变量后，怎样阅读变量重要性
+
+现在额外放入独立的 `noise`，仍用验证集选择双分裂浅树的轮数。然后在验证集上单独打乱某一变量，保留其他列和标签不动。打乱后损失增量越大，表示当前模型越依赖该变量提供的预测信息。这是模型的预测依赖度，解释时还要考虑变量间相关与样本波动。
+
+```{r ch11-int-importance}
+reg_with_noise <- fit_int("y", "gaussian", 2, c("x1", "x2", "noise"))
+cls_with_noise <- fit_int("class_y", "bernoulli", 2, c("x1", "x2", "noise"))
+permutation_importance <- function(fit) {
+  baseline <- int_loss(va_int[[fit$response]], int_predict(fit, va_int), fit$distribution)
+  set.seed(1206)
+  values <- sapply(c("x1", "x2", "noise"), function(variable) {
+    replicate(20, {
+      changed <- va_int
+      changed[[variable]] <- sample(changed[[variable]])
+      int_loss(changed[[fit$response]], int_predict(fit, changed), fit$distribution) - baseline
+    })
+  })
+  data.frame(variable = colnames(values), increase = colMeans(values),
+             sd = apply(values, 2, sd))
+}
+importance_int <- rbind(
+  transform(permutation_importance(reg_with_noise), task = "回归"),
+  transform(permutation_importance(cls_with_noise), task = "分类"))
+knitr::kable(importance_int, digits = 4,
+             col.names = c("变量", "平均验证损失增量", "置换间标准差", "任务"), row.names = FALSE)
+```
+
+`noise` 的增量接近零，而有预测作用的两列被打乱后，损失明显增加。加入候选变量以后，可以先用这类指标筛查模型实际利用了哪些信息，再以新的验证或重抽样检查筛选是否稳定。本例的两个三维预测面仍使用只有 $x_1,x_2$ 的主模型。
+
+### Python 实验
+
+#### 两个协变量的回归面与分类概率面 {#boost-python-interaction}
+
+一个变量的作用可能随着另一个变量而改变。下面使用两个取值在 $[-1,1]$ 内的协变量，设置回归均值与分类概率为
+
+$$
+f(x_1,x_2)=1.5x_1+2x_1x_2+\sin(\pi x_2),\qquad
+p(x_1,x_2)=\frac{1}{1+\exp[-(x_1+4x_1x_2)]}.
+$$
+
+回归观测为 $y=f(x_1,x_2)+\varepsilon$，其中 $\varepsilon\sim N(0,0.25^2)$；分类标签按概率 $p$ 生成。配套 CSV 固定保存这一次模拟生成的 1 000 行，其中训练集 600 行、验证集和测试集各 200 行。`noise` 是独立生成的无关协变量，先保留给后面的重要性比较，两个三维图的模型都只使用 `x1`、`x2`。
+
+```{python boost-py-interaction-read}
+from sklearn.ensemble import GradientBoostingRegressor, GradientBoostingClassifier
+from sklearn.metrics import mean_squared_error, log_loss, accuracy_score
+from sklearn.linear_model import LinearRegression, LogisticRegression
+from sklearn.inspection import permutation_importance
+
+interaction = pd.read_csv("data/chapter11_interactions.csv")
+print(interaction.head(4).round(4).to_string(index=False))
+print(interaction.groupby("split").size())
+features = ["x1", "x2"]
+is_train = interaction["split"].eq("train")
+is_valid = interaction["split"].eq("valid")
+is_test = interaction["split"].eq("test")
+X_train = interaction.loc[is_train, features]
+X_valid = interaction.loc[is_valid, features]
+X_test = interaction.loc[is_test, features]
+```
+
+主效应树桩每棵只允许一次分裂；浅树每棵最多允许两次分裂，让一个叶区域可以同时依赖 $x_1$ 和 $x_2$。两者使用相同的学习率、最大轮数和最小叶样本数。下面固定学习率为 0.05，验证集从第 1 至 600 轮中选择损失最小的最早一轮，再把所选模型用于测试集。R 的 `gbm` 与 scikit-learn 的建树和叶更新实现有所不同，分别报告各自的结果。[梯度提升回归器](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.GradientBoostingRegressor.html) · [梯度提升分类器](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.GradientBoostingClassifier.html)
+
+```{python boost-py-interaction-regression}
+# 与书稿的基准相同，仅放入 x1、x2 的一次主效应。
+linear_regression = LinearRegression().fit(X_train, interaction.loc[is_train, "y"])
+linear_val_mse = mean_squared_error(interaction.loc[is_valid, "y"],
+                                     linear_regression.predict(X_valid))
+linear_test_mse = mean_squared_error(interaction.loc[is_test, "y"],
+                                      linear_regression.predict(X_test))
+regression_models = {"Linear main effects": linear_regression}
+regression_rows = [["Linear main effects", None, linear_val_mse, linear_test_mse]]
+for splits, name in [(1, "Stump"), (2, "Two splits")]:
+    # max_leaf_nodes 是叶数，所以分裂次数加 1 得到允许的最大叶数。
+    # max_depth=2 同时限制从根到叶的最长路径，允许两变量的条件分裂。
+    settings = dict(learning_rate=0.05, max_depth=2, max_leaf_nodes=splits + 1,
+                    min_samples_leaf=10, subsample=1, random_state=20261206)
+    full = GradientBoostingRegressor(n_estimators=600, **settings)
+    full.fit(X_train, interaction.loc[is_train, "y"])
+    val_mse = [mean_squared_error(interaction.loc[is_valid, "y"], pred)
+               for pred in full.staged_predict(X_valid)]
+    chosen = int(np.argmin(val_mse)) + 1
+    # 用已选轮数重新拟合相同训练样本。测试数据始终未参与拟合与选轮。
+    model = GradientBoostingRegressor(n_estimators=chosen, **settings)
+    model.fit(X_train, interaction.loc[is_train, "y"])
+    test_mse = mean_squared_error(interaction.loc[is_test, "y"], model.predict(X_test))
+    regression_models[name] = model
+    regression_rows.append([name, chosen, val_mse[chosen - 1], test_mse])
+regression_results = pd.DataFrame(regression_rows,
+                                 columns=["Learner", "Rounds", "Validation MSE", "Test MSE"])
+regression_results["Rounds"] = pd.array(regression_results["Rounds"], dtype="Int64")
+print(regression_results.round(4).to_string(index=False))
+```
+
+浅树在测试集上的均方误差约为 0.0970，树桩约为 0.4754。新增条件分裂后，模型能学习乘积项中两变量的共同变化。
+
+三维图把两个水平轴留给协变量，用高度表示响应均值。四幅图按先上后下、每行从左至右排列，依次是真实生成函数、线性主效应、树桩提升和允许两次分裂的浅树提升。四幅图共用视角和高度范围。观察 $x_1$ 方向的斜率怎样随着 $x_2$ 改变，再比较两个拟合面能否重现这种变化。
+
+```{python boost-py-interaction-regression-surface, fig.width=8.8, fig.height=7.5, fig.cap="双协变量回归的真实均值面及三种模型的预测面（Python 实验）。"}
+axis_values = np.linspace(-1, 1, 41)
+xx, yy = np.meshgrid(axis_values, axis_values)
+grid = pd.DataFrame({"x1": xx.ravel(), "x2": yy.ravel()})
+true_mean = 1.5 * xx + 2 * xx * yy + np.sin(np.pi * yy)
+reg_surfaces = [true_mean] + [model.predict(grid).reshape(xx.shape)
+                              for model in regression_models.values()]
+# 三维坐标轴会伸出面板，留出左右边距；figsize 和 wspace 可调整图面疏密。
+fig = plt.figure(figsize=(8.8, 7.5))
+fig.subplots_adjust(left=0.08, right=0.95, bottom=0.06, top=0.95, wspace=0.15, hspace=0.15)
+zlow = min(surface.min() for surface in reg_surfaces)
+zhigh = max(surface.max() for surface in reg_surfaces)
+for panel, (title, surface) in enumerate(zip(["True mean", "Linear main effects", "Stump", "Two splits"], reg_surfaces), 1):
+    ax = fig.add_subplot(2, 2, panel, projection="3d")
+    mesh = ax.plot_surface(xx, yy, surface, cmap="viridis", vmin=zlow, vmax=zhigh,
+                           linewidth=0, antialiased=True, alpha=0.95)
+    axis_labels = ax.set(title=title, xlabel="x1", ylabel="x2", zlabel="Mean response",
+                         zlim=(zlow, zhigh))
+    axis_setting = ax.set_xticks([-1, -0.5, 0, 0.5, 1])
+    axis_setting = ax.set_yticks([-1, -0.5, 0, 0.5, 1])
+    ax.tick_params(labelsize=8, pad=1)
+    axis_setting = ax.set_xlabel("x1", fontsize=9, labelpad=1)
+    axis_setting = ax.set_ylabel("x2", fontsize=9, labelpad=1)
+    axis_setting = ax.set_zlabel("Mean y", fontsize=9, labelpad=2)
+    axis_setting = ax.set_title(title, fontsize=11)
+    ax.view_init(elev=26, azim=-130)
+plt.show()
+```
+
+```{python boost-py-interaction-classification}
+# penalty=None 使 Logistic 基准与书稿的无惩罚主效应模型对应。
+linear_classifier = LogisticRegression(penalty=None, tol=1e-12, max_iter=1000)
+linear_classifier.fit(X_train, interaction.loc[is_train, "class_y"])
+linear_val_ce = log_loss(interaction.loc[is_valid, "class_y"],
+                          linear_classifier.predict_proba(X_valid))
+linear_test_ce = log_loss(interaction.loc[is_test, "class_y"],
+                           linear_classifier.predict_proba(X_test))
+linear_accuracy = accuracy_score(interaction.loc[is_test, "class_y"],
+                                  linear_classifier.predict(X_test))
+classification_models = {"Logistic main effects": linear_classifier}
+classification_rows = [["Logistic main effects", None, linear_val_ce,
+                         linear_test_ce, linear_accuracy]]
+for splits, name in [(1, "Stump"), (2, "Two splits")]:
+    settings = dict(learning_rate=0.05, max_depth=2, max_leaf_nodes=splits + 1,
+                    min_samples_leaf=10, subsample=1, random_state=20261206)
+    full = GradientBoostingClassifier(n_estimators=600, **settings)
+    full.fit(X_train, interaction.loc[is_train, "class_y"])
+    val_ce = [log_loss(interaction.loc[is_valid, "class_y"], prob)
+              for prob in full.staged_predict_proba(X_valid)]
+    chosen = int(np.argmin(val_ce)) + 1
+    model = GradientBoostingClassifier(n_estimators=chosen, **settings)
+    model.fit(X_train, interaction.loc[is_train, "class_y"])
+    prob = model.predict_proba(X_test)
+    ce = log_loss(interaction.loc[is_test, "class_y"], prob)
+    accuracy = accuracy_score(interaction.loc[is_test, "class_y"], model.predict(X_test))
+    classification_models[name] = model
+    classification_rows.append([name, chosen, val_ce[chosen - 1], ce, accuracy])
+classification_results = pd.DataFrame(classification_rows,
+    columns=["Learner", "Rounds", "Validation CE", "Test CE", "Test accuracy"])
+classification_results["Rounds"] = pd.array(classification_results["Rounds"], dtype="Int64")
+print(classification_results.round(4).to_string(index=False))
+```
+
+浅树的测试平均交叉熵约为 0.5872，低于树桩的 0.6977；对应测试准确率为 0.675 和 0.500。标签按概率随机生成，所以即使给出真实概率，也不意味着每个标签都能被完全预测。
+
+分类图的高度是 $P(Y=1\mid x_1,x_2)$，取值范围为 0 至 1；底面的曲线标出概率为 0.5 的位置。在真实模型中，$x_1$ 的条件 log-odds 斜率为 $1+4x_2$，会随 $x_2$ 改变符号。这个翻转来自交互项。评价分类面时同时看概率变化和测试交叉熵。树桩模型的加性约束施加在对数优势得分上，Logistic 变换后的概率面也可以弯曲，因此需要结合条件得分关系判断交互。
+
+```{python boost-py-interaction-classification-surface, fig.width=8.8, fig.height=7.5, fig.cap="双协变量分类的真实概率面及三种模型的预测面（Python 实验）。"}
+true_probability = expit(xx + 4 * xx * yy)
+class_surfaces = [true_probability] + [model.predict_proba(grid)[:, 1].reshape(xx.shape)
+                                      for model in classification_models.values()]
+# 三维坐标轴会伸出面板，留出左右边距；figsize 和 wspace 可调整图面疏密。
+fig = plt.figure(figsize=(8.8, 7.5))
+fig.subplots_adjust(left=0.08, right=0.95, bottom=0.06, top=0.95, wspace=0.15, hspace=0.15)
+for panel, (title, surface) in enumerate(zip(["True probability", "Logistic main effects", "Stump", "Two splits"], class_surfaces), 1):
+    ax = fig.add_subplot(2, 2, panel, projection="3d")
+    mesh = ax.plot_surface(xx, yy, surface, cmap="viridis", vmin=0, vmax=1,
+                           linewidth=0, antialiased=True, alpha=0.95)
+    boundary = ax.contour(xx, yy, surface, levels=[0.5], zdir="z", offset=0,
+                          colors="#AD652E", linewidths=1)
+    axis_labels = ax.set(title=title, xlabel="x1", ylabel="x2", zlabel="P(class 1)", zlim=(0, 1))
+    axis_setting = ax.set_xticks([-1, -0.5, 0, 0.5, 1])
+    axis_setting = ax.set_yticks([-1, -0.5, 0, 0.5, 1])
+    ax.tick_params(labelsize=8, pad=1)
+    axis_setting = ax.set_xlabel("x1", fontsize=9, labelpad=1)
+    axis_setting = ax.set_ylabel("x2", fontsize=9, labelpad=1)
+    axis_setting = ax.set_zlabel("P(Y=1)", fontsize=9, labelpad=2)
+    axis_setting = ax.set_title(title, fontsize=11)
+    ax.view_init(elev=26, azim=-130)
+plt.show()
+```
+
+#### 验证集置换重要性：加入一个无关变量 {#boost-python-permutation}
+
+在相同数据中加入独立噪声 `noise`，可检验排序能否识别主要预测信息。仍只用训练集拟合、验证集选轮。然后在验证集将一个变量的顺序打乱，观察损失增加多少，重复 20 次。回归使用均方误差的增加量，分类使用平均交叉熵的增加量；两个任务各有自己的损失尺度。[置换重要性文档](https://scikit-learn.org/stable/modules/permutation_importance.html)
+
+```{python boost-py-interaction-importance}
+all_features = ["x1", "x2", "noise"]
+train_all = interaction.loc[is_train, all_features]
+valid_all = interaction.loc[is_valid, all_features]
+importance_rows = []
+for task, response, model_type, scoring in [
+    ("Regression", "y", GradientBoostingRegressor, "neg_mean_squared_error"),
+    ("Classification", "class_y", GradientBoostingClassifier, "neg_log_loss")]:
+    settings = dict(learning_rate=0.05, max_depth=2, max_leaf_nodes=3,
+                    min_samples_leaf=10, subsample=1, random_state=20261206)
+    full = model_type(n_estimators=600, **settings)
+    full.fit(train_all, interaction.loc[is_train, response])
+    predictions = (full.staged_predict(valid_all) if task == "Regression"
+                   else full.staged_predict_proba(valid_all))
+    loss = mean_squared_error if task == "Regression" else log_loss
+    values = [loss(interaction.loc[is_valid, response], pred) for pred in predictions]
+    chosen = int(np.argmin(values)) + 1
+    model = model_type(n_estimators=chosen, **settings)
+    model.fit(train_all, interaction.loc[is_train, response])
+    result = permutation_importance(model, valid_all, interaction.loc[is_valid, response],
+                                    scoring=scoring, n_repeats=20, random_state=20261206)
+    for feature, mean, sd in zip(all_features, result.importances_mean, result.importances_std):
+        importance_rows.append([task, feature, chosen, mean, sd])
+importance_results = pd.DataFrame(importance_rows,
+    columns=["Task", "Feature", "Rounds", "Mean loss increase", "SD across permutations"])
+print(importance_results.round(4).to_string(index=False))
+```
+
+置换重要性衡量当前模型利用了多少预测信息。小于零表示本次置换后的损失反而略低，可以结合多次置换的变异判断。若要据此删除变量并重新建模，需要把筛选放在训练和验证流程内，并用新留出的数据评价。重要性排序本身不提供显著性检验，相关变量还可能相互分担预测信息。
+
+## 本章小结 {-}
+
+从损失确定目标，用负梯度确定改进方向，再以弱学习器逐轮构造函数。平方、稳健、二分类和多分类实验共享这个框架。双协变量实验显示，能表达交互的基学习器与验证选轮共同决定预测表现。
+
+## 配套练习 {-}
+
+1. 对例 11-1的数据，将响应替换为 $(1,3,5,7)$，计算线性回归拟合值及最优树桩的残差平方和，比较两种模型。
+
+2. 证明回归树的平方和下降公式 $\Delta Q=n_Ln_R(\bar y_L-\bar y_R)^2/(n_L+n_R)$。
+
+3. 对例 11-2取 $\nu=1/2$，完成第二轮树桩提升，比较三个候选切分点的平方和，并计算新的预测值。
+
+4. 证明全变量最小二乘基学习器在 $\nu=1$ 时一次更新即达到普通最小二乘解，并说明为什么第二轮拟合为零。
+
+5. 对数据 $(0,0,0,4,4,100)$，重新完成例 11-4的 LAD 提升，比较更换异常值前后的叶节点预测值。
+
+6. 设某二分类树的一个叶节点含四个观测，标签为 $(1,1,1,0)$，当前预测概率均为 $1/2$。计算伪响应、Newton 更新量以及 $\nu=1/2$ 时的新预测概率。
+
+7. 说明为什么多个树桩的加法组合无法严格正确分类异或数据，而一棵允许两层分裂的树可以做到。
+
+## 参考文献 {-}
+
+Friedman, J. H. (2001). Greedy Function Approximation: A Gradient Boosting Machine. *The Annals of Statistics*, 29(5), 1189–1232. [原文](https://doi.org/10.1214/aos/1013203451)

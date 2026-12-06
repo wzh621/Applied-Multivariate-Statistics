@@ -54,6 +54,13 @@
 <link href="libs/anchor-sections-1.1.0/anchor-sections.css" rel="stylesheet" />
 <link href="libs/anchor-sections-1.1.0/anchor-sections-hash.css" rel="stylesheet" />
 <script src="libs/anchor-sections-1.1.0/anchor-sections.js"></script>
+<script src="libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+<script src="libs/plotly-binding-4.12.1/plotly.js"></script>
+<script src="libs/typedarray-0.1/typedarray.min.js"></script>
+<link href="libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet" />
+<script src="libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
+<link href="libs/plotly-htmlwidgets-css-2.25.2/plotly-htmlwidgets.css" rel="stylesheet" />
+<script src="libs/plotly-main-2.25.2/plotly-latest.min.js"></script>
 
 
 <style type="text/css">
@@ -341,6 +348,48 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 <li class="chapter" data-level="10.3.2" data-path="canonical-correlation.html"><a href="canonical-correlation.html#ch09-py-results"><i class="fa fa-check"></i><b>10.3.2</b> 原始数据与主要结果</a></li>
 <li class="chapter" data-level="10.3.3" data-path="canonical-correlation.html"><a href="canonical-correlation.html#ch09-py-plots"><i class="fa fa-check"></i><b>10.3.3</b> 绘制典型得分并比较模型</a></li>
 </ul></li>
+</ul></li>
+<li class="chapter" data-level="11" data-path="gradient-boosting.html"><a href="gradient-boosting.html"><i class="fa fa-check"></i><b>11</b> 分类与回归：梯度提升方法</a>
+<ul>
+<li class="chapter" data-level="11.1" data-path="gradient-boosting.html"><a href="gradient-boosting.html#简单预测模型与弱学习器"><i class="fa fa-check"></i><b>11.1</b> 简单预测模型与弱学习器</a>
+<ul>
+<li class="chapter" data-level="11.1.1" data-path="gradient-boosting.html"><a href="gradient-boosting.html#boost-example-1"><i class="fa fa-check"></i><b>11.1.1</b> 例 11-1　线性模型与树桩的比较</a></li>
+</ul></li>
+<li class="chapter" data-level="11.2" data-path="gradient-boosting.html"><a href="gradient-boosting.html#从单一模型到逐步加法模型"><i class="fa fa-check"></i><b>11.2</b> 从单一模型到逐步加法模型</a></li>
+<li class="chapter" data-level="11.3" data-path="gradient-boosting.html"><a href="gradient-boosting.html#梯度提升的基本原理"><i class="fa fa-check"></i><b>11.3</b> 梯度提升的基本原理</a></li>
+<li class="chapter" data-level="11.4" data-path="gradient-boosting.html"><a href="gradient-boosting.html#平方损失下的回归提升"><i class="fa fa-check"></i><b>11.4</b> 平方损失下的回归提升</a>
+<ul>
+<li class="chapter" data-level="11.4.1" data-path="gradient-boosting.html"><a href="gradient-boosting.html#boost-example-2"><i class="fa fa-check"></i><b>11.4.1</b> 例 11-2　两轮回归树提升</a></li>
+<li class="chapter" data-level="11.4.2" data-path="gradient-boosting.html"><a href="gradient-boosting.html#boost-example-3"><i class="fa fa-check"></i><b>11.4.2</b> 例 11-3　分量式线性提升</a></li>
+</ul></li>
+<li class="chapter" data-level="11.5" data-path="gradient-boosting.html"><a href="gradient-boosting.html#稳健回归提升"><i class="fa fa-check"></i><b>11.5</b> 稳健回归提升</a>
+<ul>
+<li class="chapter" data-level="11.5.1" data-path="gradient-boosting.html"><a href="gradient-boosting.html#boost-example-4"><i class="fa fa-check"></i><b>11.5.1</b> 例 11-4　异常值下的稳健提升</a></li>
+</ul></li>
+<li class="chapter" data-level="11.6" data-path="gradient-boosting.html"><a href="gradient-boosting.html#二分类的梯度提升"><i class="fa fa-check"></i><b>11.6</b> 二分类的梯度提升</a>
+<ul>
+<li class="chapter" data-level="11.6.1" data-path="gradient-boosting.html"><a href="gradient-boosting.html#boost-example-5"><i class="fa fa-check"></i><b>11.6.1</b> 例 11-5　两个变量上的 Logistic TreeBoost</a></li>
+</ul></li>
+<li class="chapter" data-level="11.7" data-path="gradient-boosting.html"><a href="gradient-boosting.html#多分类梯度提升"><i class="fa fa-check"></i><b>11.7</b> 多分类梯度提升</a>
+<ul>
+<li class="chapter" data-level="11.7.1" data-path="gradient-boosting.html"><a href="gradient-boosting.html#boost-example-6"><i class="fa fa-check"></i><b>11.7.1</b> 例 11-6　多分类的一次概率更新</a></li>
+</ul></li>
+<li class="chapter" data-level="11.8" data-path="gradient-boosting.html"><a href="gradient-boosting.html#模型复杂度正则化与预测评价"><i class="fa fa-check"></i><b>11.8</b> 模型复杂度、正则化与预测评价</a></li>
+<li class="chapter" data-level="11.9" data-path="gradient-boosting.html"><a href="gradient-boosting.html#boost-example-7"><i class="fa fa-check"></i><b>11.9</b> 案例：鸢尾花的三分类预测</a>
+<ul>
+<li class="chapter" data-level="11.9.1" data-path="gradient-boosting.html"><a href="gradient-boosting.html#例-11-7-用验证集选择提升轮数"><i class="fa fa-check"></i><b>11.9.1</b> 例 11-7　用验证集选择提升轮数</a></li>
+<li class="chapter" data-level="11.9.2" data-path="gradient-boosting.html"><a href="gradient-boosting.html#r-实验-6"><i class="fa fa-check"></i><b>11.9.2</b> R 实验</a></li>
+<li class="chapter" data-level="11.9.3" data-path="gradient-boosting.html"><a href="gradient-boosting.html#python-实验-6"><i class="fa fa-check"></i><b>11.9.3</b> Python 实验</a></li>
+</ul></li>
+<li class="chapter" data-level="11.10" data-path="gradient-boosting.html"><a href="gradient-boosting.html#boost-r-interactions"><i class="fa fa-check"></i><b>11.10</b> 案例：两个协变量上的预测面与交互</a>
+<ul>
+<li class="chapter" data-level="11.10.1" data-path="gradient-boosting.html"><a href="gradient-boosting.html#例-11-8-一个变量的作用为何会改变方向"><i class="fa fa-check"></i><b>11.10.1</b> 例 11-8　一个变量的作用为何会改变方向</a></li>
+<li class="chapter" data-level="11.10.2" data-path="gradient-boosting.html"><a href="gradient-boosting.html#r-实验-7"><i class="fa fa-check"></i><b>11.10.2</b> R 实验</a></li>
+<li class="chapter" data-level="11.10.3" data-path="gradient-boosting.html"><a href="gradient-boosting.html#python-实验-7"><i class="fa fa-check"></i><b>11.10.3</b> Python 实验</a></li>
+</ul></li>
+<li class="chapter" data-level="" data-path="gradient-boosting.html"><a href="gradient-boosting.html#本章小结"><i class="fa fa-check"></i>本章小结</a></li>
+<li class="chapter" data-level="" data-path="gradient-boosting.html"><a href="gradient-boosting.html#配套练习"><i class="fa fa-check"></i>配套练习</a></li>
+<li class="chapter" data-level="" data-path="gradient-boosting.html"><a href="gradient-boosting.html#参考文献"><i class="fa fa-check"></i>参考文献</a></li>
 </ul></li>
 <li class="divider"></li>
 <li class="course-meta">王芝皓、刘茜、王建军</li>
@@ -1999,15 +2048,15 @@ b_{il}=\exp\!\left[-\left(\frac{x_i-a_l}{0.10}\right)^2\right].
 <div class="sourceCode" id="cb614"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb614-1"><a href="principal-component-analysis.html#cb614-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="fl">5.4</span>, <span class="fl">4.8</span>), layout<span class="op">=</span><span class="st">&quot;constrained&quot;</span>)</span>
 <span id="cb614-2"><a href="principal-component-analysis.html#cb614-2" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">&quot;#d9e0e6&quot;</span>)</span></code></pre></div>
 </details>
-<pre><code>#&gt; &lt;matplotlib.lines.Line2D object at 0x1436e67d0&gt;</code></pre>
+<pre><code>#&gt; &lt;matplotlib.lines.Line2D object at 0x142fb4ad0&gt;</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb616"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb616-1"><a href="principal-component-analysis.html#cb616-1" aria-hidden="true" tabindex="-1"></a>ax.axvline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">&quot;#d9e0e6&quot;</span>)</span></code></pre></div>
 </details>
-<pre><code>#&gt; &lt;matplotlib.lines.Line2D object at 0x143fcb210&gt;</code></pre>
+<pre><code>#&gt; &lt;matplotlib.lines.Line2D object at 0x1438f5590&gt;</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb618"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb618-1"><a href="principal-component-analysis.html#cb618-1" aria-hidden="true" tabindex="-1"></a>ax.scatter(Z_toy[:, <span class="dv">0</span>], Z_toy[:, <span class="dv">1</span>], color<span class="op">=</span><span class="st">&quot;#53778d&quot;</span>)</span></code></pre></div>
 </details>
-<pre><code>#&gt; &lt;matplotlib.collections.PathCollection object at 0x144046b90&gt;</code></pre>
+<pre><code>#&gt; &lt;matplotlib.collections.PathCollection object at 0x142e7cf10&gt;</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb620"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb620-1"><a href="principal-component-analysis.html#cb620-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> j, length <span class="kw">in</span> <span class="bu">enumerate</span>((<span class="fl">1.9</span>, <span class="fl">0.95</span>)):</span>
 <span id="cb620-2"><a href="principal-component-analysis.html#cb620-2" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 由特征向量生成成分轴的两个端点。</span></span>
@@ -2015,22 +2064,22 @@ b_{il}=\exp\!\left[-\left(\frac{x_i-a_l}{0.10}\right)^2\right].
 <span id="cb620-4"><a href="principal-component-analysis.html#cb620-4" aria-hidden="true" tabindex="-1"></a>    ax.plot([<span class="op">-</span>tip[<span class="dv">0</span>], tip[<span class="dv">0</span>]], [<span class="op">-</span>tip[<span class="dv">1</span>], tip[<span class="dv">1</span>]], color<span class="op">=</span><span class="st">&quot;#24577b&quot;</span>)</span>
 <span id="cb620-5"><a href="principal-component-analysis.html#cb620-5" aria-hidden="true" tabindex="-1"></a>    ax.annotate(<span class="ss">f&quot;PC</span><span class="sc">{</span>j <span class="op">+</span> <span class="dv">1</span><span class="sc">}</span><span class="ss">&quot;</span>, tip, xytext<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">4</span>), textcoords<span class="op">=</span><span class="st">&quot;offset points&quot;</span>)</span></code></pre></div>
 </details>
-<pre><code>#&gt; [&lt;matplotlib.lines.Line2D object at 0x14365de10&gt;]
+<pre><code>#&gt; [&lt;matplotlib.lines.Line2D object at 0x14384f710&gt;]
 #&gt; Text(6, 4, &#39;PC1&#39;)
-#&gt; [&lt;matplotlib.lines.Line2D object at 0x14400d6d0&gt;]
+#&gt; [&lt;matplotlib.lines.Line2D object at 0x142f75290&gt;]
 #&gt; Text(6, 4, &#39;PC2&#39;)</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb622"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb622-1"><a href="principal-component-analysis.html#cb622-1" aria-hidden="true" tabindex="-1"></a>ax.plot([z[<span class="dv">0</span>], z_pc1[<span class="dv">0</span>]], [z[<span class="dv">1</span>], z_pc1[<span class="dv">1</span>]], <span class="st">&quot;--&quot;</span>, color<span class="op">=</span><span class="st">&quot;#a34b32&quot;</span>)</span></code></pre></div>
 </details>
-<pre><code>#&gt; [&lt;matplotlib.lines.Line2D object at 0x144007e90&gt;]</code></pre>
+<pre><code>#&gt; [&lt;matplotlib.lines.Line2D object at 0x143026d90&gt;]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb624"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb624-1"><a href="principal-component-analysis.html#cb624-1" aria-hidden="true" tabindex="-1"></a>ax.scatter(<span class="op">*</span>z, color<span class="op">=</span><span class="st">&quot;#a34b32&quot;</span>, zorder<span class="op">=</span><span class="dv">3</span>)</span></code></pre></div>
 </details>
-<pre><code>#&gt; &lt;matplotlib.collections.PathCollection object at 0x144076950&gt;</code></pre>
+<pre><code>#&gt; &lt;matplotlib.collections.PathCollection object at 0x142f51f90&gt;</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb626"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb626-1"><a href="principal-component-analysis.html#cb626-1" aria-hidden="true" tabindex="-1"></a>ax.scatter(<span class="op">*</span>z_pc1, facecolor<span class="op">=</span><span class="st">&quot;white&quot;</span>, edgecolor<span class="op">=</span><span class="st">&quot;#a34b32&quot;</span>, zorder<span class="op">=</span><span class="dv">3</span>)</span></code></pre></div>
 </details>
-<pre><code>#&gt; &lt;matplotlib.collections.PathCollection object at 0x1437021d0&gt;</code></pre>
+<pre><code>#&gt; &lt;matplotlib.collections.PathCollection object at 0x143906b50&gt;</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb628"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb628-1"><a href="principal-component-analysis.html#cb628-1" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span>plot_label(<span class="st">&quot;标准化变量 1&quot;</span>, <span class="st">&quot;Standardized variable 1&quot;</span>),</span>
 <span id="cb628-2"><a href="principal-component-analysis.html#cb628-2" aria-hidden="true" tabindex="-1"></a>       ylabel<span class="op">=</span>plot_label(<span class="st">&quot;标准化变量 2&quot;</span>, <span class="st">&quot;Standardized variable 2&quot;</span>), aspect<span class="op">=</span><span class="st">&quot;equal&quot;</span>)</span></code></pre></div>
@@ -2091,23 +2140,23 @@ b_{il}=\exp\!\left[-\left(\frac{x_i-a_l}{0.10}\right)^2\right].
 <span id="cb637-17"><a href="principal-component-analysis.html#cb637-17" aria-hidden="true" tabindex="-1"></a>        ax.text(col, row, <span class="ss">f&quot;</span><span class="sc">{</span>value<span class="sc">:.1f}</span><span class="ss">&quot;</span>, ha<span class="op">=</span><span class="st">&quot;center&quot;</span>, va<span class="op">=</span><span class="st">&quot;center&quot;</span>,</span>
 <span id="cb637-18"><a href="principal-component-analysis.html#cb637-18" aria-hidden="true" tabindex="-1"></a>                color<span class="op">=</span><span class="st">&quot;white&quot;</span> <span class="cf">if</span> <span class="bu">abs</span>(value) <span class="op">&gt;=</span> <span class="fl">0.65</span> <span class="cf">else</span> <span class="st">&quot;#263746&quot;</span>)</span></code></pre></div>
 </details>
-<pre><code>#&gt; [Text(0.5, 1.0, &#39;原矩阵 $R$&#39;), [&lt;matplotlib.axis.XTick object at 0x1440bf8d0&gt;, &lt;matplotlib.axis.XTick object at 0x14359f8d0&gt;], [&lt;matplotlib.axis.YTick object at 0x1440643d0&gt;, &lt;matplotlib.axis.YTick object at 0x1435f15d0&gt;], [Text(0, 0, &#39;1&#39;), Text(1, 0, &#39;2&#39;)], [Text(0, 0, &#39;1&#39;), Text(0, 1, &#39;2&#39;)]]
-#&gt; &lt;matplotlib.lines.Line2D object at 0x144057950&gt;
-#&gt; &lt;matplotlib.lines.Line2D object at 0x1440c5d50&gt;
+<pre><code>#&gt; [Text(0.5, 1.0, &#39;原矩阵 $R$&#39;), [&lt;matplotlib.axis.XTick object at 0x143906990&gt;, &lt;matplotlib.axis.XTick object at 0x14388cd10&gt;], [&lt;matplotlib.axis.YTick object at 0x14af0bc50&gt;, &lt;matplotlib.axis.YTick object at 0x14388ced0&gt;], [Text(0, 0, &#39;1&#39;), Text(1, 0, &#39;2&#39;)], [Text(0, 0, &#39;1&#39;), Text(0, 1, &#39;2&#39;)]]
+#&gt; &lt;matplotlib.lines.Line2D object at 0x14af02910&gt;
+#&gt; &lt;matplotlib.lines.Line2D object at 0x14388c550&gt;
 #&gt; Text(0, 0, &#39;1.0&#39;)
 #&gt; Text(1, 0, &#39;0.8&#39;)
 #&gt; Text(0, 1, &#39;0.8&#39;)
 #&gt; Text(1, 1, &#39;1.0&#39;)
-#&gt; [Text(0.5, 1.0, &#39;秩一近似 $R_1$&#39;), [&lt;matplotlib.axis.XTick object at 0x144097250&gt;, &lt;matplotlib.axis.XTick object at 0x14b6f4f50&gt;], [&lt;matplotlib.axis.YTick object at 0x14b6ce550&gt;, &lt;matplotlib.axis.YTick object at 0x144044a10&gt;], [Text(0, 0, &#39;1&#39;), Text(1, 0, &#39;2&#39;)], [Text(0, 0, &#39;1&#39;), Text(0, 1, &#39;2&#39;)]]
-#&gt; &lt;matplotlib.lines.Line2D object at 0x1437ac890&gt;
-#&gt; &lt;matplotlib.lines.Line2D object at 0x14b76ba90&gt;
+#&gt; [Text(0.5, 1.0, &#39;秩一近似 $R_1$&#39;), [&lt;matplotlib.axis.XTick object at 0x14aeecd50&gt;, &lt;matplotlib.axis.XTick object at 0x14af33c50&gt;], [&lt;matplotlib.axis.YTick object at 0x14af40310&gt;, &lt;matplotlib.axis.YTick object at 0x14af3e8d0&gt;], [Text(0, 0, &#39;1&#39;), Text(1, 0, &#39;2&#39;)], [Text(0, 0, &#39;1&#39;), Text(0, 1, &#39;2&#39;)]]
+#&gt; &lt;matplotlib.lines.Line2D object at 0x1438948d0&gt;
+#&gt; &lt;matplotlib.lines.Line2D object at 0x1438b1c90&gt;
 #&gt; Text(0, 0, &#39;0.9&#39;)
 #&gt; Text(1, 0, &#39;0.9&#39;)
 #&gt; Text(0, 1, &#39;0.9&#39;)
 #&gt; Text(1, 1, &#39;0.9&#39;)
-#&gt; [Text(0.5, 1.0, &#39;残差 $E$&#39;), [&lt;matplotlib.axis.XTick object at 0x14b6cfc10&gt;, &lt;matplotlib.axis.XTick object at 0x14b72d450&gt;], [&lt;matplotlib.axis.YTick object at 0x14b73a590&gt;, &lt;matplotlib.axis.YTick object at 0x14b72f990&gt;], [Text(0, 0, &#39;1&#39;), Text(1, 0, &#39;2&#39;)], [Text(0, 0, &#39;1&#39;), Text(0, 1, &#39;2&#39;)]]
-#&gt; &lt;matplotlib.lines.Line2D object at 0x14b7730d0&gt;
-#&gt; &lt;matplotlib.lines.Line2D object at 0x14b6f4bd0&gt;
+#&gt; [Text(0.5, 1.0, &#39;残差 $E$&#39;), [&lt;matplotlib.axis.XTick object at 0x14af42850&gt;, &lt;matplotlib.axis.XTick object at 0x14af65a10&gt;], [&lt;matplotlib.axis.YTick object at 0x14af260d0&gt;, &lt;matplotlib.axis.YTick object at 0x14af66950&gt;], [Text(0, 0, &#39;1&#39;), Text(1, 0, &#39;2&#39;)], [Text(0, 0, &#39;1&#39;), Text(0, 1, &#39;2&#39;)]]
+#&gt; &lt;matplotlib.lines.Line2D object at 0x14af75a10&gt;
+#&gt; &lt;matplotlib.lines.Line2D object at 0x14af7e410&gt;
 #&gt; Text(0, 0, &#39;0.1&#39;)
 #&gt; Text(1, 0, &#39;-0.1&#39;)
 #&gt; Text(0, 1, &#39;-0.1&#39;)
@@ -2118,7 +2167,7 @@ b_{il}=\exp\!\left[-\left(\frac{x_i-a_l}{0.10}\right)^2\right].
 <span id="cb639-3"><a href="principal-component-analysis.html#cb639-3" aria-hidden="true" tabindex="-1"></a>fig.colorbar(image, cax<span class="op">=</span>color_axis, orientation<span class="op">=</span><span class="st">&quot;horizontal&quot;</span>, ticks<span class="op">=</span>[<span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="fl">0.5</span>, <span class="dv">0</span>, <span class="fl">0.5</span>, <span class="dv">1</span>],</span>
 <span id="cb639-4"><a href="principal-component-analysis.html#cb639-4" aria-hidden="true" tabindex="-1"></a>             label<span class="op">=</span>plot_label(<span class="st">&quot;矩阵元素&quot;</span>, <span class="st">&quot;Matrix entry&quot;</span>))</span></code></pre></div>
 </details>
-<pre><code>#&gt; &lt;matplotlib.colorbar.Colorbar object at 0x14b6bcd90&gt;</code></pre>
+<pre><code>#&gt; &lt;matplotlib.colorbar.Colorbar object at 0x142de1150&gt;</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb641"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb641-1"><a href="principal-component-analysis.html#cb641-1" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div>
 </details>
@@ -2320,16 +2369,16 @@ b_{il}=\exp\!\left[-\left(\frac{x_i-a_l}{0.10}\right)^2\right].
 <div class="sourceCode" id="cb671"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb671-1"><a href="principal-component-analysis.html#cb671-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="fl">6.0</span>, <span class="fl">3.5</span>), layout<span class="op">=</span><span class="st">&quot;constrained&quot;</span>)</span>
 <span id="cb671-2"><a href="principal-component-analysis.html#cb671-2" aria-hidden="true" tabindex="-1"></a>ax.plot(spectrum[<span class="st">&quot;成分&quot;</span>], values, <span class="st">&quot;o-&quot;</span>, color<span class="op">=</span><span class="st">&quot;#24577b&quot;</span>)</span></code></pre></div>
 </details>
-<pre><code>#&gt; [&lt;matplotlib.lines.Line2D object at 0x14ba81b10&gt;]</code></pre>
+<pre><code>#&gt; [&lt;matplotlib.lines.Line2D object at 0x14b2c9ed0&gt;]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb673"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb673-1"><a href="principal-component-analysis.html#cb673-1" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">1</span>, linestyle<span class="op">=</span><span class="st">&quot;--&quot;</span>, color<span class="op">=</span><span class="st">&quot;#a34b32&quot;</span>)</span></code></pre></div>
 </details>
-<pre><code>#&gt; &lt;matplotlib.lines.Line2D object at 0x14ba4dd90&gt;</code></pre>
+<pre><code>#&gt; &lt;matplotlib.lines.Line2D object at 0x14b2cd9d0&gt;</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb675"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb675-1"><a href="principal-component-analysis.html#cb675-1" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xticks<span class="op">=</span>spectrum[<span class="st">&quot;成分&quot;</span>],</span>
 <span id="cb675-2"><a href="principal-component-analysis.html#cb675-2" aria-hidden="true" tabindex="-1"></a>       xlabel<span class="op">=</span>plot_label(<span class="st">&quot;主成分次序&quot;</span>, <span class="st">&quot;Component&quot;</span>), ylabel<span class="op">=</span>plot_label(<span class="st">&quot;特征值&quot;</span>, <span class="st">&quot;Eigenvalue&quot;</span>))</span></code></pre></div>
 </details>
-<pre><code>#&gt; [[&lt;matplotlib.axis.XTick object at 0x14ba178d0&gt;, &lt;matplotlib.axis.XTick object at 0x14ba3c910&gt;, &lt;matplotlib.axis.XTick object at 0x14ba50450&gt;, &lt;matplotlib.axis.XTick object at 0x14b939190&gt;, &lt;matplotlib.axis.XTick object at 0x14b98e690&gt;, &lt;matplotlib.axis.XTick object at 0x14b98e610&gt;, &lt;matplotlib.axis.XTick object at 0x14ba99490&gt;, &lt;matplotlib.axis.XTick object at 0x14b967d10&gt;, &lt;matplotlib.axis.XTick object at 0x14b95afd0&gt;], Text(0.5, 0, &#39;主成分次序&#39;), Text(0, 0.5, &#39;特征值&#39;)]</code></pre>
+<pre><code>#&gt; [[&lt;matplotlib.axis.XTick object at 0x14b2c9350&gt;, &lt;matplotlib.axis.XTick object at 0x14b2cf850&gt;, &lt;matplotlib.axis.XTick object at 0x14b28ff10&gt;, &lt;matplotlib.axis.XTick object at 0x14b197c10&gt;, &lt;matplotlib.axis.XTick object at 0x14b1967d0&gt;, &lt;matplotlib.axis.XTick object at 0x14b2defd0&gt;, &lt;matplotlib.axis.XTick object at 0x14b15d8d0&gt;, &lt;matplotlib.axis.XTick object at 0x14b164590&gt;, &lt;matplotlib.axis.XTick object at 0x14b166310&gt;], Text(0.5, 0, &#39;主成分次序&#39;), Text(0, 0.5, &#39;特征值&#39;)]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb677"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb677-1"><a href="principal-component-analysis.html#cb677-1" aria-hidden="true" tabindex="-1"></a>ax.grid(axis<span class="op">=</span><span class="st">&quot;y&quot;</span>, alpha<span class="op">=</span><span class="fl">0.22</span>)</span>
 <span id="cb677-2"><a href="principal-component-analysis.html#cb677-2" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div>
@@ -2539,11 +2588,11 @@ b_{il}=\exp\!\left[-\left(\frac{x_i-a_l}{0.10}\right)^2\right].
 <span id="cb696-4"><a href="principal-component-analysis.html#cb696-4" aria-hidden="true" tabindex="-1"></a>limits <span class="op">=</span> (<span class="op">-</span><span class="fl">1.55</span>, <span class="fl">3.1</span>)</span>
 <span id="cb696-5"><a href="principal-component-analysis.html#cb696-5" aria-hidden="true" tabindex="-1"></a>ax.plot(limits, limits, <span class="st">&quot;--&quot;</span>, color<span class="op">=</span><span class="st">&quot;#647684&quot;</span>, linewidth<span class="op">=</span><span class="dv">1</span>)</span></code></pre></div>
 </details>
-<pre><code>#&gt; [&lt;matplotlib.lines.Line2D object at 0x14b768410&gt;]</code></pre>
+<pre><code>#&gt; [&lt;matplotlib.lines.Line2D object at 0x14b260f90&gt;]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb698"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb698-1"><a href="principal-component-analysis.html#cb698-1" aria-hidden="true" tabindex="-1"></a>ax.scatter(x_scores, y_scores, color<span class="op">=</span><span class="st">&quot;#24577b&quot;</span>, s<span class="op">=</span><span class="dv">22</span>)</span></code></pre></div>
 </details>
-<pre><code>#&gt; &lt;matplotlib.collections.PathCollection object at 0x14ba80fd0&gt;</code></pre>
+<pre><code>#&gt; &lt;matplotlib.collections.PathCollection object at 0x14b291f10&gt;</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb700"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb700-1"><a href="principal-component-analysis.html#cb700-1" aria-hidden="true" tabindex="-1"></a>offsets <span class="op">=</span> {<span class="st">&quot;江苏&quot;</span>: (<span class="dv">6</span>, <span class="dv">6</span>), <span class="st">&quot;河北&quot;</span>: (<span class="dv">6</span>, <span class="op">-</span><span class="dv">11</span>), <span class="st">&quot;云南&quot;</span>: (<span class="dv">6</span>, <span class="op">-</span><span class="dv">11</span>), <span class="st">&quot;河南&quot;</span>: (<span class="op">-</span><span class="dv">16</span>, <span class="dv">8</span>)}</span>
 <span id="cb700-2"><a href="principal-component-analysis.html#cb700-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> region, alias <span class="kw">in</span> ((<span class="st">&quot;江苏&quot;</span>, <span class="st">&quot;Jiangsu&quot;</span>), (<span class="st">&quot;河北&quot;</span>, <span class="st">&quot;Hebei&quot;</span>), (<span class="st">&quot;云南&quot;</span>, <span class="st">&quot;Yunnan&quot;</span>), (<span class="st">&quot;河南&quot;</span>, <span class="st">&quot;Henan&quot;</span>)):</span>
