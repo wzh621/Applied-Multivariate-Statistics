@@ -240,9 +240,11 @@ round(eigen(R_rank, symmetric = TRUE)$values, 8)
 
 ### 地区收入例题 {#ch02-r-income}
 
-讲义例 2.1 有 20 个地区和 3 项指标。用地区名称标识每行，取人均 GDP、城市居民收入、农村居民收入构成数值矩阵。
+对应主书例2-4。采用《中国统计年鉴2025》所载2024年数据，保留原例20个地区。三列依次为人均地区生产总值、城镇居民人均可支配收入、农村居民人均可支配收入，单位均为元。地区生产总值按当年价格计算，为初步核算数。完整数据和原表链接见[本章数据来源说明](data/chapter02-sources.md)。
 
 ```{r ch02-r-income}
+# 展示全部20地区；表头顺序与下方数值矩阵一致。
+knitr::kable(income, col.names = c("地区", "人均地区GDP（元）", "城镇收入（元）", "农村收入（元）"))
 income_cols <- c("gdp", "urban_income", "rural_income")
 X_income <- as.matrix(income[income_cols])
 rownames(X_income) <- income$region
@@ -277,9 +279,9 @@ round(income_eig$Q, 6)
 max(abs(R_income - income_eig$rebuilt))
 ```
 
-三个特征值约为 2.524887、0.397082、0.078031。重建后矩阵与原矩阵的最大元素差用于检验计算，通常只有机器舍入量级。本例特征值均为正。函数文档 [eigen()][ch02-r-eigen]
+三个特征值约为 2.749680、0.188831、0.061489。重建后矩阵与原矩阵的最大元素差用于检验计算，通常只有机器舍入量级。本例特征值均为正。函数文档 [eigen()][ch02-r-eigen]
 
-讲义同时要求奇异值分解。下面分别对相关矩阵和 $3\times2$ 矩形例子计算奇异值。R 的 `svd()` 返回右奇异向量矩阵 `v`，相乘前须转置。
+为比较谱分解与奇异值分解，下面分别对相关矩阵和 $3\times2$ 矩形例子计算奇异值。R 的 `svd()` 返回右奇异向量矩阵 `v`，相乘前须转置。
 
 ```{r ch02-r-svd}
 income_svd <- svd(R_income)
@@ -295,19 +297,46 @@ max(abs(A_rect - rebuilt))
 
 函数文档 [svd()][ch02-r-svd-doc]
 
+人均地区生产总值与农村收入的相关系数约为0.8125，城乡收入的相关系数约为0.9171。它们反映所选地区的共同差异，不能据此推断个人收入的因果机制；20地区的简单均值也不是全国人口加权均值。
+
 ### 地区农业生产指标案例 {#ch02-r-agriculture}
 
-农业案例取 31 个地区，变量顺序如下。地区列提供行标签。实际计算只使用四列定量指标。
+对应主书例2-5。采用《中国统计年鉴2025》所载2024年31地区数据，保留原例按农村人口或家庭规模观察粮食生产、农机装备、固定生产条件的思路，四项分析变量全部为相对指标。
 
 | 变量 | 数据列名 | 指标与单位 |
 |:--|:--|:--|
-| $X_1$ | `grain_sales` | 农村居民人均粮食出售量（公斤/人） |
-| $X_2$ | `small_tractors` | 每百户小型和手扶拖拉机拥有量（台/百户） |
-| $X_3$ | `fixed_assets` | 户均农业生产性固定资产原值（元/户） |
-| $X_4$ | `grain_yield` | 谷物单产（公斤/公顷） |
+| $X_1$ | `grain_per_rural_resident` | 每名乡村居民对应的粮食产量（千克/人） |
+| $X_2$ | `small_tractors_per_100_rural` | 每百名乡村居民对应的小型拖拉机数（台/百人） |
+| $X_3$ | `irrigated_ha_per_rural_resident` | 每名乡村居民对应的耕地灌溉面积（公顷/人） |
+| $X_4$ | `grain_yield` | 谷物单产（千克/公顷） |
+
+前三项是对旧指标的近似替代：粮食生产量不同于出售量；按人计数不同于按户计数；具有配套工程或设备的灌溉耕地仅代表部分固定生产条件，不能等同于农户生产性资产原值。它们是地区资源对应乡村人口的比值，不是居民本人拥有的资产。谷物单产继续使用谷物列，不混入豆类和薯类。
+
+设粮食产量 $G_i$ 单位为万吨，小型拖拉机数 $T_i$ 单位为万台，耕地灌溉面积 $A_i$ 单位为千公顷，年末乡村常住人口 $N_i$ 单位为万人，则
+
+$$
+x_{i1}=1000G_i/N_i,\qquad x_{i2}=100T_i/N_i,\qquad x_{i3}=0.1A_i/N_i.
+$$
+
+原表数值保存在 `chapter02_agriculture_inputs.csv`，分析矩阵只使用构造后的相对量。表2-7直接公布乡村人口，无需以户均人数假设推算农户数。黑龙江的三个构造值依次为 $1000\times8001.7/968\approx8266.22$ 千克/人、$100\times79.78/968\approx8.242$ 台/百人、$0.1\times6250.8/968\approx0.6457$ 公顷/人。完整取数依据见[数据来源说明](data/chapter02-sources.md)。
 
 ```{r ch02-r-agriculture}
-agriculture_cols <- c("grain_sales", "small_tractors", "fixed_assets", "grain_yield")
+# RDA中保留原表分子、分母，让学生能看见相对指标如何构造。
+# 万吨/万人再乘1000 -> 千克/人；万台/万人乘100 -> 台/百人。
+# 千公顷/万人乘0.1 -> 公顷/人；内部不提前舍入。
+agriculture <- agriculture_inputs |>
+  dplyr::transmute(
+    region,
+    grain_per_rural_resident = 1000 * grain_output_10k_t / rural_population_10k,
+    small_tractors_per_100_rural = 100 * small_tractor_10k / rural_population_10k,
+    irrigated_ha_per_rural_resident = 0.1 * irrigated_area_thousand_ha / rural_population_10k,
+    grain_yield
+  )
+# 四列均为相对指标；只在展示时控制小数位。
+knitr::kable(agriculture, digits = c(0, 2, 3, 4, 0),
+             col.names = c("地区", "X1", "X2", "X3", "X4"))
+agriculture_cols <- c("grain_per_rural_resident", "small_tractors_per_100_rural",
+                      "irrigated_ha_per_rural_resident", "grain_yield")
 X_agri <- as.matrix(agriculture[agriculture_cols])
 rownames(X_agri) <- agriculture$region
 colnames(X_agri) <- paste0("X", 1:4)
@@ -332,7 +361,9 @@ max(abs(R_agri - agri_eig$rebuilt))
 c(trace = sum(diag(R_agri)), sum_lambda = sum(agri_eig$lambda))
 ```
 
-四个特征值约为 2.068623、1.160707、0.527445 和 0.243225，其和等于 $\operatorname{tr}(\mathbfit{R})=4$。相关矩阵中 $X_2$ 与 $X_3$ 的线性相关系数约为 0.692，含义限于该数据的地区层面关联。
+四个特征值约为2.437912、1.082576、0.307483、0.172030，其和为4；第一项占60.9%，前两项累计占88.0%。第一方向各系数为正，体现资源条件和产出水平的共同变化；第二方向的小型拖拉机系数约为−0.6346、谷物单产系数约为0.7717，提示农机数量与单位面积产出并非同一维度。
+
+**如何解释和使用。** 人均粮食产量与人均灌溉面积相关系数约为0.8206，可以据此筛选资源配备与粮食生产规模的共同差异，再调查土地条件和生产组织。但前三项共有乡村人口分母，人口流出也可能使多个比值同时变大，不能据此认定灌溉建设造成增产。小型拖拉机指标与单产的相关系数约为−0.0830，不能据拖拉机数简单排序农业现代化水平。内蒙古与青海每百名乡村居民对应的小型拖拉机数相近（11.454与11.154台），谷物单产却为6797与3742千克/公顷；这引导我们进一步考察气候、地形、作物和大中型农机替代，而非直接提出增加小型拖拉机的建议。若后续作地区可视化，可考察前两个特征方向，保留资源与产出差异，避免把全部信息压成一个优劣排名。
 
 ## Python 实验 {#ch02-python}
 
@@ -476,6 +507,8 @@ print(np.linalg.eigvalsh(R_rank)[::-1].round(8))
 
 ### 地区收入例题 {#ch02-py-income}
 
+独立读取主书例2-4的2024年20地区数据。字段 `gdp` 为人均地区生产总值，两个收入字段为城镇、农村居民人均可支配收入，单位均为元。下面输出均值、协方差、方差对角阵和相关矩阵。
+
 ```{python ch02-py-income}
 income = pd.read_csv("data/chapter02_income.csv")
 income_cols = ["gdp", "urban_income", "rural_income"]
@@ -527,9 +560,30 @@ print(np.abs(A_rect - U @ np.diag(d) @ Vt).max())
 
 ### 地区农业生产指标案例 {#ch02-py-agriculture}
 
+本实验从原表分子、分母独立构造相对指标，再计算矩阵与谱分解。粮食万吨数$G_i$、小型拖拉机万台数$T_i$、灌溉面积千公顷数$A_i$和乡村人口万人数$N_i$按 $x_{i1}=1000G_i/N_i$、$x_{i2}=100T_i/N_i$、$x_{i3}=0.1A_i/N_i$ 换算；第四列是谷物单产。数据来源及替代差异见[来源说明](data/chapter02-sources.md)。
+
 ```{python ch02-py-agriculture}
-agriculture = pd.read_csv("data/chapter02_agriculture.csv")
-agriculture_cols = ["grain_sales", "small_tractors", "fixed_assets", "grain_yield"]
+raw_agri = pd.read_csv("data/chapter02_agriculture_inputs.csv")
+# 使用官方直接公布的乡村人口；不假定每户人数。
+N = raw_agri["rural_population_10k"]
+agriculture = pd.DataFrame({
+    "region": raw_agri["region"],
+    "grain_per_rural_resident": 1000 * raw_agri["grain_output_10k_t"] / N,
+    "small_tractors_per_100_rural": 100 * raw_agri["small_tractor_10k"] / N,
+    "irrigated_ha_per_rural_resident": 0.1 * raw_agri["irrigated_area_thousand_ha"] / N,
+    "grain_yield": raw_agri["grain_yield"],
+})
+# 核对构造结果与项目导出的教学CSV一致，使用相对路径。
+expected = pd.read_csv("data/chapter02_agriculture.csv")
+assert agriculture["region"].equals(expected["region"])
+assert np.allclose(agriculture.iloc[:, 1:], expected.iloc[:, 1:])
+agriculture_cols = ["grain_per_rural_resident", "small_tractors_per_100_rural",
+                    "irrigated_ha_per_rural_resident", "grain_yield"]
+# 先打印全部相对指标，以X1至X4作表头，便于和主书核对。
+display_agri = agriculture.copy()
+display_agri.columns = ["地区", "X1", "X2", "X3", "X4"]
+print(display_agri.round({"X1": 2, "X2": 3, "X3": 4}).to_string(index=False))
+# 地区标签不进入数值矩阵；计算使用未舍入值。
 X_agri = agriculture[agriculture_cols].to_numpy()
 labels = ["X1", "X2", "X3", "X4"]
 xbar, X_c, S_agri, R_agri = sample_matrices(X_agri)
@@ -548,6 +602,8 @@ print(np.allclose(Q.T @ Q, np.eye(4)))
 print(np.allclose(rebuilt, R_agri))
 print(np.trace(R_agri), agri_values.sum())
 ```
+
+本例特征值约为2.437912、1.082576、0.307483、0.172030，第一项占60.9%、前两项占88.0%。人均粮食产量与人均灌溉面积相关系数约为0.8206，小型拖拉机相对量与单产相关系数约为−0.0830。内蒙古与青海的小型拖拉机相对量相近（11.454与11.154台/百人），谷物单产却为6797与3742千克/公顷，说明不能仅按小型农机数量判断生产效率。实际分析可先用相关矩阵识别指标的共同变化，再借助前两个特征方向比较资源条件与产出差异；政策解释还应结合气候、作物结构和大中型机械服务。前三项共享乡村人口分母，人口变化可能使比值同时变化，不能直接作因果解释；灌溉面积也不是固定资产价值。
 
 两种语言的特征值和重建结果在浮点误差范围内一致。检验分解时，以 $\mathbfit{Q}^{\mathsf T}\mathbfit{Q}$ 和 $\mathbfit{Q}\mathbfit{\Lambda}\mathbfit{Q}^{\mathsf T}$ 为准。若遇到重根，同一特征子空间也可以用不同的正交基表示。
 

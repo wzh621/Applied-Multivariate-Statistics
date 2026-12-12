@@ -14,15 +14,16 @@
 
 ## 第 2 章数据
 
-在 R 项目根目录运行 Rscript R/prepare_chapter02.R，由工作簿和核对过的收入转录表重建 chapter02.rda 与派生 CSV。脚本需 readxl 和 dplyr。RDA 包含 income、agriculture、matrix_data，Python 使用对应 UTF-8 CSV。
+在讲义项目根目录运行 `Rscript R/prepare_chapter02.R`，由以下已核对CSV重建 `chapter02.rda`（包含 `income`、`agriculture`、`agriculture_inputs`、`matrix_data`）。本次更新采用《中国统计年鉴2025》所载2024年数据，核对日期为2026年12月11日。原表证据、替代指标口径与核验值见[第二章数据来源说明](chapter02-sources.md)。
 
 | 文件 | 原始来源与观测 | 字段 |
 | --- | --- | --- |
-| chapter02_income.csv | L2.docx 例 2.1 中转录的 20 个地区，逐项核对文字表及代码列。 | region 地区，gdp 人均国内生产总值，urban_income 城市居民收入，rural_income 农村居民收入。原稿未说明年份和指标口径。 |
-| chapter02_agriculture.csv | raw/CH2.xls 的 D2_0，31 个地区。手稿标注来源为《中国统计年鉴2011》。 | region 地区，grain_sales 人均粮食出售量（千克/人），small_tractors 每百户小型和手扶拖拉机数（台/百户），fixed_assets 户均农业生产性固定资产原值（元/户），grain_yield 谷物单产（千克/公顷）。 |
-| chapter02_matrix.csv | raw/CH2.xls 的 D1_0，10 行 4 列，原稿例 2-2。 | X1、X2、X3、Y。手稿用这张表演示矩阵转换。 |
+| chapter02_income.csv | 年鉴表3-9、6-24、6-30，保留原20地区 | region 地区，gdp 人均地区生产总值，urban_income 城镇居民人均可支配收入，rural_income 农村居民人均可支配收入；单位均为元 |
+| chapter02_agriculture.csv | 由同年原表组件构造，31地区 | grain_per_rural_resident 粮食千克/乡村居民，small_tractors_per_100_rural 小型拖拉机台/百名乡村居民，irrigated_ha_per_rural_resident 灌溉公顷/乡村居民，grain_yield 谷物单产（千克/公顷）；region为地区 |
+| chapter02_agriculture_inputs.csv | 2025版年鉴表2-7、12-4、12-5、12-10、12-11的2024值，只作相对量构造输入 | rural_population_10k 乡村人口万人，grain_output_10k_t 粮食万吨，small_tractor_10k 小型拖拉机万台，irrigated_area_thousand_ha 灌溉千公顷，grain_yield 谷物单产千克/公顷 |
+| chapter02_matrix.csv | 旧CH2.xls的D1_0，10行4列，不作更新 | X1、X2、X3、Y，用于基础矩阵转换示范 |
 
-农业数据仅统一了地区名称中的空白。工作簿及手稿表 2-2 的北京谷物单产均为 5297，重建以该值为准。全国年鉴原页未单独核验。
+农业四项均为相对指标，前三项按乡村常住人口折算，尽量保留原例生产、装备和生产条件存量的主题，但不能视为与历史住户指标等价；三个比值共享分母的影响须结合正文解释。所有年鉴值保留原公布精度，不为凑齐全国汇总调整省级数。
 
 ## 第 3 章数据
 
