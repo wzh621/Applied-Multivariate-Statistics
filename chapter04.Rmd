@@ -1,6 +1,6 @@
 # 聚类分析 {#cluster-analysis}
 
-本章从六个点的 K-means 手算例出发，比较不同的初始中心、变量尺度、样品不相似度和聚类方法对结果的影响。R 与 Python 实验可以独立运行，从项目根目录按节执行。树状图和散点图由 R 生成。
+本章从六个点的 K-means 手算例出发，比较不同的初始中心、变量尺度、样品不相似度和聚类方法对结果的影响。R 与 Python 实验可以独立运行，从项目根目录按节执行。主书图形由 R 生成；Python 实验独立展示数值和树状图。本章三个年鉴案例均更新至2025版年鉴的2024年数据，构造方法与原表见[本章数据来源说明](data/chapter04-sources.md)。
 
 ## 计算口径 {#ch04-formulas}
 
@@ -93,11 +93,25 @@ ggplot(toy_plot, aes(x, y, colour = cluster)) +
 
 ### 四地区消费的类平均法 {#ch04-r-consumption}
 
-八项消费数据以地区为行。先逐列标准化，再用曼哈顿距离聚类。另一种比较方式是把同一矩阵的每行看成消费剖面，计算两行剖面的 Pearson 相关 $r_{ij}$，以 $\sqrt{1-r_{ij}}$ 表示不相似度。这里需要转置矩阵，因为 R 的 `cor()` 沿列比较。
+本例使用省级城镇食品人均消费量与城镇常住人口，按官方东部、中部、西部和东北的地区范围重构四行数据。七项食品延续原例，煤炭因新版未提供而换为粮食（原粮），主题收窄为食品消费组合；消费量不等于旧购买量。设省级人均消费量为$c_{ij}$、城镇人口为$U_i$，大区重构值为$\widetilde c_{gj}=\sum_{i\in g}U_i c_{ij}/\sum_{i\in g}U_i$。这属于教学近似汇总，不能冒称住户调查直接发布的大区均值。
+
+八项数据均为千克/人，以大区为行。先逐列标准化，再用曼哈顿距离聚类。另一种比较方式是把同一矩阵的每行看成消费剖面，计算两行剖面的 Pearson 相关 $r_{ij}$，以 $\sqrt{1-r_{ij}}$ 表示不相似度。这里需要转置矩阵，因为 R 的 `cor()` 沿列比较。
 
 ```{r ch04-r-consumption}
+# 原表保留牛肉、羊肉和人口，避免把构造过程藏在准备脚本里。
 consume_cols <- c("vegetables", "vegetable_oil", "pork", "beef_mutton",
-                  "eggs", "milk", "fruit", "coal")
+                  "eggs", "milk", "fruit", "grain")
+consumption <- consumption_inputs |>
+  dplyr::mutate(beef_mutton = beef + mutton) |>
+  dplyr::group_by(macro_region) |>
+  dplyr::summarise(dplyr::across(dplyr::all_of(consume_cols),
+    ~ weighted.mean(.x, urban_population_10k)), .groups = "drop") |>
+  dplyr::rename(region = macro_region) |>
+  dplyr::mutate(region_en = c("EAST", "CENTRAL", "WEST", "NORTHEAST")[
+    match(region, c("东部", "中部", "西部", "东北"))]) |>
+  dplyr::arrange(match(region, c("东部", "中部", "西部", "东北")))
+# 每一列都是相对量。只在显示时保留两位小数。
+knitr::kable(consumption[c("region", consume_cols)], digits = 2)
 X_consume <- as.matrix(consumption[consume_cols])
 rownames(X_consume) <- consumption$region_en
 # 对每种商品分别减列均值、除以样本标准差。
@@ -140,11 +154,14 @@ par(old_par)
 
 两幅图的合并高度在各自的不相似度尺度上。高度主要用于读出同一棵树的合并顺序。函数文档 [树状图切割框][ch04-r-rect]
 
+曼哈顿口径首先合并东部和中部（6.403），切两簇时东北单独成簇；剖面口径先合并东部和西部（0.965），两簇为东部—西部与中部—东北。东北重构的粮食、蛋类、鲜瓜果消费约119.91、17.62、77.27千克/人，均高于其他大区。用于食品供应比较时，应区分关注实物需求差异还是组合形状，并查看原单位均值；聚类不是营养优劣排名，也不反映区域内部个体差异。
+
 ### 产业结构和人均 GDP 的 K-means {#ch04-r-industry}
 
-本例保留讲义的三次产业占比和人均 GDP 四列。先按原值聚类，再把各列标准化后重复计算。原尺度上人均 GDP 的离差平方和远大于其他列。标准化后各列初始离差平方和相同。三项产业占比受合计关系约束，保留三项只是为了延续本例的指标口径。
+本例取2024年31地区三次产业占比和人均地区GDP，保留原相对比较口径。三次产业占比直接取表3-9的公布值，人均GDP按当年价格计算，为初步核算数。先按原值聚类，再把各列标准化后重复计算。原尺度上人均 GDP 的离差平方和远大于其他列。标准化后各列初始离差平方和相同。三项产业占比受合计关系约束，保留三项只是为了延续本例的指标口径。
 
 ```{r ch04-r-industry-setup}
+knitr::kable(industry, digits = c(0, 1, 1, 1, 0))
 industry_cols <- c("primary", "secondary", "tertiary", "gdp")
 X_industry <- as.matrix(industry[industry_cols])
 Z_industry <- scale(X_industry)
@@ -218,14 +235,20 @@ membership <- data.frame(
 knitr::kable(membership, row.names = FALSE)
 ```
 
+新数据中，标准化四簇的规模为2、5、17、7。广东原值聚类与内蒙古、山东、湖北等同簇，标准化后转入天津、江苏、浙江、福建所在的簇，说明尺度选择会改变“相似地区”的含义。原值更接近人均产出水平的分组，标准化同时计入产业构成。指定起点的原值三簇规模为6、15、10，标准化为2、22、7。不能把分组直接称为发展绩效排名。
+
 指定起点复现了讲义选取地区的步骤。新版四簇采用公开的 Lloyd 多起点规则，旧软件的自动分组与这里的分组可能不同。函数文档 [scale()][ch04-r-scale] · [match()][ch04-r-match] · [aggregate()][ch04-r-aggregate]
 
 ### 农林牧渔结构的 Ward 与 K-means {#ch04-r-agriculture}
 
-对农、林、牧、渔四列分别做样本标准差标准化。Ward 使用 `hclust(dist(Z), method = "ward.D2")`。传入普通欧氏距离，`ward.D2` 在更新时处理平方距离。随后把树切成三簇，用同一份标准化数据做三簇 K-means，便于比较方法差异。
+原表12-3的四项产值除以含专业及辅助性活动的总产值，再乘100得到比重，$x_{ij}=100V_{ij}/V_i$。四项之和低于100%，差额对应未列为分析变量的服务活动，不再归一化。福建渔业比重为$100\times1761.2/5854.9\approx30.08\%$。对农、林、牧、渔四列分别做样本标准差标准化。Ward 使用 `hclust(dist(Z), method = "ward.D2")`。传入普通欧氏距离，`ward.D2` 在更新时处理平方距离。随后把树切成三簇，用同一份标准化数据做三簇 K-means，便于比较方法差异。
 
 ```{r ch04-r-agriculture}
 agri_cols <- c("farming", "forestry", "livestock", "fishery")
+# 总产值只作分母，分析用四个相对指标，内部不提前舍入。
+agriculture <- agriculture_inputs |>
+  dplyr::transmute(region, dplyr::across(dplyr::all_of(agri_cols), ~ 100 * .x / total))
+knitr::kable(agriculture, digits = 2)
 X_agri <- as.matrix(agriculture[agri_cols])
 # 用两位数行号标记树叶，在后面的成员表中查找地区名。
 province_id <- sprintf("%02d", seq_len(nrow(X_agri)))
@@ -251,7 +274,7 @@ knitr::kable(cluster_summary(agriculture, agri_cols, g_km_raw), digits = 2,
              caption = "原尺度 K-means 三簇对照")
 ```
 
-标准化 Ward 得到 14、8 和 9 个地区的三个簇。下图使用数据表行号作为叶标签，可由后面的成员表对应到地区。
+标准化 Ward 得到12、14和5个地区的三个簇。渔业比重较高的一簇包括福建、浙江、广东，牧业比重较高的一簇包括内蒙古、西藏、青海；用于选择结构相似的比较地区，但不能据此推断总量规模、生产率或农户收入相同。下图使用数据表行号作为叶标签，可由后面的成员表对应到地区。
 
 ```{r ch04-r-ward-tree, fig.cap="农林牧渔结构的 Ward 树状图与三个簇", fig.width=8.5, fig.height=4.4, dev.args=list(type="cairo")}
 plot(ward_fit, hang = -1, main = "", sub = "", xlab = "数据表行号",
@@ -278,7 +301,7 @@ same_cluster <- function(g) outer(g, g, FUN = "==")
 all(same_cluster(g_ward) == same_cluster(g_km))
 ```
 
-两套分簇完全相同时，最后一项为 `TRUE`。簇号整体交换不会改变同簇关系。本例返回 `FALSE`，说明两个方法在同一标准化尺度上的划分也有不同。Ward 的第 2、3 簇成员各自仍全部在一起，分别并入 K-means 的第 3、2 簇。Ward 第 1 簇成员分散到 K-means 的三个簇中。两种方法的组内平方和分别约为 54.47411 和 52.01456。函数文档 [Ward 的 R 实现][ch04-r-hclust] · [列联表][ch04-r-table]
+两套分簇完全相同时，最后一项为 `TRUE`。本例为 `FALSE`：Ward第1簇12地区和第3簇5地区各自在K-means中保持在一起，Ward第2簇另有2地区重新分配。组内平方和分别为55.15605和54.83413。比较应看同簇关系与原单位特征，不把簇号大小看作高低排名。函数文档 [Ward 的 R 实现][ch04-r-hclust] · [列联表][ch04-r-table]
 
 ## Python 实验 {#ch04-python}
 
@@ -336,16 +359,26 @@ print(round(toy_wss, 4))
 
 ### 四地区消费的类平均法 {#ch04-py-consumption}
 
-`pdist()` 生成一维压缩距离数组，`linkage()` 直接接收这一形式。对于自己算好的剖面不相似度矩阵，用 `squareform()` 将它压缩。`cut_tree()` 依指定的簇数切树。
+本实验用2024年省级城镇食品消费量和城镇常住人口独立计算大区加权值，单位均为千克/人。粮食替代旧煤炭项后只比较食品组合。这是按公开均值重构的教学近似量，原始调查权数不可得，不是官方大区直接估计。`pdist()` 生成一维压缩距离数组，`linkage()` 直接接收这一形式。对于自己算好的剖面不相似度矩阵，用 `squareform()` 将它压缩。`cut_tree()` 依指定的簇数切树。
 
 ```{python ch04-py-consumption}
 def z_scores(X):
     # axis=0 按列计算。ddof=1 使用样本标准差，与 R 的 scale() 一致。
     return (X - X.mean(axis=0)) / X.std(axis=0, ddof=1)
 
-consumption = pd.read_csv("data/chapter04_consumption.csv")
+# 从省级原表和人口权重独立重构，避免依赖R输出才能运行。
+raw_consume = pd.read_csv("data/chapter04_consumption_inputs.csv")
+raw_consume["beef_mutton"] = raw_consume["beef"] + raw_consume["mutton"]
 consume_cols = ["vegetables", "vegetable_oil", "pork", "beef_mutton",
-                "eggs", "milk", "fruit", "coal"]
+                "eggs", "milk", "fruit", "grain"]
+rows = []
+for region, english in zip(["东部", "中部", "西部", "东北"],
+                           ["EAST", "CENTRAL", "WEST", "NORTHEAST"]):
+    part = raw_consume[raw_consume["macro_region"] == region]
+    means = np.average(part[consume_cols], axis=0, weights=part["urban_population_10k"])
+    rows.append([region, english, *means])
+consumption = pd.DataFrame(rows, columns=["region", "region_en", *consume_cols])
+print(consumption.round(2).to_string(index=False))
 X_consume = consumption[consume_cols].to_numpy(dtype=float)
 Z_consume = z_scores(X_consume)
 names = consumption["region_en"]
@@ -372,6 +405,22 @@ print(pd.DataFrame({
 ```
 
 传给 `squareform()` 的 `checks=False` 跳过严格的逐项相等检查。矩阵按对称公式构造，且已将对角线设为零。函数文档 [pdist()][ch04-py-pdist] · [squareform()][ch04-py-squareform] · [linkage()][ch04-py-linkage] · [cut_tree()][ch04-py-cut]
+
+曼哈顿距离下东部和中部首先合并（6.403），剖面不相似度下东部和西部首先合并（0.965）。两个问题分别强调数量差异与组合形状；需要回到粮食、蛋类等原单位结果解读，不宜解释成营养水平排名。
+
+```{python ch04-py-consumption-tree}
+import matplotlib.pyplot as plt
+from scipy.cluster.hierarchy import dendrogram
+fig, axes = plt.subplots(1, 2, figsize=(9, 3.6))
+for ax, tree, title in zip(axes, [hc_manhattan, hc_profile],
+                         ["Manhattan / average", "Profile / average"]):
+    dendrogram(tree, labels=names.to_list(), ax=ax, color_threshold=0,
+               above_threshold_color="#24577B")
+    ax.set_title(title)
+    ax.set_ylabel("Merge height")
+fig.tight_layout()
+plt.show()
+```
 
 ### 产业结构和人均 GDP 的 K-means {#ch04-py-industry}
 
@@ -409,7 +458,9 @@ def cluster_summary(data, cols, labels):
     groups = data[cols].groupby(labels)
     return groups.mean().assign(n=groups.size())[["n", *cols]]
 
+# 四列分别是三产百分比和人均GDP元；均为相对指标。
 industry = pd.read_csv("data/chapter04_industry.csv")
+print(industry.to_string(index=False))
 industry_cols = ["primary", "secondary", "tertiary", "gdp"]
 X_industry = industry[industry_cols].to_numpy(dtype=float)
 Z_industry = z_scores(X_industry)
@@ -448,7 +499,12 @@ print(cluster_summary(industry, industry_cols, g3_z).round(2))
 给 `linkage(..., method="ward")` 传标准化观测矩阵，使用默认的欧氏距离。切成三簇后，按原尺度渔业均值统一展示簇号。
 
 ```{python ch04-py-agriculture}
-agriculture = pd.read_csv("data/chapter04_agriculture.csv")
+# 原始产值单位相同，除含专业及辅助性活动的总产值得到比重。
+raw_agri = pd.read_csv("data/chapter04_agriculture_inputs.csv")
+agriculture = pd.DataFrame({"region": raw_agri["region"]})
+for col in ["farming", "forestry", "livestock", "fishery"]:
+    agriculture[col] = 100 * raw_agri[col] / raw_agri["total"]
+print(agriculture.round(2).to_string(index=False))
 agri_cols = ["farming", "forestry", "livestock", "fishery"]
 X_agri = agriculture[agri_cols].to_numpy(dtype=float)
 Z_agri = z_scores(X_agri)
@@ -480,6 +536,20 @@ print(np.array_equal(same_ward, same_km))
 ```
 
 `np.equal.outer()` 对标签两两判断相等。在同一模型内改变簇号，得到的布尔矩阵仍相同。函数文档 [crosstab()][ch04-py-crosstab] · [两两比较][ch04-py-outer]
+
+四项比重不强制合计100%，保留了原来的总产值分母。Ward三簇为12、14、5地区，分别侧重较高渔业、较高农业、较高牧业比重。可用来寻找结构相似的比较地区，但不能当作生产率或农户收入分组。标准化尺度上Ward与K-means的组内平方和约55.15605与54.83413。
+
+```{python ch04-py-agriculture-tree}
+# 用行号避免中文字体依赖，地区对应关系见前面的成员表。
+fig, ax = plt.subplots(figsize=(10, 4.2))
+dendrogram(ward_fit, labels=[f"{i+1:02d}" for i in range(len(agriculture))],
+           ax=ax, leaf_rotation=90, color_threshold=0,
+           above_threshold_color="#24577B")
+ax.set_xlabel("Province ID (row order in the data table)")
+ax.set_ylabel("Ward merge height")
+fig.tight_layout()
+plt.show()
+```
 
 [ch04-r-sweep]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/sweep.html
 [ch04-r-maxcol]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/maxCol.html

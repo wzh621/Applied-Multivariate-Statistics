@@ -1,6 +1,6 @@
-"country","country_en","life_expectancy","literacy","gdp_per_capita"
-"俄罗斯联邦","Russian Federation",65.2,99.4,9902
-"巴西","Brazil",70.8,88.6,8195
-"中国","China",71.9,90.9,5896
-"南非","South Africa",47,82.4,11192
-"印度","India",63.6,61,3139
+country,country_en,life_expectancy,mean_schooling,gdp_per_capita
+俄罗斯联邦,Russian Federation,73.522,12.42390744,17546.609375
+巴西,Brazil,76.2,8.743487522,10713.2856869511
+中国,China,78.372,8.250828919,13861.970224368
+南非,South Africa,66.487,10.40931988,6597.71450918774
+印度,India,72.485,7.3270998,2702.47987141553

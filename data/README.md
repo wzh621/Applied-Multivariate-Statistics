@@ -27,29 +27,32 @@
 
 ## 第 3 章数据
 
-项目根目录运行 Rscript R/prepare_chapter03.R。脚本读取本地原始工作簿和核对过的两份手稿转录表，需 readxl 和 dplyr。chapter03.rda 包含下表所列数据框，Python 使用同源 CSV。
+从讲义根目录运行 `Rscript R/prepare_chapter03.R` 重建RDA，再运行 `Rscript R/build_chapter03.R` 生成主书结果。输入为已核对CSV与土地原始组件，不再由旧Excel覆盖。完整来源和口径见[第三章来源说明](chapter03-sources.md)。
 
-| 数据框 | 来源 | 观测与字段 |
+| 对象 | 年份与来源 | 变量与范围 |
 | --- | --- | --- |
-| municipal | L3.docx 直辖市内嵌表 | 4 市。city 城市，primary、secondary、tertiary 分别为三个产业产值（亿元）。 |
-| countries | raw/CH3.xls D1_0 | 5 国。country、country_en 为中英文名称，life_expectancy 预期寿命（岁），literacy 成人识字率（%），gdp_per_capita 人均国内生产总值（美元）。 |
-| partial_data | raw/CH3.xls D2_0 | 5 行。x、y 为计算相关的两列，z 为偏相关中的控制变量。 |
-| land | raw/CH3.xls Ｄ3_0 | 按例 3-4 取 27 个地区，省去北京、天津。region 为地区，cropland、mountainland、orchard 为耕地、山地、园地经营面积（亩/人）。 |
-| east_west | L3.docx 东、西部内嵌表 | 12 个地区。province 为地区，region 为 east 或 west，gdp 为人均 GDP（元），primary、secondary、tertiary 为占比（%）。 |
-| food | raw/CH3.xls D4_0 | 28 个地区。region 为地区，group 为历史案例编码。x1 是人均纯收入（元/人），x2 至 x10 为九项人均食品消费量（千克/人），见主书。 |
+| municipal | 2024，2025年鉴3-9 | 4直辖市三产业增加值，亿元；原例为规模比较，保留总量 |
+| countries | 2025参考年，UNDP HDR2026与世界银行 | 原五国；寿命、成人平均受教育年限、人均GDP现价美元。教育含最近可用年份和更新值，不全是2025实测 |
+| partial_data | 原教学算例 | 5行x,y,z，不按现状年更新 |
+| land | 2023土地面积与同年乡村人口 | 原27地区（不含北京、天津、上海、西藏）；cropland、forestland、orchard为亩/乡村居民，非住户经营量 |
+| land_reference | 全国2023同口径比值 | 固定教学参照(4.0443019,8.9212484,0.6166950)；不等同地区等权平均 |
+| east_west | 2024，2025年鉴3-9 | 原7东部/5西部，人均GDP与三产占比；检验只取GDP及前两占比 |
+| food | 2024，2025年鉴6-30、6-34 | 原28地区及20/8分组，农村可支配收入和9种人均食品；x10奶类替旧酒类，x5猪牛羊肉三项之和 |
 
 ## 第 4 章数据
 
-从项目根目录运行 `Rscript R/prepare_chapter04.R` 可重建 `chapter04.rda` 和对应的 CSV。需要 readxl 与 dplyr。R 读取 RDA，Python 读取同源的 UTF-8 CSV。
+在讲义项目根目录运行 `Rscript R/prepare_chapter04.R`，从已核验的2025版年鉴2024年资料构造相对指标，保存 `chapter04.rda`。历史工作簿不再作为新版输入。详细原表、单位、区域权重及解释边界见[第四章来源说明](chapter04-sources.md)。
 
-| 数据框 | 来源 | 观测与字段 |
+| 数据框/CSV | 来源与观察范围 | 字段与单位 |
 | --- | --- | --- |
-| consumption | raw/CH4.xls 的 D1_0 | 4 地区。region、region_en 为中英文地区名。vegetables、vegetable_oil、pork、beef_mutton、eggs、milk、fruit、coal 为八种商品的人均全年购买量。 |
-| industry | raw/CH4.xls 的 D2_0 | 31 地区。region 为地区，primary、secondary、tertiary 为三次产业生产总值比重（%），gdp 为人均 GDP（元）。 |
-| agriculture | raw/CH4.xls 的 D3_0 | 31 地区。region 为地区，farming、forestry、livestock、fishery 为农、林、牧、渔业产值比重（%）。 |
-| toy_points | L4.docx 的 K-均值例题 | 6 个二维点。point 为点名，x、y 为坐标。 |
+| consumption / chapter04_consumption.csv | 表6-28省级城镇食品人均量按表2-7城镇人口加权，构造东、中、西、东北四区域教学近似值 | region、region_en为标签；vegetables、vegetable_oil、pork、beef_mutton、eggs、milk、fruit、grain依次为蔬菜及食用菌、植物油、猪肉、牛羊肉、蛋类、奶类、鲜瓜果、粮食（原粮），均千克/人 |
+| consumption_inputs / chapter04_consumption_inputs.csv | 31地区表6-28原表食品值及同年城镇人口 | macro_region为大区；urban_population_10k为城镇万人数；牛肉beef与羊肉mutton保留原列，合并后参与分析 |
+| industry / chapter04_industry.csv | 表3-9，31地区 | region地区；primary、secondary、tertiary为三产构成（%），gdp为人均地区GDP（元，当年价格、初步核算数） |
+| agriculture / chapter04_agriculture.csv | 表12-3四项产值除含专业及辅助性活动的总产值 | farming、forestry、livestock、fishery为四项百分比，四项之和不强制100% |
+| agriculture_inputs / chapter04_agriculture_inputs.csv | 表12-3原表当年价格亿元数，仅作相对量分子分母 | total、farming、forestry、livestock、fishery、services为总产值及五个组成 |
+| toy_points / chapter04_toy_points.csv | 原L4.docx六点手算例，未更新 | point点名，x、y坐标 |
 
-CH4.xls 三张表与原稿一致。清理了地区名称中的空白，且将英文 MIDDILE 改为 MIDDLE。农林牧渔四项占比保留记录值。原稿标注《中国统计年鉴 2011》，年鉴原页未单独核验。
+四区域食品值是教学加权重构，非官方住户调查直接发布的大区均值；旧煤炭项改为粮食后只讨论食品组合，购买与消费口径也不等价。农业四个比重共用含专业及辅助性活动的总产值分母，不把总量放入聚类，也不为凑齐100%改动比例。完整官方图片保存在 `sources/chapter04/`。
 
 ## 第 5 章数据
 

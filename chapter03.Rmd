@@ -61,7 +61,7 @@ $$
 
 ### 直辖市距离与产业相似性 {#ch03-r-municipal}
 
-先读入本章的数据。直辖市数据每行代表一个城市，三列为三个产业的产值。用城市名称标注矩阵行。下面的距离方法以完全的数值矩阵为输入。遇到缺失应先核对来源并确定处理规则，否则有的 R 距离方法会按可用坐标数补偿，而 Python 结果可能返回缺失值。
+先读入本章的数据。直辖市数据来自《中国统计年鉴2025》表3-9的2024年资料，每行代表一个城市，三列为三次产业增加值（亿元）。原例讨论规模距离，因此保留原总量口径；若比较产业结构，应改用占比重新计算。数据更新与替代口径见[来源说明](data/chapter03-sources.md)。用城市名称标注矩阵行。下面的距离方法以完全的数值矩阵为输入。遇到缺失应先核对来源并确定处理规则，否则有的 R 距离方法会按可用坐标数补偿，而 Python 结果可能返回缺失值。
 
 ```{r ch03-r-municipal-matrix}
 load("data/chapter03.rda")
@@ -84,7 +84,7 @@ round(as.matrix(dist(X_city, method = "canberra")), 3)
 
 本例各产业数值均为正，兰氏距离的每项分母都非零。若出现两个值同时为零，R 的 dist() 可能省略对应项并按有效坐标数补偿，SciPy 则记该项为零，跨软件比较时要先确认口径。
 
-例如北京与天津的欧氏距离约为 26649.031，曼哈顿距离为 27349。这里 `method = "maximum"` 就是切比雪夫距离，`p = 3` 指明可夫斯基距离的阶数。函数文档 [dist()][ch03-r-dist]
+2024年北京与天津的欧氏距离约为30991.099，曼哈顿距离为32154.5。这里 `method = "maximum"` 就是切比雪夫距离，`p = 3` 指明可夫斯基距离的阶数。函数文档 [dist()][ch03-r-dist]
 
 比较产业时使用列的内积。下面用 `crossprod(X_city)` 一次求各列的内积，用 `outer()` 将各列模长两两相乘。对同一矩阵，`cov()` 和 `cor()` 默认也按列计算。
 
@@ -109,10 +109,10 @@ max(abs(city_centered_cos - city_cor))
 
 ### 五国距离与标准化 {#ch03-r-countries}
 
-三项指标是预期寿命、成人识字率及人均国内生产总值。原始距离受数量级较大的人均 GDP 影响。下面分别用样本标准差与原始 MAD 缩放各列，比较欧氏距离和曼哈顿距离。
+三项指标为2025参考年预期寿命、25岁及以上人口平均受教育年限及人均GDP（现价美元）。识字率各国年份不齐，改用成人教育存量指标，二者不等价。寿命与教育取UNDP官网HDR2026，GDP取世界银行2025年系列。教育列为2025或最近可用值，部分经HDRO更新，不是五国均在2025直接实测。原始距离受数量级较大的人均 GDP 影响。下面分别用样本标准差与原始 MAD 缩放各列，比较欧氏距离和曼哈顿距离。
 
 ```{r ch03-r-countries}
-country_cols <- c("life_expectancy", "literacy", "gdp_per_capita")
+country_cols <- c("life_expectancy", "mean_schooling", "gdp_per_capita")
 X_country <- as.matrix(countries[country_cols])
 rownames(X_country) <- countries$country_en
 stopifnot(all(is.finite(X_country)))
@@ -131,7 +131,7 @@ round(as.matrix(dist(X_mad)), 4)
 round(as.matrix(dist(X_mad, method = "manhattan")), 4)
 ```
 
-按工作簿和数据表中的中国人均 GDP 5896 重算，俄罗斯与巴西的两种标准化欧氏距离分别约为 1.0744 和 2.1414。原讲义旧程序用了 896，所得两项分别约为 1.0099 和 2.0878。函数文档 [mad()][ch03-r-mad]
+两种尺度下最接近的一对均为巴西与中国，欧氏距离分别约为0.7630、1.1680。尺度改变会改变各指标的相对权重，距离不能当作综合发展水平排名。函数文档 [mad()][ch03-r-mad]
 
 `mahalanobis()` 的名称未写平方，返回值实际为距离的平方。逐次以某个国家的指标向量为参照，计算所有国家到它的马氏距离。
 
@@ -172,7 +172,7 @@ ggplot(distance_cells, aes(col_country, row_country, fill = distance)) +
 
 ### 相关与偏相关 {#ch03-r-correlation}
 
-用例 3-3 的五对观测计算普通相关与偏相关。普通相关、偏相关公式和残差法都使用同一批完整的三变量观测。这样核对时不会因计算不同相关系数时所用样本不同而产生差异。
+用例3-5的五对教学观测计算普通相关与偏相关。普通相关、偏相关公式和残差法都使用同一批完整的三变量观测。这样核对时不会因计算不同相关系数时所用样本不同而产生差异。
 
 ```{r ch03-r-correlation}
 keep <- complete.cases(partial_data[c("x", "y", "z")])
@@ -207,15 +207,25 @@ Pearson 相关约为 $-0.7206$（$p\approx0.1697$），偏相关约为 $-0.7746$
 
 ### 单样本均值向量检验 {#ch03-r-one}
 
-例 3-4 使用原讲义列出的 27 个地区，以耕地、山地和园地经营面积的均值向量和 $\mathbfit{\mu}_0=(2.26,0.34,0.10)^{\mathsf T}$ 比较。`solve(S, d)` 解 $\mathbfit{S}\mathbfit{v}=\mathbfit{d}$，用于直接构造二次型。
+例3-6保留原27地区，更新为2023年耕地、林地和园地资源面积除以同年乡村人口，单位亩/人。原表面积$A$为千公顷、人口$N$为万人，换算公式为$1.5A/N$。林地不是旧山地，地区资源也不是住户经营面积。给定参照由全国同口径比值构造，约为$(4.0443,8.9212,0.6167)^{\mathsf T}$；全国人口加权参照与27地区等权均值不同，不能据此推断跨年变化。`solve(S, d)` 解 $\mathbfit{S}\mathbfit{v}=\mathbfit{d}$，用于直接构造二次型。
 
 ```{r ch03-r-one-sample}
-land_cols <- c("cropland", "mountainland", "orchard")
+# 面积千公顷/人口万人，再乘1.5，即亩/乡村居民。
+# 只取原例27地区；用原表分子分母显式重建，不提前舍入。
+land <- land_inputs |>
+  dplyr::filter(region %in% land$region) |>
+  dplyr::transmute(region,
+    cropland = 1.5 * cropland_thousand_ha / rural_population_10k,
+    forestland = 1.5 * forestland_thousand_ha / rural_population_10k,
+    orchard = 1.5 * orchard_thousand_ha / rural_population_10k)
+knitr::kable(land, digits = 4)
+land_cols <- c("cropland", "forestland", "orchard")
 X_land <- as.matrix(land[land_cols])
 stopifnot(all(is.finite(X_land)))
 n <- nrow(X_land)
 p <- ncol(X_land)
-mu0 <- c(2.26, 0.34, 0.10)
+# 由全国公布面积和同年乡村人口构造的固定教学参照。
+mu0 <- as.numeric(land_reference[1, ])
 
 d <- colMeans(X_land) - mu0
 S_land <- cov(X_land)
@@ -259,7 +269,7 @@ west <- as.matrix(east_west[east_west$region == "west", econ_cols])
 signif(hotelling_two(east, west), 8)
 ```
 
-农村居民消费案例按原数据中的分组代码分别取样。十项指标为人均纯收入和九类食品消费量。联合检验的零假设是两组的十维均值向量相等。
+农村居民消费案例按原数据中的分组代码分别取样。十项指标为2024年农村人均可支配收入和九类食品消费量（酒类改为奶类，猪牛羊肉为三项之和）。联合检验的零假设是两组的十维均值向量相等。
 
 ```{r ch03-r-food}
 food_cols <- paste0("x", 1:10)
@@ -270,11 +280,13 @@ signif(hotelling_two(food_0, food_1), 8)
 
 联合统计量反映多个指标共同构成的均值差异。要回答具体哪一项有差异，需要另行报告单项比较和不确定性，并处理多重比较。
 
-单样本土地案例的 $p\approx0.5403$，在 0.05 水平下未拒绝给定的均值向量。东部与西部的三维例题和消费案例分别得到 $p\approx0.0030$ 和 $p\approx0.0119$。这些结果按本节所列模型条件解释。
+土地案例$p\approx0.4429$，东、西部例题$p\approx0.0250$，食品例题$p\approx0.0512$。食品结论已由旧数据的拒绝改为0.05下未拒绝，不能将未拒绝解释为没有差异。第0组和第1组收入均值约为23919.90与18036.63元，水产消费约15.205与3.1125千克，值得结合食物可得性与生活习惯进一步调查。地区及原分组不是随机抽样，精确F分布仅作模型教学参照。
 
 ## Python 实验 {#ch03-python}
 
 ### 直辖市距离与产业相似性 {#ch03-py-municipal}
+
+独立读取2024年三次产业增加值（亿元）。该距离回答规模接近的问题；结构相似性应使用占比，不能混淆。
 
 `pdist()` 对二维数组的行计算距离，输出每个不重复行对的结果。`squareform()` 将这一维数组转为两两距离矩阵。还原为数据框时，把城市名称同时放在行索引和列名中。
 
@@ -328,9 +340,11 @@ print(np.allclose(column_cosines(X_city_c), city_cor))
 
 ### 五国距离与标准化 {#ch03-py-countries}
 
+2025参考年五国汇编数据：预期寿命（岁）、成人平均受教育年限（年）、人均GDP（现价美元）。成人平均受教育年限替代年份不齐的识字率，仍需结合各维度解释相似性。教育含最近可用年份及更新值，不能视为全部当年直接实测。
+
 ```{python ch03-py-countries}
 countries = pd.read_csv("data/chapter03_countries.csv")
-country_cols = ["life_expectancy", "literacy", "gdp_per_capita"]
+country_cols = ["life_expectancy", "mean_schooling", "gdp_per_capita"]
 X_country = countries[country_cols].to_numpy()
 country_names = countries["country_en"]
 assert np.isfinite(X_country).all()
@@ -353,7 +367,7 @@ VI = np.linalg.solve(S_country, np.eye(S_country.shape[0]))
 print(distance_table(X_country, country_names, "mahalanobis", VI=VI).round(4))
 ```
 
-样本标准差标准化后，欧氏距离最小的一对是巴西和中国，约为 0.7408。函数文档 [标准差][ch03-py-std] · [马氏距离][ch03-py-mahalanobis]
+2025参考年样本标准差标准化后，最接近的一对是巴西和中国，欧氏距离约0.7630；MAD缩放后约1.1680。成人教育存量替代识字率，指标含义与旧表有差异。函数文档 [标准差][ch03-py-std] · [马氏距离][ch03-py-mahalanobis]
 
 ### 相关与偏相关 {#ch03-py-correlation}
 
@@ -391,12 +405,24 @@ print(round(stats.kendalltau(Z["x"], Z["y"], variant="b").statistic, 6))
 
 ### 单样本均值向量检验 {#ch03-py-one}
 
+使用2023年同年土地资源与乡村人口构造的耕地、林地、园地亩/人，公式为$1.5A/N$。全国参照约为(4.0443,8.9212,0.6167)，不是旧经营面积或跨年变化基准；代码独立读取数据及参照。
+
 ```{python ch03-py-one-sample}
 land = pd.read_csv("data/chapter03_land.csv")
-X_land = land[["cropland", "mountainland", "orchard"]].to_numpy()
+# 同样从原表分子分母构造，保留原27地区，不将全国行当样本。
+raw_land = pd.read_csv("data/sources/chapter03/land-components-2023.csv")
+raw_land = raw_land.loc[raw_land["region"].isin(land["region"])].copy()
+for result, original in [("cropland", "cropland_thousand_ha"),
+                         ("forestland", "forestland_thousand_ha"),
+                         ("orchard", "orchard_thousand_ha")]:
+    raw_land[result] = 1.5 * raw_land[original] / raw_land["rural_population_10k"]
+land = raw_land[["region", "cropland", "forestland", "orchard"]]
+print(land.round(4).to_string(index=False))
+X_land = land[["cropland", "forestland", "orchard"]].to_numpy()
 assert np.isfinite(X_land).all()
 n, p = X_land.shape
-mu0 = np.array([2.26, 0.34, 0.10])
+# 直接读取全国同年人口口径参照，不沿用旧2009年经营面积基准。
+mu0 = pd.read_csv("data/chapter03_land_reference.csv").iloc[0].to_numpy()
 
 d = X_land.mean(axis=0) - mu0
 S_land = np.cov(X_land, rowvar=False, ddof=1)
@@ -452,6 +478,8 @@ print(pd.Series(food_result).round(8))
 ```
 
 核对两种语言时，先确认选入的是同一批记录、相同的列和相同的协方差分母，再比较统计量。非常小的末位差异通常来自浮点计算。
+
+本实验的土地、经济结构、食品联合检验$p$值分别约为0.4429、0.0250、0.0512。食品的0.05结论不能沿用历史数据：当前未拒绝均值相等，但收入与水产消费的描述性差异仍是调查线索，不能称“两组相同”。东、西部样本的人均GDP均值约111879.29与72690.40元、第三产业占比约55.41%与50.26%，提示需联合考察经济水平和结构，不能作产业结构造成经济产出差距的因果推断。土地参照为全国人口加权比值，样本均值为地区等权，含义不同；全部省级案例的F分布推断还依赖抽样和协方差模型假设。
 
 [ch03-r-dist]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/dist.html
 [ch03-r-crossprod]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/crossprod.html
