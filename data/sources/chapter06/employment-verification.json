@@ -1,0 +1,30 @@
+{
+  "primary_independent_reread_count": 31,
+  "primary_all_match": true,
+  "region_sums": {
+    "employment_10k": 73439,
+    "urban_employment_10k": 47345,
+    "rural_employment_10k": 26094,
+    "primary_employment_10k": 16298,
+    "secondary_employment_10k": 21275,
+    "tertiary_employment_10k": 35866
+  },
+  "national_row": {
+    "employment_10k": 73439,
+    "urban_employment_10k": 47345,
+    "rural_employment_10k": 26094,
+    "primary_employment_10k": 16298,
+    "secondary_employment_10k": 21275,
+    "tertiary_employment_10k": 35866
+  },
+  "differences": {
+    "employment_10k": 0,
+    "urban_employment_10k": 0,
+    "rural_employment_10k": 0,
+    "primary_employment_10k": 0,
+    "secondary_employment_10k": 0,
+    "tertiary_employment_10k": 0
+  },
+  "all_row_urban_rural_identity": true,
+  "all_row_sector_identity": true
+}

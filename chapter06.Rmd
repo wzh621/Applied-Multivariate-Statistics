@@ -279,24 +279,48 @@ ggplot(psd_pixels, aes(col, row, fill = pixel)) +
 
 ### 九项农业生产指标 {#ch06-r-production}
 
-两张农业原始表都按讲义正文重建。旧工作簿的整套数据设计与本章两案不同，下面使用随项目提供的正文重建数据。每个案例都在本节内定义变量编号。
+本章采用《中国统计年鉴2025》所载2024年31地区资料。这是本次取得同年完整原表并逐项核对的版本；未取得2025年31地区完整同口径资料，不按相关系数高低选择年份。本例恢复原案例中地区总量与相对指标并列的设计：四项总量仍用原单位，原住户细目未取得同口径资料时保留明确命名的相对代理。原指标、新指标及差异见[本章来源说明](data/chapter06-sources.md)。
 
-| 九指标案例的列 | 含义 |
+| 九指标案例的列 | 含义与单位 |
 |:--|:--|
-| $x_1$ | 农业总产值 |
-| $x_2$ | 农民人均粮食出售量 |
-| $x_3$ | 农民每百户小型、手扶拖拉机拥有量 |
-| $x_4$ | 户均生产性固定资产原值 |
-| $x_5$ | 粮食总产量 |
-| $x_6$ | 化肥施用量（万吨） |
-| $x_7$ | 农用机械总动力 |
-| $x_8$ | 单位面积谷物产量（千克/公顷） |
-| $x_9$ | 农民人均经营耕地面积 |
+| $x_1$ | 农业总产值（种植业，亿元） |
+| $x_2$ | 每名乡村居民对应的粮食产量（千克/人） |
+| $x_3$ | 每百名乡村居民对应的小型拖拉机数（台/百人） |
+| $x_4$ | 每名乡村居民对应的耕地灌溉面积（公顷/人） |
+| $x_5$ | 粮食总产量（万吨） |
+| $x_6$ | 农用化肥施用折纯量（万吨） |
+| $x_7$ | 农用机械总动力（万千瓦） |
+| $x_8$ | 谷物单产（千克/公顷） |
+| $x_9$ | 每名乡村居民对应的农作物播种面积（亩/人） |
 
-$x_6$ 的数值沿用讲义原表。其同名指标与 `CH6.xls` 的 `D2_0` 按地区对齐后仅有刊印舍入差，单位采用该工作簿的万吨。$x_8$ 与 `CH2.xls` 的 `D2_0` 对应列逐地区数值相同，单位为千克/公顷。
+设种植业产值 $Q$ 为亿元，粮食产量 $G$ 和化肥折纯量 $F$ 为万吨，小型拖拉机 $T$ 为万台，机械动力 $M$ 为万千瓦，灌溉面积 $A$、农作物总播种面积 $B$ 为千公顷，乡村人口 $N$ 为万人。取
+
+$$
+ x_1=Q,\quad x_2=1000G/N,\quad x_3=100T/N,\quad x_4=0.1A/N,
+$$
+$$
+ x_5=G,\quad x_6=F,\quad x_7=M,\quad x_9=1.5B/N.
+$$
+
+$x_8$直接采用年鉴的谷物单产。以黑龙江为例，2024年粮食总产量为8001.7万吨、乡村人口968万人，故 $x_5=8001.7$ 万吨，$x_2=1000\times8001.7/968\approx8266.219$ 千克/人。二者分别描述地区粮食总规模与人口对应产量，不能互称。
+
+$x_2$为生产量而非原住户售粮量，$x_3$按人而非按户，$x_4$仅为灌溉设施的实物代理而非货币固定资产，$x_9$为播种作业规模而非住户经营耕地存量。乡村人口不等于农业就业人数。相对项共享人口分母，总量项也可能随地区规模共同变化；逐列标准化统一计量尺度，不能自动消除这些结构因素。
 
 ```{r ch06-r-production-spectrum}
 load("data/chapter06.rda")
+# 原总量保留原单位；住户细目缺同口径资料的四项采用注明差异的相对代理。
+production <- production_inputs |>
+  dplyr::transmute(region,
+    x1 = farming_output_100m_yuan,
+    x2 = 1000 * grain_output_10k_t / rural_population_10k,
+    x3 = 100 * small_tractor_10k / rural_population_10k,
+    x4 = 0.1 * irrigated_area_thousand_ha / rural_population_10k,
+    x5 = grain_output_10k_t,
+    x6 = fertilizer_10k_t,
+    x7 = machinery_power_10k_kw,
+    x8 = grain_yield,
+    x9 = 1.5 * sown_area_thousand_ha / rural_population_10k)
+knitr::kable(production, digits = 4)
 production_cols <- paste0("x", 1:9)
 X_production <- as.matrix(production[production_cols])
 fit_production <- fit_pca(X_production)
@@ -314,7 +338,7 @@ sum(fit_production$lambda > 1)
 which(cumsum(fit_production$fraction) >= 0.85)[1]
 ```
 
-前三个特征值约为 3.9358、2.8112 和 1.0759，累计解释率为 86.92%。特征值大于 1 和达到 85% 累计解释率这两个参考准则，在本例都给出三个成分。应用时还可结合碎石图、研究目的和成分解释。
+前三个特征值约为4.8192、2.2305和1.0650，前两轴累计解释78.33%，加入第三轴后达到90.16%。特征值大于1和至少85%累计方差两条参考准则均给出三轴，本例展示这三轴；是否保留仍需结合载荷与研究目的。
 
 ```{r ch06-r-scree, fig.cap="农业九指标相关矩阵 PCA 的碎石图", dev.args=list(type="cairo")}
 ggplot(spectrum, aes(成分, 特征值)) +
@@ -341,19 +365,19 @@ max(abs(cor(fit_production$Z, fit_production$T) - fit_production$loadings))
 
 函数文档 [prcomp()][ch06-r-prcomp] · [cor()][ch06-r-cor]
 
-在规定方向下，PC1 的九项系数均为正。其中粮食总产量、化肥施用量、农业总产值、农用机械总动力的系数较大，表明这个成分主要反映这些总量指标的共同变化。PC2 在耕地、固资、拖拉机、粮食出售量上的正系数较大。PC3 的单位面积谷物产量系数最大，可以结合其余系数理解所反映的产量差异。
+PC1对粮食总产量、乡村人均粮食和机械总动力的相关载荷约为0.9450、0.8255和0.8034，对九列的载荷均为正，可描述农业生产规模与资源配备共同变化的主要方向。PC2对农业总产值为正（约0.7502），对乡村人均播种和灌溉为负（约−0.5153、−0.5461），区分经济产出规模与人口对应资源。PC3以谷物单产为正（约0.8083）、小型拖拉机相对量为负（约−0.5972），提示小型机数量多并不必然对应较高单产，装备替代与区域种植结构仍需另查。不能把化肥总量或第一轴得分直接解释为效率、绿色绩效或发展质量。
 
 ```{r ch06-r-production-rank}
 production_rank <- data.frame(
   地区 = production$region,
-  PC1 = fit_production$T[, 1]
+  fit_production$T[, 1:3]
 )
 production_rank <- production_rank[order(production_rank$PC1, decreasing = TRUE), ]
 production_rank <- transform(production_rank, 排位 = seq_len(nrow(production_rank)))
-knitr::kable(production_rank[c("排位", "地区", "PC1")], digits = 5, row.names = FALSE)
+knitr::kable(production_rank[c("排位", "地区", "PC1", "PC2", "PC3")], digits = 5, row.names = FALSE)
 ```
 
-河南和山东的 PC1 得分约为 5.18682 和 4.51774，北京约为 -2.39334。排序反映这九个指标所提取出的共同尺度和本节约定的符号方向。得分先按全精度排序，再为读表保留小数。宁夏和重庆的得分之差约为 0.00043，宜将接近值读作接近水平。
+黑龙江、内蒙古和河南的PC1约为6.1742、4.2395和3.6034；黑龙江与河南的PC2分别约为−2.6809和3.1770，说明同在第一轴较高的位置，经济产出与人口对应资源的结构仍不同。新疆PC3约为2.0801，可回到其谷物单产与装备指标理解。按全精度排序再显示；这些位置可用于识别值得进一步比较的地区，不是生产效率或政策优先次序。
 
 #### 逐步恢复协方差矩阵 {#ch06-r-cov-truncation}
 
@@ -384,26 +408,26 @@ check_covariance <- function(k) {
   )
 }
 
-chosen_ranks <- c(1, 2, 3, 4, 9)
+chosen_ranks <- c(1, 2, 3, 4, 5, 9)
 cov_errors <- do.call(rbind, lapply(chosen_ranks, check_covariance))
 knitr::kable(cov_errors, digits = 6)
 ```
 
-$k=3$ 时保留方差为 86.92%。表中后两种误差衡量的是协方差矩阵的变化。保留九个方向时，直接计算得到的误差在浮点舍入精度内为零。函数文档 [矩阵范数][ch06-r-norm]
+$k=2$ 时保留方差为78.33%、相对F误差为21.71%；$k=3$ 时分别为90.16%、9.39%；$k=4$ 时相对F误差降至5.02%。本例至少保留85%方差与矩阵相对F误差低于10%均需三轴，但两条准则采用不同分母和权重，并非一般等价。保留九个方向时，误差在浮点精度内为零。函数文档 [矩阵范数][ch06-r-norm]
 
 
 #### 改变计量单位的对照
 
-把户均生产性固定资产原值从元换成千元，其他列保持原值。比较使用原始单位和变换单位后，协方差 PCA 的 PC1 系数与解释率。再用相关阵 PCA 检查该变换对得分的影响。
+把农业总产值$x_1$从亿元换为万元，数值乘以10000。协方差中的第一个对角元素因此乘以$10^8$，相关交叉元素乘以$10^4$。比较原值与换单位后的协方差PCA，再用相关矩阵PCA检查得分；观察单位改变而非经济关系变化。
 
 ```{r ch06-r-unit-check}
 X_rescaled <- X_production
-X_rescaled[, "x4"] <- X_rescaled[, "x4"] / 1000
+X_rescaled[, "x1"] <- X_rescaled[, "x1"] * 10000
 
 cov_before <- prcomp(X_production, center = TRUE, scale. = FALSE)
 cov_after <- prcomp(X_rescaled, center = TRUE, scale. = FALSE)
 data.frame(
-  单位 = c("原单位", "x4 改用千元"),
+  单位 = c("原单位", "x1 改用万元"),
   最大绝对系数所在列 = c(
     colnames(X_production)[which.max(abs(cov_before$rotation[, 1]))],
     colnames(X_rescaled)[which.max(abs(cov_after$rotation[, 1]))]
@@ -418,20 +442,32 @@ fit_rescaled <- fit_pca(X_rescaled)
 max(abs(fit_production$T[, 1] - fit_rescaled$T[, 1]))
 ```
 
-协方差 PCA 的最大绝对系数由 $x_4$ 转到 $x_7$，PC1 解释率约由 74.12% 变为 85.42%。重新标准化后再分析，PC1 得分在浮点精度内一致。
+协方差PCA最大绝对系数由$x_7$转为$x_1$，PC1解释率由约77.07%变为近100%。重新标准化后再分析，PC1得分在浮点精度内一致；原变量的信息并未因换单位增加。
 
-### 农业投入和产出的分别评分 {#ch06-r-input-output}
+### 生产条件与产出规模的分别评分 {#ch06-r-input-output}
 
-本案例中，$x_1$、$x_2$、$x_3$ 依次为农林牧渔固定资产投资、农业机械总动力、第一产业就业人数。$y_1$、$y_2$、$y_3$ 依次为粮食产量、农业产值、第一产业产值。先分别对投入和产出的三个变量做 PCA，再按同一个地区对齐两个 PC1 得分。
+数据来源为《中国统计年鉴2025》所载2024年内地31个省级地区资料：表3-9（第一产业增加值）、4-3（第一产业就业人员）、12-3（农业总产值）、12-4（农业机械总动力）、12-5（耕地灌溉面积）和12-10（粮食产量）。本例直接使用这些原始规模指标，原表链接和取列说明见[案例二数据来源](data/chapter06-sources.md)，完整输入见[原始数据CSV](data/chapter06_inputs.csv)。
+
+本例编号独立于上例。生产条件组：$x_1$为耕地灌溉面积（千公顷）、$x_2$为农用机械总动力（万千瓦）、$x_3$为第一产业就业人数（万人）；产出规模组：$y_1$为粮食总产量（万吨）、$y_2$为农业总产值（亿元）、$y_3$为第一产业增加值（亿元）。原型中的农林牧渔业固定资产投资额未取得现期31地区同口径绝对额，现以灌溉面积表示部分设施实物存量，故称生产条件，不将它称为投资额或年度投入流量。就业列恢复原劳动规模指标，不再使用乡村人口代理。农业产值是种植业毛产出，第一产业增加值还包含林牧渔等，核算范围和中间投入处理不同，不能直接相加或用其比值计算严格增加值率。
 
 ```{r ch06-r-io-fits}
+# 两组保留原型的规模比较。灌溉是设施条件代理，不能替代为投资金额解释。
+input_output <- production_inputs |>
+  dplyr::transmute(region,
+    x1 = irrigated_area_thousand_ha,
+    x2 = machinery_power_10k_kw,
+    x3 = primary_employment_10k,
+    y1 = grain_output_10k_t,
+    y2 = farming_output_100m_yuan,
+    y3 = primary_value_added_100m_yuan)
+knitr::kable(input_output, digits = 4)
 input_cols <- paste0("x", 1:3)
 output_cols <- paste0("y", 1:3)
 fit_input <- fit_pca(as.matrix(input_output[input_cols]))
 fit_output <- fit_pca(as.matrix(input_output[output_cols]))
 
 knitr::kable(data.frame(
-  指标组 = c("投入", "产出"),
+  指标组 = c("生产条件", "产出规模"),
   PC1特征值 = c(fit_input$lambda[1], fit_output$lambda[1]),
   解释率百分比 = 100 * c(fit_input$fraction[1], fit_output$fraction[1])
 ), digits = 4)
@@ -441,59 +477,81 @@ knitr::kable(data.frame(
   PC1特征向量系数 = c(fit_input$V[, 1], fit_output$V[, 1]),
   PC1相关载荷 = c(fit_input$loadings[, 1], fit_output$loadings[, 1])
 ), digits = 5)
+
+# 以北京为手算核对点：先逐列标准化，再与各组第一特征向量相乘。
+# 不将两组混在一起标准化；每列标准差采用 n-1 分母。
+beijing <- match("北京", input_output$region)
+knitr::kable(rbind(
+  生产条件标准值 = fit_input$Z[beijing, ],
+  产出规模标准值 = fit_output$Z[beijing, ]
+), digits = 6, col.names = c("第1项", "第2项", "第3项"))
+round(c(
+  北京条件PC1 = sum(fit_input$Z[beijing, ] * fit_input$V[, 1]),
+  北京产出PC1 = sum(fit_output$Z[beijing, ] * fit_output$V[, 1])
+), 6)
+# 如果要求85%累计方差，两组各需几轴？
+c(条件组 = which(cumsum(fit_input$fraction) >= 0.85)[1],
+  产出组 = which(cumsum(fit_output$fraction) >= 0.85)[1])
 ```
 
-在规定符号方向下，两套 PC1 的系数均为正。投入、产出 PC1 的方差解释率分别约为 85.58% 和 91.56%。
+北京生产条件组的标准化值约为$(-1.133308,-1.144629,-1.312160)$，第一轴系数约为$(0.570982,0.614627,0.544255)$，故得分为
+
+$$
+ t_{X,\text{北京}}\approx0.570982(-1.133308)+0.614627(-1.144629)+0.544255(-1.312160)=-2.064767.
+$$
+
+产出组的标准化值约为$(-1.080273,-1.412263,-1.471268)$，系数约为$(0.515820,0.612989,0.598477)$，同样相乘相加得$t_{Y,\text{北京}}\approx-2.303448$。显示值经过舍入，程序按全精度计算。
+
+生产条件与产出规模PC1分别解释80.85%和83.58%的组内方差。生产条件轴的三个载荷约为0.8892、0.9572、0.8476，产出规模轴的三个载荷约为0.8168、0.9706、0.9477，均为正，因而可概括各组主要的规模变化。本例为比较两组的主导方向，各取第一轴；若严格要求至少85%方差，两组均应取两轴，累计解释率分别为95.72%和98.85%，不能因第一轴相关较高就忽略轴数准则。
 
 ```{r ch06-r-io-comparison}
 comparison <- data.frame(
-  地区 = input_output$region, 投入PC1 = fit_input$T[, 1], 产出PC1 = fit_output$T[, 1]
+  地区 = input_output$region, 条件PC1 = fit_input$T[, 1], 产出PC1 = fit_output$T[, 1]
 )
 
 # 降序排名用得分的相反数。对同分使用平均秩。
-comparison$投入秩 <- rank(-comparison$投入PC1, ties.method = "average")
+comparison$条件秩 <- rank(-comparison$条件PC1, ties.method = "average")
 comparison$产出秩 <- rank(-comparison$产出PC1, ties.method = "average")
-knitr::kable(comparison[order(comparison$投入秩), ], digits = 5, row.names = FALSE)
+knitr::kable(comparison[order(comparison$条件秩), ], digits = 5, row.names = FALSE)
 
 # Pearson 描述线性关联，Spearman 比较两组得分的相对次序。
 round(c(
-  Pearson = cor(comparison$投入PC1, comparison$产出PC1),
-  Spearman = cor(comparison$投入PC1, comparison$产出PC1, method = "spearman")
+  Pearson = cor(comparison$条件PC1, comparison$产出PC1),
+  Spearman = cor(comparison$条件PC1, comparison$产出PC1, method = "spearman")
 ), 6)
 ```
 
 两组得分方差不同。用各自第一特征值的平方根作分母，把两项得分转换到各自的标准差单位，再比较同一地区的相对位置。函数文档 [rank()][ch06-r-rank] · [geom_abline()][ch06-r-abline]
 
-```{r ch06-r-io-plot, fig.cap="31 个地区的投入与产出第一轴标准化得分", fig.width=6.8, fig.height=5.2, dev.args=list(type="cairo")}
+```{r ch06-r-io-plot, fig.cap="31 个地区的生产条件与产出规模第一轴标准化得分", fig.width=6.8, fig.height=5.2, dev.args=list(type="cairo")}
 comparison <- comparison |>
   dplyr::mutate(
-    投入标准得分 = 投入PC1 / sqrt(fit_input$lambda[1]),
+    条件标准得分 = 条件PC1 / sqrt(fit_input$lambda[1]),
     产出标准得分 = 产出PC1 / sqrt(fit_output$lambda[1]),
-    得分差 = 产出标准得分 - 投入标准得分
+    得分差 = 产出标准得分 - 条件标准得分
   )
 
-# 只标注四个地区，略移文字以留出点与标签之间的间隔。
+# 突出两个组合坐标差距最大的四地，便于回到原指标讨论。
 chosen <- comparison |>
-  dplyr::filter(地区 %in% c("江苏", "河北", "云南", "河南")) |>
-  dplyr::mutate(
-    横向偏移 = ifelse(地区 == "河南", -0.02, 0.20),
-    纵向偏移 = ifelse(地区 %in% c("云南", "河北"), -0.17, 0.17)
-  )
+  dplyr::arrange(dplyr::desc(abs(得分差))) |>
+  dplyr::slice_head(n = 4)
+# 使用两轴共同的自动范围，避免更换数据后截去散点。
+axis_range <- range(c(comparison$条件标准得分, comparison$产出标准得分))
+padding <- 0.12 * diff(axis_range)
+axis_limits <- axis_range + c(-padding, padding)
 
 other_regions <- dplyr::filter(comparison, !地区 %in% chosen$地区)
 
-ggplot(comparison, aes(投入标准得分, 产出标准得分)) +
+ggplot(comparison, aes(条件标准得分, 产出标准得分)) +
   # 虚线是两项标准化得分相等的参考线。coord_equal() 保持两轴单位长度相同。
   geom_abline(slope = 1, intercept = 0, linetype = "dashed", colour = "#647684") +
   geom_point(data = other_regions, colour = "#24577B", size = 2.4, alpha = 0.9) +
   geom_point(data = chosen, colour = "#A34B32", shape = 17, size = 2.6) +
-  geom_text(data = chosen,
-            aes(投入标准得分 + 横向偏移, 产出标准得分 + 纵向偏移, label = 地区),
-            colour = "#263746", size = 3.4) +
-  scale_x_continuous(limits = c(-1.55, 3.1), breaks = -1:3) +
-  scale_y_continuous(limits = c(-1.55, 3.1), breaks = -1:3) +
-  coord_equal() +
-  labs(x = "投入 PC1 标准化得分", y = "产出 PC1 标准化得分") +
+  ggrepel::geom_text_repel(data = chosen, aes(label = 地区),
+            colour = "#263746", size = 3.4, seed = 6,
+            box.padding = 0.5, min.segment.length = 0) +
+  coord_equal(xlim = axis_limits, ylim = axis_limits) +
+  labs(x = "生产条件 PC1 标准化得分", y = "产出规模 PC1 标准化得分") +
   theme_minimal()
 ```
 
@@ -502,11 +560,11 @@ ggplot(comparison, aes(投入标准得分, 产出标准得分)) +
 comparison |>
   dplyr::arrange(dplyr::desc(abs(得分差))) |>
   dplyr::slice_head(n = 6) |>
-  dplyr::select(地区, 投入秩, 产出秩, 得分差) |>
+  dplyr::select(地区, 条件秩, 产出秩, 得分差) |>
   knitr::kable(digits = 4, row.names = FALSE)
 ```
 
-Pearson 相关约为 0.9388，Spearman 相关约为 0.9145。江苏的投入和产出分别排第 14 和第 4，标准化得分差约为 1.1581。河北两项均排第 3，得分差仍约为 −0.5461。位次比较的是次序，得分差还能反映离均值的相对距离。虚线以上的地区在产出指标组中的相对位置更高。在这组数据中，得分和得分差描述的是规模与相对位置。
+Pearson相关约0.942966，Spearman约0.940323，说明这批地区中两组主导规模方向总体同步。山东、河南、四川在两组中均居前三，可联系其灌溉、机械、就业及农业产出规模理解。广东的条件/产出位次为16/9、标准得分差约0.9411，江苏为11/5、差约0.5864；安徽为6/11、差约−0.6278，新疆为8/14、差约−0.5673。可据此选择地区进一步比较种植结构、复种、设施服务、气候与劳动组织，但不能直接说正差地区更高效。较高相关本身并非PCA有效性的证明：组内方差解释和重构误差衡量压缩效果，跨组相关只描述规模同步；逐列标准化不会消除地区规模或将相关变为因果。
 
 ### 拓展：方形灰度图的低秩重构 {#ch06-r-image-svd}
 
@@ -792,10 +850,35 @@ show_gray_panels(A_psd, psd_images, (1, 3, 6), psd_table)
 
 ### 九项农业生产指标 {#ch06-py-production}
 
-31 个地区各有九项指标。按 CSV 列序，$x_1$ 至 $x_9$ 依次为农业总产值、人均粮食出售量、百户拖拉机拥有量、户均生产性固定资产原值、粮食总产量、化肥施用量、农用机械总动力、谷物单产和人均经营耕地面积。各列量纲不同，本节先用样本标准差统一尺度，再分析相关矩阵。
+本例独立读取《中国统计年鉴2025》所载2024年31地区原始组件，构造与主书同源的九指标。$x_1$为农业总产值（亿元），$x_5$为粮食总产量（万吨），$x_6$为化肥折纯量（万吨），$x_7$为机械总动力（万千瓦）；四列恢复原案例的总量口径。$x_2$为乡村人均粮食（千克/人），$x_3$为小型拖拉机（台/百名乡村居民），$x_4$为乡村人均灌溉（公顷/人），$x_8$为谷物单产（千克/公顷），$x_9$为乡村人均播种（亩/人）。本次未取得2025年31地区完整同口径资料，选择2024年依据资料完整和可核验，并非比较结果后取相关较高的一年。
+
+设产值$Q$为亿元，粮食$G$、化肥$F$为万吨，拖拉机$T$为万台，机械动力$M$为万千瓦，灌溉$A$、农作物总播种$B$为千公顷，乡村人口$N$为万人，则
+
+$$
+ x_1=Q,\quad x_2=1000G/N,\quad x_3=100T/N,\quad x_4=0.1A/N,
+$$
+$$
+ x_5=G,\quad x_6=F,\quad x_7=M,\quad x_9=1.5B/N.
+$$
+
+$x_8$取官方谷物单产。黑龙江粮食8001.7万吨、乡村人口968万人，$x_5=8001.7$，$x_2=1000\times8001.7/968\approx8266.219$。生产量不等于售粮量，按人不等于按户，灌溉不是货币资产，播种不是耕地存量。四个相对代理的非等价性与表号见[来源说明](data/chapter06-sources.md)。总量相关可能包含规模因素，比例相关可能包含共同人口分母影响；标准化并不消除这些因素。以下从CSV独立计算，不读取R拟合结果。
 
 ```{python ch06-py-production}
-production = pd.read_csv("data/chapter06_production.csv")
+raw = pd.read_csv("data/chapter06_inputs.csv")
+N = raw["rural_population_10k"]
+production = pd.DataFrame({
+    "region": raw["region"],
+    "x1": raw["farming_output_100m_yuan"],
+    "x2": 1000 * raw["grain_output_10k_t"] / N,
+    "x3": 100 * raw["small_tractor_10k"] / N,
+    "x4": 0.1 * raw["irrigated_area_thousand_ha"] / N,
+    "x5": raw["grain_output_10k_t"],
+    "x6": raw["fertilizer_10k_t"],
+    "x7": raw["machinery_power_10k_kw"],
+    "x8": raw["grain_yield"],
+    "x9": 1.5 * raw["sown_area_thousand_ha"] / N,
+})
+print(production.round(4).to_string(index=False))
 production_cols = [f"x{i}" for i in range(1, 10)]
 X_production = production[production_cols].to_numpy(dtype=float)
 values, V, T, loadings, fractions = fit_pca(X_production)
@@ -833,7 +916,7 @@ print("相关载荷最大差：", np.max(np.abs(observed_loadings - loadings)))
 
 函数文档 [累积加总][ch06-py-cumsum]
 
-前两轴合计解释 74.97% 的方差，加入第三轴即升至 86.92%。碎石图上的虚线是相关矩阵特征值的平均值 1，这里有三个点在线上方。
+前两轴累计解释78.33%，前三轴为90.16%，特征值大于1和至少85%方差两条参考准则均选三轴。PC1对粮食总量、乡村人均粮食和机械总动力载荷约为0.9450、0.8255、0.8034，描述生产规模与资源共同变化；PC2在农业产值与乡村人均播种、灌溉之间形成对比；PC3偏向谷物单产（约0.8083），对小型拖拉机相对量载荷约−0.5972。地区规模、人口分母、农机替代与种植结构都可能影响结果，不将第一轴当作效率或质量总分。
 
 ```{python ch06-py-scree, fig.cap="农业九指标相关矩阵 PCA 的碎石图"}
 fig, ax = plt.subplots(figsize=(6.0, 3.5), layout="constrained")
@@ -846,7 +929,8 @@ plt.show()
 ```
 
 ```{python ch06-py-production-rank}
-production_rank = pd.DataFrame({"地区": production["region"], "PC1": T[:, 0]})
+production_rank = pd.DataFrame(T[:, :3], columns=["PC1", "PC2", "PC3"])
+production_rank.insert(0, "地区", production["region"])
 production_rank = production_rank.sort_values("PC1", ascending=False)
 production_rank.insert(0, "排位", np.arange(1, len(production_rank) + 1))
 print(production_rank.round(5).to_string(index=False))
@@ -859,7 +943,7 @@ print(production_rank.round(5).to_string(index=False))
 ```{python ch06-py-cov-truncation}
 C = np.corrcoef(X_production, rowvar=False)
 cov_error_rows = []
-for k in (1, 2, 3, 4, 9):
+for k in (1, 2, 3, 4, 5, 9):
     V_k = V[:, :k]
     C_k = (V_k * values[:k]) @ V_k.T
     E = C - C_k
@@ -880,12 +964,14 @@ print(cov_errors.round(6).to_string(index=False))
 
 函数文档 [矩阵与向量的范数][ch06-py-norm]
 
+本例保留三轴时累计方差为90.16%，相关矩阵相对F误差约9.39%；保留两轴时分别为78.33%、21.71%。至少85%方差与相对F误差低于10%在这组数据上都给出三轴，二者并非一般等价。
+
 
 #### 改变计量单位的对照
 
 ```{python ch06-py-unit-check}
 X_rescaled = X_production.copy()
-X_rescaled[:, 3] /= 1000      # 第 4 列是 x4。
+X_rescaled[:, 0] *= 10000      # 农业产值由亿元换为万元；协方差随单位改变。
 
 for X in (X_production, X_rescaled):
     # 直接使用样本协方差，观察未标准化分析对计量单位的敏感性。
@@ -899,21 +985,36 @@ _, _, T_rescaled, _, _ = fit_pca(X_rescaled)
 print(np.abs(T[:, 0] - T_rescaled[:, 0]).max())
 ```
 
+协方差PCA的首要系数从$x_7$变为$x_1$，解释率约从77.07%变为近100%；相关矩阵PCA的首轴得分保持一致。这是单位敏感性，不是经济关系发生变化。
+
 函数文档 [样本协方差][ch06-py-cov]
 
-### 农业投入和产出的分别评分 {#ch06-py-input-output}
+### 生产条件与产出规模的分别评分 {#ch06-py-input-output}
 
-投入组包含固定资产投资、机械总动力和第一产业就业人数。产出组包含粮食产量、农业总产值和第一产业生产总值。两组分别作相关矩阵 PCA，再按地区对齐第一主成分得分。
+数据来源为《中国统计年鉴2025》所载2024年内地31个省级地区资料：表3-9（第一产业增加值）、4-3（第一产业就业人员）、12-3（农业总产值）、12-4（农业机械总动力）、12-5（耕地灌溉面积）和12-10（粮食产量）。本例直接使用这些原始规模指标，原表链接和取列说明见[案例二数据来源](data/chapter06-sources.md)，完整输入见[原始数据CSV](data/chapter06_inputs.csv)。
+
+本例独立编号，生产条件组为耕地灌溉面积（千公顷）、农用机械总动力（万千瓦）、第一产业就业人数（万人）；产出规模组为粮食总产量（万吨）、农业总产值和第一产业增加值（均亿元）。恢复可取得的原规模指标，就业不再用乡村人口替代。原投资绝对额未取得同口径现期31地区资料，耕地灌溉面积只作为设施实物条件代理，不是投资额或年度流量。下面直接从原始CSV分别标准化两组，独立拟合PCA，再按地区对齐第一轴。农业毛产出与第一产业增加值范围、核算方法不同，不能直接相加或用比值计算严格增加值率。
 
 ```{python ch06-py-io-fits}
-input_output = pd.read_csv("data/chapter06_input_output.csv")
+# 两组均用规模原列；灌溉为设施实物代理，第一产业就业保留劳动规模含义。
+raw_io = pd.read_csv("data/chapter06_inputs.csv")
+input_output = pd.DataFrame({
+    "region": raw_io["region"],
+    "x1": raw_io["irrigated_area_thousand_ha"],
+    "x2": raw_io["machinery_power_10k_kw"],
+    "x3": raw_io["primary_employment_10k"],
+    "y1": raw_io["grain_output_10k_t"],
+    "y2": raw_io["farming_output_100m_yuan"],
+    "y3": raw_io["primary_value_added_100m_yuan"],
+})
+print(input_output.round(4).to_string(index=False))
 input_cols = ["x1", "x2", "x3"]
 output_cols = ["y1", "y2", "y3"]
 in_values, in_V, in_T, in_L, in_frac = fit_pca(input_output[input_cols].to_numpy())
 out_values, out_V, out_T, out_L, out_frac = fit_pca(input_output[output_cols].to_numpy())
 
 print(pd.DataFrame({
-    "指标组": ["投入", "产出"],
+    "指标组": ["生产条件", "产出规模"],
     "PC1特征值": [in_values[0], out_values[0]],
     "解释率百分比": [100 * in_frac[0], 100 * out_frac[0]],
 }).round(4).to_string(index=False))
@@ -923,49 +1024,82 @@ print(pd.DataFrame({
     "PC1特征向量系数": np.r_[in_V[:, 0], out_V[:, 0]],
     "PC1相关载荷": np.r_[in_L[:, 0], out_L[:, 0]],
 }).round(5).to_string(index=False))
+
+# 从原数据独立核对北京：axis=0 表示按列计算均值和样本标准差。
+X_io = input_output[input_cols].to_numpy(dtype=float)
+Y_io = input_output[output_cols].to_numpy(dtype=float)
+Z_input = (X_io - X_io.mean(axis=0)) / X_io.std(axis=0, ddof=1)
+Z_output = (Y_io - Y_io.mean(axis=0)) / Y_io.std(axis=0, ddof=1)
+beijing = input_output.index[input_output["region"] == "北京"][0]
+print(pd.DataFrame({
+    "生产条件标准值": Z_input[beijing],
+    "产出规模标准值": Z_output[beijing],
+}, index=["第1项", "第2项", "第3项"]).T.round(6))
+print("北京两项PC1：", round(Z_input[beijing] @ in_V[:, 0], 6),
+      round(Z_output[beijing] @ out_V[:, 0], 6))
+print("达到85%所需轴数：", np.searchsorted(np.cumsum(in_frac), 0.85) + 1,
+      np.searchsorted(np.cumsum(out_frac), 0.85) + 1)
 ```
 
 ```{python ch06-py-io-comparison}
 comparison = pd.DataFrame({
-    "地区": input_output["region"], "投入PC1": in_T[:, 0], "产出PC1": out_T[:, 0],
+    "地区": input_output["region"], "条件PC1": in_T[:, 0], "产出PC1": out_T[:, 0],
 })
-for column, rank in [("投入PC1", "投入秩"), ("产出PC1", "产出秩")]:
+for column, rank in [("条件PC1", "条件秩"), ("产出PC1", "产出秩")]:
     comparison[rank] = comparison[column].rank(ascending=False, method="average")
 
-read_order = comparison.sort_values("投入秩")
+read_order = comparison.sort_values("条件秩")
 print(read_order.round(5).to_string(index=False))
 
 pearson = np.corrcoef(in_T[:, 0], out_T[:, 0])[0, 1]
 spearman = spearmanr(in_T[:, 0], out_T[:, 0]).statistic
 print(round(pearson, 6), round(spearman, 6))
 
-# 先除以该项得分的样本标准差，再计算产出相对投入的得分差。
-comparison["投入标准得分"] = comparison["投入PC1"] / np.sqrt(in_values[0])
+# 先除以该项得分的样本标准差，再计算产出相对条件的得分差。
+comparison["条件标准得分"] = comparison["条件PC1"] / np.sqrt(in_values[0])
 comparison["产出标准得分"] = comparison["产出PC1"] / np.sqrt(out_values[0])
-comparison["得分差"] = comparison["产出标准得分"] - comparison["投入标准得分"]
+comparison["得分差"] = comparison["产出标准得分"] - comparison["条件标准得分"]
 largest = comparison["得分差"].abs().nlargest(6).index
-print(comparison.loc[largest, ["地区", "投入秩", "产出秩", "得分差"]].round(4).to_string(index=False))
+print(comparison.loc[largest, ["地区", "条件秩", "产出秩", "得分差"]].round(4).to_string(index=False))
 ```
 
 函数文档 [降序排名][ch06-py-rank] · [Pearson 相关矩阵][ch06-py-corrcoef] · [Spearman 相关][ch06-py-spearman]
 
-下面的虚线表示两个标准化得分相等。江苏位于线上方，它的产出 PC1 在产出组中的相对位置更高。所得差值描述相对位置。
+北京生产条件组的标准化值约为$(-1.133308,-1.144629,-1.312160)$，第一轴系数约为$(0.570982,0.614627,0.544255)$，故得分为
 
-```{python ch06-py-io-plot, fig.cap="31 个地区投入与产出第一主成分的标准化得分"}
+$$
+ t_{X,\text{北京}}\approx0.570982(-1.133308)+0.614627(-1.144629)+0.544255(-1.312160)=-2.064767.
+$$
+
+产出组的标准化值约为$(-1.080273,-1.412263,-1.471268)$，系数约为$(0.515820,0.612989,0.598477)$，同样相乘相加得$t_{Y,\text{北京}}\approx-2.303448$。显示值经过舍入，程序按全精度计算。
+
+生产条件与产出规模第一轴分别解释80.85%、83.58%的组内方差。两组载荷分别约为（0.8892，0.9572，0.8476）和（0.8168，0.9706，0.9477），均为正，可作为各组主导规模的摘要。本例仅比较这个主导方向；若采用至少85%方差的规则，两组都需要两轴，累计解释率分别为95.72%、98.85%。
+
+两项第一轴得分的Pearson相关约0.942966、Spearman约0.940323。山东、河南、四川两组均居前三；广东条件/产出位次16/9、标准差单位的得分差0.9411，江苏11/5、差0.5864；安徽6/11、差−0.6278，新疆8/14、差−0.5673。它们可作为进一步核查作物结构、设施服务、自然条件和劳动组织的线索，不能直接转为效率排名。较高相关只说明规模同步，PCA的压缩效果需看组内解释率与重构误差；标准化不会消除规模因素。图中虚线表示两个标准化坐标相等，不是效率边界。
+
+```{python ch06-py-io-plot, fig.cap="31 个地区生产条件与产出规模第一主成分的标准化得分"}
 fig, ax = plt.subplots(figsize=(5.7, 5.2), layout="constrained")
-x_scores = comparison["投入标准得分"]
+x_scores = comparison["条件标准得分"]
 y_scores = comparison["产出标准得分"]
-limits = (-1.55, 3.1)
+# 两轴共用数据范围并留白，换数据时不截去散点。
+low = min(x_scores.min(), y_scores.min())
+high = max(x_scores.max(), y_scores.max())
+padding = 0.12 * (high - low)
+limits = (low - padding, high + padding)
 ax.plot(limits, limits, "--", color="#647684", linewidth=1)
 ax.scatter(x_scores, y_scores, color="#24577b", s=22)
-offsets = {"江苏": (6, 6), "河北": (6, -11), "云南": (6, -11), "河南": (-16, 8)}
-for region, alias in (("江苏", "Jiangsu"), ("河北", "Hebei"), ("云南", "Yunnan"), ("河南", "Henan")):
-    row = comparison.loc[comparison["地区"] == region].iloc[0]
-    xy = (row["投入标准得分"], row["产出标准得分"])
-    ax.annotate(plot_label(region, alias), xy, xytext=offsets[region], textcoords="offset points")
+# 标记绝对得分差最大的四地；偏移量仅用于标签避让，不改变数据。
+aliases = {"广东": "Guangdong", "安徽": "Anhui", "江苏": "Jiangsu", "新疆": "Xinjiang"}
+offsets = {"广东": (6, 8), "安徽": (6, -14), "江苏": (6, 8), "新疆": (6, -14)}
+chosen = comparison.loc[comparison["得分差"].abs().nlargest(4).index]
+for row_id, row in chosen.iterrows():
+    region = row["地区"]
+    xy = (row["条件标准得分"], row["产出标准得分"])
+    ax.annotate(plot_label(region, aliases.get(region, region)), xy,
+                xytext=offsets.get(region, (6, 6)), textcoords="offset points")
 ax.set(xlim=limits, ylim=limits, aspect="equal",
-       xlabel=plot_label("投入 PC1 标准化得分", "Standardized input PC1 score"),
-       ylabel=plot_label("产出 PC1 标准化得分", "Standardized output PC1 score"))
+       xlabel=plot_label("生产条件 PC1 标准化得分", "Standardized conditions PC1 score"),
+       ylabel=plot_label("产出规模 PC1 标准化得分", "Standardized output PC1 score"))
 ax.grid(alpha=0.20)
 plt.show()
 ```
