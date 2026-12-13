@@ -190,110 +190,100 @@ table(实际 = factor(g_grade, levels = 1:2), 留一 = factor(student_loo, level
 
 ### 地区农业数据的模型与敏感性 {#ch05-r-agriculture}
 
-保留原表的 20 个训练地区和 11 个待判地区。训练组编码 1、2 分别代表原资料标注的较高、较低发展水平组。原资料表述的分组依据是第一产业人均产值，$x_1$ 是人均农业产值，两者相关但概念不同。本实验直接使用工作簿给出的标签拟合，并核查标签与输入的关系。$x_5$ 保留第五章工作簿口径。与第三章同名的亩/人字段按地区核对，27 个重叠地区的数值逐项均不同，源表的列配对与口径待核。
-
-原讲义经过逐步判别，保留 $x_1$、$x_2$、$x_3$、$x_5$。本实验固定这四列，拟合等先验 LDA。另去掉 $x_1$ 拟合一次，用于比较结果对变量选择的敏感性。
+本例更新为2024年31地区资料，全部特征都是相对量。$x_1$为农业总产值/全体人口（元/人），$x_2$为农业占农林牧渔业总产值的比重，$x_3$为农作物播种面积占全国比重（%），$x_4$为粮食千克/乡村居民，$x_5$为农作物播种亩/乡村居民，$x_6$为农机总动力占全国比重。播种面积不同于耕地存量、生产不同于出售、装备实物份额不同于货币资产比重，不能与旧表直接比较增减。原表和完整构造依据见[来源说明](data/chapter05-sources.md)。
 
 ```{r ch05-r-agri-setup}
-agri_cols <- c("x1", "x2", "x3", "x5")
-reduced_cols <- c("x2", "x3", "x5")
+# 将分子/分母展开，便于核查单位和地区配对。
+# 亿元/万人乘10000为元/人；千公顷/万人乘1.5为亩/人。
+agriculture <- agriculture_inputs |>
+  dplyr::transmute(region,
+    x1 = 10000 * farming_100m_yuan / total_population_10k,
+    x2 = farming_100m_yuan / agriculture_total_100m_yuan,
+    x3 = 100 * crop_area_thousand_ha / 173000,
+    x4 = 1000 * grain_output_10k_t / rural_population_10k,
+    x5 = 1.5 * crop_area_thousand_ha / rural_population_10k,
+    x6 = machinery_power_10k_kw / 115888.4,
+    label_value = 10000 * primary_value_added_100m_yuan / total_population_10k) |>
+  dplyr::arrange(dplyr::desc(label_value), region) |>
+  dplyr::mutate(group = dplyr::case_when(dplyr::row_number() <= 10 ~ 1,
+    dplyr::row_number() >= 22 ~ 2, TRUE ~ NA_real_))
+# 标签依据为第一产业人均增加值；前10、后10训练，中11留作待判。
+knitr::kable(agriculture, digits = 4)
 agri_train <- agriculture[!is.na(agriculture$group), ]
 agri_unknown <- agriculture[is.na(agriculture$group), ]
 g_agri <- agri_train$group
-
-X_agri <- as.matrix(agri_train[agri_cols])
-U_agri <- as.matrix(agri_unknown[agri_cols])
-X_reduced <- as.matrix(agri_train[reduced_cols])
-U_reduced <- as.matrix(agri_unknown[reduced_cols])
 table(g_agri)
-nrow(U_agri)
 ```
 
+$x_1/x_2$是农林牧渔业人均总产值，不是人均第一产业增加值；两者口径不同。标签仍与特征高度相关，并且训练只取两端地区。因此，这一案例演示的是给定两端组的判别，不是预测独立的农业现代化等级。
 
-下段按 $x_1/x_2$ 降序排列，将前 10 名、中间 11 名、后 10 名与原表分组逐项核对。这里的比值由人均农业产值除以农业比重得到。
-
-```{r ch05-r-label-audit}
-# 先用比值给地区排序，再按相同顺序读取已有组号。
-ranking <- order(agriculture$x1 / agriculture$x2, decreasing = TRUE)
-given <- as.integer(agriculture$group[ranking])
-# 待判地区的组号在 RDA 中为 NA，与原表空白对应。
-expected <- rep(c(1L, NA_integer_, 2L), times = c(10, 11, 10))
-identical(given, expected)
-```
-
-核对结果为 `TRUE`，说明工作簿标签与 $x_1$、$x_2$ 高度耦合。去掉 $x_1$ 的模型仍保留 $x_2$。这项敏感性分析反映变量变化对案例结果的影响，独立样本的外部验证还需另有数据。
-
-原筛选先纳入了粮食出售量 $x_4$，最后将它剔除。可用两个嵌套回归重算最后一步。这里把两类组号当作数值，只用回归结果计算偏 $R^2$ 与增量 $F$。
+下面按0.15进入阈值计算本轮的筛选过程。当前数据第一步只纳入$x_1$，加入其余五项均未通过阈值，所以不沿用历史数据的六步轨迹。
 
 ```{r ch05-r-agri-selection}
-# 两个模型只相差 x4。两个回归均使用有组号的 20 条记录。
-without_x4 <- lm(group ~ x1 + x2 + x3 + x5, data = agri_train)
-with_x4 <- update(without_x4, . ~ . + x4)
-
-# deviance() 对线性回归返回残差平方和，anova() 给出嵌套比较的 F。
-rss0 <- deviance(without_x4)
-rss1 <- deviance(with_x4)
-c(偏决定系数 = (rss0 - rss1) / rss0)
-anova(without_x4, with_x4)
+# 两组用数值1/2编码。这里只利用嵌套回归的增量F，不将组号当连续结局解释。
+candidates <- paste0("x", 1:6)
+first_p <- sapply(candidates, function(v) {
+  anova(lm(group ~ 1, data = agri_train),
+        lm(reformulate(v, "group"), data = agri_train))$`Pr(>F)`[2]
+})
+knitr::kable(data.frame(变量 = candidates, 首步p值 = first_p), digits = 6)
+agri_cols <- names(which.min(first_p))
+# 在首个变量之外逐个加入其他变量，核对是否还有增量贡献。
+next_p <- sapply(setdiff(candidates, agri_cols), function(v) {
+  anova(lm(reformulate(agri_cols, "group"), data = agri_train),
+        lm(reformulate(c(agri_cols, v), "group"), data = agri_train))$`Pr(>F)`[2]
+})
+knitr::kable(data.frame(变量 = names(next_p), 条件p值 = next_p), digits = 6)
+stopifnot(min(first_p) < 0.15, all(next_p > 0.15))
+agri_cols
 ```
 
-在已经纳入其余四项后，增加 $x_4$ 仅减少约 1.01% 的残差平方和，对应 $p$ 值约 0.711，超过原筛选的保留阈值 0.15。函数文档 [lm()][ch05-r-lm] · [anova()][ch05-r-anova]
+函数文档 [lm()][ch05-r-lm] · [anova()][ch05-r-anova]。当前主模型只有$x_1$。历史四项$x_1,x_2,x_3,x_5$仅作为预设对照，再去掉$x_1$形成三项对照。
 
-```{r ch05-r-agri-boxes, fig.cap="地区农业训练样本中四项判别变量的分组分布", fig.width=7.5, fig.height=5.0, dev.args=list(type="cairo")}
-# stack() 按列纵向堆叠。每一列都用同样顺序的训练组标签。
-agri_plot <- stack(agri_train[agri_cols])
-agri_plot$group <- factor(rep(g_agri, times = length(agri_cols)))
-indicator_names <- c(
-  x1 = "人均农业产值", x2 = "农业比重",
-  x3 = "耕地面积比重", x5 = "人均经营耕地面积"
-)
-
+```{r ch05-r-agri-boxes, fig.cap="历史预设四项相对指标在两端组中的分布", fig.width=7.5, fig.height=5.0, dev.args=list(type="cairo")}
+fixed_cols <- c("x1", "x2", "x3", "x5")
+reduced_cols <- setdiff(fixed_cols, "x1")
+agri_plot <- stack(agri_train[fixed_cols])
+agri_plot$group <- factor(rep(g_agri, times = length(fixed_cols)))
+indicator_names <- c(x1 = "农业人均总产值", x2 = "农业总产值比重",
+  x3 = "全国播种面积份额（%）", x5 = "人均农作物播种亩数")
+# 各面板用原单位，不能直接按纵轴高度比较不同指标。
 ggplot(agri_plot, aes(group, values)) +
-  geom_boxplot(quantile.type = 2, width = 0.52, fill = "#D6E6F1", outlier.shape = NA) +
-  geom_point(position = position_jitter(width = 0.10, height = 0, seed = 42),
-             colour = "#24577B", size = 1.65, alpha = 0.7) +
+  geom_boxplot(quantile.type = 2, width = 0.52, fill = "#D6E6F1") +
   facet_wrap(~ ind, scales = "free_y", labeller = as_labeller(indicator_names)) +
-  labs(x = "组别（1 较高，2 较低）", y = NULL) +
-  theme_minimal()
+  labs(x = "训练组", y = NULL) + theme_minimal()
 ```
-
-每个面板使用该指标自己的纵轴。箱线图四分位数与第一章统一采用 type 2，散点对应训练数据的各项观测。函数文档 [stack()][ch05-r-stack] · [geom_boxplot()][ch05-r-box] · [facet_wrap()][ch05-r-facet]
 
 ```{r ch05-r-agri-assess}
-agri_fit <- fit_lda(X_agri, g_agri)
-reduced_fit <- fit_lda(X_reduced, g_agri)
-
-agri_back <- predict_lda(agri_fit, X_agri)$group
-agri_loo <- loocv_lda(X_agri, g_agri)
-reduced_loo <- loocv_lda(X_reduced, g_agri)
-table(实际 = factor(g_agri, levels = 1:2), 留一 = factor(agri_loo, levels = 1:2))
-table(实际 = factor(g_agri, levels = 1:2), 留一 = factor(reduced_loo, levels = 1:2))
-c(四变量回代 = mean(agri_back == g_agri),
-  四变量留一 = mean(agri_loo == g_agri),
-  三变量回代 = mean(predict_lda(reduced_fit, X_reduced)$group == g_agri),
-  三变量留一 = mean(reduced_loo == g_agri))
+model_cols <- list(筛选主模型 = agri_cols, 历史四项 = fixed_cols, 排除X1 = reduced_cols)
+models <- list()
+assessment <- data.frame()
+for (name in names(model_cols)) {
+  cols <- model_cols[[name]]
+  X <- as.matrix(agri_train[cols])
+  fit <- fit_lda(X, g_agri)
+  models[[name]] <- fit
+  assessment <- rbind(assessment, data.frame(模型 = name,
+    回代正确数 = sum(predict_lda(fit, X)$group == g_agri),
+    固定特征留一正确数 = sum(loocv_lda(X, g_agri) == g_agri)))
+}
+knitr::kable(assessment)
 ```
 
-四变量的留一评估只重新拟合判别函数。原讲义的变量筛选使用了整组训练数据，若要评价包括数据驱动筛选在内的完整流程，需要在每个训练折重新筛选，再预测被留出的记录。
+主模型为18/20与17/20，历史四项为20/20与17/20，去$x_1$后三项为15/20与12/20。增加变量改善回代，未改善这次留一结果；去掉与标签关联较强的$x_1$后区分能力明显下降。留一只重新估计判别参数，没有在每折重新筛选特征，不能将其当作完整筛选流程的无偏评估。
 
 ```{r ch05-r-agri-pred}
-agri_pred <- predict_lda(agri_fit, U_agri)
-reduced_pred <- predict_lda(reduced_fit, U_reduced)
-
-predictions <- data.frame(
-  地区 = agri_unknown$region, 四变量判别组 = agri_pred$group,
-  四变量组1概率 = agri_pred$posterior[, "1"],
-  三变量判别组 = reduced_pred$group,
-  三变量组1概率 = reduced_pred$posterior[, "1"]
-)
-knitr::kable(predictions, digits = 6)
-table(四变量 = factor(agri_pred$group, levels = 1:2),
-      三变量 = factor(reduced_pred$group, levels = 1:2))
+predictions <- data.frame(地区 = agri_unknown$region)
+for (name in names(model_cols)) {
+  # 每套模型使用自己的特征和系数，不能混用后验概率。
+  result <- predict_lda(models[[name]], as.matrix(agri_unknown[model_cols[[name]]]))
+  predictions[[paste0(name, "组别")]] <- result$group
+  predictions[[paste0(name, "组1概率")]] <- result$posterior[, "1"]
+}
+knitr::kable(predictions, digits = 4)
 ```
 
-表中的概率由本次拟合和等先验设定给出。若概率接近 $0.5$，两组得分接近。给出待判地区的类别和概率，准确率以有真实组别的记录为依据。
-
-本例四变量回代和留一均判对 20 条记录。去掉 $x_1$ 后，留一判对 16 条。两种模型对 11 个待判地区给出的类别一致，但后验概率发生变化。例如浙江的组 1 概率由约 0.0140 变为 0.4633，更靠近判别界。
+这里的组1后验概率不是显著性检验的$p$值。主模型把5地判为第1组、6地判为第2组。重庆组1概率约0.4988，山东与宁夏约0.5163，接近界限，不能解释成发展状态的截然分界。四川在主模型和历史四项中的组1概率约0.6610与0.4740，提示其位置对指标设定敏感，应结合产出结构与种植规模继续核查。11地没有用于独立评估的真实标签，不能报告待判正确率；模型后验也不是未来发展成功率。
 
 ## Python 实验 {#ch05-python}
 
@@ -423,49 +413,28 @@ print(pd.crosstab(g_grade, student_loo, rownames=["实际"], colnames=["留一"]
 
 ### 地区农业数据的模型与敏感性 {#ch05-py-agriculture}
 
+本实验独立从2024年原始组件构造六项相对指标、按第一产业人均增加值形成前10/后10两端训练组，并输出筛选和判别结果。指标含义、单位和原表见[来源说明](data/chapter05-sources.md)。所有人均、份额均保留分母，不以地区总量直接分类。
 
 ```{python ch05-py-label-audit}
-agriculture = pd.read_csv("data/chapter05_agriculture.csv")
-# sort_values() 保留索引，用索引按比值从高到低读取原组号。
-ratio = agriculture["x1"] / agriculture["x2"]
-given = agriculture.loc[ratio.sort_values(ascending=False).index, "group"].to_numpy()
-# CSV 的空白组号读为 NaN，比较时让两边对应的 NaN 相等。
-expected = np.repeat([1, np.nan, 2], [10, 11, 10])
-print(np.array_equal(given, expected, equal_nan=True))
-```
-
-函数文档 [排序][ch05-py-sort] · [数组逐项相等][ch05-py-equal]
-
-```{python ch05-py-agri-assess}
-agri_cols = ["x1", "x2", "x3", "x5"]
-reduced_cols = ["x2", "x3", "x5"]
+raw = pd.read_csv("data/chapter05_agriculture_inputs.csv")
+agriculture = pd.DataFrame({
+    "region": raw["region"],
+    "x1": 10000 * raw["farming_100m_yuan"] / raw["total_population_10k"],
+    "x2": raw["farming_100m_yuan"] / raw["agriculture_total_100m_yuan"],
+    "x3": 100 * raw["crop_area_thousand_ha"] / 173000,
+    "x4": 1000 * raw["grain_output_10k_t"] / raw["rural_population_10k"],
+    "x5": 1.5 * raw["crop_area_thousand_ha"] / raw["rural_population_10k"],
+    "x6": raw["machinery_power_10k_kw"] / 115888.4,
+    "label_value": 10000 * raw["primary_value_added_100m_yuan"] / raw["total_population_10k"],
+}).sort_values(["label_value", "region"], ascending=[False, True]).reset_index(drop=True)
+agriculture["group"] = np.r_[np.repeat(1., 10), np.repeat(np.nan, 11), np.repeat(2., 10)]
+print(agriculture.round(4).to_string(index=False))
 known = agriculture["group"].notna()
-agri_train = agriculture.loc[known]
-agri_unknown = agriculture.loc[~known]
+agri_train, agri_unknown = agriculture.loc[known], agriculture.loc[~known]
 g_agri = agri_train["group"].to_numpy(dtype=int)
-
-X_agri = agri_train[agri_cols].to_numpy()
-U_agri = agri_unknown[agri_cols].to_numpy()
-X_reduced = agri_train[reduced_cols].to_numpy()
-U_reduced = agri_unknown[reduced_cols].to_numpy()
-
-# 两套模型分别拟合。每次留一都用当折的训练记录重新估计。
-agri_fit = fit_lda(X_agri, g_agri)
-reduced_fit = fit_lda(X_reduced, g_agri)
-agri_back, _ = predict_lda(agri_fit, X_agri)
-agri_loo = loocv_lda(X_agri, g_agri)
-reduced_loo = loocv_lda(X_reduced, g_agri)
-print(pd.crosstab(g_agri, agri_loo, rownames=["实际"], colnames=["四变量留一"]))
-print(pd.crosstab(g_agri, reduced_loo, rownames=["实际"], colnames=["三变量留一"]))
-print(pd.Series({
-    "四变量回代": np.mean(agri_back == g_agri),
-    "四变量留一": np.mean(agri_loo == g_agri),
-    "三变量回代": np.mean(predict_lda(reduced_fit, X_reduced)[0] == g_agri),
-    "三变量留一": np.mean(reduced_loo == g_agri),
-}))
 ```
 
-下段复算逐步筛选的最后一次比较。两套回归的设计矩阵都加一列 1，用于估计截距。
+农业人均总产值与第一产业人均增加值口径不同，不能把$x_1/x_2$当成标签值；但共享产业与人口信息仍会造成较强关联。模型只在排名两端训练，不能据其正确率证明对独立发展等级的预测能力。
 
 ```{python ch05-py-agri-selection}
 from scipy.stats import f
@@ -473,34 +442,73 @@ from scipy.stats import f
 def residual_ss(cols):
     X = agri_train[cols].to_numpy()
     design = np.column_stack([np.ones(len(X)), X])
-    # lstsq() 的第一个返回值是最小二乘系数。
     beta = np.linalg.lstsq(design, g_agri, rcond=None)[0]
     return ((g_agri - design @ beta)**2).sum()
 
-rss0 = residual_ss(agri_cols)
-rss1 = residual_ss(agri_cols + ["x4"])
-df_error = len(g_agri) - len(agri_cols) - 2
-f_value = (rss0 - rss1) / (rss1 / df_error)
-# 分子只有一个自由度。sf() 计算 F 分布的右尾概率。
-print((rss0 - rss1) / rss0, f_value, f.sf(f_value, 1, df_error))
+def added_p(existing, new):
+    # 只多加入一个变量，所以分子自由度为1。
+    rss0 = residual_ss(existing)
+    rss1 = residual_ss(existing + [new])
+    df_error = len(g_agri) - len(existing) - 2
+    F_value = (rss0 - rss1) / (rss1 / df_error)
+    return f.sf(F_value, 1, df_error)
+
+candidates = [f"x{i}" for i in range(1, 7)]
+first_p = {v: added_p([], v) for v in candidates}
+print(pd.Series(first_p, name="首步p值"))
+agri_cols = [min(first_p, key=first_p.get)]
+next_p = {v: added_p(agri_cols, v) for v in candidates if v not in agri_cols}
+print(pd.Series(next_p, name="条件p值"))
+assert min(first_p.values()) < 0.15 and min(next_p.values()) > 0.15
+print("本轮只纳入：", agri_cols)
 ```
 
-函数文档 [lstsq()][ch05-py-lstsq] · [F 分布][ch05-py-f]
+本轮只纳入$x_1$，不强求保留旧四项筛选结论。下面另设历史四项和去$x_1$三项作对照，比较每套模型自己的拟合与预测。
+
+```{python ch05-py-agri-assess}
+model_cols = {"筛选主模型": agri_cols, "历史四项": ["x1", "x2", "x3", "x5"],
+              "排除X1": ["x2", "x3", "x5"]}
+models, assessment = {}, []
+for name, cols in model_cols.items():
+    X = agri_train[cols].to_numpy()
+    model = fit_lda(X, g_agri)
+    models[name] = model
+    back = predict_lda(model, X)[0]
+    loo = loocv_lda(X, g_agri)
+    assessment.append({"模型": name, "回代正确数": (back == g_agri).sum(),
+                       "固定特征留一正确数": (loo == g_agri).sum()})
+print(pd.DataFrame(assessment).to_string(index=False))
+```
+
+结果依次为18/20与17/20、20/20与17/20、15/20与12/20。历史四项更好地拟合了训练数据，但没有提高这次留一表现。留一未重做特征筛选，而且两端组的可分性通常高于全部地区，不能将这些正确率外推为对独立地区的可靠预测。
+
+```{python ch05-py-agri-plot, fig.cap="Python独立展示筛选主模型X1的两端组分布与等先验判别界"}
+import matplotlib.pyplot as plt
+
+fig, ax = plt.subplots(figsize=(7, 3.2))
+for g, colour in [(1, "#24577B"), (2, "#A65E42")]:
+    values = agri_train.loc[agri_train["group"] == g, "x1"].to_numpy()
+    ax.scatter(values, np.full(len(values), g), color=colour, label=f"Group {g}")
+# 两组得分相等时的X1值，直接由本次主模型系数求得。
+classes, coefficient, intercept = models["筛选主模型"]
+cutoff = -(intercept[0] - intercept[1]) / (coefficient[0, 0] - coefficient[0, 1])
+ax.axvline(cutoff, color="#263746", linestyle="--", label="LDA boundary")
+ax.set(xlabel="X1: farming output per resident (yuan)", ylabel="Training group", yticks=[1, 2])
+ax.legend(frameon=False)
+fig.tight_layout()
+plt.show()
+```
 
 ```{python ch05-py-agri-pred}
-agri_labels, agri_p = predict_lda(agri_fit, U_agri)
-reduced_labels, reduced_p = predict_lda(reduced_fit, U_reduced)
-
-# 两组概率之和为 1。并排比较预测类别和组 1 概率。
-predictions = pd.DataFrame({
-    "地区": agri_unknown["region"],
-    "四变量判别组": agri_labels, "四变量组1概率": agri_p[:, 0],
-    "三变量判别组": reduced_labels, "三变量组1概率": reduced_p[:, 0],
-})
-print(predictions.round(6).to_string(index=False))
+predictions = pd.DataFrame({"地区": agri_unknown["region"]})
+for name, cols in model_cols.items():
+    labels, probability = predict_lda(models[name], agri_unknown[cols].to_numpy())
+    predictions[name + "组别"] = labels
+    predictions[name + "组1概率"] = probability[:, 0]
+print(predictions.round(4).to_string(index=False))
 ```
 
-把两种语言的结果按学生编号、地区名和组号对齐后，再核对数值。模型给出的待判分类和概率可用于说明判别规则及其敏感性，逐项误判比例需要真实类别才能计算。
+主模型将5地判为组1，6地为组2。重庆组1概率约0.4988，山东和宁夏约0.5163，靠近等先验阈值；四川在主模型与四项对照中的概率约0.6610与0.4740，说明其位置对特征设定敏感。应回到产出结构、种植规模等原始信息作具体调查，不把后验概率当作未来成功率，也不把乡村人均播种面积当作住户拥有土地或生产效率。
 
 [ch05-r-sweep]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/sweep.html
 [ch05-r-sums]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/colSums.html
