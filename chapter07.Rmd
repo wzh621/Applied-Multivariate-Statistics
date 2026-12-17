@@ -1,6 +1,13 @@
-# 因子分析 {#factor-analysis}
+# 探索性因子分析 {#factor-analysis}
 
-本章用两组历史地区数据练习相关矩阵诊断、载荷旋转和得分解释，再用 2022 年十指标作同年探索。R 和 Python 各自可以完整运行与作图。从项目根目录开启相应环境，按各自小节顺序执行。
+本章先用301名学生的九项经典认知测验，完整练习“相关结构—因子提取—旋转—命名—得分解释”。它是公开的历史教学数据，目的在于学习如何从多个测验的共同特征解释因子。再用《中国统计年鉴2025》所载2024年31地区的人均指标，讨论什么时候只能解释旋转成分、什么时候合法解仍不足以支撑一个有意义的因子名称。地区数据全部保留，不为得到清楚的名称改动数值或删去地区。R 和 Python 分别给出完整计算、结果和图形。
+
+| 阅读任务 | 案例目的 | R 实验 | Python 实验 |
+|:--|:--|:--|:--|
+| 给有多个指标支持的因子命名 | 九项测验中的言语、视觉空间与速度结构 | [认知测验](#ch07-r-cognitive) | [认知测验](#ch07-py-cognitive) |
+| 解释成分，先诊断共同因子解 | 城镇七项消费支出，识别交叉载荷 | [城镇消费](#ch07-r-consumption) | [城镇消费](#ch07-py-consumption) |
+| 避免用单个指标命名稳定因子 | 人均经济指标中的农业结构对比 | [经济指标](#ch07-r-economy) | [经济指标](#ch07-py-economy) |
+| 区分解合法与解释充分 | 十项居民收支的单指标主导现象 | [收支拓展](#ch07-r-extension2024) | [收支拓展](#ch07-py-extension2024) |
 
 ## 计算口径 {#ch07-formulas}
 
@@ -14,7 +21,7 @@ $$
 h_j^2=\sum_{k=1}^{q}l_{jk}^2,\quad \psi_j=1-h_j^2.
 $$
 
-$\mathbfit{L}$ 的行对应变量，列对应因子，$h_j^2$ 是第 $j$ 个变量的共同度。本章先沿用原稿的主成分提取，取相关矩阵的前两个单位特征向量并分别乘特征值平方根。它的目标是对标准化总方差作低维近似。主轴因子提取则先估计相关矩阵对角线上的共同度，再迭代更新载荷和共同度，以拟合共同方差结构。
+$\mathbfit{L}$ 的行对应变量，列对应因子，$h_j^2$ 是第 $j$ 个变量的共同度。主轴因子提取先估计相关矩阵对角线上的共同度，再迭代更新载荷和共同度，以拟合共同方差结构。认知测验主例使用三因子主轴解。地区诊断例另列主成分提取作对照：取相关矩阵的前两个单位特征向量，分别乘以特征值平方根，得到标准化总方差的低维近似。旋转成分与共同因子是不同的解释对象。
 
 对载荷右乘正交矩阵 $\mathbfit{Q}$ 得到旋转载荷 $\mathbfit{L}\mathbfit{Q}$。`Varimax` 在 Kaiser 行归一化后旋转，使每列的大、小载荷分得更清楚。旋转不改变共同度以及 $\mathbfit{L}\mathbfit{L}^{\mathsf T}$。为便于两种语言对照，输出按旋转后各列平方和降序排列，每列绝对值最大的载荷取正。旋转后列平方和一般会重新分配，原相关矩阵的特征值保持原样。
 
@@ -31,7 +38,19 @@ $$
 
 这里 $n$ 是样本量，$p$ 是变量数。KMO、MSA 和 Bartlett 结果用于诊断相关结构。地区观测的抽样与分布条件需要另行评估。选几个因子还应结合碎石图、共同度、相关残差和载荷解释。
 
-本章用回归法得分系数 $\mathbfit{R}^{-1}\mathbfit{L}$，将标准化观测矩阵 $\mathbfit{Z}$ 乘以系数矩阵，得到每个地区的两个得分。得分依赖提取、旋转和符号约定，用于描述样本在相应轴上的位置。
+本章用回归法得分系数 $\mathbfit{R}^{-1}\mathbfit{L}$，将标准化观测矩阵 $\mathbfit{Z}$ 乘以系数矩阵，得到观测在所选因子上的估计得分。得分依赖提取、旋转和符号约定，用于描述同批样本的位置，不是直接观测到的能力、福利或发展质量。
+
+### 怎样从载荷证据形成名称 {#ch07-naming}
+
+命名的对象应先确定：主轴法的适定解可以讨论共同因子；旋转主成分只能先称“方向”或“成分”。共同度超过1的解要先诊断，不能先给名称再忽略负特殊方差。对一个可解释的解，可按下列顺序阅读。
+
+1. **找共同支持，而不是只找最大的一项。** 同一列哪些变量的绝对载荷较高？它们的题目内容、测量任务或经济含义有什么共同点？尽量有多个内容相近的指标支撑名称。
+2. **同时看其他列。** 对每个变量，把最大和次大绝对载荷相减。差值较小时，它不宜被当作只属于某个因子的指标。保留交叉载荷，不把较小一列遮掉后强行分组。
+3. **检查符号及共同度。** 同号高载荷可概括共同变化；正负两组高载荷通常表示一种对比。整列换号只改变方向约定，不应把“能力高”改成另一种能力。共同度低的指标也不能被名称充分代表。
+4. **给出范围恰当的名称。** 名称应概括高载荷指标共同要求的任务，不夸大为“综合智力”“发展质量”或其他未被本表覆盖的构念。用题目或指标内容解释为什么这样命名，并明确例外。
+5. **回到案例目的使用得分。** 如果目的是比较能力侧面，就逐因子看同一学生的位置；如果目的是发现地区支出组合，就讨论组合与交叉信息。不能仅凭因子名称就把得分变成诊断、优劣或因果结论。
+
+下文将绝对载荷约0.50、最大与次大绝对载荷差约0.20作为**阅读提示**，而不是显著性检验或固定删项标准。接近0.50的中等载荷仍须结合内容与共同度解释；两个载荷都较高时也应保留其跨任务意义。代码中的阈值只帮助定位需要讨论的行，名称仍由研究问题与内容证据决定。“主列较突出”只评价一行的数值对比，不能替代每一列需要多个内容相关指标支持的判断。
 
 ## R 实验 {#ch07-r}
 
@@ -61,7 +80,7 @@ diagnose <- function(Z) {
 
 函数文档 [cov2cor()][ch07-r-cov2cor] · [determinant()][ch07-r-det] · [卡方分布][ch07-r-chi]
 
-同一函数计算两种提取。主轴法以复相关平方作为对角线初值。每一轮都用当前共同度替换对角线，提取两个方向，并用该轮载荷平方和更新共同度。
+同一组函数用于不同维数。主轴法以复相关平方作为对角线初值。每轮用当前共同度替换对角线，提取`q`个方向，再用该轮载荷平方和更新共同度；认知主例令`q = 3`，地区对照例令`q = 2`。
 
 ```{r ch07-r-extract}
 leading_loadings <- function(R, q = 2L) {
@@ -79,6 +98,8 @@ extract_pa <- function(R, q = 2L, tol = 1e-8) {
     L <- leading_loadings(reduced, q)
     updated <- rowSums(L^2)
     if (max(abs(updated - h2)) < tol) {
+      # 负特殊方差不是合法因子解，不能把共同度截到1。
+      if (any(updated > 1)) stop(sprintf("主轴解不适定：最大共同度 %.6f", max(updated)))
       return(list(loadings = L, iterations = step))
     }
     h2 <- updated
@@ -87,7 +108,7 @@ extract_pa <- function(R, q = 2L, tol = 1e-8) {
 }
 ```
 
-正交旋转后，以 $1-h_j^2$ 补足重构矩阵的对角线，再计算样本相关减重构相关得到残差。误差汇总仅用上三角，避免重复计算同一对变量。如果有共同度超过 1，应进一步诊断解的适定性。本章两个历史例的主轴共同度均小于 1。
+正交旋转后，以 $1-h_j^2$ 补足重构矩阵的对角线，再计算样本相关减重构相关得到残差。误差汇总仅用上三角，避免重复计算同一对变量。如果有共同度超过 1，应进一步诊断解的适定性。2024年七/九指标案例的两因子主轴解均出现共同度超过1；代码捕获并显示诊断，保留合法的主成分表示。十指标拓展案虽有合法主轴解，第二因子的多指标支持仍不足。先完成下面的认知主例，再阅读这些命名边界。
 
 ```{r ch07-r-rotate}
 summarize_factors <- function(Z, R, L) {
@@ -114,10 +135,13 @@ fit_case <- function(X) {
   Z <- scale(X)
   d <- diagnose(Z)
   R <- d$R
-  pa <- extract_pa(R)
+  pa <- tryCatch(extract_pa(R), error = function(e) list(error = conditionMessage(e)))
+  valid <- is.null(pa$error)
   list(diagnostics = d, eigenvalues = eigen(R, symmetric = TRUE)$values,
        pc = summarize_factors(Z, R, leading_loadings(R)),
-       pa = summarize_factors(Z, R, pa$loadings), iterations = pa$iterations)
+       pa = if (valid) summarize_factors(Z, R, pa$loadings) else NULL,
+       pa_status = if (valid) "主轴解共同度均在[0,1]内" else pa$error,
+       iterations = if (valid) pa$iterations else NA_integer_)
 }
 ```
 
@@ -136,30 +160,174 @@ show_diagnostics <- function(fit) {
 
 show_loadings <- function(fit) {
   pc <- fit$pc
-  pa <- fit$pa
-  knitr::kable(data.frame(
-    指标 = rownames(pc$loadings),
+  out <- data.frame(指标 = rownames(pc$loadings),
     主成分F1 = pc$loadings[, 1], 主成分F2 = pc$loadings[, 2],
-    主成分共同度 = pc$h2,
-    主轴F1 = pa$loadings[, 1], 主轴F2 = pa$loadings[, 2],
-    主轴共同度 = pa$h2, 独特方差 = pa$uniqueness
-  ), digits = 4, row.names = FALSE)
+    主成分保留方差 = pc$h2)
+  if (!is.null(fit$pa)) {
+    pa <- fit$pa
+    out <- cbind(out, 主轴F1=pa$loadings[,1], 主轴F2=pa$loadings[,2],
+                 主轴共同度=pa$h2, 特殊方差=pa$uniqueness)
+  }
+  knitr::kable(out, digits=4, row.names=FALSE)
 }
 
 show_residuals <- function(fit) {
-  round(rbind(
-    主成分 = c(RMS = fit$pc$rms, 最大绝对误差 = fit$pc$max_residual),
-    主轴 = c(RMS = fit$pa$rms, 最大绝对误差 = fit$pa$max_residual)
-  ), 5)
+  out <- rbind(主成分 = c(RMS = fit$pc$rms, 最大绝对误差 = fit$pc$max_residual))
+  if (!is.null(fit$pa)) out <- rbind(out,
+    主轴 = c(RMS = fit$pa$rms, 最大绝对误差 = fit$pa$max_residual))
+  round(out, 5)
 }
 ```
 
-### 2010 年七项城镇居民消费支出 {#ch07-r-consumption}
+```{r ch07-r-naming-evidence}
+# 仅汇总载荷证据，不自动产生因子名称，也不自动删除变量。
+loading_evidence <- function(L, labels = rownames(L)) {
+  absolute <- abs(L)
+  primary <- max.col(absolute, ties.method = "first")
+  maximum <- absolute[cbind(seq_len(nrow(L)), primary)]
+  second <- apply(absolute, 1, function(x) sort(x, decreasing = TRUE)[2])
+  data.frame(
+    指标 = labels, 主列 = colnames(L)[primary],
+    主载荷 = L[cbind(seq_len(nrow(L)), primary)],
+    次大绝对载荷 = second, 差值 = maximum - second,
+    阅读提示 = ifelse(maximum - second < 0.20, "需讨论交叉",
+                      ifelse(maximum < 0.50, "中等或偏弱", "主列较突出"))
+  )
+}
+```
 
-七个变量依次是肉禽及制品、水产品、服装、鞋类、住房、交通、通信支出。将地区作为行标识，只取七列数值进入模型。
+### 主例：九项认知测验的因子命名 {#ch07-r-cognitive}
+
+**分析目的。** 多项测验都反映表现，但是否只能概括成一个“总能力”？本例考察九项任务的相关结构能否支持几个有区别的能力侧面，并用多个指标共同支持名称。采用 `lavaan` 收录的 Holzinger–Swineford 1939 年经典公开数据，301名学生、九项测验均保留。它是固定历史教学数据，不是2024年年鉴资料。原件、变量说明及引用见[认知测验来源](data/chapter07-cognitive-sources.md)。
+
+| 变量 | 测验内容 | 命名时要考察的内容证据 |
+|:--|:--|:--|
+| $x_1$ | 视觉知觉 | 识别视觉图形的信息 |
+| $x_2$ | 立方体测验 | 处理立体形状关系 |
+| $x_3$ | 菱形图形测验 | 处理平面图形关系 |
+| $x_4$ | 段落理解 | 理解文字材料 |
+| $x_5$ | 句子补全 | 结合语境完成句子 |
+| $x_6$ | 词义测验 | 理解词语意义 |
+| $x_7$ | 限时加法 | 在限时条件下完成简单运算 |
+| $x_8$ | 限时数点 | 在限时条件下辨认并数出点 |
+| $x_9$ | 限时区分直线／曲线大写字母 | 同时涉及限时加工与视觉辨认 |
+
+这些内容用于解释估计后的载荷，不是预先把其他载荷固定成0。下面实际拟合的是允许九项在三列上均有载荷的探索性主轴解。统一方向后按列平方和排序，第一列恰对应言语任务，第二列对应视觉空间任务，第三列对应限时任务；因子序号本身没有能力高低含义。
+
+```{r ch07-r-cognitive-data}
+# 数据已随教材保存，运行实验不需要安装lavaan或访问网络。
+cognitive <- read.csv("data/chapter07_cognitive.csv")
+cognitive_cols <- paste0("x", 1:9)
+cognitive_labels <- c("x1 视觉知觉", "x2 立方体", "x3 菱形图形",
+  "x4 段落理解", "x5 句子补全", "x6 词义",
+  "x7 限时加法", "x8 限时数点", "x9 限时字母区分")
+stopifnot(nrow(cognitive) == 301L, !anyNA(cognitive),
+          !anyDuplicated(cognitive$student_id))
+knitr::kable(head(cognitive), digits = 3, caption = "认知测验原始得分节选")
+X_cognitive <- as.matrix(cognitive[cognitive_cols])
+Z_cognitive <- scale(X_cognitive)  # 按301人逐列中心化，除以样本标准差。
+cognitive_diagnostics <- diagnose(Z_cognitive)
+knitr::kable(cognitive_diagnostics$R, digits = 3, caption = "九项测验的样本相关矩阵")
+round(cognitive_diagnostics$kmo, 6)
+signif(cognitive_diagnostics$bartlett, 6)
+cognitive_values <- eigen(cognitive_diagnostics$R, symmetric = TRUE)$values
+knitr::kable(data.frame(次序 = 1:9, 特征值 = cognitive_values,
+  成分累计方差百分比 = 100 * cumsum(cognitive_values) / 9), digits = 4)
+```
+
+KMO约0.75224，相关矩阵前三个特征值约3.21634、1.63871、1.36516，为三维探索提供起点。它们是完整相关矩阵的特征值，不能直接当作主轴法三共同因子的解释量。这里取三因子还要继续检查特殊方差、残差与是否存在可解释的多指标结构。
+
+```{r ch07-r-cognitive-fit}
+# 明确q=3；不要调用默认只取两个方向的地区对照函数。
+cognitive_pa <- extract_pa(cognitive_diagnostics$R, q = 3L)
+cognitive_fit <- summarize_factors(Z_cognitive, cognitive_diagnostics$R,
+                                   cognitive_pa$loadings)
+L_cognitive <- cognitive_fit$loadings
+knitr::kable(data.frame(指标 = cognitive_labels, L_cognitive,
+  共同度 = cognitive_fit$h2, 特殊方差 = cognitive_fit$uniqueness),
+  digits = 5, row.names = FALSE, caption = "三因子主轴解的旋转载荷与方差分解")
+print(c(迭代次数 = cognitive_pa$iterations, 非对角RMS = cognitive_fit$rms,
+        最大绝对残差 = cognitive_fit$max_residual))
+# 对照少一个因子的结构，看看是否遗漏了限时任务间的共同变化。
+cognitive_pa2 <- extract_pa(cognitive_diagnostics$R, q = 2L)
+cognitive_fit2 <- summarize_factors(Z_cognitive, cognitive_diagnostics$R, cognitive_pa2$loadings)
+knitr::kable(data.frame(因子数 = c(2, 3),
+  非对角RMS = c(cognitive_fit2$rms, cognitive_fit$rms),
+  最大绝对残差 = c(cognitive_fit2$max_residual, cognitive_fit$max_residual)),
+  digits = 5, caption = "相邻因子数的相关重现对照")
+stopifnot(all(cognitive_fit$uniqueness > 0))
+knitr::kable(loading_evidence(L_cognitive, cognitive_labels), digits = 5,
+  row.names = FALSE, caption = "逐指标的命名证据：主载荷、次载荷及其差值")
+```
+
+两因子解也合法，但非对角RMS约0.08432，限时加法与限时数点的相关残差约0.22559；三因子解81轮收敛，所有特殊方差为正，RMS约0.01905，最大绝对残差约0.03916。新增的速度方向有助于解释此前遗漏的限时任务共同变化。误差变小本身不构成因子数检验，还需结合特征值起点、任务内容与简约性。
+
+三因子共同度合计约4.85764，占九项标准化总方差约53.97%；主成分前三轴累计约69.11%是另一口径，不能混为共同因子解释量。以下命名以主轴法的载荷表为依据，不把主成分名称直接套过来。
+
+**第一因子——言语理解。** 段落理解、句子补全、词义的载荷约为0.83190、0.85899、0.79885，且在其他两列较小。三项任务虽然形式不同，共同要求从文字中理解意义。因此“言语理解”有多项内容和载荷共同支撑，比“段落因子”更完整，又比“综合智力”更恰当：本表未充分测量后者包含的其他能力。其方向取这些载荷为正，正得分表示在本批学生的言语任务共同部分上相对较高。
+
+**第二因子——视觉空间。** 视觉知觉、立方体、菱形图形的载荷约为0.61290、0.49385、0.65977，共同涉及形状辨认和空间关系，支持“视觉空间”这一名称。立方体载荷接近0.50、共同度仅约0.25523，是较弱的一项支持；不能因显示成0.49就把它自动删除，也不能声称三项被同样充分地解释。这里是两项较强支持加一项内容一致的中等支持，仍应保留共同度和测验覆盖方面的限制。
+
+**第三因子——限时加工速度。** 限时加法、限时数点的载荷约0.70940、0.69883；两项分别处理数字和点，却都要求在时间约束下迅速完成简单任务，因此名称强调共同的“限时加工”，而不是算术知识。限时字母区分在本列约0.52137，也支持速度侧面；但它在视觉空间列还有0.41464，差仅0.10673，属于需要明确讨论的交叉指标。字母形状辨认本来同时涉及视觉和速度，保留这个例外比把三项硬分成互不相干的题组更合理。
+
+```{r ch07-r-cognitive-heatmap, fig.cap="九项测验的主轴因子旋转载荷：三组共同特征及字母任务的交叉载荷", fig.width=7.1, fig.height=5.5, dev.args=list(type="cairo")}
+library(ggplot2)
+load_cells_cognitive <- as.data.frame(as.table(L_cognitive))
+names(load_cells_cognitive) <- c("变量", "因子", "载荷")
+load_cells_cognitive$变量 <- factor(load_cells_cognitive$变量,
+  levels = rev(cognitive_cols), labels = rev(cognitive_labels))
+load_cells_cognitive$因子 <- factor(load_cells_cognitive$因子,
+  levels = c("F1", "F2", "F3"),
+  labels = c("F1\n言语理解", "F2\n视觉空间", "F3\n限时加工速度"))
+ggplot(load_cells_cognitive, aes(因子, 变量, fill = 载荷)) +
+  geom_tile(colour = "white", linewidth = 0.6) +
+  geom_text(aes(label = sprintf("%.2f", 载荷), colour = abs(载荷) >= 0.65), size = 3.6) +
+  scale_colour_manual(values = c("FALSE" = "#263746", "TRUE" = "white"), guide = "none") +
+  scale_fill_gradient2(low = "#A34B32", mid = "#FAFCFD", high = "#24577B",
+                       limits = c(-1, 1), midpoint = 0) +
+  labs(x = "由内容及载荷共同支持的名称", y = NULL, fill = "载荷") +
+  theme_minimal() + theme(panel.grid = element_blank())
+```
+
+图中显示全部载荷，不用阈值把较小数值替换为0。蓝色块集中成三组，使共同特征清楚可见；字母区分那一行同时在第二、第三列呈现，保留了跨任务结构。
+
+```{r ch07-r-cognitive-scores}
+# 回归法系数为R^{-1}L，不是直接用载荷乘原始测验分数。
+knitr::kable(cognitive_fit$coef, digits = 5, caption = "九项标准分数的回归因子得分系数")
+cognitive_scores <- data.frame(student_id = cognitive$student_id,
+  cognitive_fit$scores)
+names(cognitive_scores)[-1] <- c("言语理解", "视觉空间", "限时加工速度")
+knitr::kable(head(cognitive_scores), digits = 4,
+             caption = "同批学生三个能力侧面上的回归因子得分节选")
+```
+
+本例的应用是用三个侧面概括测验表现，再考察同一学生的表现轮廓，而非仅按九项总和排位。得分是依赖模型的估计量，不能凭本表给某个学生作临床诊断、教育分流或固定的能力标签。经典数据中的结构也不自动适用于其他年代、年龄或语言环境。函数文档 [scale()](https://stat.ethz.ch/R-manual/R-devel/library/base/html/scale.html) · [Varimax][ch07-r-varimax] · [geom_tile()][ch07-r-tile]
+
+### 诊断例一：2024 年城镇居民消费组合 {#ch07-r-consumption}
+
+本例目的在于回答：七类名义支出中有哪些共同变化的组合，哪些类别不能排他归入一个组合？先解释合法的旋转成分，再检查能否把它们解释为共同因子。七个变量依次是食品烟酒、衣着、居住、生活用品及服务、交通通信、教育文化娱乐、医疗保健，均为城镇居民人均支出（元/人）。不是旧版肉禽、水产品等七个细项，不能直接比较新版与旧版得分的增减。原表及逐项换算见[本章数据来源](data/chapter07-sources.md)，完整原始组件见[CSV](data/chapter07_inputs.csv)。
 
 ```{r ch07-r-consumption}
 load("data/chapter07.rda")
+# inputs保留原表金额和人口；同年同地区连接，全部分析列为元/人。
+library(dplyr)
+consumption <- inputs |>
+  transmute(region, x1=urban_c1, x2=urban_c2, x3=urban_c3, x4=urban_c4,
+            x5=urban_c5, x6=urban_c6, x7=urban_c7)
+# 建筑原单位万元，除以万人即元/人；亿元/万人则需乘10000。
+economy <- inputs |>
+  transmute(region, x1=gdp_per_capita,
+    x2=construction_10k_yuan/total_population_10k,
+    x3=urban_income, x4=urban_total, x5=rural_income, x6=rural_total,
+    x7=10000*agriculture_total_100m_yuan/total_population_10k,
+    x8=10000*industry_value_added_100m_yuan/total_population_10k,
+    x9=10000*retail_100m_yuan/total_population_10k)
+extension2024 <- inputs |>
+  transmute(region, x1=resident_c1, x2=resident_c2, x3=resident_c3, x4=resident_c4,
+    x5=resident_c5, x6=resident_c6, x7=resident_c7,
+    x8=wage, x9=business_net, x10=property_net)
+knitr::kable(consumption, caption="2024年城镇居民七类人均支出（元/人）")
+consume_labels <- c("食品烟酒", "衣着", "居住", "生活用品及服务", "交通通信", "教育文化娱乐", "医疗保健")
 consume_cols <- paste0("x", 1:7)
 consume_fit <- fit_case(as.matrix(consumption[consume_cols]))
 
@@ -168,10 +336,11 @@ round(consume_fit$eigenvalues, 6)
 round(sum(consume_fit$eigenvalues[1:2]) / 7, 6)
 ```
 
-总体 KMO 约为 0.7273。鞋类变量 $x_4$ 的 MSA 约为 0.4736，提示它与其余指标的偏相关结构需留意。前两个主成分约保留 84.12% 的标准化总方差。本案例沿用七列与两个方向，便于比较提取方法。
+总体KMO约为0.74281，衣着$x_2$的MSA约为0.49366。前两特征值4.12426和1.27402保留77.12%的标准化总方差。KMO和特征值只提供探索线索，不能保证共同因子模型适定。
 
 ```{r ch07-r-consumption-solutions}
 show_loadings(consume_fit)
+consume_fit$pa_status
 show_residuals(consume_fit)
 consume_fit$iterations
 round(consume_fit$pc$ss, 5)
@@ -179,9 +348,18 @@ knitr::kable(consume_fit$pc$coef, digits = 5,
               caption = "消费支出的标准化得分系数")
 ```
 
-主成分提取在旋转后得到两组较集中的载荷。第一轴的高载荷主要来自肉禽、水产品、住房、交通和通信，可简称食住行轴。第二轴在服装和鞋类上载荷较高，可简称衣着轴。主轴法迭代 58 轮。主成分提取与主轴提取的相关残差 RMS 分别约为 0.0530 和 0.0266。RMS 是非对角残差平方平均值的平方根，用来概括各变量对的重构误差。
+第一列的居住、教育文化娱乐、医疗保健载荷分别约0.83245、0.89604、0.77764，它们的共同点是这三类名义支出随地区共同升降，故暂称“居住文教医疗支出方向”。名称限定于费用组合，不能据此认定存在已被测量的“生活质量因子”：居住成本、人口年龄结构和价格都可能参与这种相关。第二列的衣着、生活用品及服务载荷约0.89016、0.86351，且与第一列有较大区别，可暂称“衣着与日常用品支出组合”。交通通信虽在第二列约0.67611，在第一列也不低，不能作为排他的命名锚点。它描述另一组支出的共变，不是“基本消费”与“高级消费”的价值排序。
 
-```{r ch07-r-consumption-scores, fig.cap="2010 年七项消费支出的两轴地区得分", fig.width=6.8, fig.height=4.8, dev.args=list(type="cairo")}
+食品烟酒的两列载荷为0.60877、0.54755，最大与次大绝对载荷之差仅0.06122；交通通信为0.55497、0.67611，差仅0.12114。这两行不能排他地划给某个方向。生活用品及服务虽在第二列较高，第一列仍有0.41223，应保留这一交叉信息。
+
+```{r ch07-r-consumption-naming}
+knitr::kable(loading_evidence(consume_fit$pc$loadings, consume_labels),
+             digits = 5, row.names = FALSE, caption = "消费组合的命名证据：对象为旋转成分")
+```
+
+两轴成分表示的非对角残差RMS为0.09229。两因子主轴法81轮收敛后，生活用品及服务共同度约1.04497，对应负特殊方差；因此不能把上述临时名称升级为合法共同因子的名称。以下得分只描述旋转成分坐标，用于选取不同支出组合的地区进一步调查。
+
+```{r ch07-r-consumption-scores, fig.cap="2024 年七项消费支出的两轴地区得分", fig.width=6.8, fig.height=4.8, dev.args=list(type="cairo")}
 library(ggplot2)
 
 score_table <- function(data, solution) {
@@ -202,16 +380,17 @@ score_plot <- function(scores, x_name, y_name, labels) {
 }
 
 consume_scores <- score_table(consumption, consume_fit$pc)
-score_plot(consume_scores, "食住行轴得分", "衣着轴得分", c("上海", "北京"))
+score_plot(consume_scores, "居住文教医疗轴得分", "衣着与日常用品组合得分", c("上海", "北京"))
 ```
 
-上海在食住行轴上位置较高，北京在衣着轴上位置较高。图中的横纵坐标是使用本样本标准化和旋转载荷构造的得分，保留了对应轴的方向约定。函数文档 [geom_point()][ch07-r-point] · [geom_text()][ch07-r-text]
+上海第一轴约2.86145，北京约2.51157；浙江第二轴约2.94486、西藏约2.90443，但两地第一轴差异很大。同轴接近不代表消费结构相同，更不能解释为福利排名。函数文档 [geom_point()][ch07-r-point] · [geom_text()][ch07-r-text]
 
-### 地区社会经济九指标 {#ch07-r-economy}
+### 诊断例二：人均经济活动与农业方向 {#ch07-r-economy}
 
-九列中，$x_1$、$x_2$、$x_7$、$x_8$、$x_9$ 分别为地区生产总值、固定资产投资、农林牧渔业总产值、工业增加值、社会消费品零售总额。$x_3$ 至 $x_6$ 分别是城镇居民人均可支配收入、城镇居民人均消费性支出、农民人均纯收入、农民人均生活消费支出。
+本例目的在于区分广泛的人均生产收支共变与农业指标的特殊结构，并学习为什么“一项载荷很高”不足以支持一个稳定因子名称。九列均为元/人：$x_1$为官方人均GDP，$x_2$为人均建筑业总产值，$x_3$至$x_6$为城镇人均可支配收入、城镇人均消费支出、农村人均可支配收入、农村人均消费支出，$x_7$至$x_9$为人均农林牧渔业总产值、人均工业增加值、人均社会消费品零售额。建筑产值作为建设生产活动代理，不是投资或资本形成；人均GDP也不是居民收入。官方人均GDP用年平均人口，其余自构量用年末全体常住人口，城乡收支则各用相应城乡居民分母。
 
 ```{r ch07-r-economy}
+knitr::kable(economy, digits=2, caption="九项人均经济指标（元/人）")
 economy_cols <- paste0("x", 1:9)
 economy_fit <- fit_case(as.matrix(economy[economy_cols]))
 show_diagnostics(economy_fit)
@@ -235,10 +414,11 @@ ggplot(scree7, aes(次序, 特征值)) +
   theme_minimal()
 ```
 
-总体 KMO 约为 0.8022。相关矩阵前两个特征值约为 5.6440 和 2.8985，合计约解释 94.92% 的标准化总方差。碎石图虚线是特征值为 1 的参考线。
+总体KMO为0.83407，前两特征值7.12578、0.67726合计保留86.70%方差。特征值大于1规则仅给出一轴；这里取两轴是为观察农业与其余人均活动的结构差异，并不证明两共同因子模型成立。
 
 ```{r ch07-r-economy-solutions}
 show_loadings(economy_fit)
+economy_fit$pa_status
 show_residuals(economy_fit)
 economy_fit$iterations
 round(economy_fit$pc$ss, 5)
@@ -246,61 +426,69 @@ knitr::kable(economy_fit$pc$coef, digits = 5,
               caption = "地区社会经济九指标的标准化得分系数")
 ```
 
-第一轴在 $x_1$、$x_2$、$x_7$、$x_8$、$x_9$ 上载荷较高，简称产值与投资轴。第二轴在 $x_3$ 至 $x_6$ 上载荷较高，简称居民收入与支出轴。原讲义把经济案的各变量共同度概括为 90% 以上，本节按表逐项读数，$x_7$ 的主成分共同度低于 0.9。主轴法迭代 21 轮，相关残差 RMS 由 0.0218 降为 0.0179，最大绝对残差由 0.0499 变为 0.0523。一个整体误差较低的解仍可能在个别变量对上有较大误差。
+第一列对人均GDP、城镇消费、农村消费等多项指标的载荷约0.85910、0.85347、0.89537；除人均农林牧渔业产值外，其余八项都有较高正载荷。因此可称“人均生产与收支方向”，概括本表较广的名义人均经济活动，而不是仅凭人均GDP一项命名为“发展质量”。收入、产出、消费的核算概念不同，名称也应保留这种范围。
+
+第二列只有人均农林牧渔业产值呈强正载荷0.93242，城乡收支的载荷多为负，例如城镇收入约−0.56507、城镇消费约−0.44671。这是一种“人均农业产出相对于其他人均活动的对比方向”，不能称“农业现代化因子”或“农业效率因子”。本表没有农机技术、单位土地效率等多个指标来支撑这些更强的名称。城镇收入在第一列0.78067、第二列−0.56507，还是明显的交叉信息；农业项自己突出并不等于第二个共同因子有充分测量支持。
+
+```{r ch07-r-economy-naming}
+economy_labels <- c("人均GDP", "人均建筑业产值", "城镇收入", "城镇消费",
+                    "农村收入", "农村消费", "人均农林牧渔产值", "人均工业增加值", "人均零售额")
+knitr::kable(loading_evidence(economy_fit$pc$loadings, economy_labels),
+             digits = 5, row.names = FALSE, caption = "经济方向的命名证据：保留正负与交叉信息")
+```
+
+两因子主轴法926轮后，人均建筑产值共同度约1.21435，不适定。上述名称均针对旋转成分，下面的成分坐标和权重敏感性演示不来自该无效因子解。
 
 ```{r ch07-r-economy-score-plot, fig.cap="地区社会经济九指标的两轴地区得分", fig.width=6.8, fig.height=4.8, dev.args=list(type="cairo")}
 economy_scores <- score_table(economy, economy_fit$pc)
-score_plot(economy_scores, "产值与投资轴得分", "居民收入与支出轴得分",
+score_plot(economy_scores, "人均生产与收支轴得分", "人均农业产出对比轴得分",
            c("山东", "上海", "广东"))
 ```
 
-原稿用 0.6607 和 0.3393 加权两个旋转得分，权重约来自旋转前两特征值的比例。下面复算这一约定，并与旋转后载荷列平方和比例、等权方案对照。先算连续得分，再排序。
+新版按旋转后的列载荷平方和确定权重，再与等权方案比较。旧0.6607/0.3393只对应旧数据，不沿用于新版。两轴包含产业结构取向，加权只是评分规则敏感性实验，不代表发展质量排序。
 
 ```{r ch07-r-economy-ranking}
 score_matrix <- as.matrix(economy_scores[c("F1", "F2")])
-w_old <- c(0.6607, 0.3393)
 w_rot <- economy_fit$pc$ss / sum(economy_fit$pc$ss)
 
 ranking <- transform(
   economy_scores,
-  原稿权重得分 = drop(score_matrix %*% w_old),
   旋转权重得分 = drop(score_matrix %*% w_rot),
   等权得分 = rowMeans(score_matrix)
 )
-ranking$原稿权重秩 <- rank(-ranking$原稿权重得分)
 ranking$旋转权重秩 <- rank(-ranking$旋转权重得分)
 ranking$等权秩 <- rank(-ranking$等权得分)
-knitr::kable(ranking[order(ranking$原稿权重秩), ], digits = 5, row.names = FALSE)
+knitr::kable(ranking[order(ranking$旋转权重秩), ], digits = 5, row.names = FALSE)
 ```
 
-三种方案的首位均为广东，其余靠前地区次序随权重而变。综合得分表达的是本例所选变量、旋转方向和权重下的排序。
+旋转平方和权重约为0.7210和0.2790，前三为江苏、福建、内蒙古；等权时内蒙古居首。北京从主方案第9变为等权第27，原因包括其农业方向负分，不代表福利或发展质量较差。
 
-### 拓展：2022 年十项消费与收入指标 {#ch07-r-extension2022}
+### 命名边界：合法解仍需多个指标支持 {#ch07-r-extension2024}
 
-这组数据对应讲义的 2022 年例表。十列顺序是食品支出、衣着消费、居住消费、生活消费、交通消费、文教消费、医保消费、工资收入、经营收入、财产收入。这里用主成分提取和两轴 Varimax 比较同年指标。本节的变量定义与两组历史案例不同，解读限于各自的同年数据。
+本例目的不是再产生一份地区排行榜，而是检验“特殊方差合法”是否已经足够给每个因子起一个稳定名称。这组数据同样更新为2024年，来自全体居民表，均为元/人。十列为七类消费支出（与城镇案类别顺序相同），再加工资性收入、经营净收入、财产净收入。全体居民与城镇居民分母不同，分别建模。先观察成分旋转，再用共同因子法提取、检查特殊方差和回归得分。
 
-```{r ch07-r-extension2022}
-cols2022 <- paste0("x", 1:10)
-Z2022 <- scale(as.matrix(extension2022[cols2022]))
-d2022 <- diagnose(Z2022)
-e2022 <- eigen(d2022$R, symmetric = TRUE)$values
-fit2022 <- summarize_factors(Z2022, d2022$R, leading_loadings(d2022$R))
+```{r ch07-r-extension2024}
+cols2024 <- paste0("x", 1:10)
+Z2024 <- scale(as.matrix(extension2024[cols2024]))
+d2024 <- diagnose(Z2024)
+e2024 <- eigen(d2024$R, symmetric = TRUE)$values
+fit2024 <- summarize_factors(Z2024, d2024$R, leading_loadings(d2024$R))
 
-round(d2022$kmo, 6)
-round(d2022$msa, 6)
-signif(d2022$bartlett, 6)
-round(e2022[1:2], 6)
-round(sum(e2022[1:2]) / 10, 6)
-knitr::kable(fit2022$loadings, digits = 4)
+round(d2024$kmo, 6)
+round(d2024$msa, 6)
+signif(d2024$bartlett, 6)
+round(e2024[1:2], 6)
+round(sum(e2024[1:2]) / 10, 6)
+knitr::kable(fit2024$loadings, digits = 4)
 ```
 
-总体 KMO 约为 0.8036，前两个主成分合计约解释 85.11% 的标准化总方差。经营收入在第二轴上的载荷约为 0.9809，但其 MSA 约为 0.3968，第二轴主要集中在单项指标，宜谨慎命名或推广。
+总体KMO为0.81715，两主成分保留84.77%方差。经营净收入第二轴成分载荷为0.96585，MSA仅0.38959，提示单指标主导，不宜轻率命名稳定潜变量。
 
-```{r ch07-r-extension2022-plot, fig.cap="2022 年十项指标的旋转载荷热图", fig.width=5.2, fig.height=6.3, dev.args=list(type="cairo")}
-L2022 <- fit2022$loadings
-load_cells <- as.data.frame(as.table(L2022))
+```{r ch07-r-extension2024-plot, fig.cap="2024 年十项指标的旋转载荷热图", fig.width=5.2, fig.height=6.3, dev.args=list(type="cairo")}
+L2024 <- fit2024$loadings
+load_cells <- as.data.frame(as.table(L2024))
 names(load_cells) <- c("指标", "轴", "载荷")
-load_cells$指标 <- factor(load_cells$指标, levels = rev(rownames(L2022)))
+load_cells$指标 <- factor(load_cells$指标, levels = rev(rownames(L2024)))
 
 ggplot(load_cells, aes(轴, 指标, fill = 载荷)) +
   geom_tile(colour = "white", linewidth = 0.55) +
@@ -311,6 +499,33 @@ ggplot(load_cells, aes(轴, 指标, fill = 载荷)) +
   labs(x = "旋转轴", y = "指标代码") +
   theme_minimal() +
   theme(panel.grid = element_blank())
+```
+
+与前两例不同，本表两因子主轴解合法；共同度不是简单的成分保留方差。166轮达到共同度收敛，下面独立显示载荷、特殊方差、残差及各地区回归因子得分。得分使用样本相关矩阵，即 $\widehat{\mathbfit{F}}=\mathbfit{Z}\mathbfit{R}^{-1}\mathbfit{L}$，不是直接用载荷乘原始数据。
+
+```{r ch07-r-extension-pa}
+extension_fit <- fit_case(as.matrix(extension2024[cols2024]))
+show_loadings(extension_fit)
+extension_fit$pa_status
+show_residuals(extension_fit)
+extension_fit$iterations
+knitr::kable(extension_fit$pa$coef, digits=5, caption="回归因子得分系数")
+extension_scores <- score_table(extension2024, extension_fit$pa)
+knitr::kable(extension_scores, digits=5, row.names=FALSE)
+```
+
+主轴解第一列对生活用品及服务、交通通信、工资性收入、食品烟酒的载荷约0.95943、0.93310、0.89029、0.86293，多项支出与收入共同为其提供依据，暂称“名义收支共同变动因子”。这个名称描述名义金额的共变，不能等同财富、福利或消费偏好。居住的第二列载荷约−0.48196，提示它与第一列高载荷也存在交叉。
+
+第二列经营净收入载荷约0.96160，但没有多个同内容的正载荷指标与它共同锚定。居住、医疗保健、工资和财产净收入的第二列载荷约−0.48196、−0.43722、−0.43430、−0.37591，更像经营收入与其他收支结构的对比。可以描述为“经营净收入对比方向”，但现有变量不足以把它稳定命名为“经营能力因子”。要研究经营能力，应另有多个关于经营规模、技能、稳定性等测量指标，并重新收集数据和检查结构。合法特殊方差不替代内容效度。
+
+```{r ch07-r-extension-naming}
+extension_labels <- c(consume_labels, "工资性收入", "经营净收入", "财产净收入")
+knitr::kable(loading_evidence(extension_fit$pa$loadings, extension_labels),
+             digits = 5, row.names = FALSE, caption = "合法共同因子解的命名证据与不足")
+```
+
+```{r ch07-r-extension-pa-scores, fig.cap="2024年全体居民收支指标的回归因子得分", dev.args=list(type="cairo")}
+score_plot(extension_scores, "F1名义收支共同变动得分", "F2经营净收入对比得分", c("浙江","北京","上海"))
 ```
 
 函数文档 [geom_tile()][ch07-r-tile] · [发散色阶][ch07-r-gradient]
@@ -339,7 +554,7 @@ def plot_label(chinese, english):
     return chinese if cjk_font else english
 
 def standardize(X):
-    # 行是地区，列是变量。逐列计算样本标准差。
+    # 行是观测（学生或地区），列是变量。逐列计算样本标准差。
     return (X - X.mean(axis=0)) / X.std(axis=0, ddof=1)
 ```
 
@@ -381,6 +596,8 @@ def extract_pa(R, q=2, tol=1e-8):
         L = leading_loadings(reduced, q)
         updated = (L**2).sum(axis=1)
         if np.max(np.abs(updated - h2)) < tol:
+            if (updated > 1).any():
+                raise ValueError(f"主轴解不适定：最大共同度 {updated.max():.6f}")
             return L, step
         h2 = updated
     raise RuntimeError("主轴迭代在 1000 轮内未达到共同度收敛条件")
@@ -388,7 +605,7 @@ def extract_pa(R, q=2, tol=1e-8):
 
 函数文档 [slogdet()][ch07-py-slogdet] · [卡方分布][ch07-py-chi] · [eigh()][ch07-py-eigh]
 
-下面显示 Varimax 的计算步骤，以便核对与 R 的 Kaiser 行归一化及收敛规则。每一轮的 SVD 只分解一个两列对应的 $2\times2$ 矩阵。旋转后再把各行乘回最初的模长。
+下面显示 Varimax 的计算步骤，以便核对与 R 的 Kaiser 行归一化及收敛规则。每一轮的 SVD 只分解一个 $q\times q$ 矩阵；本章分别用到三个因子和两个因子的情形。旋转后再把各行乘回最初的模长。
 
 ```{python ch07-py-rotate}
 def varimax(L, tol=1e-10):
@@ -431,11 +648,17 @@ def fit_case(X):
     Z = standardize(X)
     d = diagnose(Z)
     R = d["R"]
-    pa, iterations = extract_pa(R)
+    # 不修剪不合法共同度；保留诊断并继续报告合法成分表示。
+    try:
+        pa, iterations = extract_pa(R)
+        pa_solution = summarize_factors(Z, R, pa)
+        status = "主轴解共同度均在[0,1]内"
+    except (ValueError, RuntimeError) as error:
+        pa_solution, iterations, status = None, None, str(error)
     return {
         "diagnostics": d, "eigenvalues": np.linalg.eigvalsh(R)[::-1],
         "pc": summarize_factors(Z, R, leading_loadings(R)),
-        "pa": summarize_factors(Z, R, pa), "iterations": iterations,
+        "pa": pa_solution, "iterations": iterations, "pa_status": status,
     }
 ```
 
@@ -450,22 +673,158 @@ def show_diagnostics(fit, cols):
 
 def show_loadings(fit, cols):
     pc, pa = fit["pc"], fit["pa"]
-    print(pd.DataFrame({
-        "主成分F1": pc["loadings"][:, 0], "主成分F2": pc["loadings"][:, 1],
-        "主成分共同度": pc["h2"], "主轴F1": pa["loadings"][:, 0],
-        "主轴F2": pa["loadings"][:, 1], "主轴共同度": pa["h2"],
-        "独特方差": pa["uniqueness"],
-    }, index=cols).round(4))
-    print(pd.DataFrame({
-        "RMS": [pc["rms"], pa["rms"]],
-        "最大绝对误差": [pc["max_residual"], pa["max_residual"]],
-    }, index=["主成分", "主轴"]).round(5))
+    print(pd.DataFrame({"主成分F1": pc["loadings"][:, 0],
+        "主成分F2": pc["loadings"][:, 1], "主成分保留方差": pc["h2"]}, index=cols).round(4))
+    print(fit["pa_status"])
+    residuals = {"主成分": [pc["rms"], pc["max_residual"]]}
+    if pa is not None:
+        print(pd.DataFrame({"主轴F1": pa["loadings"][:, 0],
+            "主轴F2": pa["loadings"][:, 1], "共同度": pa["h2"],
+            "特殊方差": pa["uniqueness"]}, index=cols).round(4))
+        residuals["主轴"] = [pa["rms"], pa["max_residual"]]
+    print(pd.DataFrame(residuals, index=["RMS", "最大绝对误差"]).T.round(5))
 ```
 
-### 2010 年七项城镇居民消费支出 {#ch07-py-consumption}
+```{python ch07-py-naming-evidence}
+# 汇总主次载荷差；阈值只是阅读提示，不自动决定名称或删项。
+def loading_evidence(L, labels):
+    absolute = np.abs(L)
+    primary = absolute.argmax(axis=1)
+    maximum = absolute[np.arange(len(L)), primary]
+    second = np.sort(absolute, axis=1)[:, -2]
+    gap = maximum - second
+    return pd.DataFrame({
+        "指标": labels, "主列": [f"F{j + 1}" for j in primary],
+        "主载荷": L[np.arange(len(L)), primary], "次大绝对载荷": second,
+        "差值": gap, "阅读提示": np.where(gap < 0.20, "需讨论交叉",
+                          np.where(maximum < 0.50, "中等或偏弱", "主列较突出")),
+    })
+```
+
+### 主例：九项认知测验的因子命名 {#ch07-py-cognitive}
+
+**分析目的与数据。** 从九项测验的共同变异解释几个有内容意义的能力侧面，而不是先规定每项只能属于一个因子。本例独立读取同一份1939年经典公开数据，完整保留301人。$x_1,x_2,x_3$为视觉知觉、立方体、菱形图形，$x_4,x_5,x_6$为段落理解、句子补全、词义，$x_7,x_8,x_9$为限时加法、限时数点、限时区分直线／曲线大写字母。来源及适用边界见[认知测验来源](data/chapter07-cognitive-sources.md)。下面不给任何交叉载荷预设为0。
+
+```{python ch07-py-cognitive-data}
+cognitive = pd.read_csv("data/chapter07_cognitive.csv")
+cognitive_cols = [f"x{i}" for i in range(1, 10)]
+cognitive_labels = ["x1 视觉知觉", "x2 立方体", "x3 菱形图形",
+    "x4 段落理解", "x5 句子补全", "x6 词义",
+    "x7 限时加法", "x8 限时数点", "x9 限时字母区分"]
+assert len(cognitive) == 301 and not cognitive.isna().any().any()
+assert cognitive["student_id"].is_unique
+print(cognitive.head().round(3).to_string(index=False))
+X_cognitive = cognitive[cognitive_cols].to_numpy(dtype=float)
+Z_cognitive = standardize(X_cognitive)
+cognitive_diagnostics = diagnose(Z_cognitive)
+R_cognitive = cognitive_diagnostics["R"]
+print(pd.DataFrame(R_cognitive, index=cognitive_cols, columns=cognitive_cols).round(3))
+print("KMO：", round(cognitive_diagnostics["kmo"], 6))
+print(pd.Series(cognitive_diagnostics["bartlett"]).to_string())
+cognitive_values = np.linalg.eigvalsh(R_cognitive)[::-1]
+print(pd.DataFrame({"次序": np.arange(1, 10), "特征值": cognitive_values,
+    "成分累计方差百分比": 100 * np.cumsum(cognitive_values) / 9}).round(4).to_string(index=False))
+```
+
+KMO约0.75224，前三个相关矩阵特征值为3.21634、1.63871、1.36516，为三维探索提供起点；共同因子是否有解释意义仍需检查特殊方差、残差和指标内容。这里的特征值属于完整相关矩阵，不能直接当作三主轴因子的解释量。
+
+```{python ch07-py-cognitive-fit}
+# 独立提取三个共同因子，而不是沿用地区例的默认两成分。
+cognitive_pa, cognitive_iterations = extract_pa(R_cognitive, q=3)
+cognitive_fit = summarize_factors(Z_cognitive, R_cognitive, cognitive_pa)
+L_cognitive = cognitive_fit["loadings"]
+assert (cognitive_fit["uniqueness"] > 0).all()
+load_table = pd.DataFrame(L_cognitive, index=cognitive_labels, columns=["F1", "F2", "F3"])
+load_table["共同度"] = cognitive_fit["h2"]
+load_table["特殊方差"] = cognitive_fit["uniqueness"]
+print(load_table.round(5).to_string())
+print("迭代次数：", cognitive_iterations)
+print("非对角RMS：", round(cognitive_fit["rms"], 6))
+print("最大绝对残差：", round(cognitive_fit["max_residual"], 6))
+# 用同一数据比较相邻维数，不为改变结构而删项或删学生。
+cognitive_pa2, cognitive_iterations2 = extract_pa(R_cognitive, q=2)
+cognitive_fit2 = summarize_factors(Z_cognitive, R_cognitive, cognitive_pa2)
+print(pd.DataFrame({"因子数": [2, 3],
+    "非对角RMS": [cognitive_fit2["rms"], cognitive_fit["rms"]],
+    "最大绝对残差": [cognitive_fit2["max_residual"], cognitive_fit["max_residual"]],
+}).round(5).to_string(index=False))
+print(loading_evidence(L_cognitive, cognitive_labels).round(5).to_string(index=False))
+```
+
+两因子解虽合法，RMS约0.08432，限时加法与限时数点的相关残差约0.22559。三因子解81轮收敛，所有特殊方差均为正，RMS降至约0.01905，最大绝对残差约0.03916；速度方向还原了部分遗漏的限时任务共同变化。残差改善不能单独作为因子数检验，仍需结合任务内容与简约性。
+
+三主轴因子的共同度合计约4.85764，即九项标准化总方差的53.97%，不等于主成分前三轴累计69.11%的总方差口径。按旋转列平方和降序排列后，三列的命名依据如下；序号仅为输出约定，不代表能力高低。
+
+- **F1言语理解：** 段落理解、句子补全、词义载荷约0.83190、0.85899、0.79885，在其他列较小。三项共同要求理解文字意义，因此名称有多个内容相近的指标支撑；不能扩大成未被九项充分测量的“综合智力”。
+- **F2视觉空间：** 视觉知觉、立方体、菱形图形载荷约0.61290、0.49385、0.65977，分别涉及视觉信息和图形关系。立方体的载荷接近0.50，但共同度只有约0.25523，是较弱支持；不因低于经验阈值一点就自动删除，也不声称三项被充分、同等解释。
+- **F3限时加工速度：** 限时加法和限时数点约0.70940、0.69883，内容不同但都强调限时完成简单任务。限时字母区分在此列0.52137，在视觉空间列仍有0.41464，差仅0.10673，反映速度与视觉辨认的交叉任务，不能排他地划为“纯速度题”。
+
+```{python ch07-py-cognitive-heatmap, fig.cap="Python独立计算的三共同因子旋转载荷与完整命名证据"}
+from matplotlib.colors import LinearSegmentedColormap
+
+cognitive_colours = LinearSegmentedColormap.from_list(
+    "cognitive_loadings", ["#A34B32", "#FAFCFD", "#24577B"])
+fig, ax = plt.subplots(figsize=(7.0, 5.5), layout="constrained")
+tiles = ax.imshow(L_cognitive, cmap=cognitive_colours, vmin=-1, vmax=1, aspect="auto")
+y_labels = cognitive_labels if cjk_font else [
+    "x1 Visual perception", "x2 Cubes", "x3 Lozenges", "x4 Paragraph comprehension",
+    "x5 Sentence completion", "x6 Word meaning", "x7 Timed addition",
+    "x8 Timed counting dots", "x9 Timed letter discrimination"]
+x_labels = [plot_label("F1\n言语理解", "F1\nVerbal comprehension"),
+    plot_label("F2\n视觉空间", "F2\nVisual-spatial"),
+    plot_label("F3\n限时加工速度", "F3\nTimed processing speed")]
+ax.set(xticks=np.arange(3), xticklabels=x_labels,
+       yticks=np.arange(9), yticklabels=y_labels)
+for i, row in enumerate(L_cognitive):
+    for j, value in enumerate(row):
+        text_colour = "white" if abs(value) >= 0.65 else "#263746"
+        ax.text(j, i, f"{value:.2f}", ha="center", va="center", color=text_colour)
+fig.colorbar(tiles, ax=ax, label=plot_label("载荷", "Loading"))
+plt.show()
+```
+
+图与数值表保留每一个载荷，不为制造清楚分组而把交叉项改成0。名称来自任务内容与整列载荷的共同证据，而不是图中颜色最深的一格。
+
+```{python ch07-py-cognitive-scores}
+print(pd.DataFrame(cognitive_fit["coef"], index=cognitive_cols,
+    columns=["F1", "F2", "F3"]).round(5).to_string())
+cognitive_scores = pd.DataFrame(cognitive_fit["scores"],
+    columns=["言语理解", "视觉空间", "限时加工速度"])
+cognitive_scores.insert(0, "student_id", cognitive["student_id"])
+print(cognitive_scores.head().round(4).to_string(index=False))
+```
+
+得分按 $\widehat{\mathbfit{F}}=\mathbfit{Z}\mathbfit{R}^{-1}\mathbfit{L}$ 计算，可描述同批学生三个侧面的表现轮廓。回归得分不是直接观测的能力，不能据此作临床诊断、教育分流或固定能力标签；历史学生样本也不代表其他年代、年龄或语言环境。函数文档 [样本标准差](https://numpy.org/doc/stable/reference/generated/numpy.std.html) · [imshow()][ch07-py-imshow] · [色条][ch07-py-colorbar]
+
+### 诊断例一：2024 年城镇居民消费组合 {#ch07-py-consumption}
+
+本例考察七类名义支出有哪些共同变化组合，以及哪些类别不能排他划给一个方向。$x_1$至$x_7$为食品烟酒、衣着、居住、生活用品及服务、交通通信、教育文化娱乐、医疗保健，均城镇居民元/人。2024年资料与旧住户细项不同；[来源和原表](data/chapter07-sources.md)保留这种差别。下面先报告旋转成分，再诊断能否解释为共同因子。
 
 ```{python ch07-py-consumption}
-consumption = pd.read_csv("data/chapter07_consumption.csv")
+inputs = pd.read_csv("data/chapter07_inputs.csv")
+# Python独立构造元/人的分析表，并与供下载的CSV核对。
+consumption = inputs[["region"]].copy()
+for j in range(1, 8):
+    consumption[f"x{j}"] = inputs[f"urban_c{j}"]
+economy = inputs[["region"]].assign(
+    x1=inputs["gdp_per_capita"],
+    x2=inputs["construction_10k_yuan"] / inputs["total_population_10k"],
+    x3=inputs["urban_income"], x4=inputs["urban_total"],
+    x5=inputs["rural_income"], x6=inputs["rural_total"],
+    x7=10000*inputs["agriculture_total_100m_yuan"] / inputs["total_population_10k"],
+    x8=10000*inputs["industry_value_added_100m_yuan"] / inputs["total_population_10k"],
+    x9=10000*inputs["retail_100m_yuan"] / inputs["total_population_10k"])
+extension2024 = inputs[["region"]].copy()
+for j in range(1, 8):
+    extension2024[f"x{j}"] = inputs[f"resident_c{j}"]
+for j, field in enumerate(["wage", "business_net", "property_net"], start=8):
+    extension2024[f"x{j}"] = inputs[field]
+for name, table in [("consumption", consumption), ("economy", economy), ("extension2024", extension2024)]:
+    saved = pd.read_csv(f"data/chapter07_{name}.csv")
+    assert table["region"].equals(saved["region"])
+    np.testing.assert_allclose(table.iloc[:, 1:], saved.iloc[:, 1:], rtol=1e-12)
+print(consumption.to_string(index=False))
+consume_labels = ["食品烟酒", "衣着", "居住", "生活用品及服务", "交通通信", "教育文化娱乐", "医疗保健"]
 consume_cols = [f"x{i}" for i in range(1, 8)]
 consume_fit = fit_case(consumption[consume_cols].to_numpy())
 show_diagnostics(consume_fit, consume_cols)
@@ -477,7 +836,17 @@ print(consume_fit["pc"]["ss"].round(5))
 print(pd.DataFrame(consume_fit["pc"]["coef"], index=consume_cols, columns=["F1", "F2"]).round(5))
 ```
 
-```{python ch07-py-consumption-scores, results="hide", fig.cap="2010 年七项消费支出的两轴地区得分"}
+总体KMO约0.74281，前两成分保留77.12%的标准化总方差。第一列在居住、教育文化娱乐、医疗保健上的载荷约0.83245、0.89604、0.77764，可暂称“居住文教医疗支出方向”，概括费用共变，不据此称为福利或生活质量。第二列在衣着、生活用品及服务上约0.89016、0.86351，可暂称“衣着与日常用品支出组合”。
+
+食品烟酒在两列为0.60877、0.54755，绝对载荷差只有0.06122；交通通信为0.55497、0.67611，差0.12114，均不能排他划给某一方向。生活用品及服务的第一列仍为0.41223，这些交叉信息须与临时名称一起保留。
+
+```{python ch07-py-consumption-naming}
+print(loading_evidence(consume_fit["pc"]["loadings"], consume_labels).round(5).to_string(index=False))
+```
+
+两因子主轴迭代后生活用品及服务共同度约1.04497，特殊方差为负。因而这两个名称只针对合法的旋转成分，不能据此声称已得到两个可解释的共同消费因子。下面的坐标用于选取不同名义支出组合的地区进一步调查，不是福利排名。
+
+```{python ch07-py-consumption-scores, results="hide", fig.cap="2024 年七项消费支出的两轴地区得分"}
 def score_table(data, solution):
     scores = solution["scores"]
     return pd.DataFrame({"地区": data["region"], "F1": scores[:, 0], "F2": scores[:, 1]})
@@ -498,16 +867,18 @@ def score_plot(scores, xlabel, ylabel, labels):
     plt.show()
 
 consume_scores = score_table(consumption, consume_fit["pc"])
-score_plot(consume_scores, ("食住行轴得分", "Food, housing and transport score"),
-           ("衣着轴得分", "Clothing score"), [("上海", "Shanghai"), ("北京", "Beijing")])
+score_plot(consume_scores, ("居住文教医疗轴得分", "Housing, education and health score"),
+           ("衣着与日常用品组合得分", "Clothing and daily goods score"), [("上海", "Shanghai"), ("北京", "Beijing")])
 ```
 
 函数文档 [scatter()][ch07-py-scatter] · [annotate()][ch07-py-annotate]
 
-### 地区社会经济九指标 {#ch07-py-economy}
+### 诊断例二：人均经济活动与农业方向 {#ch07-py-economy}
+
+本例要区分广泛的人均生产收支共变与农业项的特殊方向，说明单一高载荷不足以命名稳定共同因子。九项依次为人均GDP、人均建筑业总产值、城乡各自人均收入与消费、人均农林牧渔业总产值、人均工业增加值、人均零售额。人均GDP不是居民收入，建筑产值不是投资；分母与单位换算见[来源说明](data/chapter07-sources.md)。
 
 ```{python ch07-py-economy}
-economy = pd.read_csv("data/chapter07_economy.csv")
+print(economy.round(2).to_string(index=False))
 economy_cols = [f"x{i}" for i in range(1, 10)]
 economy_fit = fit_case(economy[economy_cols].to_numpy())
 show_diagnostics(economy_fit, economy_cols)
@@ -536,60 +907,70 @@ print(economy_fit["pc"]["ss"].round(5))
 print(pd.DataFrame(economy_fit["pc"]["coef"], index=economy_cols, columns=["F1", "F2"]).round(5))
 ```
 
+第一列除农业项外，对其余八项均有较高正载荷，可称“人均生产与收支方向”。例如人均GDP、城镇消费、农村消费的载荷约0.85910、0.85347、0.89537，说明名称来自多项指标的共同点，不能只按GDP命名“发展质量”。第二列对人均农林牧渔业产值为0.93242，对城镇收入、城镇消费却约−0.56507、−0.44671，因此更接近“人均农业产出相对于其他人均活动的对比方向”。
+
+这里缺少多项关于农业技术或单位投入效率的指标，不能把这一列叫作“农业现代化”或“农业效率”因子。城镇收入的第一列约0.78067，同时第二列负载荷较大，仍有明显交叉。两因子主轴解中建筑项共同度约1.21435，不适定；下面的成分坐标及加权敏感性示例不来自该无效因子解。
+
+```{python ch07-py-economy-naming}
+economy_labels = ["人均GDP", "人均建筑业产值", "城镇收入", "城镇消费",
+    "农村收入", "农村消费", "人均农林牧渔产值", "人均工业增加值", "人均零售额"]
+print(loading_evidence(economy_fit["pc"]["loadings"], economy_labels).round(5).to_string(index=False))
+```
+
 ```{python ch07-py-economy-score-plot, results="hide", fig.cap="地区社会经济九指标的两轴地区得分"}
 economy_scores = score_table(economy, economy_fit["pc"])
-score_plot(economy_scores, ("产值与投资轴得分", "Output and investment score"),
-           ("居民收入与支出轴得分", "Household income and expenditure score"),
+score_plot(economy_scores, ("人均生产与收支轴得分", "Per-capita production and income score"),
+           ("人均农业产出对比轴得分", "Per-capita agriculture score"),
            [("山东", "Shandong"), ("上海", "Shanghai"), ("广东", "Guangdong")])
 ```
 
 ```{python ch07-py-economy-ranking}
 scores = economy_scores[["F1", "F2"]].to_numpy()
-w_old = np.array([0.6607, 0.3393])
 ss = economy_fit["pc"]["ss"]
 w_rot = ss / ss.sum()
 ranking = economy_scores.assign(
-    原稿权重得分=scores @ w_old, 旋转权重得分=scores @ w_rot, 等权得分=scores.mean(axis=1)
+    旋转权重得分=scores @ w_rot, 等权得分=scores.mean(axis=1)
 )
-for score, rank_name in [("原稿权重得分", "原稿权重秩"),
-                         ("旋转权重得分", "旋转权重秩"), ("等权得分", "等权秩")]:
+for score, rank_name in [("旋转权重得分", "旋转权重秩"), ("等权得分", "等权秩")]:
     ranking[rank_name] = ranking[score].rank(ascending=False)
 
-print(ranking.sort_values("原稿权重秩").round(5).to_string(index=False))
+print(ranking.sort_values("旋转权重秩").round(5).to_string(index=False))
 ```
 
 函数文档 [排序名次][ch07-py-rank]
 
-### 拓展：2022 年十项消费与收入指标 {#ch07-py-extension2022}
+### 命名边界：合法解仍需多个指标支持 {#ch07-py-extension2024}
 
-```{python ch07-py-extension2022}
-extension2022 = pd.read_csv("data/chapter07_extension2022.csv")
-cols2022 = [f"x{i}" for i in range(1, 11)]
-Z2022 = standardize(extension2022[cols2022].to_numpy())
-d2022 = diagnose(Z2022)
-R2022 = d2022["R"]
-e2022 = np.linalg.eigvalsh(R2022)[::-1]
-fit2022 = summarize_factors(Z2022, R2022, leading_loadings(R2022))
+本例检验“解合法”是否已经足够命名稳定因子。保留2024年31地区全体居民的七项人均支出，另加工资性收入、经营净收入、财产净收入，共十项。它们与城镇表的居民分母不同，独立建模，不把两表拼为同一群体。
 
-print(round(d2022["kmo"], 6))
-print(pd.Series(d2022["msa"], index=cols2022).round(6))
-print(pd.Series(d2022["bartlett"]).to_string())
-print(e2022[:2].round(6))
-print(round(e2022[:2].sum() / 10, 6))
-print(pd.DataFrame(fit2022["loadings"], index=cols2022, columns=["F1", "F2"]).round(4))
+```{python ch07-py-extension2024}
+print(extension2024.to_string(index=False))
+cols2024 = [f"x{i}" for i in range(1, 11)]
+Z2024 = standardize(extension2024[cols2024].to_numpy())
+d2024 = diagnose(Z2024)
+R2024 = d2024["R"]
+e2024 = np.linalg.eigvalsh(R2024)[::-1]
+fit2024 = summarize_factors(Z2024, R2024, leading_loadings(R2024))
+
+print(round(d2024["kmo"], 6))
+print(pd.Series(d2024["msa"], index=cols2024).round(6))
+print(pd.Series(d2024["bartlett"]).to_string())
+print(e2024[:2].round(6))
+print(round(e2024[:2].sum() / 10, 6))
+print(pd.DataFrame(fit2024["loadings"], index=cols2024, columns=["F1", "F2"]).round(4))
 ```
 
-```{python ch07-py-extension2022-plot, results="hide", fig.cap="2022 年十项指标的旋转载荷热图"}
+```{python ch07-py-extension2024-plot, results="hide", fig.cap="2024 年十项指标的旋转载荷热图"}
 from matplotlib.colors import LinearSegmentedColormap
 
-L2022 = fit2022["loadings"]
+L2024 = fit2024["loadings"]
 colours = LinearSegmentedColormap.from_list("loadings", ["#A34B32", "#FAFCFD", "#24577B"])
 fig, ax = plt.subplots(figsize=(4.8, 6.0), layout="constrained")
-tiles = ax.imshow(L2022, cmap=colours, vmin=-1, vmax=1, aspect="auto")
-ax.set(xticks=[0, 1], xticklabels=["F1", "F2"], yticks=np.arange(len(cols2022)),
-       yticklabels=cols2022, xlabel=plot_label("旋转轴", "Rotated axis"),
+tiles = ax.imshow(L2024, cmap=colours, vmin=-1, vmax=1, aspect="auto")
+ax.set(xticks=[0, 1], xticklabels=["F1", "F2"], yticks=np.arange(len(cols2024)),
+       yticklabels=cols2024, xlabel=plot_label("旋转轴", "Rotated axis"),
        ylabel=plot_label("指标代码", "Indicator"))
-for i, row in enumerate(L2022):
+for i, row in enumerate(L2024):
     for j, value in enumerate(row):
         text_colour = "white" if abs(value) >= 0.65 else "#263746"
         ax.text(j, i, f"{value:.2f}", ha="center", va="center", color=text_colour)
@@ -597,7 +978,33 @@ fig.colorbar(tiles, ax=ax, label=plot_label("载荷", "Loading"))
 plt.show()
 ```
 
-2022 年数据用于同年指标探索。历史案例的变量与尺度不同，得分依各自的样本与载荷构造。函数文档 [imshow()][ch07-py-imshow] · [色条][ch07-py-colorbar]
+本表KMO约0.81715，经营净收入MSA约0.38959。以下独立计算两因子主轴解与回归因子得分，166轮后共同度均在0和1之间；第二因子主要由经营净收入单项支撑，仍需谨慎解释。
+
+```{python ch07-py-extension-pa}
+extension_fit = fit_case(extension2024[cols2024].to_numpy())
+show_loadings(extension_fit, cols2024)
+print(extension_fit["iterations"])
+print(pd.DataFrame(extension_fit["pa"]["coef"], index=cols2024, columns=["F1", "F2"]).round(5))
+extension_scores = score_table(extension2024, extension_fit["pa"])
+print(extension_scores.round(5).to_string(index=False))
+```
+
+第一因子对生活用品及服务、交通通信、工资性收入、食品烟酒的载荷约0.95943、0.93310、0.89029、0.86293，多项内容支撑“名义收支共同变动因子”。名称只概括名义金额共变，不等同财富、福利或消费偏好；居住还在第二列有约−0.48196，不能忽略交叉。
+
+第二列经营净收入约0.96160，但缺少多个同内容的正载荷指标共同锚定。居住、医疗保健、工资性收入、财产净收入在该列约−0.48196、−0.43722、−0.43430、−0.37591，更像经营净收入与其他收支的结构对比。可以描述“经营净收入对比方向”，而现有变量不足以稳定命名“经营能力因子”。如要研究经营能力，需要补充多个相应测量指标并重新检查结构，不能以合法特殊方差替代内容证据。
+
+```{python ch07-py-extension-naming}
+extension_labels = consume_labels + ["工资性收入", "经营净收入", "财产净收入"]
+print(loading_evidence(extension_fit["pa"]["loadings"], extension_labels).round(5).to_string(index=False))
+```
+
+```{python ch07-py-extension-pa-scores, fig.cap="2024年全体居民收支指标的回归因子得分"}
+score_plot(extension_scores, ("F1名义收支共同变动得分", "Factor 1 score"),
+           ("F2经营净收入对比得分", "Factor 2 score"),
+           [("浙江", "Zhejiang"), ("北京", "Beijing"), ("上海", "Shanghai")])
+```
+
+函数文档 [imshow()][ch07-py-imshow] · [色条][ch07-py-colorbar]
 
 [ch07-r-cov2cor]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/cor.html
 [ch07-r-det]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/det.html

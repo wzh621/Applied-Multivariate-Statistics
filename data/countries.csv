@@ -1,4 +1,4 @@
-country,country_en,gdp_100m_usd,capital_formation_rate,population_10k,energy_per_output
-印度,India,39522,32.9,145093.6,0.82
-日本,Japan,40262,26.3,12375.3,0.63
-哈萨克斯坦,Kazakhstan,2915,27.4,2059.3,1.01
+"country","country_en","gdp_100m_usd","capital_formation_rate","population_10k","energy_per_output"
+"印度","India",39522.4444911947,32.9141372549042,145093.5791,0.824695130261365
+"日本","Japan",40262.1082114683,26.2608229439173,12375.3041,0.632737277054066
+"哈萨克斯坦","Kazakhstan",2914.80274648826,27.4025325932848,2059.2571,1.00598073862133

@@ -1,6 +1,6 @@
 # 对应分析 {#correspondence-analysis}
 
-本章用电影偏好小表走一遍矩阵计算，再分析匿名教学表、行业与学历、学历与收入、年份与商品购买量。R 和 Python 独立完成计算与绘图。从项目根目录启动相应环境，顺序运行代码。
+本章先用固定电影教学表学习矩阵计算，再用匿名频数、历史行业学历轮廓和学历收入表练习读图，最后用2019—2024年官方食品数据分析所选九类食品的实物数量构成。各案例的来源身份与使用边界见[数据来源](data/chapter08-sources.md)。R和Python各自从相对路径读取同源数据，独立显示计算、数值表和图形。
 
 ## 计算口径 {#ch08-formulas}
 
@@ -17,11 +17,21 @@ $$
 
 轴贡献回答“某一轴主要由哪些点形成”。以行为例，第 $i$ 行对第 $\alpha$ 轴的贡献是 $r_i f_{i\alpha}^2/\lambda_\alpha$，同一轴所有行贡献之和为 1。坐标余弦平方回答“某个点在这条轴上显示得怎样”，公式是 $f_{i\alpha}^2/\sum_{\beta=1}^{d}f_{i\beta}^2$，其中 $d$ 为非零轴数。二维图的显示质量可把前两轴的 $\cos^2$ 相加。位于原点的轮廓与平均轮廓相同，余弦平方缺少方向定义。
 
+列点使用同样的口径：食品$j$对第$\alpha$轴的贡献为$c_jg_{j\alpha}^2/\lambda_\alpha$，其中$c_j$是列质量、$g_{j\alpha}$是列主坐标。它在前两轴上的表示质量为
+
+$$
+\cos^2_{j,12}=\frac{g_{j1}^2+g_{j2}^2}{\sum_{\beta=1}^{d}g_{j\beta}^2}.
+$$
+
+贡献百分比在同一轴各食品间合计为100%，二维表示质量则逐个食品计算。前者说明轴主要由谁形成，后者说明这个点能否由二维图充分表示。全表前两轴惯量比例很高，也不保证每个食品的二维表示质量都高。
+
 对于独立个体构成的常规列联频数表，Pearson 卡方统计量等于 $n$ 乘总惯量，自由度为 $(I-1)(J-1)$，解释时还需检查期望频数和抽样设计。同一批记录的重复汇总、比例或实物量也可描述其轮廓差异，频数检验需另有适用的计数与独立性依据。
 
 ## R 实验 {#ch08-r}
 
 ### 从电影小表走一遍计算 {#ch08-r-movies}
+
+本例用原稿固定的年龄与电影类型频数表，目的是把比例、独立期望、标准化残差及主坐标的计算串起来。原稿未给出调查年份和采样方案，表内关联用于方法演算，不写成当前观众偏好的调查结论。
 
 下面的函数保留联合比例、期望表、惯量和坐标。任一行或列边际为零时，先检查它是否为空类别或数据问题，再决定是否移除该行或列。
 
@@ -139,7 +149,7 @@ ca_plot <- function(fit, row_labels, col_labels, mark = c(row_labels, col_labels
 
 ### 匿名教学频数表 {#ch08-r-anonymous}
 
-为练习读图，行仅用 A–F 表示，列仅用 1–10 表示。以原稿正文表的数值为准。画图之前，先核对总惯量是否等于加权中心化矩阵的元素平方和。
+本例的目的是练习匿名类别轮廓的相似性和投影质量。行仅用A–F表示，列仅用1–10表示，保留原稿正文表；没有真实类别和调查年份依据，不为编码补造现实含义。画图之前，先核对总惯量是否等于加权中心化矩阵的元素平方和。
 
 ```{r ch08-r-anonymous}
 anonymous_cols <- paste0("group", 1:10)
@@ -161,7 +171,7 @@ ca_plot(anon, anonymous$category, anon_cols)
 
 ### 行业与学历 {#ch08-r-industry}
 
-原表各行业行合计均为 2000，题意讨论学历占比。这里先得到各行业的学历轮廓，再将六个行业等权。由此得到的惯量描述行业构成差异，适用的频数检验还需有可核验的原始个体计数与抽样信息。
+本例的目的是比较六个行业内部的学历构成。原表为按原稿保留的历史教学轮廓，虽提及2020普查背景，但缺少可复核原表号和真实行业人数，不能称最新官方普查。各行业行合计均为2000，题意讨论学历占比。这里先得到各行业的学历轮廓，再将六个行业等权。由此得到的惯量描述行业构成差异，适用的频数检验还需有可核验的原始个体计数与抽样信息。
 
 ```{r ch08-r-industry}
 education_cols <- c("no_school", "primary", "middle", "high_vocational",
@@ -192,7 +202,7 @@ knitr::kable(industry_ratio[, c("小学", "本科及以上")], digits = 3)
 
 ### 学历与收入 {#ch08-r-income}
 
-原稿的九行由性别、年龄、学历三组类别叠合。每一组内部合计 2515，叠合表合计 7545，并且三个区块给出的收入边际并不一致。对叠合表可复算描述性惯量。常规独立性检验只在单独的三档学历与三档收入频数表上演示，假设每名观察对象在该表中只计一次，且观测满足独立性。
+本例的目的是识别汇总表的观测单位，并用单独学历区块演示频数关联和条件性的卡方计算。资料为原稿固定教学表，原调查年份和采样方案未核实。原稿的九行由性别、年龄、学历三组类别叠合。每一组内部合计 2515，叠合表合计 7545，并且三个区块给出的收入边际并不一致。对叠合表可复算描述性惯量。常规独立性检验只在单独的三档学历与三档收入频数表上演示，假设每名观察对象在该表中只计一次，且观测满足独立性。
 
 ```{r ch08-r-income}
 income_cols <- c("low", "middle", "high")
@@ -222,52 +232,97 @@ ca_plot(edu_ca, income$category[edu_rows], income_names)
 
 两个非零轴刻画这张三乘三表的全部惯量。学历与收入的关系可再查看单元格观察频数和期望频数之比。图和检验均描述这张表的关联。函数文档 [chisq.test()][ch08-r-chi]
 
-### 年份与九类商品购买量 {#ch08-r-goods}
+### 年份与九类食品消费量 {#ch08-r-goods}
 
-表内数字是不同年份的城镇居民家庭人均购买量，统一用千克。将非负实物量作为质量做描述性对应分析。不同年份的购买结构可以通过行轮廓比较，表中总数没有个体样本量的含义。
+本例回答：2019—2024年城镇居民所选九类食品的实物数量构成如何变化，哪些食品形成主要对比，哪些类别在二维图上显示得不充分？资料来自《中国统计年鉴2025》表6-9，全部为千克/人；[官方原图与取列说明](data/chapter08-sources.md)已经逐格核对。食糖替代旧表煤炭后，研究范围为食品；现行消费量与旧购买量、奶类与旧鲜奶均有口径差异，不拼成同口径长期序列。
+
+这里的行合计只是**所选九项**的人均数量之和，并未包括水产品、坚果等所有食品，也不是受访人数。对应分析描述质量构成，不直接衡量支出、能量、营养或变化原因。
 
 ```{r ch08-r-goods}
+# 原表保留2018—2024，教学表取2019—2024六年；不混入旧口径。
+year_goods <- read.csv("data/chapter08_year_goods_inputs.csv") |>
+  dplyr::filter(year >= 2019)
 goods_cols <- c("grain", "vegetables", "oil", "meat", "poultry",
-                "eggs", "milk", "fruit", "coal")
-goods_names <- c("粮食", "鲜菜", "食用植物油", "肉", "禽类", "鲜蛋", "鲜奶", "鲜瓜果", "煤炭")
+                "eggs", "milk", "fruit", "sugar")
+goods_names <- c("粮食", "鲜菜", "食用植物油", "肉类", "禽类", "蛋类", "奶类", "鲜瓜果", "食糖")
 goods_N <- as.matrix(year_goods[goods_cols])
+
+# 先看真实输入，再看每年内部的质量构成。每行轮廓加总为1。
+raw_table <- data.frame(年份 = year_goods$year, goods_N, check.names = FALSE)
+names(raw_table) <- c("年份", goods_names)
+knitr::kable(raw_table, digits = 1, caption = "六年九类食品人均消费量（千克/人）")
+goods_profiles <- sweep(goods_N, 1, rowSums(goods_N), "/")
+profile_table <- data.frame(年份 = year_goods$year, 100 * goods_profiles, check.names = FALSE)
+names(profile_table) <- c("年份", goods_names)
+knitr::kable(profile_table, digits = 2, caption = "各年行轮廓：占所选九项总质量的百分比")
+
 goods <- fit_ca(goods_N)
-knitr::kable(inertia_table(goods), digits = 5)
-
-# 同一列对各年的行轮廓进行比较，检查变化是否有原表支持。
-coal_share <- goods$P[, "coal"] / goods$r
-knitr::kable(data.frame(年份 = year_goods$year, 煤炭质量占比 = coal_share), digits = 4)
+knitr::kable(inertia_table(goods), digits = 6)
 ```
 
-```{r ch08-r-goods-plot, fig.cap="统一以千克计量的年份与商品购买量对称对应图", fig.width=7.3, fig.height=5.0, dev.args=list(type="cairo")}
-ca_plot(goods, as.character(year_goods$year), goods_names,
-        c(as.character(year_goods$year), "粮食", "鲜菜", "鲜奶", "煤炭"))
+下面把两个端点的**数量**和**份额**并列。份额变化以百分点表示，计算为2024年百分比减2019年百分比；它不是百分比增长率。
+
+```{r ch08-r-goods-comparison}
+ends <- match(c(2019, 2024), year_goods$year)
+end_comparison <- data.frame(
+  食品 = goods_names,
+  数量2019 = goods_N[ends[1], ], 数量2024 = goods_N[ends[2], ],
+  质量份额2019百分比 = 100 * goods_profiles[ends[1], ],
+  质量份额2024百分比 = 100 * goods_profiles[ends[2], ],
+  份额变化百分点 = 100 * (goods_profiles[ends[2], ] - goods_profiles[ends[1], ])
+)
+knitr::kable(end_comparison, digits = 3, row.names = FALSE,
+             caption = "2019与2024年：原数量（千克/人）及所选九项质量份额")
 ```
 
-原尺度下前两轴解释约 98.44% 的惯量。煤炭在早期年份的购买量构成中占比较高，后期占比下降。下面故意只把煤炭列由千克改成吨，其余各列仍用千克，检查混用单位会怎样影响结果。另给出只考察八类食品的对照。
+粮食份额约从31.49%降至29.03%，肉类从8.17%升至10.31%，鲜瓜果从17.34%升至18.36%，奶类从4.76%降至4.11%。植物油两个端点都为8.7千克/人，份额却从2.48%变为2.37%，因为所选九项合计由351.2变为367.6千克/人。这说明数量变化和构成变化需要分开阅读，不能只看一个百分比就判断该食品数量增加或减少。
+
+```{r ch08-r-goods-points}
+# axis_points()直接使用完整坐标计算分母，不能只拿前两列当完整距离。
+food_points <- axis_points(goods$G, goods$c, goods_names, goods$lambda)
+food_points$食品质量百分比 <- 100 * food_points$质量
+food_points$二维cos2百分比 <- 100 * (food_points$轴1cos2 + food_points$轴2cos2)
+knitr::kable(food_points[c("类别", "食品质量百分比", "轴1贡献百分比",
+                           "轴2贡献百分比", "二维cos2百分比")], digits = 2,
+             caption = "食品质量、各轴贡献及二维表示质量（%）", row.names = FALSE)
+```
+
+总惯量约0.002581，前两轴保留93.42%；前者说明偏离平均轮廓的总体程度较小，后者说明二维图充分保留了这部分差异。第一轴由肉类、粮食、鲜瓜果和奶类贡献约53.05%、24.64%、10.63%、6.96%，因此可据它们的原份额解释主要对比，而不是只凭图中谁离原点远来选结论。
+
+鲜菜、禽类、蛋类的二维表示质量仅约15.37%、34.57%、42.24%，不能因为全图93.42%就认为这些点的相对位置也同样可靠。食糖的列质量仅约0.2876%，第一轴贡献约1.56%，即使位置较远，对主轴的总体作用仍有限。第二轴主要由鲜瓜果贡献约48.30%，同样不应被解释为另一条必然单调的时间趋势。
+
+```{r ch08-r-goods-plot, fig.cap="统一以千克计量的年份与所选九类食品对称对应图", fig.width=8.0, fig.height=5.8, dev.args=list(type="cairo")}
+# 保留六个年份和九类食品的完整标签；点的坐标不作人为移动。
+ca_plot(goods, as.character(year_goods$year), goods_names)
+```
+
+图上的年份是行类别，不是时间回归的拟合值。比较2019与2024可看到粮食/奶类与肉类/鲜瓜果的构成差异；其他年份仍要结合行轮廓核对，不能把它们概括成逐年单调变化。跨行列关系宜回查观察量与独立期望之比，不能只将某年份与某食品的最近点当作对应关系。
+
+下面故意只把食糖由千克改为吨，其余列仍用千克，检查混用单位会怎样改变权重；另给出只考察八类食品的对照。
 
 ```{r ch08-r-goods-sensitivity}
 mixed <- goods_N
-mixed[, "coal"] <- mixed[, "coal"] / 1000
+mixed[, "sugar"] <- mixed[, "sugar"] / 1000
 mixed_fit <- fit_ca(mixed)
-food_fit <- fit_ca(goods_N[, goods_cols != "coal", drop = FALSE])
+food_fit <- fit_ca(goods_N[, goods_cols != "sugar", drop = FALSE])
 
 summary_share <- function(fit) {
   pct <- 100 * fit$lambda / sum(fit$lambda)
   c(总惯量 = sum(fit$lambda), 第一轴百分比 = pct[1], 前两轴百分比 = sum(pct[1:2]))
 }
-
 round(rbind(统一千克 = summary_share(goods),
             混用单位 = summary_share(mixed_fit),
-            仅八类食品 = summary_share(food_fit)), 4)
-round(c(统一千克 = goods$c["coal"], 混用单位 = mixed_fit$c["coal"]), 6)
+            不含食糖八类食品 = summary_share(food_fit)), 4)
+round(c(统一千克 = goods$c["sugar"], 混用单位 = mixed_fit$c["sugar"]), 6)
 ```
 
-整张表乘同一个单位换算因子时，联合比例保持不变。只改变一列会重新分配质量，所以以上三个结果用于展示单位和指标选择的影响。正式读图采用统一千克的结果。
+整表同乘一个单位换算因子时，联合比例不变；只改一列会重新分配质量。正式分析采用统一千克的结果，质量总和不作为独立个体样本数，也不据它给出卡方显著性结论。
 
 ## Python 实验 {#ch08-python}
 
 ### 从电影小表走一遍计算 {#ch08-py-movies}
+
+本例使用原稿固定电影频数表，目的在于完整复算比例、独立期望与对应坐标。原调查年份及采样过程未提供，结果作为方法教学，不视为当前观众偏好的调查。
 
 NumPy 从 0 起编号。对二维数组使用 `sum(axis=1)`，沿列加总得到每行的质量；使用 `sum(axis=0)`，沿行加总得到每列的质量。`r[:, None]` 是列向量形状，可以给矩阵每一行分别乘除一个值；`c[None, :]` 是行向量形状，用于按列乘除。
 
@@ -362,8 +417,8 @@ def axis_points(coords, mass, labels, lam):
         "轴1cos2": cos2[:, 0], "轴2cos2": cos2[:, 1],
     })
 
-def ca_plot(fit, row_labels, col_labels, mark=None, label_offsets=None):
-    fig, ax = plt.subplots(figsize=(7.1, 4.9), layout="constrained")
+def ca_plot(fit, row_labels, col_labels, mark=None, label_offsets=None, figsize=(7.1, 4.9)):
+    fig, ax = plt.subplots(figsize=figsize, layout="constrained")
     ax.axhline(0, color="#CFDAE1")
     ax.axvline(0, color="#CFDAE1")
     for key, labels, chinese, english, colour, marker, offset in (
@@ -397,6 +452,8 @@ def ca_plot(fit, row_labels, col_labels, mark=None, label_offsets=None):
 
 ### 匿名教学频数表 {#ch08-py-anonymous}
 
+本例练习匿名行、列轮廓及二维投影质量。沿用原稿A—F与1—10编码和数值，类别含义及调查年份不明，不为编码补充未经核验的现实解释。
+
 ```{python ch08-py-anonymous}
 anonymous = pd.read_csv("data/chapter08_anonymous.csv")
 anonymous_cols = [f"group{i}" for i in range(1, 11)]
@@ -416,6 +473,8 @@ ca_plot(anon, anonymous["category"].tolist(), anon_cols,
 ```
 
 ### 行业与学历 {#ch08-py-industry}
+
+目的是比较行业内部学历构成。原稿每行合计2000，但真实行业规模、调查方案和2020普查原表号未核实，作为历史等权轮廓教学表使用，不称最新官方普查。
 
 ```{python ch08-py-industry}
 industry = pd.read_csv("data/chapter08_industry.csv")
@@ -453,6 +512,8 @@ print(industry_ratio[["小学", "本科及以上"]].round(3))
 
 ### 学历与收入 {#ch08-py-income}
 
+本例用原稿固定汇总表说明观测单位与频数关联。三个区块收入边际不同，单独取学历区块演示条件性的卡方计算；真实统计推断仍须有独立个体和采样依据。
+
 ```{python ch08-py-income}
 income = pd.read_csv("data/chapter08_income.csv")
 income_cols = ["low", "middle", "high"]
@@ -483,40 +544,88 @@ ca_plot(edu_ca, edu_labels, income_names, label_offsets={"硕士及以上": (-8,
 
 卡方检验只用于学历区块，并以个体计数与独立性成立为条件。函数文档 [chi2_contingency()][ch08-py-chi]
 
-### 年份与九类商品购买量 {#ch08-py-goods}
+### 年份与九类食品消费量 {#ch08-py-goods}
+
+本例独立分析2019—2024年所选九类食品的实物质量构成：原始资料来自《中国统计年鉴2025》表6-9，单位为千克/人，见[来源与原图](data/chapter08-sources.md)。现行消费与旧购买口径、奶类与旧鲜奶不同，不拼接计算旧表至新表的增长率。九项没有覆盖全部食品，下面合计也不是受访人数或营养摄入总量。
 
 ```{python ch08-py-goods}
-year_goods = pd.read_csv("data/chapter08_year_goods.csv")
-goods_cols = ["grain", "vegetables", "oil", "meat", "poultry", "eggs", "milk", "fruit", "coal"]
-goods_names = ["粮食", "鲜菜", "食用植物油", "肉", "禽类", "鲜蛋", "鲜奶", "鲜瓜果", "煤炭"]
+year_goods = pd.read_csv("data/chapter08_year_goods_inputs.csv")
+year_goods = year_goods.loc[year_goods["year"] >= 2019].copy()
+goods_cols = ["grain", "vegetables", "oil", "meat", "poultry", "eggs", "milk", "fruit", "sugar"]
+goods_names = ["粮食", "鲜菜", "食用植物油", "肉类", "禽类", "蛋类", "奶类", "鲜瓜果", "食糖"]
 year_names = year_goods["year"].astype(str).tolist()
-goods_N = year_goods[goods_cols].to_numpy()
+goods_N = year_goods[goods_cols].to_numpy(dtype=float)
+
+# 先完整显示六年九项实际输入，再逐行除以所选九项的合计。
+raw_table = pd.DataFrame(goods_N, index=year_goods["year"], columns=goods_names)
+print("人均消费量（千克/人）：")
+print(raw_table.round(1).to_string())
+goods_profiles = goods_N / goods_N.sum(axis=1, keepdims=True)
+profile_table = pd.DataFrame(100 * goods_profiles, index=year_goods["year"], columns=goods_names)
+print("各年行轮廓（占所选九项总质量的%）：")
+print(profile_table.round(2).to_string())
 goods = fit_ca(goods_N)
-print(inertia_table(goods).round(5).to_string(index=False))
-coal_index = goods_cols.index("coal")
-print((goods["P"][:, coal_index] / goods["r"]).round(4))
+print(inertia_table(goods).round(6).to_string(index=False))
 ```
 
-```{python ch08-py-goods-plot, fig.cap="统一以千克计量的年份与商品购买量对称对应图"}
-ca_plot(goods, year_names, goods_names, year_names + ["粮食", "鲜菜", "鲜奶", "煤炭"],
-        label_offsets={"粮食": (-9, -3)})
+```{python ch08-py-goods-comparison}
+# 端点位置来自年份值，避免假定表内恰好只有六行或年份固定在某行。
+ends = [np.flatnonzero(year_goods["year"].to_numpy() == year)[0] for year in (2019, 2024)]
+end_comparison = pd.DataFrame({
+    "食品": goods_names,
+    "数量2019": goods_N[ends[0]], "数量2024": goods_N[ends[1]],
+    "质量份额2019百分比": 100 * goods_profiles[ends[0]],
+    "质量份额2024百分比": 100 * goods_profiles[ends[1]],
+    "份额变化百分点": 100 * (goods_profiles[ends[1]] - goods_profiles[ends[0]]),
+})
+print(end_comparison.round(3).to_string(index=False))
 ```
+
+粮食份额31.49%降至29.03%，肉类8.17%升至10.31%，鲜瓜果17.34%升至18.36%，奶类4.76%降至4.11%。这是所选九项实物质量份额，变化单位为百分点。植物油的公斤数都是8.7，但所选九项合计从351.2变为367.6，故其份额2.48%降为2.37%；不能由份额下降直接推断该食品原数量减少。
+
+```{python ch08-py-goods-points}
+# 完整列主坐标用于计算每个食品的总平方距离，二维cos²不能用二维自身作分母。
+food_points = axis_points(goods["G"], goods["c"], goods_names, goods["lambda"])
+food_points["食品质量百分比"] = 100 * food_points["质量"]
+food_points["二维cos2百分比"] = 100 * (food_points["轴1cos2"] + food_points["轴2cos2"])
+print(food_points[["类别", "食品质量百分比", "轴1贡献百分比", "轴2贡献百分比", "二维cos2百分比"]]
+      .round(2).to_string(index=False))
+```
+
+总惯量约0.002581，前两轴保留93.42%。整体偏离程度较小，但这部分差异可以较好压缩到二维；两者回答的问题不同。第一轴列贡献依次以肉类53.05%、粮食24.64%、鲜瓜果10.63%、奶类6.96%最突出，支持结合这些食品的原表份额解释主轴。
+
+鲜菜、禽类、蛋类二维表示质量分别约15.37%、34.57%、42.24%，低于全图的93.42%，应回到原表或完整维度核对。食糖虽离原点较远，质量仅0.2876%，第一轴贡献约1.56%，不能仅由最远点认定它主导变化。第二轴的鲜瓜果贡献约48.30%，年份仍是类别，不把此轴当成另一条必然单调的时间趋势。
+
+```{python ch08-py-goods-plot, fig.cap="统一以千克计量的年份与所选九类食品对称对应图"}
+# 显示全部六个年份、九类食品。偏移仅用于文字，点的坐标不变。
+goods_offsets = {
+    "2019": (6, 12), "2020": (-10, -5), "2021": (-12, -13),
+    "2022": (5, -15), "2023": (8, -7), "2024": (8, 10),
+    "粮食": (-10, -12), "鲜菜": (-10, 8), "食用植物油": (-8, -14),
+    "肉类": (8, -8), "禽类": (8, 9), "蛋类": (7, -9),
+    "奶类": (-12, 18), "鲜瓜果": (8, 12), "食糖": (-8, 10),
+}
+ca_plot(goods, year_names, goods_names, label_offsets=goods_offsets, figsize=(8.2, 5.8))
+```
+
+原数量、行轮廓和贡献表共同支持对2019与2024食品数量构成差异的描述；它们不直接说明营养、支出或政策原因。跨行列关系要结合观察量与独立期望之比核对，不将图上的最近跨类点直接当作消费偏好。
 
 ```{python ch08-py-goods-sensitivity}
+sugar_index = goods_cols.index("sugar")
 mixed = goods_N.copy()
-mixed[:, coal_index] /= 1000
+mixed[:, sugar_index] /= 1000
 mixed_fit = fit_ca(mixed)
-keep_food = [i for i, name in enumerate(goods_cols) if name != "coal"]
+keep_food = [i for i, name in enumerate(goods_cols) if name != "sugar"]
 food_fit = fit_ca(goods_N[:, keep_food])
 
-for name, fit in [("统一千克", goods), ("混用单位", mixed_fit), ("仅八类食品", food_fit)]:
+for name, fit in [("统一千克", goods), ("混用单位", mixed_fit), ("不含食糖八类食品", food_fit)]:
     total_inertia = fit["lambda"].sum()
     percent = 100 * fit["lambda"] / total_inertia
     print(name, np.round([total_inertia, percent[0], percent[:2].sum()], 4))
-print(np.round([goods["c"][coal_index], mixed_fit["c"][coal_index]], 6))
+print(np.round([goods["c"][sugar_index], mixed_fit["c"][sugar_index]], 6))
 ```
 
-三个结果用于分析计量单位和变量选择对轮廓的影响。正式分析依据统一千克的原表。
+统一单位和列选择共同决定轮廓的比较基准。正式采用全部统一千克的2019—2024表，质量总和不作为独立个体计数，不据此作卡方显著性推断。
 
 [ch08-r-outer]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/outer.html
 [ch08-r-sweep]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/sweep.html

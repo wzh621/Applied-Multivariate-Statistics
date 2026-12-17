@@ -3,6 +3,8 @@ bookdown::gitbook:
   split_by: chapter
   toc_depth: 3
   mathjax: null
+  includes:
+    in_header: mathjax-header.html
   pandoc_args: ["--mathml"]
   code_folding: show
   highlight: tango

@@ -49,3 +49,13 @@ code { color: #a63355; }
 .pls-figure-result { display: flex; flex-direction: column; }
 .pls-figure-result > .figure { order: -1; }
 .pls-figure-result > * { min-width: 0; }
+
+/* 数学正文使用MathJax随书提供的TeX/AMS字形，不继承系统数学字体。 */
+.book .book-body .page-wrapper .page-inner section.normal mjx-container {
+  color: inherit;
+}
+.book .book-body .page-wrapper .page-inner section.normal mjx-container[display="true"] {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: .12em 0;
+}
