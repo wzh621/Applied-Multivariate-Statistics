@@ -61,6 +61,11 @@
 <script src="libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
 <link href="libs/plotly-htmlwidgets-css-2.25.2/plotly-htmlwidgets.css" rel="stylesheet" />
 <script src="libs/plotly-main-2.25.2/plotly-latest.min.js"></script>
+<!-- mvbook-math-start: local TeX/AMS rendering for Pandoc MathML -->
+<script src="mathjax/embedded-fonts.js"></script>
+<script src="mathjax/mvbook-config.js"></script>
+<script defer src="mathjax/tex-mml-chtml.js"></script>
+<!-- mvbook-math-end -->
 
 
 <style type="text/css">
@@ -133,12 +138,6 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 </style>
 
 <link rel="stylesheet" href="styles.css" type="text/css" />
-<!-- mvbook-math-start: local TeX/AMS rendering for Pandoc MathML -->
-<script src="mathjax/embedded-fonts.js"></script>
-<script src="mathjax/mvbook-config.js"></script>
-<script defer src="mathjax/tex-mml-chtml.js"></script>
-<!-- mvbook-math-end -->
-
 </head>
 
 <body>
@@ -179,6 +178,7 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 <ul>
 <li class="chapter" data-level="2.1.1" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-spectral-intro"><i class="fa fa-check"></i><b>2.1.1</b> 实对称矩阵的谱分解</a></li>
 <li class="chapter" data-level="2.1.2" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-svd-intro"><i class="fa fa-check"></i><b>2.1.2</b> 一般矩阵的奇异值分解</a></li>
+<li class="chapter" data-level="2.1.3" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#样本矩阵的计算"><i class="fa fa-check"></i><b>2.1.3</b> 样本矩阵的计算</a></li>
 </ul></li>
 <li class="chapter" data-level="2.2" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-r"><i class="fa fa-check"></i><b>2.2</b> R 实验</a>
 <ul>
@@ -201,7 +201,11 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 </ul></li>
 <li class="chapter" data-level="3" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html"><i class="fa fa-check"></i><b>3</b> 多元统计的距离与相关</a>
 <ul>
-<li class="chapter" data-level="3.1" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-formulas"><i class="fa fa-check"></i><b>3.1</b> 计算口径</a></li>
+<li class="chapter" data-level="3.1" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-formulas"><i class="fa fa-check"></i><b>3.1</b> 计算口径</a>
+<ul>
+<li class="chapter" data-level="3.1.1" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#均值向量的统计距离"><i class="fa fa-check"></i><b>3.1.1</b> 均值向量的统计距离</a></li>
+<li class="chapter" data-level="3.1.2" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#变量之间的相关"><i class="fa fa-check"></i><b>3.1.2</b> 变量之间的相关</a></li>
+</ul></li>
 <li class="chapter" data-level="3.2" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r"><i class="fa fa-check"></i><b>3.2</b> R 实验</a>
 <ul>
 <li class="chapter" data-level="3.2.1" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r-municipal"><i class="fa fa-check"></i><b>3.2.1</b> 直辖市距离与产业相似性</a></li>
@@ -221,7 +225,11 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 </ul></li>
 <li class="chapter" data-level="4" data-path="cluster-analysis.html"><a href="cluster-analysis.html"><i class="fa fa-check"></i><b>4</b> 聚类分析</a>
 <ul>
-<li class="chapter" data-level="4.1" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-formulas"><i class="fa fa-check"></i><b>4.1</b> 计算口径</a></li>
+<li class="chapter" data-level="4.1" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-formulas"><i class="fa fa-check"></i><b>4.1</b> 计算口径</a>
+<ul>
+<li class="chapter" data-level="4.1.1" data-path="cluster-analysis.html"><a href="cluster-analysis.html#层次聚类"><i class="fa fa-check"></i><b>4.1.1</b> 层次聚类</a></li>
+<li class="chapter" data-level="4.1.2" data-path="cluster-analysis.html"><a href="cluster-analysis.html#k-means-的目标函数"><i class="fa fa-check"></i><b>4.1.2</b> K-means 的目标函数</a></li>
+</ul></li>
 <li class="chapter" data-level="4.2" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-r"><i class="fa fa-check"></i><b>4.2</b> R 实验</a>
 <ul>
 <li class="chapter" data-level="4.2.1" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-r-toy"><i class="fa fa-check"></i><b>4.2.1</b> 六点 K-means 的两轮迭代</a></li>
@@ -260,6 +268,7 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 <li class="chapter" data-level="6.1" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-formulas"><i class="fa fa-check"></i><b>6.1</b> 计算口径</a>
 <ul>
 <li class="chapter" data-level="6.1.1" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-spectrum-truncation"><i class="fa fa-check"></i><b>6.1.1</b> 协方差矩阵的谱截断</a></li>
+<li class="chapter" data-level="6.1.2" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#载荷与原数据重构"><i class="fa fa-check"></i><b>6.1.2</b> 载荷与原数据重构</a></li>
 </ul></li>
 <li class="chapter" data-level="6.2" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-r"><i class="fa fa-check"></i><b>6.2</b> R 实验</a>
 <ul>
@@ -299,30 +308,37 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 <li class="chapter" data-level="7.3.5" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-py-extension2024"><i class="fa fa-check"></i><b>7.3.5</b> 命名边界：合法解仍需多个指标支持</a></li>
 </ul></li>
 </ul></li>
-<li class="chapter" data-level="8" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html"><i class="fa fa-check"></i><b>8</b> 偏最小二乘路径建模</a>
+<li class="chapter" data-level="8" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html"><i class="fa fa-check"></i><b>8</b> 验证性因子分析</a>
 <ul>
-<li class="chapter" data-level="8.1" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#ch08-pls-r"><i class="fa fa-check"></i><b>8.1</b> R 实验</a>
+<li class="chapter" data-level="8.1" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#计算口径与书稿公式"><i class="fa fa-check"></i><b>8.1</b> 计算口径与书稿公式</a></li>
+<li class="chapter" data-level="8.2" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#ch08-pls-r"><i class="fa fa-check"></i><b>8.2</b> R 实验</a>
 <ul>
-<li class="chapter" data-level="8.1.1" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#八人例题从六道题得到三个得分"><i class="fa fa-check"></i><b>8.1.1</b> 八人例题：从六道题得到三个得分</a></li>
-<li class="chapter" data-level="8.1.2" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#信度与效度从题间相关和载荷计算"><i class="fa fa-check"></i><b>8.1.2</b> 信度与效度：从题间相关和载荷计算</a></li>
-<li class="chapter" data-level="8.1.3" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#银行客户形象满意度与忠诚度"><i class="fa fa-check"></i><b>8.1.3</b> 银行客户：形象、满意度与忠诚度</a></li>
-<li class="chapter" data-level="8.1.4" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#分别查看内部路径与外部载荷"><i class="fa fa-check"></i><b>8.1.4</b> 分别查看内部路径与外部载荷</a></li>
-<li class="chapter" data-level="8.1.5" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#西甲球队反向编码与战绩方程"><i class="fa fa-check"></i><b>8.1.5</b> 西甲球队：反向编码与战绩方程</a></li>
-<li class="chapter" data-level="8.1.6" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#用-ggplot2-合画载荷路径系数和解释率"><i class="fa fa-check"></i><b>8.1.6</b> 用 ggplot2 合画载荷、路径系数和解释率</a></li>
-<li class="chapter" data-level="8.1.7" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#分解银行客户的直接间接与总关联"><i class="fa fa-check"></i><b>8.1.7</b> 分解银行客户的直接、间接与总关联</a></li>
+<li class="chapter" data-level="8.2.1" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#八人例题从六道题得到三个得分"><i class="fa fa-check"></i><b>8.2.1</b> 八人例题：从六道题得到三个得分</a></li>
+<li class="chapter" data-level="8.2.2" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#信度与效度从题间相关和载荷计算"><i class="fa fa-check"></i><b>8.2.2</b> 信度与效度：从题间相关和载荷计算</a></li>
+<li class="chapter" data-level="8.2.3" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#银行客户形象满意度与忠诚度"><i class="fa fa-check"></i><b>8.2.3</b> 银行客户：形象、满意度与忠诚度</a></li>
+<li class="chapter" data-level="8.2.4" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#分别查看内部路径与外部载荷"><i class="fa fa-check"></i><b>8.2.4</b> 分别查看内部路径与外部载荷</a></li>
+<li class="chapter" data-level="8.2.5" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#西甲球队反向编码与战绩方程"><i class="fa fa-check"></i><b>8.2.5</b> 西甲球队：反向编码与战绩方程</a></li>
+<li class="chapter" data-level="8.2.6" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#用-ggplot2-合画载荷路径系数和解释率"><i class="fa fa-check"></i><b>8.2.6</b> 用 ggplot2 合画载荷、路径系数和解释率</a></li>
+<li class="chapter" data-level="8.2.7" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#分解银行客户的直接间接与总关联"><i class="fa fa-check"></i><b>8.2.7</b> 分解银行客户的直接、间接与总关联</a></li>
 </ul></li>
-<li class="chapter" data-level="8.2" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-python"><i class="fa fa-check"></i><b>8.2</b> Python 实验</a>
+<li class="chapter" data-level="8.3" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-python"><i class="fa fa-check"></i><b>8.3</b> Python 实验</a>
 <ul>
-<li class="chapter" data-level="8.2.1" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-python-scores"><i class="fa fa-check"></i><b>8.2.1</b> 从题项计算构念得分</a></li>
-<li class="chapter" data-level="8.2.2" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-python-quality"><i class="fa fa-check"></i><b>8.2.2</b> 路径与信效度</a></li>
-<li class="chapter" data-level="8.2.3" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-python-bank"><i class="fa fa-check"></i><b>8.2.3</b> 银行客户的形象、满意度与忠诚度</a></li>
-<li class="chapter" data-level="8.2.4" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-python-football"><i class="fa fa-check"></i><b>8.2.4</b> 西甲球队的进攻、防守与战绩</a></li>
+<li class="chapter" data-level="8.3.1" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-python-scores"><i class="fa fa-check"></i><b>8.3.1</b> 从题项计算构念得分</a></li>
+<li class="chapter" data-level="8.3.2" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-python-quality"><i class="fa fa-check"></i><b>8.3.2</b> 路径与信效度</a></li>
+<li class="chapter" data-level="8.3.3" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-python-bank"><i class="fa fa-check"></i><b>8.3.3</b> 银行客户的形象、满意度与忠诚度</a></li>
+<li class="chapter" data-level="8.3.4" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-python-football"><i class="fa fa-check"></i><b>8.3.4</b> 西甲球队的进攻、防守与战绩</a></li>
 </ul></li>
-<li class="chapter" data-level="8.3" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-measurement"><i class="fa fa-check"></i><b>8.3</b> R 绘图补充：从探索到预设测量模型</a></li>
+<li class="chapter" data-level="8.4" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-measurement"><i class="fa fa-check"></i><b>8.4</b> R 绘图补充：从探索到预设测量模型</a></li>
 </ul></li>
 <li class="chapter" data-level="9" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html"><i class="fa fa-check"></i><b>9</b> 对应分析</a>
 <ul>
-<li class="chapter" data-level="9.1" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-formulas"><i class="fa fa-check"></i><b>9.1</b> 计算口径</a></li>
+<li class="chapter" data-level="9.1" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-formulas"><i class="fa fa-check"></i><b>9.1</b> 计算口径</a>
+<ul>
+<li class="chapter" data-level="9.1.1" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#从卡方残差到奇异值"><i class="fa fa-check"></i><b>9.1.1</b> 从卡方残差到奇异值</a></li>
+<li class="chapter" data-level="9.1.2" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#行列主坐标与轮廓距离"><i class="fa fa-check"></i><b>9.1.2</b> 行列主坐标与轮廓距离</a></li>
+<li class="chapter" data-level="9.1.3" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#轴贡献与表示质量"><i class="fa fa-check"></i><b>9.1.3</b> 轴贡献与表示质量</a></li>
+<li class="chapter" data-level="9.1.4" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#电影表的两轴代入与距离核对"><i class="fa fa-check"></i><b>9.1.4</b> 电影表的两轴代入与距离核对</a></li>
+</ul></li>
 <li class="chapter" data-level="9.2" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-r"><i class="fa fa-check"></i><b>9.2</b> R 实验</a>
 <ul>
 <li class="chapter" data-level="9.2.1" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-r-movies"><i class="fa fa-check"></i><b>9.2.1</b> 从电影小表走一遍计算</a></li>
@@ -453,30 +469,67 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 <p>本章用企业重心算例说明最近距离规则，再用学生成绩和地区农业数据练习判别函数、后验概率和留一交叉验证。R 与 Python 实验可独立运行。从项目根目录开始，按各自小节顺序执行。</p>
 <div id="ch05-formulas" class="section level2 hasAnchor" number="5.1">
 <h2><span class="header-section-number">5.1</span> 计算口径<a href="discriminant-analysis.html#ch05-formulas" class="anchor-section" aria-label="Anchor link to header"></a></h2>
-<p>记待判观测为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{x}</annotation></semantics></math>，第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> 组的样本均值向量和样本协方差分别为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo accent="true">‾</mo></mover><mi>g</mi></msub><annotation encoding="application/x-tex">\bar{\mathbfit{x}}_g</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mstyle mathvariant="bold-italic"><mi>𝑺</mi></mstyle><mi>g</mi></msub><annotation encoding="application/x-tex">\mathbfit{S}_g</annotation></semantics></math>。用各组自己的协方差做距离判别时，比较马氏距离平方</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>d</mi><mi>g</mi><mn>2</mn></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo>−</mo><msub><mover><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo accent="true">‾</mo></mover><mi>g</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup><msubsup><mstyle mathvariant="bold-italic"><mi>𝑺</mi></mstyle><mi>g</mi><mrow><mo>−</mo><mn>1</mn></mrow></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo>−</mo><msub><mover><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo accent="true">‾</mo></mover><mi>g</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
-d_g^2(\mathbfit{x})=
-(\mathbfit{x}-\bar{\mathbfit{x}}_g)^{\mathsf T}
-\mathbfit{S}_g^{-1}
-(\mathbfit{x}-\bar{\mathbfit{x}}_g).
+<p>记待判观测为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{x}</annotation></semantics></math>，第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> 组的样本均值向量和样本协方差分别为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo accent="true">‾</mo></mover><mi>g</mi></msub><annotation encoding="application/x-tex">\bar{\mathbfit{x}}_g</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mstyle mathvariant="bold-italic"><mi>𝑺</mi></mstyle><mi>g</mi></msub><annotation encoding="application/x-tex">\mathbfit{S}_g</annotation></semantics></math>。用正定矩阵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mstyle mathvariant="bold-italic"><mi>𝑴</mi></mstyle><mi>g</mi></msub><annotation encoding="application/x-tex">\mathbfit{M}_g</annotation></semantics></math> 度量组内变异时，马氏距离平方为</p>
+<div id="eq-discr-mahalanobis" class="textbook-equation">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>d</mi><mrow><mstyle mathvariant="normal"><mi>M</mi></mstyle><mo>,</mo><mi>g</mi></mrow><mrow><mspace width="0.167em"></mspace><mn>2</mn></mrow></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo>−</mo><msub><mover><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo accent="true">‾</mo></mover><mi>g</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup><msubsup><mstyle mathvariant="bold-italic"><mi>𝑴</mi></mstyle><mi>g</mi><mrow><mo>−</mo><mn>1</mn></mrow></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo>−</mo><msub><mover><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo accent="true">‾</mo></mover><mi>g</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+d_{\mathrm M,g}^{\,2}(\mathbfit{x})=(\mathbfit{x}-\bar{\mathbfit{x}}_g)^{\mathsf T}\mathbfit{M}_g^{-1}(\mathbfit{x}-\bar{\mathbfit{x}}_g).
 </annotation></semantics></math></p>
-<p>若所有组共用协方差，设共有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math> 组，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>g</mi></msub><annotation encoding="application/x-tex">n_g</annotation></semantics></math> 为第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> 组的样本数，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><msub><mo>∑</mo><mi>g</mi></msub><msub><mi>n</mi><mi>g</mi></msub></mrow><annotation encoding="application/x-tex">N=\sum_g n_g</annotation></semantics></math>。合并样本协方差按组内自由度加权</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mstyle mathvariant="bold-italic"><mi>𝑺</mi></mstyle><mstyle mathvariant="normal"><mi>p</mi></mstyle></msub><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>g</mi></munder><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>n</mi><mi>g</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><msub><mstyle mathvariant="bold-italic"><mi>𝑺</mi></mstyle><mi>g</mi></msub></mrow><mrow><mi>N</mi><mo>−</mo><mi>G</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
-\mathbfit{S}_{\mathrm p}
-=\frac{\sum_g(n_g-1)\mathbfit{S}_g}{N-G}.
+<p><a href="discriminant-analysis.html#eq-discr-mahalanobis" class="textbook-equation-number">(5.1)</a></p>
+</div>
+<p>各组使用自己的协方差时，取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mstyle mathvariant="bold-italic"><mi>𝑴</mi></mstyle><mi>g</mi></msub><mo>=</mo><msub><mstyle mathvariant="bold-italic"><mi>𝑺</mi></mstyle><mi>g</mi></msub></mrow><annotation encoding="application/x-tex">\mathbfit{M}_g=\mathbfit{S}_g</annotation></semantics></math>；共用协方差时，取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mstyle mathvariant="bold-italic"><mi>𝑴</mi></mstyle><mi>g</mi></msub><mo>=</mo><msub><mstyle mathvariant="bold-italic"><mi>𝑺</mi></mstyle><mstyle mathvariant="normal"><mi>p</mi></mstyle></msub></mrow><annotation encoding="application/x-tex">\mathbfit{M}_g=\mathbfit{S}_{\mathrm p}</annotation></semantics></math>。设共有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math> 组，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>g</mi></msub><annotation encoding="application/x-tex">n_g</annotation></semantics></math> 为第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> 组的样本数，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>g</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></msubsup><msub><mi>n</mi><mi>g</mi></msub></mrow><annotation encoding="application/x-tex">n=\sum_{g=1}^K n_g</annotation></semantics></math>，合并样本协方差按组内自由度加权：</p>
+<div id="eq-discr-pooled" class="textbook-equation">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mstyle mathvariant="bold-italic"><mi>𝑺</mi></mstyle><mstyle mathvariant="normal"><mi>p</mi></mstyle></msub><mo>=</mo><mfrac><mrow><munderover><mo>∑</mo><mrow><mi>g</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>n</mi><mi>g</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><msub><mstyle mathvariant="bold-italic"><mi>𝑺</mi></mstyle><mi>g</mi></msub></mrow><mrow><mi>n</mi><mo>−</mo><mi>K</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbfit{S}_{\mathrm p}=\frac{\sum_{g=1}^K(n_g-1)\mathbfit{S}_g}{n-K}.
 </annotation></semantics></math></p>
-<p>对于两组，Fisher 方向可取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="bold-italic"><mi>𝒘</mi></mstyle><mo>=</mo><msubsup><mstyle mathvariant="bold-italic"><mi>𝑺</mi></mstyle><mstyle mathvariant="normal"><mi>p</mi></mstyle><mrow><mo>−</mo><mn>1</mn></mrow></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo accent="true">‾</mo></mover><mn>1</mn></msub><mo>−</mo><msub><mover><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo accent="true">‾</mo></mover><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbfit{w}=\mathbfit{S}_{\mathrm p}^{-1}(\bar{\mathbfit{x}}_1-\bar{\mathbfit{x}}_2)</annotation></semantics></math>。本章采用两组投影中心的中点作界。先验概率相同、错分损失相同时，在共协方差的正态判别模型下，这与线性判别分析（LDA）的最大后验规则一致。</p>
-<p>设第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> 类先验概率为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mi>g</mi></msub><annotation encoding="application/x-tex">\pi_g</annotation></semantics></math>。在共协方差正态模型中，可按线性得分 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>δ</mi><mi>g</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\delta_g(\mathbfit{x})</annotation></semantics></math> 判断类别。对得分作指数归一化，得到模型下的后验概率</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>δ</mi><mi>g</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup><msubsup><mstyle mathvariant="bold-italic"><mi>𝑺</mi></mstyle><mstyle mathvariant="normal"><mi>p</mi></mstyle><mrow><mo>−</mo><mn>1</mn></mrow></msubsup><msub><mover><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo accent="true">‾</mo></mover><mi>g</mi></msub><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mover><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo accent="true">‾</mo></mover><mi>g</mi><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msubsup><msubsup><mstyle mathvariant="bold-italic"><mi>𝑺</mi></mstyle><mstyle mathvariant="normal"><mi>p</mi></mstyle><mrow><mo>−</mo><mn>1</mn></mrow></msubsup><msub><mover><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo accent="true">‾</mo></mover><mi>g</mi></msub><mo>+</mo><mo>log</mo><msub><mi>π</mi><mi>g</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mover><mi>P</mi><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mi>g</mi><mo>∣</mo><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>δ</mi><mi>g</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><munder><mo>∑</mo><mi>h</mi></munder><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>δ</mi><mi>h</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
-\delta_g(\mathbfit{x})
-=\mathbfit{x}^{\mathsf T}\mathbfit{S}_{\mathrm p}^{-1}\bar{\mathbfit{x}}_g
--\frac12\bar{\mathbfit{x}}_g^{\mathsf T}\mathbfit{S}_{\mathrm p}^{-1}\bar{\mathbfit{x}}_g
-+\log \pi_g,
-\qquad
-\widehat P(g\mid\mathbfit{x})
-=\frac{\exp(\delta_g)}{\sum_h\exp(\delta_h)}.
+<p><a href="discriminant-analysis.html#eq-discr-pooled" class="textbook-equation-number">(5.2)</a></p>
+</div>
+<p>对于两组，Fisher 方向可取</p>
+<div id="eq-discr-fisher-direction" class="textbook-equation">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="bold-italic"><mi>𝒂</mi></mstyle><mo>=</mo><msubsup><mstyle mathvariant="bold-italic"><mi>𝑺</mi></mstyle><mstyle mathvariant="normal"><mi>p</mi></mstyle><mrow><mo>−</mo><mn>1</mn></mrow></msubsup><mstyle mathvariant="bold-italic"><mi>𝒅</mi></mstyle><mo>,</mo><mspace width="2.0em"></mspace><mstyle mathvariant="bold-italic"><mi>𝒅</mi></mstyle><mo>=</mo><msub><mover><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo accent="true">‾</mo></mover><mn>1</mn></msub><mo>−</mo><msub><mover><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo accent="true">‾</mo></mover><mn>2</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbfit{a}=\mathbfit{S}_{\mathrm p}^{-1}\mathbfit{d},\qquad \mathbfit{d}=\bar{\mathbfit{x}}_1-\bar{\mathbfit{x}}_2.
 </annotation></semantics></math></p>
-<p>若使用各组不同的协方差，则二次判别得分由距离项 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><msubsup><mi>d</mi><mi>g</mi><mn>2</mn></msubsup><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">-d_g^2/2</annotation></semantics></math>、对数行列式项 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo>log</mo><mo>det</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mstyle mathvariant="bold-italic"><mi>𝑺</mi></mstyle><mi>g</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">-\tfrac12\log\det(\mathbfit{S}_g)</annotation></semantics></math> 和先验项 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><msub><mi>π</mi><mi>g</mi></msub></mrow><annotation encoding="application/x-tex">\log\pi_g</annotation></semantics></math> 相加。距离判别仅使用第一项。</p>
+<p><a href="discriminant-analysis.html#eq-discr-fisher-direction" class="textbook-equation-number">(5.3)</a></p>
+</div>
+<p>本章采用两组投影中心的中点作界。当</p>
+<div id="eq-discr-fisher-cut" class="textbook-equation">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mstyle mathvariant="bold-italic"><mi>𝒂</mi></mstyle><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo>&gt;</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mstyle mathvariant="bold-italic"><mi>𝒂</mi></mstyle><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo accent="true">‾</mo></mover><mn>1</mn></msub><mo>+</mo><msub><mover><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo accent="true">‾</mo></mover><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+\mathbfit{a}^{\mathsf T}\mathbfit{x}&gt;\frac12\mathbfit{a}^{\mathsf T}(\bar{\mathbfit{x}}_1+\bar{\mathbfit{x}}_2)
+</annotation></semantics></math></p>
+<p><a href="discriminant-analysis.html#eq-discr-fisher-cut" class="textbook-equation-number">(5.4)</a></p>
+</div>
+<p>时判入第1组，否则判入第2组；边界上的观测需约定归类规则。代码用 <code>w</code> 保存方向 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝒂</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{a}</annotation></semantics></math>。先验概率相同、错分损失相同时，在共协方差的正态判别模型下，这与线性判别分析（LDA）的最大后验规则一致。</p>
+<p>设第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> 类的先验概率为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mi>g</mi></msub><annotation encoding="application/x-tex">\pi_g</annotation></semantics></math>、条件密度为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mi>g</mi></msub><annotation encoding="application/x-tex">f_g</annotation></semantics></math>。贝叶斯公式给出后验概率：</p>
+<div id="eq-discr-posterior" class="textbook-equation">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Pr</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>G</mi><mo>=</mo><mi>g</mi><mo>∣</mo><mstyle mathvariant="bold-italic"><mi>𝑿</mi></mstyle><mo>=</mo><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><msub><mi>π</mi><mi>g</mi></msub><msub><mi>f</mi><mi>g</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><munderover><mo>∑</mo><mrow><mi>h</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msub><mi>π</mi><mi>h</mi></msub><msub><mi>f</mi><mi>h</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\Pr(G=g\mid\mathbfit{X}=\mathbfit{x})=\frac{\pi_g f_g(\mathbfit{x})}{\sum_{h=1}^K\pi_h f_h(\mathbfit{x})}.
+</annotation></semantics></math></p>
+<p><a href="discriminant-analysis.html#eq-discr-posterior" class="textbook-equation-number">(5.5)</a></p>
+</div>
+<p>若各组服从多元正态分布，均值为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mstyle mathvariant="bold-italic"><mi>𝝁</mi></mstyle><mi>g</mi></msub><annotation encoding="application/x-tex">\mathbfit{\mu}_g</annotation></semantics></math>、协方差为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mstyle mathvariant="bold-italic"><mi>𝜮</mi></mstyle><mi>g</mi></msub><annotation encoding="application/x-tex">\mathbfit{\Sigma}_g</annotation></semantics></math>，去掉各组共有的常数项，二次判别分析（QDA）的得分为</p>
+<div id="eq-discr-qda" class="textbook-equation">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right"><msub><mi>δ</mi><mi>g</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left"><mo>=</mo><mo>log</mo><msub><mi>π</mi><mi>g</mi></msub><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>log</mo><mo>det</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mstyle mathvariant="bold-italic"><mi>𝜮</mi></mstyle><mi>g</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="right"></mtd><mtd columnalign="left"><mspace width="1.0em"></mspace><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo>−</mo><msub><mstyle mathvariant="bold-italic"><mi>𝝁</mi></mstyle><mi>g</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup><msubsup><mstyle mathvariant="bold-italic"><mi>𝜮</mi></mstyle><mi>g</mi><mrow><mo>−</mo><mn>1</mn></mrow></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo>−</mo><msub><mstyle mathvariant="bold-italic"><mi>𝝁</mi></mstyle><mi>g</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\delta_g(\mathbfit{x})&amp;=\log\pi_g-\frac12\log\det(\mathbfit{\Sigma}_g)\\
+&amp;\quad-\frac12(\mathbfit{x}-\mathbfit{\mu}_g)^{\mathsf T}\mathbfit{\Sigma}_g^{-1}(\mathbfit{x}-\mathbfit{\mu}_g).
+\end{aligned}
+</annotation></semantics></math></p>
+<p><a href="discriminant-analysis.html#eq-discr-qda" class="textbook-equation-number">(5.6)</a></p>
+</div>
+<p>若所有组共用协方差 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝜮</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{\Sigma}</annotation></semantics></math>，进一步去掉不随类别变化的二次项，得到 LDA 得分：</p>
+<div id="eq-discr-lda" class="textbook-equation">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right"><msub><mi>δ</mi><mi>g</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left"><mo>=</mo><msup><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup><msup><mstyle mathvariant="bold-italic"><mi>𝜮</mi></mstyle><mrow><mo>−</mo><mn>1</mn></mrow></msup><msub><mstyle mathvariant="bold-italic"><mi>𝝁</mi></mstyle><mi>g</mi></msub></mtd></mtr><mtr><mtd columnalign="right"></mtd><mtd columnalign="left"><mspace width="1.0em"></mspace><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mstyle mathvariant="bold-italic"><mi>𝝁</mi></mstyle><mi>g</mi><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msubsup><msup><mstyle mathvariant="bold-italic"><mi>𝜮</mi></mstyle><mrow><mo>−</mo><mn>1</mn></mrow></msup><msub><mstyle mathvariant="bold-italic"><mi>𝝁</mi></mstyle><mi>g</mi></msub><mo>+</mo><mo>log</mo><msub><mi>π</mi><mi>g</mi></msub><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\delta_g(\mathbfit{x})&amp;=\mathbfit{x}^{\mathsf T}\mathbfit{\Sigma}^{-1}\mathbfit{\mu}_g\\
+&amp;\quad-\frac12\mathbfit{\mu}_g^{\mathsf T}\mathbfit{\Sigma}^{-1}\mathbfit{\mu}_g+\log\pi_g.
+\end{aligned}
+</annotation></semantics></math></p>
+<p><a href="discriminant-analysis.html#eq-discr-lda" class="textbook-equation-number">(5.7)</a></p>
+</div>
+<p>实际计算用样本均值、样本协方差与给定或估计的先验概率代替总体参数，得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>δ</mi><mo accent="true">̂</mo></mover><mi>g</mi></msub><annotation encoding="application/x-tex">\widehat\delta_g</annotation></semantics></math>。对估计得分作指数归一化，即得到模型估计的后验概率：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>P</mi><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mi>g</mi><mo>∣</mo><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mo>exp</mo><mo stretchy="false" form="prefix">{</mo><msub><mover><mi>δ</mi><mo accent="true">̂</mo></mover><mi>g</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">}</mo></mrow><mrow><munderover><mo>∑</mo><mrow><mi>h</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><mo>exp</mo><mo stretchy="false" form="prefix">{</mo><msub><mover><mi>δ</mi><mo accent="true">̂</mo></mover><mi>h</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mstyle mathvariant="bold-italic"><mi>𝒙</mi></mstyle><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">}</mo></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\widehat P(g\mid\mathbfit{x})=\frac{\exp\{\widehat\delta_g(\mathbfit{x})\}}{\sum_{h=1}^K\exp\{\widehat\delta_h(\mathbfit{x})\}}.
+</annotation></semantics></math></p>
+<p>QDA 同时考虑距离项、对数行列式项和先验项；只比较马氏距离的距离判别仅使用其中的距离项。</p>
 <p>回代用训练集评估训练所得的规则。留一交叉验证每次拿出一条训练记录，用其余记录重新估计均值与协方差，再预测被留出的记录。待判记录缺少真实类别，可报告预测类别和后验概率。</p>
 </div>
 <div id="ch05-r" class="section level2 hasAnchor" number="5.2">
@@ -1704,23 +1757,23 @@ d_g^2(\mathbfit{x})=
 <span id="cb560-5"><a href="discriminant-analysis.html#cb560-5" aria-hidden="true" tabindex="-1"></a>    values <span class="op">=</span> agri_train.loc[agri_train[<span class="st">&quot;group&quot;</span>] <span class="op">==</span> g, <span class="st">&quot;x1&quot;</span>].to_numpy()</span>
 <span id="cb560-6"><a href="discriminant-analysis.html#cb560-6" aria-hidden="true" tabindex="-1"></a>    ax.scatter(values, np.full(<span class="bu">len</span>(values), g), color<span class="op">=</span>colour, label<span class="op">=</span><span class="ss">f&quot;Group </span><span class="sc">{</span>g<span class="sc">}</span><span class="ss">&quot;</span>)</span></code></pre></div>
 </details>
-<pre><code>#&gt; &lt;matplotlib.collections.PathCollection object at 0x14b54d710&gt;
-#&gt; &lt;matplotlib.collections.PathCollection object at 0x14b565710&gt;</code></pre>
+<pre><code>#&gt; &lt;matplotlib.collections.PathCollection object at 0x14b6f1010&gt;
+#&gt; &lt;matplotlib.collections.PathCollection object at 0x14b7af210&gt;</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb562"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb562-1"><a href="discriminant-analysis.html#cb562-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 两组得分相等时的X1值，直接由本次主模型系数求得。</span></span>
 <span id="cb562-2"><a href="discriminant-analysis.html#cb562-2" aria-hidden="true" tabindex="-1"></a>classes, coefficient, intercept <span class="op">=</span> models[<span class="st">&quot;筛选主模型&quot;</span>]</span>
 <span id="cb562-3"><a href="discriminant-analysis.html#cb562-3" aria-hidden="true" tabindex="-1"></a>cutoff <span class="op">=</span> <span class="op">-</span>(intercept[<span class="dv">0</span>] <span class="op">-</span> intercept[<span class="dv">1</span>]) <span class="op">/</span> (coefficient[<span class="dv">0</span>, <span class="dv">0</span>] <span class="op">-</span> coefficient[<span class="dv">0</span>, <span class="dv">1</span>])</span>
 <span id="cb562-4"><a href="discriminant-analysis.html#cb562-4" aria-hidden="true" tabindex="-1"></a>ax.axvline(cutoff, color<span class="op">=</span><span class="st">&quot;#263746&quot;</span>, linestyle<span class="op">=</span><span class="st">&quot;--&quot;</span>, label<span class="op">=</span><span class="st">&quot;LDA boundary&quot;</span>)</span></code></pre></div>
 </details>
-<pre><code>#&gt; &lt;matplotlib.lines.Line2D object at 0x14b57b1d0&gt;</code></pre>
+<pre><code>#&gt; &lt;matplotlib.lines.Line2D object at 0x143607a50&gt;</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb564"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb564-1"><a href="discriminant-analysis.html#cb564-1" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">&quot;X1: farming output per resident (yuan)&quot;</span>, ylabel<span class="op">=</span><span class="st">&quot;Training group&quot;</span>, yticks<span class="op">=</span>[<span class="dv">1</span>, <span class="dv">2</span>])</span></code></pre></div>
 </details>
-<pre><code>#&gt; [Text(0.5, 0, &#39;X1: farming output per resident (yuan)&#39;), Text(0, 0.5, &#39;Training group&#39;), [&lt;matplotlib.axis.YTick object at 0x14b4c9fd0&gt;, &lt;matplotlib.axis.YTick object at 0x14b4afc90&gt;]]</code></pre>
+<pre><code>#&gt; [Text(0.5, 0, &#39;X1: farming output per resident (yuan)&#39;), Text(0, 0.5, &#39;Training group&#39;), [&lt;matplotlib.axis.YTick object at 0x14b72ff90&gt;, &lt;matplotlib.axis.YTick object at 0x14334e610&gt;]]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb566"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb566-1"><a href="discriminant-analysis.html#cb566-1" aria-hidden="true" tabindex="-1"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>)</span></code></pre></div>
 </details>
-<pre><code>#&gt; &lt;matplotlib.legend.Legend object at 0x14b57be10&gt;</code></pre>
+<pre><code>#&gt; &lt;matplotlib.legend.Legend object at 0x14b727a50&gt;</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb568"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb568-1"><a href="discriminant-analysis.html#cb568-1" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
 <span id="cb568-2"><a href="discriminant-analysis.html#cb568-2" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div>

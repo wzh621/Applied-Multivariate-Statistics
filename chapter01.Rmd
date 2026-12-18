@@ -13,37 +13,121 @@ knitr::opts_chunk$set(
 
 ## 计算口径
 
-对大小为 $n$ 的一列观测，样本均值、样本标准差和标准分数为
+对大小为 $n$ 的一列观测，先计算样本均值：
 
 $$
-\bar{x} = \frac{1}{n}\sum_{i=1}^n x_i,\qquad
-s_x = \sqrt{\frac{1}{n-1}\sum_{i=1}^n (x_i-\bar{x})^2},\qquad
-z_i = \frac{x_i-\bar{x}}{s_x}\quad (s_x>0).
+\bar{x}=\frac{1}{n}\sum_{i=1}^n x_i.
 $$
 
-当均值为正且比例比较有实际意义时，变异系数为 $\mathrm{CV}=(s_x/\bar{x})\times100\%$。
+若不同取值 $u_1,\ldots,u_k$ 的频数为 $f_1,\ldots,f_k$，同一个均值可按频数加权计算：
 
-将排序样本写为 $x_{(1)}\le\cdots\le x_{(n)}$，分位点 $\tau$ 对应的经验分位数记为 $q_\tau$。本书采用 R 的 type 2 约定：
+::: {#eq-frequency-mean .textbook-equation}
+
+$$
+\bar{x}=\frac{\sum_{j=1}^{k}f_j u_j}{\sum_{j=1}^{k}f_j}.
+$$
+
+[(1.1)](#eq-frequency-mean){.textbook-equation-number}
+
+:::
+
+将排序样本写为 $x_{(1)}\le\cdots\le x_{(n)}$，分位点 $\tau$ 对应的经验分位数记为 $q_\tau$。本书采用 R 的 type 2 约定，令 $h=n\tau$：
+
+::: {#eq-sample-quantile .textbook-equation}
+
 $$
 q_\tau=\begin{cases}
 x_{(1)},&\tau=0,\\
-\{x_{(h)}+x_{(h+1)}\}/2,&0<\tau<1,\ h=n\tau\text{ 为整数},\\
-x_{(\lceil h\rceil)},&0<\tau<1,\ h=n\tau\text{ 非整数},\\
+\{x_{(h)}+x_{(h+1)}\}/2,&0<\tau<1,\ h\text{ 为整数},\\
+x_{(\lceil h\rceil)},&0<\tau<1,\ h\text{ 非整数},\\
 x_{(n)},&\tau=1.
 \end{cases}
 $$
-中位数为 $q_{0.50}$。第一、第二、第三四分位数分别为 $Q_1=q_{0.25}$、$Q_2=q_{0.50}$、$Q_3=q_{0.75}$，四分位距为 $q_{0.75}-q_{0.25}$，中位数绝对偏差为 $\operatorname{median}_i|x_i-q_{0.50}|$。以 $n=30$、$\tau=0.25$ 为例，$n\tau=7.5$，取第8个有序值。两种语言均按这一约定计算。
+
+[(1.2)](#eq-sample-quantile){.textbook-equation-number}
+
+:::
+
+第一、第二、第三四分位数分别为
+
+$$
+Q_1=q_{0.25},\qquad Q_2=q_{0.50},\qquad Q_3=q_{0.75}.
+$$
+
+中位数就是第二四分位数。以 $n=30$、$\tau=0.25$ 为例，
+
+$$
+h=30\times0.25=7.5,\qquad q_{0.25}=x_{(\lceil7.5\rceil)}=x_{(8)}.
+$$
+
+两种语言均按这一约定计算。极差、四分位距与未作尺度校正的中位数绝对偏差分别为
+
+::: {#eq-robust-scale .textbook-equation}
+
+$$
+\begin{aligned}
+R&=x_{(n)}-x_{(1)},\\
+\mathrm{IQR}&=q_{0.75}-q_{0.25},\\
+\mathrm{MAD}&=\operatorname{median}_{1\leq i\leq n}|x_i-q_{0.50}|.
+\end{aligned}
+$$
+
+[(1.3)](#eq-robust-scale){.textbook-equation-number}
+
+:::
 
 众数单独按最高频数定义，允许多个取值并列最高。例如样本 $1,1,2,4,4$ 的众数为1和4。连续分布的众数可由密度峰的位置描述。[众数定义](https://en.wikipedia.org/wiki/Mode_(statistics))
+
+当 $n\geq2$ 时，样本方差和标准差为
+
+::: {#eq-sample-sd .textbook-equation}
+
+$$
+s_x^2=\frac{1}{n-1}\sum_{i=1}^n(x_i-\bar{x})^2,
+\qquad s_x=\sqrt{s_x^2}.
+$$
+
+[(1.4)](#eq-sample-sd){.textbook-equation-number}
+
+:::
+
+当均值为正且比例比较有实际意义时，变异系数为
+
+$$
+\mathrm{CV}=\frac{s_x}{\bar{x}}\times100\%.
+$$
+
+标准分数表示观测离均值多少个样本标准差：
+
+$$
+z_i=\frac{x_i-\bar{x}}{s_x},\qquad s_x>0.
+$$
 
 对成对数值变量，样本协方差及 Pearson 相关系数为
 
 $$
-s_{xy}=\frac{1}{n-1}\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y),
-\qquad r_{xy}=\frac{s_{xy}}{s_x s_y}\quad(s_x,s_y>0).
+\begin{aligned}
+s_{xy}&=\frac{1}{n-1}\sum_{i=1}^n(x_i-\bar{x})(y_i-\bar{y}),\\
+r_{xy}&=\frac{s_{xy}}{s_xs_y},\qquad s_x,s_y>0.
+\end{aligned}
 $$
 
-表中均值的 95% $t$ 区间按 $\bar x\pm t_{0.975,n-1}s_x/\sqrt n$ 计算。要作总体推断，需有适用的抽样或模型假设。Shapiro–Wilk 检验用于考察一列变量的正态性，可结合直方图和正态 Q–Q 图解读。
+总体均值的双侧 $100(1-\alpha)\%$ 置信区间为
+
+::: {#eq-mean-ci .textbook-equation}
+
+$$
+\left[
+\bar{x}-t_{n-1,1-\alpha/2}\frac{s_x}{\sqrt{n}},\;
+\bar{x}+t_{n-1,1-\alpha/2}\frac{s_x}{\sqrt{n}}
+\right].
+$$
+
+[(1.5)](#eq-mean-ci){.textbook-equation-number}
+
+:::
+
+这里 $t_{\nu,q}$ 表示自由度为 $\nu$ 的 $t$ 分布的 $q$ 分位数。表中95%区间取 $\alpha=0.05$，使用 $t_{n-1,0.975}$。独立同分布正态样本下该区间具有精确覆盖率；用于其他资料时需说明近似或模型条件。Shapiro–Wilk 检验用于考察一列变量的正态性，可结合直方图和正态 Q–Q 图解读。
 
 ## R 实验
 
@@ -188,7 +272,13 @@ ggplot(students, aes(x = "All students", y = height)) +
 
 #### 变量变换和筛查
 
-`mutate()` 新增变量列。用自然对数变换身高和体重，计算 $\mathrm{BMI}=W/(H/100)^2$。身高先从厘米换算成米，再代入 BMI 公式。最后按公式计算标准分数。
+`mutate()` 新增变量列。用自然对数变换身高和体重，并计算身体质量指数：
+
+$$
+\mathrm{BMI}=\frac{W}{(H/100)^2}.
+$$
+
+其中 $W$ 以千克计，$H$ 以厘米计；身高先除以100换算成米。最后按公式计算标准分数。
 
 ```{r ch01-student-transform}
 transformed <- students |>

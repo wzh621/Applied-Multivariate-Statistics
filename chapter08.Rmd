@@ -4,28 +4,228 @@
 
 ## 计算口径 {#ch08-formulas}
 
-令 $\mathbfit{N}$ 为有 $I$ 行、$J$ 列的非负表，$n$ 是全部单元格之和。用 $\mathbfit{P}=\mathbfit{N}/n$ 表示联合比例表，$\mathbfit{r}$、$\mathbfit{c}$ 分别为 $\mathbfit{P}$ 的行和及列和，也称行质量和列质量。它们各自合计为 1。若行、列独立，则联合比例的期望为 $\mathbfit{r}\mathbfit{c}^{\mathsf T}$。取 $\mathbfit{D}_r=\operatorname{diag}(\mathbfit{r})$、$\mathbfit{D}_c=\operatorname{diag}(\mathbfit{c})$，先中心化并按边际质量加权，再做奇异值分解。
+令 $\mathbfit N=(n_{ij})$ 为 $I$ 行、$J$ 列的非负表，$n$ 为全部单元格之和。联合比例表 $\mathbfit P$ 的行和、列和分别称为行质量和列质量。
 
 $$
-\mathbfit{Z}=\mathbfit{D}_r^{-1/2}
-(\mathbfit{P}-\mathbfit{r}\mathbfit{c}^{\mathsf T})
-\mathbfit{D}_c^{-1/2}
-=\mathbfit{U}\mathbfit{D}_{\sigma}\mathbfit{V}^{\mathsf T}.
+ p_{ij}=\frac{n_{ij}}n,
+ \qquad r_i=\sum_{j=1}^J p_{ij},
+ \qquad c_j=\sum_{i=1}^I p_{ij}.
 $$
 
-其中 $\mathbfit{D}_{\sigma}$ 的对角线为奇异值 $\sigma_\alpha$，各轴的惯量是 $\lambda_\alpha=\sigma_\alpha^2$。行、列标准坐标分别为 $\mathbfit{D}_r^{-1/2}\mathbfit{U}$ 和 $\mathbfit{D}_c^{-1/2}\mathbfit{V}$。各列再乘对应的奇异值，得到行主坐标 $\mathbfit{F}$ 及列主坐标 $\mathbfit{G}$。本章联合图用主坐标表示两类点，即对称图。完整主坐标中，同类点的距离反映对应轮廓的卡方距离。二维图保留前两轴，跨类关系宜结合原表、期望比例或观察量与期望量的比值核对。
+两组质量各自合计为 1。分解时要求行质量和列质量均为正。独立性基准下，第 $(i,j)$ 格的期望频数为 $e_{ij}=nr_i c_j$，Pearson 残差为 $a_{ij}=(n_{ij}-e_{ij})/\sqrt{e_{ij}}$。把各格残差平方相加得到
 
-轴贡献回答“某一轴主要由哪些点形成”。以行为例，第 $i$ 行对第 $\alpha$ 轴的贡献是 $r_i f_{i\alpha}^2/\lambda_\alpha$，同一轴所有行贡献之和为 1。坐标余弦平方回答“某个点在这条轴上显示得怎样”，公式是 $f_{i\alpha}^2/\sum_{\beta=1}^{d}f_{i\beta}^2$，其中 $d$ 为非零轴数。二维图的显示质量可把前两轴的 $\cos^2$ 相加。位于原点的轮廓与平均轮廓相同，余弦平方缺少方向定义。
-
-列点使用同样的口径：食品$j$对第$\alpha$轴的贡献为$c_jg_{j\alpha}^2/\lambda_\alpha$，其中$c_j$是列质量、$g_{j\alpha}$是列主坐标。它在前两轴上的表示质量为
+::: {#eq-ca-pearson .textbook-equation}
 
 $$
-\cos^2_{j,12}=\frac{g_{j1}^2+g_{j2}^2}{\sum_{\beta=1}^{d}g_{j\beta}^2}.
+\chi^2=\sum_{i=1}^{I}\sum_{j=1}^{J}a_{ij}^2
+       =\sum_{i=1}^{I}\sum_{j=1}^{J}\frac{(n_{ij}-e_{ij})^2}{e_{ij}}.
 $$
 
-贡献百分比在同一轴各食品间合计为100%，二维表示质量则逐个食品计算。前者说明轴主要由谁形成，后者说明这个点能否由二维图充分表示。全表前两轴惯量比例很高，也不保证每个食品的二维表示质量都高。
+[(9.1)](#eq-ca-pearson){.textbook-equation-number}
 
-对于独立个体构成的常规列联频数表，Pearson 卡方统计量等于 $n$ 乘总惯量，自由度为 $(I-1)(J-1)$，解释时还需检查期望频数和抽样设计。同一批记录的重复汇总、比例或实物量也可描述其轮廓差异，频数检验需另有适用的计数与独立性依据。
+:::
+
+### 从卡方残差到奇异值
+
+取 $\mathbfit{D}_r=\operatorname{diag}(r_1,\ldots,r_I)$、$\mathbfit{D}_c=\operatorname{diag}(c_1,\ldots,c_J)$。联合比例减去独立性基准后，按边际质量标准化。
+
+::: {#eq-ca-standard-residual .textbook-equation}
+
+$$
+\mathbfit{Z}=\mathbfit{D}_r^{-1/2}(\mathbfit{P}-\mathbfit{r}\mathbfit{c}^{\mathsf T})\mathbfit{D}_c^{-1/2},
+ \qquad z_{ij}=\frac{p_{ij}-r_i c_j}{\sqrt{r_i c_j}}.
+$$
+
+[(9.2)](#eq-ca-standard-residual){.textbook-equation-number}
+
+:::
+
+用 $p_{ij}=n_{ij}/n$ 和 $r_ic_j=e_{ij}/n$ 代入 [式（9.2）](#eq-ca-standard-residual)，可直接得到两种残差的换算关系。
+
+::: {#eq-ca-residual-scale .textbook-equation}
+
+$$
+z_{ij}=\frac{(n_{ij}-e_{ij})/n}{\sqrt{e_{ij}/n}}
+       =\frac{n_{ij}-e_{ij}}{\sqrt{ne_{ij}}}
+       =\frac{a_{ij}}{\sqrt n}.
+$$
+
+[(9.3)](#eq-ca-residual-scale){.textbook-equation-number}
+
+:::
+
+按[第二章式（2.5）](multivariate-matrices.html#eq-matrix-svd) 对 $\mathbfit Z$ 作奇异值分解，只保留 $d$ 个正奇异值。$\mathbfit D_{\sigma}$ 以这些奇异值为对角元，$\mathbfit U$、$\mathbfit V$ 的列分别为左右奇异向量。
+
+::: {#eq-ca-svd .textbook-equation}
+
+$$
+\mathbfit{Z}=\mathbfit{U}\mathbfit{D}_{\sigma}\mathbfit{V}^{\mathsf T}
+     =\sum_{\alpha=1}^{d}\sigma_{\alpha}\mathbfit{u}_{\alpha}\mathbfit{v}_{\alpha}^{\mathsf T},
+ \qquad
+ \sigma_1\ge\cdots\ge\sigma_d>0 .
+$$
+
+[(9.4)](#eq-ca-svd){.textbook-equation-number}
+
+:::
+
+第 $\alpha$ 轴的惯量为 $\lambda_\alpha=\sigma_\alpha^2$。由 [式（9.3）](#eq-ca-residual-scale) 的尺度换算和 [式（9.4）](#eq-ca-svd) 的奇异值分解，得到总惯量及原卡方尺度的按轴分解。
+
+::: {#eq-ca-inertia .textbook-equation}
+
+$$
+\mathcal I=\lVert\mathbfit{Z}\rVert_{\mathrm F}^2
+     =\sum_{\alpha=1}^{d}\lambda_\alpha=\frac{\chi^2}{n}.
+$$
+
+[(9.5)](#eq-ca-inertia){.textbook-equation-number}
+
+:::
+
+::: {#eq-ca-chi-decomposition .textbook-equation}
+
+$$
+\chi^2
+   =\underbrace{\sum_{i=1}^{I}\sum_{j=1}^{J}a_{ij}^2}_{\text{各单元格的贡献}}
+   =\underbrace{\sum_{\alpha=1}^{d}n\lambda_\alpha}_{\text{各对应轴的贡献}}.
+$$
+
+[(9.6)](#eq-ca-chi-decomposition){.textbook-equation-number}
+
+:::
+
+对于独立个体构成的常规列联频数表，卡方检验的参考自由度为 $(I-1)(J-1)$。解释前还需检查期望频数和抽样设计。同一批记录的重复汇总、比例或实物量可以用来描述轮廓差异。频数检验需要适用的计数与独立性依据。
+
+### 行列主坐标与轮廓距离
+
+行、列标准坐标分别为 $\mathbfit{D}_r^{-1/2}\mathbfit U$ 和 $\mathbfit{D}_c^{-1/2}\mathbfit V$。各列再乘相应的奇异值，得到行主坐标矩阵 $\mathbfit F$ 和列主坐标矩阵 $\mathbfit G$。
+
+$$
+\mathbfit F=\mathbfit D_r^{-1/2}\mathbfit U\mathbfit D_\sigma,
+\qquad
+\mathbfit G=\mathbfit D_c^{-1/2}\mathbfit V\mathbfit D_\sigma.
+$$
+
+当至少有两条非零轴时，第 $i$ 行和第 $j$ 列在前两轴上的主坐标分别为
+
+::: {#eq-ca-row-coord-pair .textbook-equation}
+
+$$
+(f_{i1},f_{i2})=\left(\frac{\sigma_1 u_{i1}}{\sqrt{r_i}},\frac{\sigma_2 u_{i2}}{\sqrt{r_i}}\right),
+$$
+
+[(9.7)](#eq-ca-row-coord-pair){.textbook-equation-number}
+
+:::
+
+::: {#eq-ca-col-coord-pair .textbook-equation}
+
+$$
+(g_{j1},g_{j2})=\left(\frac{\sigma_1 v_{j1}}{\sqrt{c_j}},\frac{\sigma_2 v_{j2}}{\sqrt{c_j}}\right).
+$$
+
+[(9.8)](#eq-ca-col-coord-pair){.textbook-equation-number}
+
+:::
+
+把两个行轮廓相减时，共同的基准 $c_j$ 抵消。设 $\Delta f_\alpha=f_{i\alpha}-f_{i'\alpha}$。由 [式（9.2）](#eq-ca-standard-residual) 和 [式（9.4）](#eq-ca-svd) 得到 $\mathbfit D_r^{-1/2}\mathbfit Z=\mathbfit F\mathbfit V^{\mathsf T}$，所以
+
+$$
+\frac{p_{ij}/r_i-p_{i'j}/r_{i'}}{\sqrt{c_j}}
+=\sum_{\alpha=1}^d \Delta f_\alpha v_{j\alpha}.
+$$
+
+逐列平方再求和，就能看到为什么按 $J$ 个列类别算出的距离等于按 $d$ 条轴算出的距离。
+
+::: {#eq-ca-row-distance .textbook-equation}
+
+$$
+\begin{aligned}
+ d_r^2(i,i')
+ &=\sum_{j=1}^{J}\frac{1}{c_j}
+     \left(\frac{p_{ij}}{r_i}-\frac{p_{i'j}}{r_{i'}}\right)^2\\
+ &=\sum_{j=1}^{J}\left(\sum_{\alpha=1}^{d}\Delta f_\alpha v_{j\alpha}\right)^2\\
+ &=\sum_{\alpha=1}^{d}\sum_{\beta=1}^{d}\Delta f_\alpha\Delta f_\beta
+     \left(\sum_{j=1}^{J}v_{j\alpha}v_{j\beta}\right)\\
+ &=\sum_{\alpha=1}^{d}(\Delta f_\alpha)^2.
+\end{aligned}
+$$
+
+[(9.9)](#eq-ca-row-distance){.textbook-equation-number}
+
+:::
+
+倒数第二行的列向量内积在同轴时为 1，异轴时为 0。因此交叉项全部消失。对称对应图用行主坐标和列主坐标绘制。同类点的完整主坐标距离等于轮廓卡方距离，二维图只保留其中前两轴。
+
+如要解释一个具体的行列组合，可把行主坐标和列标准坐标配对。记 $\gamma_{j\alpha}=v_{j\alpha}/\sqrt{c_j}$，则
+
+::: {#eq-ca-ratio .textbook-equation}
+
+$$
+\frac{p_{ij}}{r_i c_j}-1
+   =\sum_{\alpha=1}^{d}f_{i\alpha}\gamma_{j\alpha}.
+$$
+
+[(9.10)](#eq-ca-ratio){.textbook-equation-number}
+
+:::
+
+左边是观察量与期望量之比减 1。对称图中的列点采用列**主**坐标，解释某一个行列组合时可直接用该比值、残差或原表中的轮廓。
+
+### 轴贡献与表示质量
+
+轴贡献回答某一轴主要由哪些点形成。坐标余弦平方回答某个点在一条轴上显示得怎样。对行点 $i$，分别计算
+
+$$
+\operatorname{Ctr}_{i\alpha}=\frac{r_i f_{i\alpha}^2}{\lambda_\alpha},
+\qquad
+\cos^2_{i\alpha}=\frac{f_{i\alpha}^2}{\sum_{\beta=1}^d f_{i\beta}^2}.
+$$
+
+同一轴的行贡献之和为 1。二维表示质量则按单个点把前两轴的 $\cos^2$ 相加。与平均轮廓相同的点位于原点，余弦平方缺少方向定义。列点使用相同的步骤，把行质量、行主坐标换成列质量 $c_j$ 和列主坐标 $g_{j\alpha}$。
+
+$$
+\operatorname{Ctr}_{j\alpha}=\frac{c_jg_{j\alpha}^2}{\lambda_\alpha},
+\qquad
+\cos^2_{j,12}=\frac{g_{j1}^2+g_{j2}^2}{\sum_{\beta=1}^d g_{j\beta}^2}.
+$$
+
+全表前两轴惯量比例反映整体表示程度。要判断某个食品在图上是否表示充分，还需查看该食品自己的二维表示质量。
+
+### 电影表的两轴代入与距离核对
+
+电影表总数为 1069。第 1 行（18–29 岁）合计 340，第 1 列（动作片）合计 299，前两个奇异值约为 0.292795 和 0.181202。将分解所得的奇异向量系数分别代入 [式（9.7）](#eq-ca-row-coord-pair) 和 [式（9.8）](#eq-ca-col-coord-pair)，得到四个坐标。
+
+$$
+\begin{aligned}
+ f_{11}&\approx\frac{0.292795(-0.381843)}{\sqrt{340/1069}}\approx-0.198243,\\
+ f_{12}&\approx\frac{0.181202(-0.627777)}{\sqrt{340/1069}}\approx-0.201705,\\
+ g_{11}&\approx\frac{0.292795(-0.376245)}{\sqrt{299/1069}}\approx-0.208300,\\
+ g_{12}&\approx\frac{0.181202(-0.219404)}{\sqrt{299/1069}}\approx-0.075173.
+\end{aligned}
+$$
+
+再比较第 1 行（18–29 岁）和第 2 行（30–39 岁）。按 [式（9.9）](#eq-ca-row-distance) 从六个电影类别求和，动作片一列的贡献为
+
+$$
+\frac{(124/340-67/252)^2}{299/1069}\approx 0.0349228.
+$$
+
+其余五列按同样步骤逐项计算，得到轮廓卡方距离的平方。也可直接用三个非零轴的主坐标差计算。
+
+$$
+\begin{aligned}
+d_r^2(1,2)
+ &\approx 0.0349228+0.0023199+0.0000342\\
+ &\quad+0.0000018+0.0970625+0.0102345
+ \approx 0.144576,\\
+\sum_{\alpha=1}^3 (f_{1\alpha}-f_{2\alpha})^2
+ &\approx 0.001448+0.081668+0.061460
+ \approx 0.144576.
+\end{aligned}
+$$
+
+计算使用未舍入的结果。只看二维图时，前两轴给出的平方距离约为 0.083116。省去的第三轴约占这两个年龄组全维平方距离的 42.5%。
 
 ## R 实验 {#ch08-r}
 

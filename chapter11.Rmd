@@ -8,7 +8,25 @@
 
 ### 理论与公式
 
-线性模型为 $F(\mathbfit{x})=\beta_0+\sum_j\beta_jx_j$。树把输入空间分成若干叶区域，预测为 $h(\mathbfit{x})=\sum_j b_j I(\mathbfit{x}\in R_j)$。树桩只进行一次分裂，是本章最基本的弱学习器。回归叶在平方损失下取均值。分类树可以用 Gini 不纯度 $1-\sum_k\widehat p_k^2$ 选分裂，分类提升则用回归树拟合连续的伪响应。
+线性模型用各协变量的线性组合预测。
+
+$$
+F(\mathbfit{x})=\beta_0+\sum_{j=1}^{p}\beta_jx_j.
+$$
+
+树把输入空间分成若干叶区域，预测为
+
+$$
+h(\mathbfit{x})=\sum_{j=1}^{J}b_j I(\mathbfit{x}\in R_j).
+$$
+
+树桩只进行一次分裂，是本章最基本的弱学习器。回归叶在平方损失下取均值。分类树可以用 Gini 不纯度选择分裂。
+
+$$
+G(R)=1-\sum_{k=1}^{K}\widehat p_{kR}^{\,2}.
+$$
+
+分类提升则用回归树拟合连续的伪响应。
 
 #### 例 11-1　线性模型与树桩的比较 {#boost-example-1}
 
@@ -19,7 +37,13 @@ $$
 Q(k,s)=\sum_{i\in R_L}(y_i-\bar y_L)^2+
        \sum_{i\in R_R}(y_i-\bar y_R)^2.
 $$
-分裂带来的平方和下降为 $n_Ln_R(\bar y_L-\bar y_R)^2/(n_L+n_R)$，这正是代码枚举候选切分时计算的收益。
+代码枚举候选切分时，计算的平方和下降量为
+
+$$
+\Delta Q=\frac{n_Ln_R}{n_L+n_R}(\bar y_L-\bar y_R)^2.
+$$
+
+
 
 ### R 实验 {#ch11-r}
 
@@ -91,8 +115,10 @@ print("最优树桩预测", np.where(example1_x <= 2.5, 0., 4.))
 
 从一个常数预测出发，每轮增加一个基学习器：
 $$
-F_M(\mathbfit{x})=F_0+\sum_{m=1}^M\nu\rho_m h_m(\mathbfit{x})
-               =F_0+\sum_{m=1}^M\beta_m b(\mathbfit{x};\mathbfit{\theta}_m).
+\begin{aligned}
+F_M(\mathbfit{x})&=F_0+\sum_{m=1}^M\nu\rho_m h_m(\mathbfit{x})\\
+&=F_0+\sum_{m=1}^M\beta_m b(\mathbfit{x};\mathbfit{\theta}_m).
+\end{aligned}
 $$
 $\nu$ 为学习率，$\mathbfit{\theta}_m$ 描述本轮分裂变量和阈值。给定基函数后，模型是其线性组合；基函数的形状与选择由数据决定。树提升因此是自适应基展开，可估计输入变量上的非线性函数。神经网络也由简单单元构造复杂函数，其多层组合与提升逐轮加法的优化结构各有特点。
 
@@ -144,9 +170,10 @@ $$
 
 将负梯度拟合成可用于新样本的函数，再确定原损失下的步长：
 $$
-h_m=\arg\min_{h\in\mathcal H}\sum_i[u_{im}-h(\mathbfit{x}_i)]^2,
-\qquad
-\rho_m=\arg\min_\rho\sum_iL\{y_i,F_{m-1}(\mathbfit{x}_i)+\rho h_m(\mathbfit{x}_i)\}.
+\begin{aligned}
+h_m&=\arg\min_{h\in\mathcal H}\sum_i[u_{im}-h(\mathbfit{x}_i)]^2,\\
+\rho_m&=\arg\min_\rho\sum_iL\{y_i,F_{m-1}(\mathbfit{x}_i)+\rho h_m(\mathbfit{x}_i)\}.
+\end{aligned}
 $$
 
 ### R 实验
@@ -184,7 +211,7 @@ print(gradient_demo.round(4).to_string(index=False))
 
 #### 例 11-3　分量式线性提升 {#boost-example-3}
 
-每轮仅选一个中心化变量，以 $b_j=\sum_i x_{ij}u_i/\sum_i x_{ij}^2$ 拟合残差。选择 $b_j^2\sum_i x_{ij}^2$ 最大的变量。当前四行数据满足 $y=3+2x_1+x_2$，两轮依次选入 $x_1,x_2$。如果每轮直接使用全变量的无惩罚最小二乘模型且学习率为 1，第一轮便得到普通最小二乘拟合，后续残差与设计矩阵正交。
+每轮仅选一个中心化变量来拟合残差，斜率和入选规则见下式。当前四行数据满足 $y=3+2x_1+x_2$，两轮依次选入 $x_1,x_2$。如果每轮直接使用全变量的无惩罚最小二乘模型且学习率为 1，第一轮便得到普通最小二乘拟合，后续残差与设计矩阵正交。
 
 给定树区域时，平方损失下的叶更新是该叶的平均残差。对已中心化的分量式线性学习器，
 $$
@@ -315,9 +342,24 @@ for m in range(1, 3):
 
 绝对损失的负次梯度可取 $\operatorname{sign}(y-F)$，残差为零时取零。先用符号确定树结构，再以叶内原始残差的中位数更新叶值。对六个响应 $(0,0,0,4,4,40)$，绝对误差和由 48 降至 36。
 
-Huber 负梯度为 $\operatorname{sign}(r)\min(|r|,\delta)$。本例固定初值 2 和阈值 3，以比较梯度与叶更新。一般固定阈值模型的最优常数初值还需最小化 Huber 损失。右叶更新的一次近似为 3，精确解为 3.5。
+Huber 负梯度把极端残差的影响截断为
 
-Huber 损失在 $r=y-f$、$|r|\le\delta$ 时为 $r^2/2$，其余为 $\delta(|r|-\delta/2)$。LAD 叶更新为残差中位数，Huber 精确叶更新满足
+$$
+u=\operatorname{sign}(r)\min(|r|,\delta).
+$$
+
+本例固定初值 2 和阈值 3，以比较梯度与叶更新。一般固定阈值模型的最优常数初值还需最小化 Huber 损失。右叶更新的一次近似为 3，精确解为 3.5。
+
+记残差为 $r=y-f$，Huber 损失为
+
+$$
+L_\delta(y,f)=\begin{cases}
+\frac12r^2,&|r|\le\delta,\\
+\delta\left(|r|-\frac12\delta\right),&|r|>\delta.
+\end{cases}
+$$
+
+LAD 叶更新为残差中位数，Huber 精确叶更新满足
 $$
 \sum_{i\in R_j}\operatorname{sign}(r_i-\gamma_j)
 \min(|r_i-\gamma_j|,\delta)=0.
@@ -380,7 +422,17 @@ LAD绝对误差和由48降至36；Huber右叶的一次近似更新为3，精确�
 
 ### 理论与公式
 
-对于 $y\in\{0,1\}$，得分 $F$ 是对数优势，概率为 $p=1/(1+e^{-F})$。交叉熵为 $\log(1+e^F)-yF$，负梯度为 $y-p$，二阶导数为 $p(1-p)$。每叶从零出发的一次 Newton 更新为
+对于 $y\in\{0,1\}$，得分是对数优势。概率、损失及其导数分别为
+
+$$
+\begin{aligned}
+p&=\frac1{1+e^{-F}},& F&=\log\frac{p}{1-p},\\
+L(y,F)&=\log(1+e^F)-yF,\\
+\frac{\partial L}{\partial F}&=p-y,& \frac{\partial^2 L}{\partial F^2}&=p(1-p).
+\end{aligned}
+$$
+
+每叶从零出发的一次 Newton 更新为
 $$
 \gamma=\frac{\sum(y-p)}{\sum p(1-p)}.
 $$
@@ -390,14 +442,29 @@ $$
 
 正负类各半，初始得分为零，学习率为 $1/2$。两轮都在 $x_2=0.5$ 处分裂。第一轮已全部分对，第二轮仍能通过改善概率降低交叉熵。
 
-两类均存在时，常数初值为 $F_0=\log\{\bar y/(1-\bar y)\}$。拟合叶值后，
+两类均存在时，常数初值为
+
+$$
+F_0=\log\frac{\bar y}{1-\bar y}.
+$$
+
+拟合叶值后，
 $$
 F_m(\mathbfit{x})=F_{m-1}(\mathbfit{x})+
-\nu\sum_j\gamma_{jm}I(\mathbfit{x}\in R_{jm}),\qquad
+\nu\sum_j\gamma_{jm}I(\mathbfit{x}\in R_{jm}).
+$$
+
+$$
 p_m(\mathbfit{x})=\{1+e^{-F_m(\mathbfit{x})}\}^{-1}.
 $$
 若沿一个线性方向 $h$ 作 Newton 更新，步长近似为
-$\rho=\sum_i h_i(y_i-p_i)/\sum_i h_i^2p_i(1-p_i)$。
+
+
+$$
+\rho\approx\frac{\sum_i h_i(y_i-p_i)}{\sum_i h_i^2p_i(1-p_i)}.
+$$
+
+
 
 ### R 实验
 
@@ -478,7 +545,14 @@ print("第一轮线性方向的分类概率", linear_prob.round(4))
 
 ### 理论与公式
 
-第 $k$ 类概率由 Softmax 给出，$p_k=\exp(F_k)/\sum_l\exp(F_l)$，伪响应为 $I(y=k)-p_k$。每轮使用轮初同一组概率，分别拟合各类回归树，叶更新乘以 $(K-1)/K$：
+第 $k$ 类概率由 Softmax 给出，相应伪响应为真实类别指示减去概率。
+
+$$
+p_k(\mathbfit{x})=\frac{\exp\{F_k(\mathbfit{x})\}}{\sum_{l=1}^{K}\exp\{F_l(\mathbfit{x})\}},
+\qquad u_{ik}=I(y_i=k)-p_{ik}.
+$$
+
+每轮使用轮初同一组概率，分别拟合各类回归树，叶更新乘以 $(K-1)/K$：
 $$
 \gamma_{jk}=\frac{K-1}{K}\frac{\sum_{i\in R_{jk}}[I(y_i=k)-p_{ik}]}{\sum_{i\in R_{jk}}p_{ik}(1-p_{ik})}.
 $$
@@ -548,19 +622,28 @@ print(pd.DataFrame({"初始概率": p_example6, "伪响应": u_example6,
 
 ### 理论与公式
 
-学习率 $\nu$、树的分裂次数和轮数 $M$ 共同决定复杂度。平方损失下，对已最小二乘拟合的方向，残差平方和下降量为 $(2\nu-\nu^2)\|h\|^2$。例如例11-2第一轮取 $\nu=1/2$，残差平方和由20降到8。用验证损失选轮，最后用独立测试数据评价。
+学习率 $\nu$、树的分裂次数和轮数 $M$ 共同决定复杂度。平方损失下，对已最小二乘拟合的方向，残差平方和下降量为
+
+$$
+\|\mathbfit{u}\|^2-\|\mathbfit{u}-\nu\mathbfit{h}\|^2=(2\nu-\nu^2)\|\mathbfit{h}\|^2.
+$$
+
+例如例11-2第一轮取 $\nu=1/2$，残差平方和由20降到8。用验证损失选轮，最后用独立测试数据评价。
 
 树桩之和在回归均值或分类得分尺度上呈加性形式 $c+\sum_jf_j(x_j)$。两个变量的交互可以用交叉差分
 $$
-D_g=g(b,c)-g(a,c)-g(b,d)+g(a,d)
+D_g(a,b;c,d)=g(b,d)-g(a,d)-g(b,c)+g(a,c)
 $$
 判断。若某组取值使其非零，则一个变量的作用随另一个变量改变。允许条件分裂的浅树可产生同时含两个变量的叶区域。异或关系提供了树桩加性得分无法严格分离的例子。
 
 验证集置换重要性为打乱一列后的平均损失增量，再对多次置换求平均。验证集为 $\mathcal V$，第 $b$ 次打乱第 $j$ 列后，
 $$
 \Delta_{jb}=\frac{1}{|\mathcal V|}\sum_{i\in\mathcal V}
-\left[L\{y_i,\widehat F(\mathbfit{x}_i^{\pi_{jb}})\}-L\{y_i,\widehat F(\mathbfit{x}_i)\}\right],
-\qquad \overline\Delta_j=\frac1B\sum_{b=1}^B\Delta_{jb}.
+\left[L\{y_i,\widehat F(\mathbfit{x}_i^{\pi_{jb}})\}-L\{y_i,\widehat F(\mathbfit{x}_i)\}\right].
+$$
+
+$$
+\overline\Delta_j=\frac1B\sum_{b=1}^B\Delta_{jb}.
 $$
 它描述当前模型的预测依赖。相关变量可能互相替代，若据此筛选变量，应在训练和验证阶段重新拟合，并通过重复划分检查稳定性。第十节给出完整计算。
 
@@ -570,11 +653,19 @@ $$
 
 给定评价集上的 $n_*$ 个观测，回归和分类分别计算
 $$
-\mathrm{MSE}=\frac1{n_*}\sum_i(y_i-\widehat y_i)^2,\quad
-\mathrm{MAE}=\frac1{n_*}\sum_i|y_i-\widehat y_i|,\quad
-\mathrm{CE}=-\frac1{n_*}\sum_i\log\widehat p_{i,y_i}.
+\begin{aligned}
+\mathrm{MSE}&=\frac1{n_*}\sum_i(y_i-\widehat y_i)^2,\\
+\mathrm{MAE}&=\frac1{n_*}\sum_i|y_i-\widehat y_i|,\\
+\mathrm{CE}&=-\frac1{n_*}\sum_i\log\widehat p_{i,y_i}.
+\end{aligned}
 $$
-验证集按损失选择轮数 $\widehat M=\arg\min_{m\in\mathcal M}\widehat R_{\mathrm{valid}}(F_m)$。各候选模型确定后，再计算测试损失。
+验证集按损失选择轮数
+
+$$
+\widehat M=\arg\min_{m\in\mathcal M}\widehat R_{\mathrm{valid}}(F_m).
+$$
+
+各候选模型确定后，再计算测试损失。
 
 ### R 实验
 
@@ -626,7 +717,13 @@ $$
 \widehat y_i=\arg\max_{k\in\{1,2,3\}}p_{ik}^{(\widehat M)}.
 $$
 最后用测试集的 $30$ 朵花计算准确率
-$30^{-1}\sum_{i\in\mathcal T}I(\widehat y_i=y_i)$
+
+
+$$
+\operatorname{Accuracy}=\frac1{30}\sum_{i\in\mathcal T}I(\widehat y_i=y_i).
+$$
+
+
 和平均交叉熵。验证与测试的作用分别对应选轮和评价。
 
 
@@ -780,15 +877,17 @@ print("测试平均交叉熵", round(mean_loss(test_score, labels[test]), 4))
 
 例11-8对应书稿的三维响应面、概率面及置换重要性结果。
 
-设 $x_1,x_2$ 在 $[-1,1]$ 上独立均匀取值。回归的真实均值为 $f(x_1,x_2)=1.5x_1+2x_1x_2+\sin(\pi x_2)$，另加标准差为 0.25 的正态误差。分类的真实概率为 $\operatorname{logit}^{-1}(x_1+4x_1x_2)$，再按该概率生成 0/1 标签。乘积项使一个变量的作用随另一个变量改变。已知生成机制便于把拟合面与真值对照。
+设 $x_1,x_2$ 在 $[-1,1]$ 上独立均匀取值。回归响应由下面给定的真实均值加上标准差为 0.25 的正态误差生成，分类则按下面的真实概率生成 0/1 标签。乘积项使一个变量的作用随另一个变量改变。已知生成机制便于把拟合面与真值对照。
 
 同一 CSV 保存 1000 个模拟观测，前 600 个训练、中间 200 个验证、最后 200 个测试。`noise` 是额外生成的无关变量，仅在重要性扩展实验使用。R 数据包可用以下代码重建。
 
 本模块的生成均值、概率及误差为
 $$
-f(x_1,x_2)=1.5x_1+2x_1x_2+\sin(\pi x_2),\qquad
-p(x_1,x_2)=\{1+\exp[-(x_1+4x_1x_2)]\}^{-1},\qquad
-\varepsilon\sim N(0,0.25^2).
+\begin{aligned}
+f(x_1,x_2)&=1.5x_1+2x_1x_2+\sin(\pi x_2),\\
+p(x_1,x_2)&=\{1+\exp[-(x_1+4x_1x_2)]\}^{-1},\\
+\varepsilon&\sim N(0,0.25^2).
+\end{aligned}
 $$
 回归响应为 $y=f(x_1,x_2)+\varepsilon$，分类响应按 $p$ 生成。沿 $x_1$ 从 $-1$ 到 $1$ 的均值变化为 $3+4x_2$；分类 logit 斜率为 $1+4x_2$。当 $x_2$ 改变时，作用大小和方向都可能变化。
 

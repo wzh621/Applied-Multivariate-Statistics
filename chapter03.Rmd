@@ -4,24 +4,140 @@
 
 ## 计算口径 {#ch03-formulas}
 
-观测矩阵 $\mathbfit{X}$ 的每行是一个样品，每列是一个变量。比较样品用行，比较变量用列。对两个 $p$ 维样品 $\mathbfit{x}$ 与 $\mathbfit{y}$，记 $\mathbfit{d}=\mathbfit{x}-\mathbfit{y}$。明可夫斯基距离在 $q=1,2$ 时分别为曼哈顿距离、欧氏距离，$q\to\infty$ 时为切比雪夫距离。
+观测矩阵 $\mathbfit{X}$ 的每行是一个样品，每列是一个变量。比较样品用行，比较变量用列。对两个 $p$ 维样品 $\mathbfit{x}$ 与 $\mathbfit{y}$，记 $\mathbfit{d}=\mathbfit{x}-\mathbfit{y}$。明可夫斯基距离为
+
+::: {#eq-minkowski-distance .textbook-equation}
 
 $$
-d_q(\mathbfit{x},\mathbfit{y})=
-\left(\sum_{j=1}^{p}|d_j|^q\right)^{1/q},\qquad
-d_\infty(\mathbfit{x},\mathbfit{y})=\max_j |d_j|.
+d_q(\mathbfit{x},\mathbfit{y})
+=\left(\sum_{j=1}^{p}|x_j-y_j|^q\right)^{1/q},\qquad q\geq1.
 $$
 
-兰氏距离（Canberra distance）的第 $j$ 项为 $|x_j-y_j|/(|x_j|+|y_j|)$，两者均为零时通常记该项为零。马氏距离的平方为
+[(3.1)](#eq-minkowski-distance){.textbook-equation-number}
+
+:::
+
+取 $q=1,2$ 分别得到曼哈顿距离与欧氏距离；极限对应切比雪夫距离：
+
+$$
+d_\infty(\mathbfit{x},\mathbfit{y})=\max_{1\leq j\leq p}|x_j-y_j|.
+$$
+
+兰氏距离（Canberra distance）为
+
+::: {#eq-canberra-distance .textbook-equation}
+
+$$
+d_{\mathrm C}(\mathbfit{x},\mathbfit{y})
+=\sum_{j=1}^{p}\frac{|x_j-y_j|}{|x_j|+|y_j|}.
+$$
+
+[(3.2)](#eq-canberra-distance){.textbook-equation-number}
+
+:::
+
+两者均为零时通常记该项为零；遇到这种数据还应检查软件的实际约定。马氏距离的平方为
+
+::: {#eq-mahalanobis-distance .textbook-equation}
 
 $$
 d_{\mathrm M}^{2}(\mathbfit{x},\mathbfit{y})
-=\mathbfit{d}^{\mathsf T}\mathbfit{S}^{-1}\mathbfit{d},
+=\mathbfit{d}^{\mathsf T}\mathbfit{S}^{-1}\mathbfit{d}.
 $$
 
-其中 $\mathbfit{S}$ 为可逆的样本协方差矩阵。计算马氏距离需再开平方。若 $\mathbfit{S}$ 为样本方差组成的对角矩阵，马氏距离等于标准化后的欧氏距离。变量单位相差较大时，可先使用样本标准差做 Z 分数标准化。
+[(3.3)](#eq-mahalanobis-distance){.textbook-equation-number}
+
+:::
+
+其中 $\mathbfit{S}$ 为可逆的样本协方差矩阵。实际距离还需开平方。若 $\mathbfit{S}$ 是样本方差组成的对角矩阵，马氏距离等于按样本标准差缩放后的欧氏距离。
+
+多元正态密度也由到中心的马氏距离平方决定。总体协方差 $\mathbfit{\Sigma}$ 正定时，
+
+::: {#eq-distance-mvn-density .textbook-equation}
+
+$$
+\begin{aligned}
+f(\mathbfit{x})&=(2\pi)^{-p/2}\{\det(\mathbfit{\Sigma})\}^{-1/2}\\
+&\quad\times\exp\left\{-\frac12
+(\mathbfit{x}-\mathbfit{\mu})^{\mathsf T}\mathbfit{\Sigma}^{-1}
+(\mathbfit{x}-\mathbfit{\mu})\right\}.
+\end{aligned}
+$$
+
+[(3.4)](#eq-distance-mvn-density){.textbook-equation-number}
+
+:::
+
+到均值 $\mathbfit{\mu}$ 的马氏距离相等，密度也相等。因此二维等密度曲线为椭圆，方向由协方差的特征向量确定。
+
+变量单位相差较大时，可先计算各列的标准分数：
+
+::: {#eq-distance-z-score .textbook-equation}
+
+$$
+z_{ij}=\frac{x_{ij}-\bar{x}_j}{s_j},\qquad s_j>0.
+$$
+
+[(3.5)](#eq-distance-z-score){.textbook-equation-number}
+
+:::
+
+标准化改变各变量的相对权重，是否合适仍需结合研究问题判断。
+
+### 均值向量的统计距离
+
+应用 Hotelling $T^2$ 比较均值向量。单样本令 $\mathbfit{d}=\bar{\mathbfit{x}}-\mathbfit{\mu}_0$，则
+
+::: {#eq-distance-hotelling-one .textbook-equation}
+
+$$
+\begin{aligned}
+T^2&=n\mathbfit{d}^{\mathsf T}\mathbfit{S}^{-1}\mathbfit{d},\\
+F&=\frac{n-p}{p(n-1)}T^2.
+\end{aligned}
+$$
+
+[(3.6)](#eq-distance-hotelling-one){.textbook-equation-number}
+
+:::
+
+在原假设及独立多元正态样本条件下，$F$ 的自由度为 $(p,n-p)$，要求 $n>p$ 且 $\mathbfit{S}$ 可逆。
+
+独立两样本令 $N=n_1+n_2$，合并协方差为
+
+::: {#eq-distance-hotelling-pooled .textbook-equation}
+
+$$
+\mathbfit{S}_{\mathrm p}
+=\frac{(n_1-1)\mathbfit{S}_1+(n_2-1)\mathbfit{S}_2}{N-2}.
+$$
+
+[(3.7)](#eq-distance-hotelling-pooled){.textbook-equation-number}
+
+:::
+
+令 $\mathbfit{d}=\bar{\mathbfit{x}}_1-\bar{\mathbfit{x}}_2$，计算
+
+::: {#eq-distance-hotelling-two .textbook-equation}
+
+$$
+\begin{aligned}
+T^2&=\frac{n_1n_2}{N}\,\mathbfit{d}^{\mathsf T}\mathbfit{S}_{\mathrm p}^{-1}\mathbfit{d},\\
+F&=\frac{N-p-1}{p(N-2)}T^2.
+\end{aligned}
+$$
+
+[(3.8)](#eq-distance-hotelling-two){.textbook-equation-number}
+
+:::
+
+在均值相等的原假设及模型条件下，$F$ 的自由度为 $(p,N-p-1)$。两组需相互独立，组内为独立多元正态观测，总体协方差相等，合并协方差可逆且 $N-p-1>0$。两种检验的 $p$ 值都取相应 $F$ 分布的右尾概率。本章地区数据用于演示统计量计算，解释时还需考虑实际抽样过程。
+
+### 变量之间的相关
 
 两列非零向量 $\mathbfit{u}$ 和 $\mathbfit{v}$ 的夹角余弦为
+
+::: {#eq-distance-cosine .textbook-equation}
 
 $$
 c(\mathbfit{u},\mathbfit{v})=
@@ -29,7 +145,29 @@ c(\mathbfit{u},\mathbfit{v})=
 {\lVert\mathbfit{u}\rVert_2\lVert\mathbfit{v}\rVert_2}.
 $$
 
-将各列中心化后，所得余弦等于 Pearson 相关系数。若控制变量 $z$，可分别对 $x$、$y$ 关于 $z$ 作带截距的线性回归，再计算两组残差的 Pearson 相关。等价的三变量公式为
+[(3.9)](#eq-distance-cosine){.textbook-equation-number}
+
+:::
+
+各列中心化得到 $\mathbfit{u}_c$ 和 $\mathbfit{v}_c$ 后，余弦等于 Pearson 相关系数：
+
+::: {#eq-distance-pearson .textbook-equation}
+
+$$
+\begin{aligned}
+r_{uv}&=\frac{\sum_{i=1}^n(u_i-\bar{u})(v_i-\bar{v})}
+{\sqrt{\sum_{i=1}^n(u_i-\bar{u})^2}\sqrt{\sum_{i=1}^n(v_i-\bar{v})^2}}\\
+&=c(\mathbfit{u}_c,\mathbfit{v}_c).
+\end{aligned}
+$$
+
+[(3.10)](#eq-distance-pearson){.textbook-equation-number}
+
+:::
+
+两列需非常量。若控制变量 $z$，可分别对 $x$、$y$ 关于 $z$ 作带截距的线性回归，再计算两组残差的 Pearson 相关。等价的三变量公式为
+
+::: {#eq-distance-partial-correlation .textbook-equation}
 
 $$
 r_{xy\cdot z}=
@@ -37,25 +175,22 @@ r_{xy\cdot z}=
 {\sqrt{(1-r_{xz}^2)(1-r_{yz}^2)}}.
 $$
 
-检验总体 Pearson 相关为零时，$t=r\sqrt{(n-2)/(1-r^2)}$，自由度为 $n-2$。检验控制一个变量后的总体偏相关为零时，代入 $r_{xy\cdot z}$ 并把自由度改为 $n-3$。这里的 $t$ 参照分布要求独立观测及相应的正态模型。
+[(3.11)](#eq-distance-partial-correlation){.textbook-equation-number}
 
-应用 Hotelling $T^2$ 比较均值向量。单样本令 $\mathbfit{d}=\bar{\mathbfit{x}}-\mathbfit{\mu}_0$，则
+:::
 
-$$
-T^2=n\mathbfit{d}^{\mathsf T}\mathbfit{S}^{-1}\mathbfit{d},
-\qquad
-F=\frac{n-p}{p(n-1)}T^2.
-$$
-
-独立两样本令 $N=n_1+n_2$，$\mathbfit{d}=\bar{\mathbfit{x}}_1-\bar{\mathbfit{x}}_2$，以合并协方差 $\mathbfit{S}_{\mathrm p}=\{(n_1-1)\mathbfit{S}_1+(n_2-1)\mathbfit{S}_2\}/(N-2)$ 计算
+分母需为正。在相应的独立正态模型下，检验总体相关为零的统计量分别为
 
 $$
-T^2=\frac{n_1n_2}{N}\,\mathbfit{d}^{\mathsf T}\mathbfit{S}_{\mathrm p}^{-1}\mathbfit{d},
-\qquad
-F=\frac{N-p-1}{p(N-2)}T^2.
+\begin{aligned}
+t_{\mathrm{Pearson}}&=r_{xy}\sqrt{\frac{n-2}{1-r_{xy}^2}},
+&\nu&=n-2,\\
+t_{\mathrm{partial}}&=r_{xy\cdot z}\sqrt{\frac{n-3}{1-r_{xy\cdot z}^2}},
+&\nu&=n-3.
+\end{aligned}
 $$
 
-在零假设和相应模型条件下，单样本及两样本分别用 $F_{p,n-p}$ 和 $F_{p,N-p-1}$ 作参照。经典检验要求多元正态、相应协方差矩阵可逆，以及独立样本。合并协方差的两样本检验还假设两组总体协方差相等。本章的地区数据用于演示这些统计量的计算，解释 $p$ 值时还需考虑实际抽样过程。
+两者均按各自自由度的 $t$ 分布计算双侧 $p$ 值；偏相关不能单凭统计控制建立因果关系。
 
 ## R 实验 {#ch03-r}
 
@@ -207,7 +342,13 @@ Pearson 相关约为 $-0.7206$（$p\approx0.1697$），偏相关约为 $-0.7746$
 
 ### 单样本均值向量检验 {#ch03-r-one}
 
-例3-6保留原27地区，更新为2023年耕地、林地和园地资源面积除以同年乡村人口，单位亩/人。原表面积$A$为千公顷、人口$N$为万人，换算公式为$1.5A/N$。林地不是旧山地，地区资源也不是住户经营面积。给定参照由全国同口径比值构造，约为$(4.0443,8.9212,0.6167)^{\mathsf T}$；全国人口加权参照与27地区等权均值不同，不能据此推断跨年变化。`solve(S, d)` 解 $\mathbfit{S}\mathbfit{v}=\mathbfit{d}$，用于直接构造二次型。
+例3-6保留原27地区，更新为2023年耕地、林地和园地资源面积除以同年乡村人口，单位亩/人。原表面积$A$为千公顷、人口$N$为万人，换算公式为
+
+$$
+x=\frac{1.5A}{N}\quad\text{（亩/人）}.
+$$
+
+林地不是旧山地，地区资源也不是住户经营面积。给定参照由全国同口径比值构造，约为$(4.0443,8.9212,0.6167)^{\mathsf T}$；全国人口加权参照与27地区等权均值不同，不能据此推断跨年变化。`solve(S, d)` 解 $\mathbfit{S}\mathbfit{v}=\mathbfit{d}$，用于直接构造二次型。
 
 ```{r ch03-r-one-sample}
 # 面积千公顷/人口万人，再乘1.5，即亩/乡村居民。
@@ -405,7 +546,13 @@ print(round(stats.kendalltau(Z["x"], Z["y"], variant="b").statistic, 6))
 
 ### 单样本均值向量检验 {#ch03-py-one}
 
-使用2023年同年土地资源与乡村人口构造的耕地、林地、园地亩/人，公式为$1.5A/N$。全国参照约为(4.0443,8.9212,0.6167)，不是旧经营面积或跨年变化基准；代码独立读取数据及参照。
+使用2023年同年土地资源与乡村人口构造的耕地、林地、园地亩/人，计算式为
+
+$$
+x=\frac{1.5A}{N}\quad\text{（亩/人）}.
+$$
+
+全国参照约为(4.0443,8.9212,0.6167)，不是旧经营面积或跨年变化基准；代码独立读取数据及参照。
 
 ```{python ch03-py-one-sample}
 land = pd.read_csv("data/chapter03_land.csv")

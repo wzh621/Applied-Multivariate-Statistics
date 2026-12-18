@@ -4,37 +4,105 @@
 
 ## 计算口径 {#ch05-formulas}
 
-记待判观测为 $\mathbfit{x}$，第 $g$ 组的样本均值向量和样本协方差分别为 $\bar{\mathbfit{x}}_g$ 和 $\mathbfit{S}_g$。用各组自己的协方差做距离判别时，比较马氏距离平方
+记待判观测为 $\mathbfit{x}$，第 $g$ 组的样本均值向量和样本协方差分别为 $\bar{\mathbfit{x}}_g$ 和 $\mathbfit{S}_g$。用正定矩阵 $\mathbfit{M}_g$ 度量组内变异时，马氏距离平方为
+
+::: {#eq-discr-mahalanobis .textbook-equation}
 
 $$
-d_g^2(\mathbfit{x})=
-(\mathbfit{x}-\bar{\mathbfit{x}}_g)^{\mathsf T}
-\mathbfit{S}_g^{-1}
-(\mathbfit{x}-\bar{\mathbfit{x}}_g).
+d_{\mathrm M,g}^{\,2}(\mathbfit{x})=(\mathbfit{x}-\bar{\mathbfit{x}}_g)^{\mathsf T}\mathbfit{M}_g^{-1}(\mathbfit{x}-\bar{\mathbfit{x}}_g).
 $$
 
-若所有组共用协方差，设共有 $G$ 组，$n_g$ 为第 $g$ 组的样本数，$N=\sum_g n_g$。合并样本协方差按组内自由度加权
+[(5.1)](#eq-discr-mahalanobis){.textbook-equation-number}
+
+:::
+
+各组使用自己的协方差时，取 $\mathbfit{M}_g=\mathbfit{S}_g$；共用协方差时，取 $\mathbfit{M}_g=\mathbfit{S}_{\mathrm p}$。设共有 $K$ 组，$n_g$ 为第 $g$ 组的样本数，$n=\sum_{g=1}^K n_g$，合并样本协方差按组内自由度加权：
+
+::: {#eq-discr-pooled .textbook-equation}
 
 $$
-\mathbfit{S}_{\mathrm p}
-=\frac{\sum_g(n_g-1)\mathbfit{S}_g}{N-G}.
+\mathbfit{S}_{\mathrm p}=\frac{\sum_{g=1}^K(n_g-1)\mathbfit{S}_g}{n-K}.
 $$
 
-对于两组，Fisher 方向可取 $\mathbfit{w}=\mathbfit{S}_{\mathrm p}^{-1}(\bar{\mathbfit{x}}_1-\bar{\mathbfit{x}}_2)$。本章采用两组投影中心的中点作界。先验概率相同、错分损失相同时，在共协方差的正态判别模型下，这与线性判别分析（LDA）的最大后验规则一致。
+[(5.2)](#eq-discr-pooled){.textbook-equation-number}
 
-设第 $g$ 类先验概率为 $\pi_g$。在共协方差正态模型中，可按线性得分 $\delta_g(\mathbfit{x})$ 判断类别。对得分作指数归一化，得到模型下的后验概率
+:::
+
+对于两组，Fisher 方向可取
+
+::: {#eq-discr-fisher-direction .textbook-equation}
 
 $$
-\delta_g(\mathbfit{x})
-=\mathbfit{x}^{\mathsf T}\mathbfit{S}_{\mathrm p}^{-1}\bar{\mathbfit{x}}_g
--\frac12\bar{\mathbfit{x}}_g^{\mathsf T}\mathbfit{S}_{\mathrm p}^{-1}\bar{\mathbfit{x}}_g
-+\log \pi_g,
-\qquad
-\widehat P(g\mid\mathbfit{x})
-=\frac{\exp(\delta_g)}{\sum_h\exp(\delta_h)}.
+\mathbfit{a}=\mathbfit{S}_{\mathrm p}^{-1}\mathbfit{d},\qquad \mathbfit{d}=\bar{\mathbfit{x}}_1-\bar{\mathbfit{x}}_2.
 $$
 
-若使用各组不同的协方差，则二次判别得分由距离项 $-d_g^2/2$、对数行列式项 $-\tfrac12\log\det(\mathbfit{S}_g)$ 和先验项 $\log\pi_g$ 相加。距离判别仅使用第一项。
+[(5.3)](#eq-discr-fisher-direction){.textbook-equation-number}
+
+:::
+
+本章采用两组投影中心的中点作界。当
+
+::: {#eq-discr-fisher-cut .textbook-equation}
+
+$$
+\mathbfit{a}^{\mathsf T}\mathbfit{x}>\frac12\mathbfit{a}^{\mathsf T}(\bar{\mathbfit{x}}_1+\bar{\mathbfit{x}}_2)
+$$
+
+[(5.4)](#eq-discr-fisher-cut){.textbook-equation-number}
+
+:::
+
+时判入第1组，否则判入第2组；边界上的观测需约定归类规则。代码用 `w` 保存方向 $\mathbfit{a}$。先验概率相同、错分损失相同时，在共协方差的正态判别模型下，这与线性判别分析（LDA）的最大后验规则一致。
+
+设第 $g$ 类的先验概率为 $\pi_g$、条件密度为 $f_g$。贝叶斯公式给出后验概率：
+
+::: {#eq-discr-posterior .textbook-equation}
+
+$$
+\Pr(G=g\mid\mathbfit{X}=\mathbfit{x})=\frac{\pi_g f_g(\mathbfit{x})}{\sum_{h=1}^K\pi_h f_h(\mathbfit{x})}.
+$$
+
+[(5.5)](#eq-discr-posterior){.textbook-equation-number}
+
+:::
+
+若各组服从多元正态分布，均值为 $\mathbfit{\mu}_g$、协方差为 $\mathbfit{\Sigma}_g$，去掉各组共有的常数项，二次判别分析（QDA）的得分为
+
+::: {#eq-discr-qda .textbook-equation}
+
+$$
+\begin{aligned}
+\delta_g(\mathbfit{x})&=\log\pi_g-\frac12\log\det(\mathbfit{\Sigma}_g)\\
+&\quad-\frac12(\mathbfit{x}-\mathbfit{\mu}_g)^{\mathsf T}\mathbfit{\Sigma}_g^{-1}(\mathbfit{x}-\mathbfit{\mu}_g).
+\end{aligned}
+$$
+
+[(5.6)](#eq-discr-qda){.textbook-equation-number}
+
+:::
+
+若所有组共用协方差 $\mathbfit{\Sigma}$，进一步去掉不随类别变化的二次项，得到 LDA 得分：
+
+::: {#eq-discr-lda .textbook-equation}
+
+$$
+\begin{aligned}
+\delta_g(\mathbfit{x})&=\mathbfit{x}^{\mathsf T}\mathbfit{\Sigma}^{-1}\mathbfit{\mu}_g\\
+&\quad-\frac12\mathbfit{\mu}_g^{\mathsf T}\mathbfit{\Sigma}^{-1}\mathbfit{\mu}_g+\log\pi_g.
+\end{aligned}
+$$
+
+[(5.7)](#eq-discr-lda){.textbook-equation-number}
+
+:::
+
+实际计算用样本均值、样本协方差与给定或估计的先验概率代替总体参数，得到 $\widehat\delta_g$。对估计得分作指数归一化，即得到模型估计的后验概率：
+
+$$
+\widehat P(g\mid\mathbfit{x})=\frac{\exp\{\widehat\delta_g(\mathbfit{x})\}}{\sum_{h=1}^K\exp\{\widehat\delta_h(\mathbfit{x})\}}.
+$$
+
+QDA 同时考虑距离项、对数行列式项和先验项；只比较马氏距离的距离判别仅使用其中的距离项。
 
 回代用训练集评估训练所得的规则。留一交叉验证每次拿出一条训练记录，用其余记录重新估计均值与协方差，再预测被留出的记录。待判记录缺少真实类别，可报告预测类别和后验概率。
 

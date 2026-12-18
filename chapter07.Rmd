@@ -11,34 +11,79 @@
 
 ## 计算口径 {#ch07-formulas}
 
-设 $\mathbfit{z}$ 为标准化观测向量，$\mathbfit{f}$ 为共同因子，$\mathbfit{L}$ 为载荷矩阵，$\mathbfit{\varepsilon}$ 为独特成分。正交共同因子模型令因子协方差为单位矩阵、独特方差矩阵 $\mathbfit{\Psi}$ 为对角矩阵，并假设两部分不相关。
+设 $\mathbfit{Z}$ 为 $p$ 维标准化随机向量，$\mathbfit{F}$ 为 $q$ 维共同因子，$\mathbfit{L}$ 为载荷矩阵，$\mathbfit{\varepsilon}$ 为独特成分。共同因子模型及其逐变量形式与书稿一致。
+
+::: {#eq-fa-model .textbook-equation}
 
 $$
-\mathbfit{z}=\mathbfit{L}\mathbfit{f}+\mathbfit{\varepsilon},
-\qquad
-\mathbfit{R}_{\mathrm{model}}=\mathbfit{L}\mathbfit{L}^{\mathsf T}+\mathbfit{\Psi},
-\qquad
-h_j^2=\sum_{k=1}^{q}l_{jk}^2,\quad \psi_j=1-h_j^2.
+\begin{aligned}
+\mathbfit{Z} &= \mathbfit{L}\mathbfit{F}+\mathbfit{\varepsilon},\\
+Z_i &= \sum_{j=1}^{q}l_{ij}F_j+\varepsilon_i.
+\end{aligned}
 $$
 
-$\mathbfit{L}$ 的行对应变量，列对应因子，$h_j^2$ 是第 $j$ 个变量的共同度。主轴因子提取先估计相关矩阵对角线上的共同度，再迭代更新载荷和共同度，以拟合共同方差结构。认知测验主例使用三因子主轴解。地区诊断例另列主成分提取作对照：取相关矩阵的前两个单位特征向量，分别乘以特征值平方根，得到标准化总方差的低维近似。旋转成分与共同因子是不同的解释对象。
+[(7.1)](#eq-fa-model){.textbook-equation-number}
+
+:::
+
+正交模型假定两部分不相关，共同因子的协方差为单位矩阵，独特成分的协方差为对角矩阵 $\mathbfit{D}=\operatorname{diag}(\psi_1,\ldots,\psi_p)$。由模型得到
+
+::: {#eq-fa-covariance .textbook-equation}
+
+$$
+\operatorname{Cov}(\mathbfit{Z})=\mathbfit{L}\mathbfit{L}^{\mathsf T}+\mathbfit{D}.
+$$
+
+[(7.2)](#eq-fa-covariance){.textbook-equation-number}
+
+:::
+
+代码用样本相关矩阵估计上述相关结构。每个变量的共同度与特殊方差满足
+
+
+$$
+h_i^2=\sum_{j=1}^{q}l_{ij}^2,
+\qquad \psi_i=1-h_i^2.
+$$
+
+$\mathbfit{L}$ 的行对应变量，列对应因子，$h_i^2$ 是第 $i$ 个变量的共同度。主轴因子提取先估计相关矩阵对角线上的共同度，再迭代更新载荷和共同度，以拟合共同方差结构。认知测验主例使用三因子主轴解。地区诊断例另列主成分提取作对照：取相关矩阵的前两个单位特征向量，分别乘以特征值平方根，得到标准化总方差的低维近似。旋转成分与共同因子是不同的解释对象。
 
 对载荷右乘正交矩阵 $\mathbfit{Q}$ 得到旋转载荷 $\mathbfit{L}\mathbfit{Q}$。`Varimax` 在 Kaiser 行归一化后旋转，使每列的大、小载荷分得更清楚。旋转不改变共同度以及 $\mathbfit{L}\mathbfit{L}^{\mathsf T}$。为便于两种语言对照，输出按旋转后各列平方和降序排列，每列绝对值最大的载荷取正。旋转后列平方和一般会重新分配，原相关矩阵的特征值保持原样。
 
 用第 $i,j$ 对变量的相关 $r_{ij}$ 和控制其余变量的偏相关 $p_{ij}$ 计算 KMO。逐变量只汇总与某个变量有关的项，即得 MSA。Bartlett 球形检验考察总体相关矩阵是否为单位矩阵，常用卡方近似。
 
 $$
-\mathrm{KMO}=
-\frac{\sum_{i<j}r_{ij}^2}{\sum_{i<j}r_{ij}^2+\sum_{i<j}p_{ij}^2},
-\qquad
-\chi^2=-\left(n-1-\frac{2p+5}{6}\right)\log\det(\mathbfit{R}),
-\qquad
-\mathrm{df}=\frac{p(p-1)}2.
+\begin{aligned}
+\mathrm{KMO}&=\frac{\sum_{i<j}r_{ij}^2}{\sum_{i<j}r_{ij}^2+\sum_{i<j}p_{ij}^2},\\
+\chi^2&=-\left(n-1-\frac{2p+5}{6}\right)\log\det(\mathbfit{R}),\\
+\mathrm{df}&=\frac{p(p-1)}2.
+\end{aligned}
 $$
 
 这里 $n$ 是样本量，$p$ 是变量数。KMO、MSA 和 Bartlett 结果用于诊断相关结构。地区观测的抽样与分布条件需要另行评估。选几个因子还应结合碎石图、共同度、相关残差和载荷解释。
 
-本章用回归法得分系数 $\mathbfit{R}^{-1}\mathbfit{L}$，将标准化观测矩阵 $\mathbfit{Z}$ 乘以系数矩阵，得到观测在所选因子上的估计得分。得分依赖提取、旋转和符号约定，用于描述同批样本的位置，不是直接观测到的能力、福利或发展质量。
+书稿的回归因子得分对一个标准化观测列向量 $\mathbfit{z}$ 计算
+
+::: {#eq-fa-regression-score .textbook-equation}
+
+$$
+\widehat{\mathbfit{f}}=\mathbfit{L}^{\mathsf T}\mathbfit{R}_{\star}^{-1}\mathbfit{z}.
+$$
+
+[(7.3)](#eq-fa-regression-score){.textbook-equation-number}
+
+:::
+
+其中 $\mathbfit{R}_{\star}$ 是评分所用的相关矩阵，本章实现取可逆的样本相关矩阵 $\mathbfit{R}$。将 $n$ 个观测按行放进标准化数据矩阵 $\mathbfit{Z}_{\mathrm{data}}$，代码使用相同计算的行矩阵形式
+
+
+$$
+\mathbfit{B}=\mathbfit{R}^{-1}\mathbfit{L},
+\qquad
+\widehat{\mathbfit{F}}_{\mathrm{scores}}=\mathbfit{Z}_{\mathrm{data}}\mathbfit{B}.
+$$
+
+得分依赖提取、旋转和符号约定，用于描述同批样本的位置。
 
 ### 怎样从载荷证据形成名称 {#ch07-naming}
 
@@ -501,7 +546,13 @@ ggplot(load_cells, aes(轴, 指标, fill = 载荷)) +
   theme(panel.grid = element_blank())
 ```
 
-与前两例不同，本表两因子主轴解合法；共同度不是简单的成分保留方差。166轮达到共同度收敛，下面独立显示载荷、特殊方差、残差及各地区回归因子得分。得分使用样本相关矩阵，即 $\widehat{\mathbfit{F}}=\mathbfit{Z}\mathbfit{R}^{-1}\mathbfit{L}$，不是直接用载荷乘原始数据。
+与前两例不同，本表两因子主轴解合法；共同度不是简单的成分保留方差。166轮达到共同度收敛，下面独立显示载荷、特殊方差、残差及各地区回归因子得分。得分使用样本相关矩阵，即
+
+$$
+\widehat{\mathbfit{F}}_{\mathrm{scores}}=\mathbfit{Z}_{\mathrm{data}}\mathbfit{R}^{-1}\mathbfit{L}.
+$$
+
+输入是标准化观测，系数需要结合相关矩阵。
 
 ```{r ch07-r-extension-pa}
 extension_fit <- fit_case(as.matrix(extension2024[cols2024]))
@@ -794,7 +845,7 @@ cognitive_scores.insert(0, "student_id", cognitive["student_id"])
 print(cognitive_scores.head().round(4).to_string(index=False))
 ```
 
-得分按 $\widehat{\mathbfit{F}}=\mathbfit{Z}\mathbfit{R}^{-1}\mathbfit{L}$ 计算，可描述同批学生三个侧面的表现轮廓。回归得分不是直接观测的能力，不能据此作临床诊断、教育分流或固定能力标签；历史学生样本也不代表其他年代、年龄或语言环境。函数文档 [样本标准差](https://numpy.org/doc/stable/reference/generated/numpy.std.html) · [imshow()][ch07-py-imshow] · [色条][ch07-py-colorbar]
+按[式（7.3）](#eq-fa-regression-score)的行矩阵形式计算得分，可描述同批学生三个侧面的表现轮廓。回归得分不是直接观测的能力，不能据此作临床诊断、教育分流或固定能力标签；历史学生样本也不代表其他年代、年龄或语言环境。函数文档 [样本标准差](https://numpy.org/doc/stable/reference/generated/numpy.std.html) · [imshow()][ch07-py-imshow] · [色条][ch07-py-colorbar]
 
 ### 诊断例一：2024 年城镇居民消费组合 {#ch07-py-consumption}
 

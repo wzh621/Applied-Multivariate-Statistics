@@ -59,3 +59,18 @@ code { color: #a63355; }
   overflow-y: hidden;
   padding: .12em 0;
 }
+
+/* 纸书公式编号作为网页锚点，公式与编号共享一行。 */
+.book .book-body .textbook-equation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.75rem;
+}
+.book .book-body .textbook-equation > p {
+  min-width: 0;
+  margin: 0;
+}
+.book .book-body .textbook-equation-number {
+  white-space: nowrap;
+}

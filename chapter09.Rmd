@@ -4,44 +4,174 @@
 
 ## 计算口径 {#ch09-formulas}
 
-设 $n$ 个观测的两组变量分别有 $p$ 和 $q$ 列，标准化数据为 $\mathbfit{Z}_X$ 和 $\mathbfit{Z}_Y$。记 $\mathbfit{R}_{XX}$、$\mathbfit{R}_{YY}$ 为组内样本相关矩阵，$\mathbfit{R}_{XY}=\mathbfit{Z}_X^{\mathsf T}\mathbfit{Z}_Y/(n-1)$ 为组间样本相关矩阵。组内相关矩阵正定时，可以先按组白化，再做奇异值分解。
+设同一批 $n$ 个观测分别测得 $p$ 项 X 组指标和 $q$ 项 Y 组指标。将两组数据逐列标准化，得到 $\mathbfit{Z}_X$ 和 $\mathbfit{Z}_Y$。用 $n-1$ 作分母，计算两块组内相关矩阵和一块跨组相关矩阵。
+
+::: {#eq-cca-blocks .textbook-equation}
+
+$$
+\begin{aligned}
+\mathbfit{R}_{XX} &= \frac{\mathbfit{Z}_X^{\mathsf T}\mathbfit{Z}_X}{n-1}, &
+\mathbfit{R}_{YY} &= \frac{\mathbfit{Z}_Y^{\mathsf T}\mathbfit{Z}_Y}{n-1}, \\
+\mathbfit{R}_{XY} &= \frac{\mathbfit{Z}_X^{\mathsf T}\mathbfit{Z}_Y}{n-1}.
+\end{aligned}
+$$
+
+[(10.1)](#eq-cca-blocks){.textbook-equation-number}
+
+:::
+
+第一对典型变量是两组标准化变量各自的线性组合。取使两者相关最大的权重，同时约束两组得分的方差都等于 1。
+
+$$
+\begin{aligned}
+\operatorname{Corr}(U_1,V_1) &= \mathbfit{a}_1^{\mathsf T}\mathbfit{R}_{XY}\mathbfit{b}_1, \\
+\mathbfit{a}_1^{\mathsf T}\mathbfit{R}_{XX}\mathbfit{a}_1 &= 1, &
+\mathbfit{b}_1^{\mathsf T}\mathbfit{R}_{YY}\mathbfit{b}_1 &= 1.
+\end{aligned}
+$$
+
+随后各对在两组内分别与已提取的得分不相关。若两个组内相关矩阵均正定，分别右乘各自的逆平方根可将组内相关矩阵化为单位矩阵。这一步称为白化。白化后的跨组相关矩阵为
+
+::: {#eq-cca-whitened .textbook-equation}
+
+$$
+\mathbfit{K} = \mathbfit{R}_{XX}^{-1/2}\mathbfit{R}_{XY}\mathbfit{R}_{YY}^{-1/2}.
+$$
+
+[(10.2)](#eq-cca-whitened){.textbook-equation-number}
+
+:::
+
+按[第二章式（2.5）](multivariate-matrices.html#eq-matrix-svd) 对 $\mathbfit{K}$ 作奇异值分解，按降序排列的奇异值即各对的典型相关系数。
 
 $$
 \mathbfit{K}
-=\mathbfit{R}_{XX}^{-1/2}\mathbfit{R}_{XY}\mathbfit{R}_{YY}^{-1/2}
-=\mathbfit{L}\operatorname{diag}(\rho_1,\ldots,\rho_s)\mathbfit{M}^{\mathsf T},
-\qquad s=\min(p,q).
+= \mathbfit{L}\operatorname{diag}(\rho_1,\ldots,\rho_d)\mathbfit{M}^{\mathsf T},
+\qquad d=\min(p,q).
 $$
 
-记 $\mathbfit{l}_k$ 和 $\mathbfit{m}_k$ 分别为 $\mathbfit{L}$ 和 $\mathbfit{M}$ 的第 $k$ 列。第 $k$ 对的系数为 $\mathbfit{a}_k=\mathbfit{R}_{XX}^{-1/2}\mathbfit{l}_k$ 和 $\mathbfit{b}_k=\mathbfit{R}_{YY}^{-1/2}\mathbfit{m}_k$。把这些系数分别乘回标准化数据，得到 $U_k,V_k$ 的两列样本典型得分。每列得分的样本方差为 1，同组不同轴互不相关，两组得分的交叉相关矩阵为 $\operatorname{diag}(\rho_1,\ldots,\rho_s)$。本章将每对轴同时定向，使 X 组绝对值最大的组内载荷为正。
+记 $\mathbfit{l}_k$ 和 $\mathbfit{m}_k$ 分别为左右奇异向量矩阵的第 $k$ 列。将它们换回标准化数据的尺度，可得第 $k$ 对的权重。
 
-系数给出计算典型得分时各变量的权重。组内载荷是原变量与本组典型得分的相关，跨组载荷是原变量与另一组典型得分的相关。以 Y 组为例，若将第 $k$ 对 X 组的典型得分记为 $U_k$，则
+::: {#eq-cca-weights .textbook-equation}
 
 $$
+\mathbfit{a}_k = \mathbfit{R}_{XX}^{-1/2}\mathbfit{l}_k,
+\qquad
+\mathbfit{b}_k = \mathbfit{R}_{YY}^{-1/2}\mathbfit{m}_k.
+$$
+
+[(10.3)](#eq-cca-weights){.textbook-equation-number}
+
+:::
+
+把权重分别乘回两组标准化数据，得到样本典型得分列。
+
+$$
+\mathbfit{u}_k = \mathbfit{Z}_X\mathbfit{a}_k,
+\qquad
+\mathbfit{v}_k = \mathbfit{Z}_Y\mathbfit{b}_k.
+$$
+
+每列得分的样本方差为 1。同组不同轴互不相关，两组得分的交叉相关矩阵为 $\operatorname{diag}(\rho_1,\ldots,\rho_d)$。本章将每对轴同时定向，使 X 组绝对值最大的组内载荷为正。
+
+从第 $k$ 对开始的 Wilks 统计量用于检验其余总体典型相关是否全为零。
+
+::: {#eq-cca-wilks .textbook-equation}
+
+$$
+\begin{aligned}
+\Lambda_k &= \prod_{j=k}^d (1-\rho_j^2), \\
+\chi_k^2 &= -\left[n-1-\frac{p+q+1}{2}\right]\log\Lambda_k.
+\end{aligned}
+$$
+
+[(10.4)](#eq-cca-wilks){.textbook-equation-number}
+
+:::
+
+当 $\Lambda_k>0$ 时可取 [式（10.4）](#eq-cca-wilks) 中的对数。在观测独立、两组联合近似多元正态且矩阵条件良好时，$\chi_k^2$ 在零假设下近似服从卡方分布。其自由度为
+
+$$
+\mathrm{df} = (p-k+1)(q-k+1).
+$$
+
+地区案例用于描述样本结构，抽样独立性缺少直接依据。近乎完美的样本相关也可能来自指标定义上的联系、共线性或变量过多。每组去均值后的列空间至多有 $n-1$ 维。若 $p+q>n-1$ 且两组均满列秩，两组列空间必有非零交集，因而会出现样本典型相关等于 1。
+
+组内载荷是原变量与本组典型得分的相关，跨组载荷是原变量与另一组典型得分的相关。以 Y 组为例，先把跨组载荷逐项平方，再对 $q$ 项取平均，得到第 $k$ 对从 X 到 Y 的冗余。
+
+$$
+\begin{aligned}
 \operatorname{Red}_{Y\gets X,k}
-=\frac1q\sum_{j=1}^q\operatorname{cor}^2(Y_j,U_k)
-=\rho_k^2\frac1q\sum_{j=1}^q\operatorname{cor}^2(Y_j,V_k).
+&=\frac1q\sum_{j=1}^q\operatorname{cor}^2(Y_j,U_k) \\
+&=\rho_k^2\frac1q\sum_{j=1}^q\operatorname{cor}^2(Y_j,V_k).
+\end{aligned}
 $$
 
-这个方向性的冗余指数衡量一对典型变量能从 X 组概括多少 Y 组变量的平均方差。交换 X、Y 后可能得到不同数值。$\rho_k^2$ 本身衡量的是两项典型得分之间的关联。
-
-从第 $k$ 对开始的 Wilks 统计量为 $\Lambda_k=\prod_{j=k}^s(1-\rho_j^2)$，检验的是第 $k$ 对到最后一对的总体典型相关是否全为零。在观测独立、两组联合近似多元正态且矩阵条件良好时，$-[n-1-(p+q+1)/2]\log\Lambda_k$ 可用自由度 $(p-k+1)(q-k+1)$ 的卡方分布近似。地区案例用于描述这些表的样本结构，抽样独立性缺少直接依据。近乎完美的样本相关也可能来自指标在定义上的联系、共线性或变量过多，需要另外检查模型的灵敏度和样本外表现。每组去均值后的列空间至多有 $n-1$ 维。若 $p+q>n-1$ 且两组均满列秩，两个列空间必有非零交集，因而会出现样本典型相关等于 1。
+冗余衡量对侧得分所解释的本组原变量平均方差比例。交换 X、Y 后可能得到不同数值。$\rho_k^2$ 衡量的是两组同一对典型得分之间的关联。
 
 ### 两组各两个指标 {#ch09-worked}
 
-若 $\mathbfit{R}_{XX}=\mathbfit{R}_{YY}=\mathbfit{I}_2$，白化不改变组间相关矩阵。取 $\mathbfit{R}_{XY}=\bigl(\begin{smallmatrix}0.6&0.2\\0.2&0.6\end{smallmatrix}\bigr)$。将它乘以 $(1,1)^{\mathsf T}/\sqrt2$ 和 $(1,-1)^{\mathsf T}/\sqrt2$，分别得到原向量的 $0.8$ 倍和 $0.4$ 倍。这两个正交单位向量可同时作为左右奇异向量。第一对得分用两组各自的标准化和，第二对用标准化差，典型相关分别是 $0.8$ 和 $0.4$。第一轴 Y 组内两个载荷均为 $1/\sqrt2$，所以该轴从 X 到 Y 的冗余指数为 $0.8^2(1/2)=0.32$。
+两组已白化，组内相关矩阵均为 $\mathbfit{I}_2$。按[式（10.2）](#eq-cca-whitened)，白化后的跨组矩阵为
+
+$$
+\mathbfit{K}=\mathbfit{R}_{XY}
+=\begin{pmatrix}0.6&0.2\\0.2&0.6\end{pmatrix}.
+$$
+
+将 $\mathbfit{K}$ 分别乘以下列两个单位向量，可以直接核对两根。
+
+$$
+\begin{aligned}
+\mathbfit{K}\frac{1}{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix}
+&=0.8\frac{1}{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix}, \\
+\mathbfit{K}\frac{1}{\sqrt2}\begin{pmatrix}1\\-1\end{pmatrix}
+&=0.4\frac{1}{\sqrt2}\begin{pmatrix}1\\-1\end{pmatrix}.
+\end{aligned}
+$$
+
+两个正交单位向量可同时作为左、右奇异向量。按[式（10.3）](#eq-cca-weights)，两组第一对得分用标准化和，第二对用标准化差。第一轴 Y 组内两个载荷均为 $1/\sqrt2$，故
+
+$$
+\operatorname{Red}_{Y\gets X,1}
+=0.8^2\times\frac{(1/\sqrt2)^2+(1/\sqrt2)^2}{2}
+=0.32.
+$$
 
 ### 三张地区表的指标 {#ch09-data}
 
-每张地区表各有 31 行。各组短名的编号按本表列顺序读取，完整数据和口径见项目内的数据字典。
+工业与农业表各31行，行业投资增速与结构表为26个完整地区。各组短名的编号按本表列顺序读取，完整数据和口径见项目内的数据字典。
 
 | 案例 | X 组，按列顺序 | Y 组，按列顺序 |
 |:--|:--|:--|
-| 2022 年规模以上工业企业 | 资产总计、平均用工人数、营业成本、销售费用、管理费用、财务费用 | 利润总额、营业收入 |
-| 农业投入与产出 | 人均耕地、单位面积化肥施用量、单位面积农用机械动力 | 农业产值、农村居民家庭人均经营纯收入、谷物单产 |
-| 2010 年行业投资与产值 | 建筑业、批发和零售业、金融业、房地产业的固定资产投资 | 同序四行业的生产总值 |
+| 2024年规模以上工业企业 | 资产总计、平均用工人数、营业成本、销售费用、管理费用、财务费用 | 利润总额、营业收入 |
+| 2024农业条件与产出收入 | 人均总播种面积、每公顷播种化肥折纯量、每公顷播种机械动力 | 农业总产值、农村居民人均经营净收入、谷物单产 |
+| 2024行业投资增长与结构 | 建筑、批零、金融、房地产投资同比增速（%） | 同序行业增加值占GDP比重（%） |
 
-工业表的平均用工人数单位为万人，其他指标单位为亿元。农业和行业投资表的变量单位见数据字典。[《中国统计年鉴 2023》表 13-3][ch09-industry-source] · [《中国统计年鉴 2011》表 10-22][ch09-agriculture-source] · [表 2-15][ch09-investment-source]
+三个案例分别回答不同的问题：
+
+- **工业案例：** 两组经营金额和用工规模之间的强关联，主要反映地区规模与会计指标联系，还是包含其他可解释的信息？用删去营业成本的对照检查结论对指标组合的依赖。
+- **农业案例：** 人口对应播种作业规模、施肥和机械强度，分别与农业总产值、经营净收入及单产的哪些组合相联系？根据载荷识别真正被这对得分代表的指标，避免把组名当作整体效率。
+- **行业投资案例：** 当年投资增速的组合是否与同期行业增加值构成相关？明确增速与份额的不同含义，并检查极端地区对拟合内结果的影响。
+
+工业表的用工为万人，金额为亿元。农业原相对指标仍采用相对量，但总播种面积不是旧耕地经营存量；经营净收入不是旧纯收入。行业投资绝对额未取得同年公开表，故重设为投资增速与增加值构成的关联，不能视为原规模案例的等价年度更新。建筑业投资增速在北京、河北、河南、海南、宁夏留空，采用其余26地，空白不填0。[完整来源、原表、单位及替代口径](data/chapter09-sources.md)。
+
+对第 $i$ 个地区，记 $B_i$ 为总播种面积（千公顷），$N_i$ 为年末乡村常住人口（万人），$F_i$ 为化肥折纯量（万吨），$M_i$ 为机械总动力（万千瓦）。农业前三项相对指标按下式构造。
+
+$$
+x_{i1}=\frac{1.5 B_i}{N_i},\qquad
+x_{i2}=\frac{10 F_i}{B_i},\qquad
+x_{i3}=\frac{10 M_i}{B_i}.
+$$
+
+记 $A_{ij}$ 为地区 $i$ 的第 $j$ 个行业增加值，$G_i$ 为地区生产总值，均以亿元计。行业案例的 Y 组计算同期行业占比。
+
+$$
+y_{ij}=100\frac{A_{ij}}{G_i}.
+$$
+
+X 组直接采用官方同比增速。两组单位均为百分比，一组比较前后两年，另一组描述当期构成。
+
+农业$x_1$的分母为年末乡村常住人口；$y_2$直接来自住户调查的农村居民人均经营净收入，并非将经营收入总量除以同一个$N$构造。两者的统计总体与人口口径有所不同，不能声称它们在数值上共享同一分母。解释时仍应考虑人口、住户及农业与非农业经营构成。
 
 ## R 实验 {#ch09-r}
 
@@ -51,6 +181,21 @@ $$
 
 ```{r ch09-r-fit}
 load("data/chapter09.rda")
+# 显式展示相对量构造；不使用旧Excel覆盖新输入，不提前舍入。
+agriculture <- agriculture_inputs |>
+  dplyr::transmute(region,
+    x1 = 1.5 * sown_area_thousand_ha / rural_population_10k,
+    x2 = 10 * fertilizer_10k_t / sown_area_thousand_ha,
+    x3 = 10 * machinery_power_10k_kw / sown_area_thousand_ha,
+    y1 = farming_output_100m_yuan, y2 = operating_income, y3 = grain_yield)
+# 公开空白保留NA，只在这项新问题中使用完整案例。
+use_sector <- complete.cases(investment_inputs)
+investment <- data.frame(region = investment_inputs$region[use_sector])
+for (j in 1:4) {
+  investment[[paste0("x", j)]] <- investment_inputs[use_sector, j + 1]
+  investment[[paste0("y", j)]] <- 100 * sector_values[use_sector, j + 2] / sector_values$gdp[use_sector]
+}
+investment <- investment[c("region", paste0("x", 1:4), paste0("y", 1:4))]
 
 inverse_sqrt <- function(r) {
   # R = Q diag(d) Q^T，因此 R^(-1/2) = Q diag(1/sqrt(d)) Q^T。
@@ -111,12 +256,12 @@ fits_cca <- lapply(tables_cca, fit_cca)
 
 ### 原始数据与主要结果 {#ch09-r-results}
 
-表中 `x1`、`y1` 等是本案例内的短名。使用数据字典核对字段的含义及原稿所列口径。下面各取前三行预览，拟合使用每张表的全部 31 行。
+表中 `x1`、`y1` 等是本案例内的短名。使用数据字典核对字段的含义及原稿所列口径。下面显示每张表的完整分析数据，拟合使用工业/农业的31行与行业增长/结构表的26个完整地区。
 
 ```{r ch09-r-input-preview, results="asis"}
 for (case in names(tables_cca)) {
   cat("\n\n**", case, "**\n\n", sep = "")
-  print(knitr::kable(head(tables_cca[[case]], 3)))
+  print(knitr::kable(tables_cca[[case]], digits = 4))
   cat("\n\n")
 }
 ```
@@ -159,6 +304,25 @@ for (case in names(fits_cca)) {
   cat("\n\n")
 }
 ```
+
+**工业结果怎样读。** 第一根约0.999971，两侧冗余约90.63%和96.39%，主要概括经营规模及相关会计金额的共变。营业成本与营业收入的相关约0.999581，因此接近1的典型相关需要结合指标定义理解。第二根约0.583729，但余根参考$p\approx0.0594$，不作0.05水平下显著的解释。高样本相关本身不能证明费用增加带来利润增长或具有稳定的样本外预测能力。
+
+**农业结果怎样读。** 第一根约0.651639，第一步参考$p\approx0.0335$；从第二根起算的$p\approx0.4778$，故主要解释第一对。条件组的人均播种载荷约0.7621，化肥、机械强度仅约0.1487、0.2451；产出收入组的经营净收入载荷约0.9882，谷物单产约0.5167，农业总产值仅约0.1695。这对轴更集中于人口对应播种与经营收入的联系，不能概括为三项生产条件与所有产出的普遍强关联。经营收入与对侧条件得分的跨组载荷约0.6439，两侧冗余约9.38%和18.01%，需与典型相关一并阅读。
+
+以农业数据中的北京为例，按 [式（10.3）](#eq-cca-weights) 取得第一对权重，再与两组标准化指标分别作内积。代入值保留六位小数。
+
+$$
+\begin{aligned}
+u_{11}&\approx 1.026414(-1.043576)+0.486807(1.007028)\\
+      &\quad +0.593336(0.164105)\approx-0.4835,\\
+v_{11}&\approx -0.003101(-1.412263)+0.925657(-2.373236)\\
+      &\quad +0.166068(-0.064056)\approx-2.2031.
+\end{aligned}
+$$
+
+例如，浙江第一对坐标约为$(-0.5719,1.4185)$，黑龙江约为$(2.8344,1.0342)$；两地在这两个组合上的相对位置不同，可进一步核查经营活动、作物和人口结构。单个地区离$u=v$线较远不等于低效，两项得分差也不是产出缺口。
+
+**行业投资结果怎样读。** 第一根约0.829990，参考$p\approx0.0289$；第二根约0.408360，余根$p\approx0.8836$。X组最突出的载荷是房地产投资增速0.9750，Y组建筑业份额约0.6152、金融业份额约0.5743，批零份额约−0.4604，构成同向与反向的结构对比。不能将一个组合的相关称为四行业都普遍同步，更不能推断房地产投资增长造成这些行业份额改变。第一对两侧冗余20.92%、16.70%也显示它对全部原指标的概括有限。
 
 用工业表核对第一位地区的两组得分。矩阵乘法对应每个标准化指标乘上自己的系数，再按组求和。输出两对典型变量的得分，并与拟合对象中同一行比较。
 
@@ -209,6 +373,17 @@ colnames(compare_cca) <- c("第一对", "第二对")
 knitr::kable(compare_cca, digits = 6)
 ```
 
+删去营业成本后，第一根仍约0.994355，第二根降至约0.359626。这个变化显示指标组合会影响结果，但其余金额指标仍可表达地区经营规模，不能认为删一列就已消除全部会计或规模联系。
+
+行业增长与结构结果含极端地区，正式结果保留26地。下面仅作敏感性对照，不以删样本取得更好结论。
+
+```{r ch09-r-sector-sensitivity}
+sector_check <- investment[!investment$region %in% c("西藏", "陕西"), ]
+fit_cca(sector_check)$rho
+```
+
+暂留出两地后，24个地区重新拟合的第一根约为0.674679，按 [式（10.4）](#eq-cca-wilks)计算的整体参考$p\approx0.2425$。相关减弱与样本量变动共同提醒我们：原结果对少数地区敏感；这只是敏感性对照，正式模型仍保留26地。
+
 进一步判断稳定性时，应在训练数据上估计均值、标准差与权重，再用同样的变换计算留出地区的得分。先重新拟合再计算该批数据的相关，得到的仍是拟合内结果。
 
 [ch09-r-scale]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/scale.html
@@ -228,10 +403,30 @@ import pandas as pd
 from scipy.stats import chi2
 import matplotlib.pyplot as plt
 
+# 从同源组件独立构造相对量，全部路径均相对于讲义项目。
+raw_agri = pd.read_csv("data/chapter09_agriculture_inputs.csv")
+agriculture_py = pd.DataFrame({
+    "region": raw_agri["region"],
+    "x1": 1.5 * raw_agri["sown_area_thousand_ha"] / raw_agri["rural_population_10k"],
+    "x2": 10 * raw_agri["fertilizer_10k_t"] / raw_agri["sown_area_thousand_ha"],
+    "x3": 10 * raw_agri["machinery_power_10k_kw"] / raw_agri["sown_area_thousand_ha"],
+    "y1": raw_agri["farming_output_100m_yuan"],
+    "y2": raw_agri["operating_income"], "y3": raw_agri["grain_yield"],
+})
+growth_py = pd.read_csv("data/sources/chapter09/sector-investment-growth-2024.csv")
+value_py = pd.read_csv("data/sources/chapter09/sector-value-added-2024.csv")
+assert growth_py["region"].equals(value_py["region"])
+use_sector = growth_py.iloc[:, 1:].notna().all(axis=1)
+investment_py = pd.DataFrame({"region": growth_py.loc[use_sector, "region"]})
+for j in range(1, 5):
+    investment_py[f"x{j}"] = growth_py.loc[use_sector].iloc[:, j]
+    investment_py[f"y{j}"] = 100 * value_py.loc[use_sector].iloc[:, j + 1] / value_py.loc[use_sector, "gdp"]
+investment_py = investment_py[["region"] + [f"x{j}" for j in range(1, 5)] + [f"y{j}" for j in range(1, 5)]]
+
 tables_cca = {
     "工业": pd.read_csv("data/chapter09_industry.csv"),
-    "农业": pd.read_csv("data/chapter09_agriculture.csv"),
-    "行业投资": pd.read_csv("data/chapter09_investment.csv"),
+    "农业": agriculture_py,
+    "行业投资": investment_py,
 }
 
 def inverse_sqrt(r):
@@ -290,7 +485,7 @@ fits_cca = {name: fit_cca(data) for name, data in tables_cca.items()}
 
 ### 原始数据与主要结果 {#ch09-py-results}
 
-每表预览前三行。典型相关、冗余及 Wilks 统计量均用每张表的全部行计算。两个冗余方向分别表示从另一组概括 X 的平均方差和从另一组概括 Y 的平均方差。
+下面显示每张表的完整分析数据。典型相关、冗余及 Wilks 统计量均用每张表的全部行计算。两个冗余方向分别表示从另一组概括 X 的平均方差和从另一组概括 Y 的平均方差。
 
 ```{python ch09-py-summary}
 def roots_cca(fit):
@@ -312,8 +507,8 @@ def roots_cca(fit):
     })
 
 for name, fit in fits_cca.items():
-    print(f"\n{name}：原表前三行")
-    print(tables_cca[name].head(3).to_string(index=False))
+    print(f"\n{name}：完整分析数据")
+    print(tables_cca[name].to_string(index=False))
     print(f"\n{name}：典型相关与冗余")
     print(roots_cca(fit).to_string(index=False, float_format=lambda x: f"{x:.6g}"))
 ```
@@ -372,11 +567,22 @@ result_cca = pd.DataFrame(
 print(result_cca.round(6).to_string())
 ```
 
-工业表的两对典型相关约为 $0.99998$ 和 $0.45327$，删去营业成本后约为 $0.99475$ 和 $0.31676$。其余指标构成的第一对仍有很强的关联。农业表的第一对相关约为 $0.73022$，其中人均经营纯收入与投入组第一得分的跨组载荷约为 $0.718$，投入组第一得分平均概括了三个产出指标约 $18.4\%$ 的样本方差。行业投资表的前两对相关约为 $0.95517$ 和 $0.90682$，对 Y 组的冗余约为 $69.1\%$ 和 $12.0\%$。尽管第二对相关也很高，它概括的原指标方差较少。
+```{python ch09-py-sector-sensitivity}
+sector_check = tables_cca["行业投资"].loc[~tables_cca["行业投资"]["region"].isin(["西藏", "陕西"])]
+print("留出两地的敏感性对照：", fit_cca(sector_check)["rho"].round(6))
+```
 
-[ch09-industry-source]: https://www.stats.gov.cn/sj/ndsj/2023/html/C13-03.jpg
-[ch09-agriculture-source]: https://www.stats.gov.cn/sj/ndsj/2011/html/J1022C.HTM
-[ch09-investment-source]: https://www.stats.gov.cn/sj/ndsj/2011/html/C0215C.HTM
+**工业案例。** 两根约0.999971、0.583729，第二根的余根参考$p\approx0.0594$，不在0.05水平下作显著解释。第一对两侧冗余约90.63%、96.39%，反映所选经营规模与会计金额的共同变动。营业成本与营业收入相关约0.999581；删除营业成本后两根仍约0.994355、0.359626，说明其余金额和地区规模的联系仍存在。这个对照没有识别费用对利润的因果作用。
+
+**农业案例。** 第一根约0.651639，第一步参考$p\approx0.0335$，第二根起算的$p\approx0.4778$。X组人均播种载荷0.7621，而肥料、机械强度仅0.1487、0.2451；Y组经营净收入0.9882、谷物单产0.5167、农业总产值0.1695。因而这一对主要联系人口对应播种与经营收入，不代表农业条件和各项产出都被充分解释。经营收入的跨组载荷约0.6439，双向冗余约9.38%、18.01%。经营收入来自住户调查，人口对应播种则用年末乡村人口构造，两者并非同一数值分母；还需结合农业/非农业经营和人口构成理解。
+
+浙江两组第一得分约$(-0.5719,1.4185)$，黑龙江约$(2.8344,1.0342)$。它们说明地区在两个组合中的位置可有差异，得分差不是效率或产出缺口，图上$u=v$也不是达标线。
+
+**行业投资案例。** 第一根约0.829990，参考$p\approx0.0289$，第二根约0.408360且余根$p\approx0.8836$。首对X侧主要为房地产投资增速（载荷0.9750）；Y侧建筑业、金融业份额分别约0.6152、0.5743，批零份额约−0.4604，反映特定结构对比，不能称为四行业的普遍增长关系。两侧冗余仅20.92%、16.70%。西藏第一对得分约3.3583、3.8477，远离多数地区；暂留出西藏和陕西后，24地拟合首根约0.674679，按 [式（10.4）](#eq-cca-wilks) 得到整体参考$p\approx0.2425$。正式主结果仍保留26地，该对照提示极端地区与样本规模敏感性。应进一步核查低基数、产业构成和时间滞后，不用一年同期横截面的相关判断投资回报或因果效果。
+
+[ch09-industry-source]: https://www.stats.gov.cn/sj/ndsj/2025/html/C13-03.jpg
+[ch09-agriculture-source]: https://www.stats.gov.cn/sj/ndsj/2025/html/C06-31.jpg
+[ch09-investment-source]: https://www.stats.gov.cn/sj/ndsj/2025/html/C10-18.jpg
 [ch09-py-std]: https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.std.html
 [ch09-py-eigh]: https://numpy.org/doc/stable/reference/generated/numpy.linalg.eigh.html
 [ch09-py-svd]: https://numpy.org/doc/stable/reference/generated/numpy.linalg.svd.html

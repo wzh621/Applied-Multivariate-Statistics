@@ -4,55 +4,132 @@
 
 ## 计算口径 {#ch06-formulas}
 
-将 $n$ 个样本（$n\geq2$）的 $p$ 项观测记为 $\mathbfit{X}=(x_{ij})_{n\times p}$，第 $j$ 列的样本均值和样本标准差分别为 $\bar x_j$ 和 $s_j$。仅中心化得到 $\mathbfit{X}_{\mathrm c}=(x_{ij}-\bar x_j)_{n\times p}$。当各列的 $s_j>0$ 时，再按列除以 $s_j$，得到标准化矩阵 $\mathbfit{Z}=(z_{ij})_{n\times p}$，其中 $z_{ij}=(x_{ij}-\bar x_j)/s_j$。
-
-用 $\mathbfit{W}=(w_{ij})_{n\times p}$ 统一表示代入 PCA 公式的数据矩阵。协方差矩阵 PCA 取 $\mathbfit{W}=\mathbfit{X}_{\mathrm c}$。相关矩阵 PCA 取 $\mathbfit{W}=\mathbfit{Z}$，本章农业案例采用这一尺度。
-
-对 $\mathbfit{C}=\mathbfit{W}^{\mathsf T}\mathbfit{W}/(n-1)$ 作谱分解。将单位特征向量 $\mathbfit{v}_k$ 按特征值 $\lambda_k$ 降序排在 $\mathbfit{V}$ 的各列。主成分得分矩阵为
+把 $n$ 个样本的 $p$ 项观测写为 $\mathbfit{X}=(x_{ij})_{n\times p}$。记第 $j$ 列的样本均值为 $\bar x_j$，样本标准差为 $s_j$。中心化矩阵和标准化矩阵的元素分别为
 
 $$
-\mathbfit{C}=\mathbfit{V}\mathbfit{\Lambda}\mathbfit{V}^{\mathsf T},
+(\mathbfit{X}_{\mathrm c})_{ij}=x_{ij}-\bar x_j,
 \qquad
-\mathbfit{T}=\mathbfit{W}\mathbfit{V},
+z_{ij}=\frac{x_{ij}-\bar x_j}{s_j}\quad(s_j>0).
+$$
+
+统一用 $\mathbfit{W}$ 表示代入 PCA 的矩阵。用协方差做 PCA 时取中心化矩阵，用相关矩阵做 PCA 时取标准化矩阵 $\mathbfit Z$。本章农业案例采用后一种。两种情形下，$\mathbfit W$ 的各列均值都是零，其样本协方差矩阵为
+
+::: {#eq-pca-covariance .textbook-equation}
+
+$$
+\mathbfit{C}=\frac{1}{n-1}\mathbfit{W}^{\mathsf T}\mathbfit{W}.
+$$
+
+[(6.1)](#eq-pca-covariance){.textbook-equation-number}
+
+:::
+
+将单位特征向量 $\mathbfit v_k$ 按特征值 $\lambda_k$ 从大到小排在 $\mathbfit V$ 的各列，记 $\mathbfit\Lambda=\operatorname{diag}(\lambda_1,\ldots,\lambda_p)$。按[第二章式（2.4）](multivariate-matrices.html#eq-matrix-spectral)，协方差矩阵可以沿各特征向量方向拆开。
+
+::: {#eq-pca-spectral-decomposition .textbook-equation}
+
+$$
+\mathbfit{C}=\mathbfit{V}\mathbfit{\Lambda}\mathbfit{V}^{\mathsf T}
+ =\sum_{j=1}^{p}\lambda_j\mathbfit{v}_j\mathbfit{v}_j^{\mathsf T}.
+$$
+
+[(6.2)](#eq-pca-spectral-decomposition){.textbook-equation-number}
+
+:::
+
+将每个样本投影到各主轴后，得分排成矩阵 $\mathbfit T$。得分的样本协方差矩阵是对角矩阵。
+
+::: {#eq-pca-scores .textbook-equation}
+
+$$
+\mathbfit{T}=\mathbfit{W}\mathbfit{V},\qquad
+ \frac{1}{n-1}\mathbfit{T}^{\mathsf T}\mathbfit{T}
+ =\mathbfit{V}^{\mathsf T}\mathbfit{C}\mathbfit{V}
+ =\mathbfit{\Lambda}.
+$$
+
+[(6.3)](#eq-pca-scores){.textbook-equation-number}
+
+:::
+
+因此第 $k$ 个主成分的样本方差为 $\lambda_k$，任意两列得分的样本协方差为零。第 $k$ 轴的方差解释率和前 $m$ 轴的累计解释率分别为
+
+$$
+\eta_k=\frac{\lambda_k}{\sum_{h=1}^{p}\lambda_h},
 \qquad
-\frac{\mathbfit{T}^{\mathsf T}\mathbfit{T}}{n-1}=\mathbfit{\Lambda}.
+E_m=\sum_{k=1}^{m}\eta_k.
 $$
-
-$\mathbfit{T}$ 的每行对应一个地区或观测，每列对应一个主成分。第一列的样本方差最大，各列样本协方差为零。第 $k$ 个主成分的方差解释率为 $\lambda_k/\sum_{h=1}^{p}\lambda_h$。保留前 $m$ 个主成分时，可用 $\widehat{\mathbfit{W}}=\mathbfit{T}_{(m)}\mathbfit{V}_{(m)}^{\mathsf T}$ 进行近似重构，其中下标 $(m)$ 表示对应矩阵的前 $m$ 列。
-
-相关阵 PCA 中，记 $v_{jk}$ 为变量 $j$ 在第 $k$ 个单位特征向量中的系数，$\mathbfit{z}_j$ 为 $\mathbfit{Z}$ 的第 $j$ 列，$\mathbfit{t}_k$ 为 $\mathbfit{T}$ 的第 $k$ 列，$\ell_{jk}$ 为两列的样本相关系数。对 $\lambda_k>0$，
-
-$$
-\ell_{jk}=\operatorname{cor}(\mathbfit{z}_j,\mathbfit{t}_k)
-=\sqrt{\lambda_k}\,v_{jk},
-\qquad
-\frac{\ell_{jk}^{\,2}}{\sum_{h=1}^{p}\ell_{hk}^{2}}=v_{jk}^{\,2}.
-$$
-
-特征向量系数 $v_{jk}$ 用于计算得分，相关载荷 $\ell_{jk}$ 用于读方向和相关强度，$100v_{jk}^{2}\%$ 则表示变量 $j$ 对第 $k$ 个主成分的相对贡献。各变量在**同一个主成分**内的相对贡献合计 100%。
 
 ### 协方差矩阵的谱截断 {#ch06-spectrum-truncation}
 
-完整谱分解恢复原矩阵。保留前 $k$ 个方向时，得到秩至多为 $k$ 的近似矩阵
+完整谱分解恢复原矩阵。保留前 $k$ 个方向时，得到秩至多为 $k$ 的近似矩阵。
+
+::: {#eq-pca-cov-truncation .textbook-equation}
 
 $$
-\mathbfit{C}_k=\sum_{j=1}^{k}\lambda_j\mathbfit{v}_j\mathbfit{v}_j^{\mathsf T}.
+\mathbfit{C}_k=\sum_{j=1}^{k}\lambda_j\mathbfit{v}_j\mathbfit{v}_j^{\mathsf T},
+ \qquad \mathbfit{C}\approx\mathbfit{C}_k.
 $$
+
+[(6.4)](#eq-pca-cov-truncation){.textbook-equation-number}
+
+:::
 
 $\mathbfit{C}_k$ 也是用前 $k$ 个主成分重构分析矩阵 $\mathbfit{W}$ 后所得的样本协方差。Frobenius 范数是矩阵各元素平方和的平方根。算子 2-范数是单位向量经矩阵作用后的最大欧氏长度，等于最大奇异值。
 
-Eckart–Young–Mirsky 定理表明，一般矩阵保留最大的 $k$ 个奇异值及对应奇异向量，便能在秩至多为 $k$ 的近似中，同时达到这两种范数下的最小误差。协方差矩阵半正定，奇异值恰等于其非负特征值，所以谱截断误差为
+Eckart–Young–Mirsky 定理表明，一般矩阵保留最大的 $k$ 个奇异值及相应奇异向量，可在秩至多为 $k$ 的近似中同时使这两种误差最小。协方差矩阵半正定，奇异值等于非负特征值。若 $k<p$，两种误差为
 
 $$
+\begin{aligned}
 \lVert\mathbfit{C}-\mathbfit{C}_k\rVert_{\mathrm F}
-=\sqrt{\sum_{j>k}\lambda_j^2},
-\qquad
+  &=\sqrt{\sum_{j=k+1}^{p}\lambda_j^2},\\
 \lVert\mathbfit{C}-\mathbfit{C}_k\rVert_2
-=\lambda_{k+1},
+  &=\lambda_{k+1}.
+\end{aligned}
 $$
 
-保留全部方向时，两种误差均为零。下文用三个数字描述截断结果。方差保留比例为 $\sum_{j\leq k}\lambda_j/\sum_j\lambda_j$。协方差相对 Frobenius 误差以上式第一个误差除以 $\lVert\mathbfit{C}\rVert_{\mathrm F}$。谱范数误差直接报告绝对值 $\lambda_{k+1}$。它们分别描述保留的方差、协方差矩阵的整体改变量、以及近似误差影响最大的方向上的改变量。
+保留全部方向时两种误差均为零。下文用 $E_k$ 表示保留方差的比例，用 Frobenius 误差除以 $\lVert\mathbfit{C}\rVert_{\mathrm F}$ 得到相对误差，同时报告绝对谱范数误差。
 
+### 载荷与原数据重构
+
+记 $v_{jk}$ 为变量 $j$ 在第 $k$ 个特征向量中的系数。相关载荷 $\ell_{jk}$ 是 $\mathbfit W$ 的第 $j$ 列和 $\mathbfit T$ 的第 $k$ 列的样本相关系数。当 $c_{jj}$、$\lambda_k$ 均为正时，用 [式（6.2）](#eq-pca-spectral-decomposition) 的特征向量关系可得到
+
+::: {#eq-pca-correlation-loading .textbook-equation}
+
+$$
+\ell_{jk}
+ =\frac{\sqrt{\lambda_k}\,v_{jk}}{\sqrt{c_{jj}}}.
+$$
+
+[(6.5)](#eq-pca-correlation-loading){.textbook-equation-number}
+
+:::
+
+相关矩阵 PCA 中各 $c_{jj}=1$。因此可直接用特征值和特征向量系数计算载荷，并求出变量在同一轴内的相对贡献。
+
+$$
+\ell_{jk}=\sqrt{\lambda_k}\,v_{jk},
+\qquad
+\frac{\ell_{jk}^{,2}}{\sum_{h=1}^p\ell_{hk}^{,2}}=v_{jk}^{,2}.
+$$
+
+特征向量系数用于计算得分，载荷给出相关的方向和强度，$100v_{jk}^2\%$ 则是变量 $j$ 对第 $k$ 轴的贡献百分比。各变量在**同一个主成分**内的贡献合计 100%。
+
+若 $\mathbfit{V}_m$ 与 $\mathbfit{T}_m$ 分别取前 $m$ 列主轴和得分，原数据的重构及其平方误差满足
+
+::: {#eq-pca-reconstruction .textbook-equation}
+
+$$
+\widehat{\mathbfit{W}}=\mathbfit{T}_m\mathbfit{V}_m^{\mathsf T},\qquad
+ \frac{1}{n-1}\|\mathbfit{W}-\widehat{\mathbfit{W}}\|_{\mathrm F}^2
+ =\sum_{k=m+1}^{p}\lambda_k.
+$$
+
+[(6.6)](#eq-pca-reconstruction){.textbook-equation-number}
+
+:::
+
+数据重构按舍弃特征值求和，协方差的平方 Frobenius 误差按舍弃特征值的平方求和。这两个量分别描述数据矩阵和协方差矩阵的近似质量。
 
 ## R 实验 {#ch06-r}
 
@@ -302,7 +379,13 @@ $$
  x_5=G,\quad x_6=F,\quad x_7=M,\quad x_9=1.5B/N.
 $$
 
-$x_8$直接采用年鉴的谷物单产。以黑龙江为例，2024年粮食总产量为8001.7万吨、乡村人口968万人，故 $x_5=8001.7$ 万吨，$x_2=1000\times8001.7/968\approx8266.219$ 千克/人。二者分别描述地区粮食总规模与人口对应产量，不能互称。
+$x_8$直接采用年鉴的谷物单产。以黑龙江为例，2024年粮食总产量为8001.7万吨、乡村人口968万人，故 $x_5=8001.7$ 万吨。折合乡村人均产量（千克/人）为
+
+$$
+x_2=\frac{1000\times8001.7}{968}\approx8266.219.
+$$
+
+二者分别描述地区粮食总规模与人口对应产量，不能互称。
 
 $x_2$为生产量而非原住户售粮量，$x_3$按人而非按户，$x_4$仅为灌溉设施的实物代理而非货币固定资产，$x_9$为播种作业规模而非住户经营耕地存量。乡村人口不等于农业就业人数。相对项共享人口分母，总量项也可能随地区规模共同变化；逐列标准化统一计量尺度，不能自动消除这些结构因素。
 
@@ -861,7 +944,13 @@ $$
  x_5=G,\quad x_6=F,\quad x_7=M,\quad x_9=1.5B/N.
 $$
 
-$x_8$取官方谷物单产。黑龙江粮食8001.7万吨、乡村人口968万人，$x_5=8001.7$，$x_2=1000\times8001.7/968\approx8266.219$。生产量不等于售粮量，按人不等于按户，灌溉不是货币资产，播种不是耕地存量。四个相对代理的非等价性与表号见[来源说明](data/chapter06-sources.md)。总量相关可能包含规模因素，比例相关可能包含共同人口分母影响；标准化并不消除这些因素。以下从CSV独立计算，不读取R拟合结果。
+$x_8$取官方谷物单产。黑龙江粮食8001.7万吨、乡村人口968万人，$x_5=8001.7$。折合乡村人均产量（千克/人）为
+
+$$
+x_2=\frac{1000\times8001.7}{968}\approx8266.219.
+$$
+
+生产量不等于售粮量，按人不等于按户，灌溉不是货币资产，播种不是耕地存量。四个相对代理的非等价性与表号见[来源说明](data/chapter06-sources.md)。总量相关可能包含规模因素，比例相关可能包含共同人口分母影响；标准化并不消除这些因素。以下从CSV独立计算，不读取R拟合结果。
 
 ```{python ch06-py-production}
 raw = pd.read_csv("data/chapter06_inputs.csv")

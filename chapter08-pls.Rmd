@@ -1,8 +1,130 @@
-# 偏最小二乘路径建模 {#pls-path-modeling}
+# 验证性因子分析 {#pls-path-modeling}
+
+本章从验证性因子分析的预设测量结构出发，以偏最小二乘路径建模（PLS-PM）组织计算。经典 CFA 拟合共同因子模型的协方差结构，本章 PLS 实验用加权成分表示构念，并据此估计路径。
 
 客户的满意度难以直接观测。若问卷提供三道满意度题，可以先用题项估计每位客户的满意度得分，再考察满意度与忠诚度的联系。上一章从指标间的相关探索因子结构。本章先根据题意指定每个题项属于哪个构念，再指定构念之间的路径。实验采用反映式测量和偏最小二乘路径建模（PLS-PM），以标准化指标的加权和估计构念得分。
 
 配套数据可下载后放在项目的 `data/` 目录：`r xfun::embed_file("data/pls_data.rda", text = "R 数据集")`、`r xfun::embed_file("data/pls_bank.csv", text = "银行客户 CSV")`、`r xfun::embed_file("data/pls_football.csv", text = "西甲球队 CSV")`。八人例题直接在两种语言的代码中给出。
+
+## 计算口径与书稿公式
+
+第 $j$ 个指标块有 $p_j$ 道题，同一批 $n$ 名受访者按相同顺序排成行。先把各题减去列均值。对中心化列向量 $\mathbfit{a}$，标准差采用分母 $n$。
+
+::: {#eq-pls-sd .textbook-equation}
+
+$$
+s_n(\mathbfit{a})=\sqrt{\frac1n\sum_{i=1}^{n}a_i^2}.
+$$
+
+[(8.1)](#eq-pls-sd){.textbook-equation-number}
+
+:::
+
+中心化后再除以该标准差，得到标准化指标矩阵 $\mathbfit{X}_j$。给定第 $t$ 轮的权重，每个构念的暂定得分为
+
+::: {#eq-pls-iterative-score .textbook-equation}
+
+$$
+\mathbfit{y}_j^{(t)}=\frac{\mathbfit{X}_j\mathbfit{w}_j^{(t)}}{s_n(\mathbfit{X}_j\mathbfit{w}_j^{(t)})}.
+$$
+
+[(8.2)](#eq-pls-iterative-score){.textbook-equation-number}
+
+:::
+
+重心方案中，若构念 $h$ 与 $j$ 有直接路径相连，内权重取暂定得分相关的符号；没有直接相连时取零。
+
+::: {#eq-pls-centroid .textbook-equation}
+
+$$
+e_{hj}^{(t)}=\operatorname{sign}\!\left\{\operatorname{Corr}(\mathbfit{y}_h^{(t)},\mathbfit{y}_j^{(t)})\right\}.
+$$
+
+[(8.3)](#eq-pls-centroid){.textbook-equation-number}
+
+:::
+
+由相邻块形成内部参照，再按 Mode A 更新外权重。
+
+
+$$
+\mathbfit{z}_j^{(t)}=\sum_h e_{hj}^{(t)}\mathbfit{y}_h^{(t)}.
+$$
+
+::: {#eq-pls-weight-update .textbook-equation}
+
+$$
+\begin{aligned}
+\widetilde{\mathbfit{w}}_j^{(t+1)}&=\frac{\mathbfit{X}_j^{\mathsf T}\mathbfit{z}_j^{(t)}}n,\\
+\mathbfit{w}_j^{(t+1)}&=\frac{\widetilde{\mathbfit{w}}_j^{(t+1)}}{s_n(\mathbfit{X}_j\widetilde{\mathbfit{w}}_j^{(t+1)})}.
+\end{aligned}
+$$
+
+[(8.4)](#eq-pls-weight-update){.textbook-equation-number}
+
+:::
+
+收敛后，第 $k$ 道题的外载荷是该题与本构念得分的相关。
+
+::: {#eq-pls-loading .textbook-equation}
+
+$$
+\widehat\lambda_{jk}=\operatorname{Corr}(\mathbfit{x}_{jk},\widehat{\mathbfit{y}}_j).
+$$
+
+[(8.5)](#eq-pls-loading){.textbook-equation-number}
+
+:::
+
+标准化指标的块内相关矩阵为
+
+$$
+\mathbfit{R}_j=\frac{\mathbfit{X}_j^{\mathsf T}\mathbfit{X}_j}{n}.
+$$
+
+因此载荷与权重之间满足
+
+::: {#eq-pls-loading-matrix .textbook-equation}
+
+$$
+\widehat{\mathbfit{\lambda}}_j=\frac{\mathbfit{X}_j^{\mathsf T}\widehat{\mathbfit{y}}_j}n=\mathbfit{R}_j\widehat{\mathbfit{w}}_j.
+$$
+
+[(8.6)](#eq-pls-loading-matrix){.textbook-equation-number}
+
+:::
+
+按最终权重计分时，一人的标量得分及整列得分分别为
+
+::: {#eq-pls-score .textbook-equation}
+
+$$
+\begin{aligned}
+\widehat y_{ij}&=\sum_{k=1}^{p_j}x_{ik}^{(j)}\widehat w_{jk},\\
+\widehat{\mathbfit{y}}_j&=\mathbfit{X}_j\widehat{\mathbfit{w}}_j.
+\end{aligned}
+$$
+
+[(8.7)](#eq-pls-score){.textbook-equation-number}
+
+:::
+
+将某构念的直接前因得分按列放进 $\mathbfit{H}_j$。前因矩阵列满秩时，用普通最小二乘得到路径系数。
+
+::: {#eq-pls-path-regression .textbook-equation}
+
+$$
+\begin{aligned}
+\widehat{\mathbfit{y}}_j&=\mathbfit{H}_j\mathbfit{\beta}_j+\mathbfit{\varepsilon}_j,\\
+\widehat{\mathbfit{\beta}}_j&=(\mathbfit{H}_j^{\mathsf T}\mathbfit{H}_j)^{-1}\mathbfit{H}_j^{\mathsf T}\widehat{\mathbfit{y}}_j.
+\end{aligned}
+$$
+
+[(8.8)](#eq-pls-path-regression){.textbook-equation-number}
+
+:::
+
+以下代码按这些公式依次拟合、核对得分和分解路径。信度与效度公式放在相应实验之前。
 
 ## R 实验 {#ch08-pls-r}
 
@@ -48,7 +170,14 @@ hand_fit$outer_model |> dplyr::select(block, name, weight, loading)
 round(hand_fit$scores, 4)
 ```
 
-外权重用于合成得分，外载荷是题项与所属构念得分的相关。令 $z_{ij}$ 为第 $i$ 人在题项 $j$ 上的标准分。标准化时按列减去均值，以分母为 $n$ 的标准差相除。例中 $A$ 的两个外权重都是 $\sqrt{5}/4$。第一人的两项标准分为 $3/\sqrt{5}$ 和 $1/\sqrt{5}$，故其 $A$ 得分为 $(\sqrt{5}/4)(3/\sqrt{5}+1/\sqrt{5})=1$。用八人整列得分与第一题求相关，可核对载荷 $2/\sqrt{5}$。
+外权重用于合成得分，外载荷是题项与所属构念得分的相关。用[式（8.7）](#eq-pls-score)核对第一人的形象得分。
+
+
+$$
+\widehat y_{1A}=\frac{\sqrt5}{4}\left(\frac3{\sqrt5}+\frac1{\sqrt5}\right)=1.
+$$
+
+用八人整列得分与第一题求相关，可按[式（8.5）](#eq-pls-loading)核对载荷 $2/\sqrt5$。
 
 ```{r pls-r-hand-check}
 sd_n <- function(x) sqrt(mean((x - mean(x))^2))
@@ -63,19 +192,54 @@ round(coef(lm(C ~ 0 + A + B, data = scores)), 4)
 round(hand_fit$path_coefs, 4)
 ```
 
-$A\to B$ 的系数是 $0.6$，$B\to C$ 和 $A\to C$ 的直接系数均为 $5/12$。经 $B$ 的间接关联为 $0.6\times5/12=0.25$，所以 $A$ 与 $C$ 的总关联为 $5/12+0.25=2/3$。
+$A\to B$ 的系数为 $0.6$，另外两条直接系数均为 $5/12$。间接关联与总关联依次为
+
+
+$$
+\begin{aligned}
+A\to B\to C &: \frac35\times\frac5{12}=\frac14,\\
+A\to C\text{ 的总关联} &: \frac5{12}+\frac14=\frac23.
+\end{aligned}
+$$
 
 ### 信度与效度：从题间相关和载荷计算
 
-一个题组有 $p$ 道题，组内不同题对的平均相关为 $\bar r$，第 $j$ 题的标准化载荷为 $\lambda_j$。标准化 Cronbach $\alpha$、组合信度 $\rho_C$ 和平均方差提取量（AVE）分别为
+一个题组有 $p_j$ 道题，不同题对的平均相关为 $\bar r_j$，标准化载荷为 $\widehat\lambda_{jk}$。与书稿一致，标准化 Cronbach $\alpha$ 与组合信度为
+
+::: {#eq-pls-reliability .textbook-equation}
 
 $$
-\alpha=\frac{p\bar r}{1+(p-1)\bar r},\qquad
-\rho_C=\frac{(\sum_j\lambda_j)^2}{(\sum_j\lambda_j)^2+\sum_j(1-\lambda_j^2)},\qquad
-\mathrm{AVE}=\frac1p\sum_j\lambda_j^2.
+\begin{aligned}
+\alpha_j&=\frac{p_j\bar r_j}{1+(p_j-1)\bar r_j},\\
+\rho_{C,j}&=\frac{(\sum_k\widehat\lambda_{jk})^2}{(\sum_k\widehat\lambda_{jk})^2+\sum_k(1-\widehat\lambda_{jk}^2)}.
+\end{aligned}
 $$
 
-比较两个构念时，用跨组题项绝对相关的均值，除以两组各自组内绝对相关均值的几何平均，得到异质单质比（HTMT）。组内计算取相关矩阵的上三角，每一对不同题项只计一次。[upper.tri() 文档](https://stat.ethz.ch/R-manual/R-devel/library/base/html/lower.tri.html)
+[(8.9)](#eq-pls-reliability){.textbook-equation-number}
+
+:::
+
+平均方差提取量是同一题组载荷平方的平均。
+
+
+$$
+\operatorname{AVE}_j=\frac1{p_j}\sum_k\widehat\lambda_{jk}^2.
+$$
+
+
+记 $m_{hj}$ 为跨组题项绝对相关的均值，$m_{hh}$ 与 $m_{jj}$ 为两组各自不同题对绝对相关的均值。异特质–同特质相关比采用
+
+::: {#eq-pls-htmt .textbook-equation}
+
+$$
+\operatorname{HTMT}_{hj}=\frac{m_{hj}}{\sqrt{m_{hh}m_{jj}}}.
+$$
+
+[(8.10)](#eq-pls-htmt){.textbook-equation-number}
+
+:::
+
+组内计算取相关矩阵的严格上三角，每对不同题项只计一次。[upper.tri() 文档](https://stat.ethz.ch/R-manual/R-devel/library/base/html/lower.tri.html)
 
 ```{r pls-r-quality}
 measurement_quality <- function(x, blocks, fit) {
@@ -103,7 +267,18 @@ measurement_quality <- function(x, blocks, fit) {
 measurement_quality(hand, hand_blocks, hand_fit)
 ```
 
-例中两道同组题的相关均为 $0.6$，因此各组 $\alpha=2(0.6)/(1+0.6)=0.75$，AVE 为 $(2/\sqrt{5})^2=0.8$。三对 HTMT 分别约为 $0.800$、$0.889$、$0.889$。这八人是为手算构造的数据，适合核对公式。
+同组题间相关均为 $0.6$，代入可得
+
+
+$$
+\begin{aligned}
+\alpha&=\frac{2\times0.6}{1+0.6}=0.75,\\
+\rho_C&=\frac{16/5}{16/5+2/5}=\frac89,\\
+\operatorname{AVE}&=\left(\frac2{\sqrt5}\right)^2=0.8.
+\end{aligned}
+$$
+
+三对 HTMT 分别约为 0.800、0.889、0.889。这八人是为手算构造的数据，适合核对公式。
 
 ### 银行客户：形象、满意度与忠诚度
 
@@ -358,7 +533,16 @@ football_graph
 
 ### 分解银行客户的直接、间接与总关联
 
-设 $\mathbfit{B}$ 为直接路径系数矩阵。矩阵乘积 $\mathbfit{B}^2$ 的第 $i,j$ 项将从 $j$ 经一个中间构念到 $i$ 的路径乘积相加。本例最多经过一个中间构念，因而总关联为 $\mathbfit{B}+\mathbfit{B}^2$。机构形象经满意度与忠诚度相联系，这部分约为 $0.615\times0.493=0.303$；加上直接部分 $0.279$，总关联约为 $0.582$。
+设 $\mathbfit{B}$ 为直接路径系数矩阵。矩阵乘积 $\mathbfit{B}^2$ 的第 $i,j$ 项将从 $j$ 经一个中间构念到 $i$ 的路径乘积相加。本例最多经过一个中间构念，因而总关联为 $\mathbfit{B}+\mathbfit{B}^2$。机构形象经满意度与忠诚度相联系，间接部分和总关联可按下式核对。
+
+$$
+\begin{aligned}
+\text{间接关联}&\approx0.615\times0.493=0.303,\\
+\text{总关联}&\approx0.279+0.303=0.582.
+\end{aligned}
+$$
+
+
 
 ```{r pls-r-effect-graph, fig.width=7, fig.height=3.25, fig.cap="银行客户三条路径的直接、间接与总关联"}
 beta <- bank_fit$path_coefs
@@ -542,7 +726,16 @@ path_table <- function(effects, caption) {
 path_table(reticulate::py$hand_paths, "八人例题的路径分解")
 ```
 
-A 到 C 的直接系数为 $5/12$，经过 B 的间接关联为 $(3/5)(5/12)=1/4$，两者相加得到总关联 $2/3$。下面用同一组题项检验测量质量。标准化 Cronbach $\alpha$ 取组内题间相关的均值，组合信度和 AVE 使用载荷，HTMT 使用跨组与组内的绝对相关。取相关矩阵严格上三角可以剔除对角线，并让每对题项只出现一次。[NumPy 上三角索引](https://numpy.org/doc/stable/reference/generated/numpy.triu_indices.html)
+A 到 C 的直接系数为 $5/12$，可与[上面的路径分解](#eq-pls-path-regression)对照。
+
+$$
+\begin{aligned}
+\text{经 B 的间接关联}&=\frac35\times\frac5{12}=\frac14,\\
+\text{总关联}&=\frac5{12}+\frac14=\frac23.
+\end{aligned}
+$$
+
+下面用同一组题项检验测量质量。标准化 Cronbach $\alpha$ 取组内题间相关的均值，组合信度和 AVE 使用载荷，HTMT 使用跨组与组内的绝对相关。取相关矩阵严格上三角可以剔除对角线，并让每对题项只出现一次。[NumPy 上三角索引](https://numpy.org/doc/stable/reference/generated/numpy.triu_indices.html)
 
 ```{python pls-py-quality}
 def quality(data, blocks, outer):

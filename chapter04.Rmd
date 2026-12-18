@@ -4,24 +4,98 @@
 
 ## 计算口径 {#ch04-formulas}
 
-设 $\mathbfit{x}_i$ 是第 $i$ 个样品。将样品分为 $K$ 簇，簇 $G_k$ 内有 $n_k$ 个样品，中心为 $\bar{\mathbfit{x}}_k$。K-means 通过反复分配样品和更新簇中心来降低簇内平方和
+### 层次聚类
+
+凝聚型层次聚类从每个样品各占一簇开始。设样品 $i,j$ 的不相似度为 $d_{ij}$，簇 $A,B$ 的样品数分别为 $n_A,n_B$。最短距离法取所有跨簇样品对中的最小值：
+
+::: {#eq-cluster-single-linkage .textbook-equation}
 
 $$
-W=\sum_{k=1}^{K}\sum_{i\in G_k}
-\left\lVert\mathbfit{x}_i-\bar{\mathbfit{x}}_k\right\rVert_2^2,
-\qquad
+D_{\min}(A,B)=\min_{i\in A,\,j\in B}d_{ij}.
+$$
+
+[(4.1)](#eq-cluster-single-linkage){.textbook-equation-number}
+
+:::
+
+最长距离法取最大值：
+
+::: {#eq-cluster-complete-linkage .textbook-equation}
+
+$$
+D_{\max}(A,B)=\max_{i\in A,\,j\in B}d_{ij}.
+$$
+
+[(4.2)](#eq-cluster-complete-linkage){.textbook-equation-number}
+
+:::
+
+类平均法取所有跨簇样品对的不相似度的平均值：
+
+::: {#eq-cluster-average-linkage .textbook-equation}
+
+$$
+D_{\mathrm{avg}}(A,B)=\frac{1}{n_A n_B}\sum_{i\in A}\sum_{j\in B}d_{ij}.
+$$
+
+[(4.3)](#eq-cluster-average-linkage){.textbook-equation-number}
+
+:::
+
+重心法用簇中心之间的欧氏距离定义 $D$。合并 $A,B$ 后，以 $w_A=n_A/(n_A+n_B)$、$w_B=1-w_A$ 加权更新中心，相应的距离平方满足
+
+::: {#eq-centroid-update .textbook-equation}
+
+$$
+\begin{aligned}
+D^2(A\cup B,C)
+&=w_A D^2(A,C)+w_B D^2(B,C)\\
+&\quad-w_Aw_B D^2(A,B).
+\end{aligned}
+$$
+
+[(4.4)](#eq-centroid-update){.textbook-equation-number}
+
+:::
+
+中间距离法使用同一更新形式，但令 $w_A=w_B=1/2$，即两个簇的代表点权重相同。
+
+Ward 法选择使簇内平方和增量最小的两个簇。记 $W(A)$ 为簇 $A$ 内样品到其中心的距离平方和，则
+
+::: {#eq-ward-increment .textbook-equation}
+
+$$
+\begin{aligned}
+\Delta(A,B)&=W(A\cup B)-W(A)-W(B)\\
+&=\frac{n_A n_B}{n_A+n_B}\left\lVert\bar{\mathbfit{x}}_A-\bar{\mathbfit{x}}_B\right\rVert_2^2.
+\end{aligned}
+$$
+
+[(4.5)](#eq-ward-increment){.textbook-equation-number}
+
+:::
+
+### K-means 的目标函数
+
+设 $\mathbfit{x}_i$ 是第 $i$ 个样品。将样品分为 $K$ 簇，簇 $G_k$ 内有 $n_k$ 个样品，中心是簇内样品的均值：
+
+$$
 \bar{\mathbfit{x}}_k=\frac{1}{n_k}\sum_{i\in G_k}\mathbfit{x}_i.
 $$
 
-每轮把样品分给最近中心，再根据新成员更新中心。不同起点可能得到不同的局部解。用同一份数据比较候选结果时，可以用较小的 $W$ 选择起点。
+K-means 在给定簇数 $K$ 时，通过反复分配样品和更新候选中心 $\mathbfit{m}_k$ 来降低簇内平方和。
 
-凝聚型层次聚类从每个样品各占一簇开始。类平均法以两个簇之间所有跨簇样品对的不相似度的平均值定义类间不相似度。Ward 法选择使 $W$ 增量最小的两个簇。设两个簇为 $A$ 和 $B$，则合并增量为
+::: {#eq-kmeans-wss .textbook-equation}
 
 $$
-\Delta W(A,B)=
-\frac{n_A n_B}{n_A+n_B}
-\left\lVert\bar{\mathbfit{x}}_A-\bar{\mathbfit{x}}_B\right\rVert_2^2.
+\sum_{k=1}^{K}\sum_{i\in G_k}\left\lVert\mathbfit{x}_i-\mathbfit{m}_k\right\rVert_2^2.
 $$
+
+[(4.6)](#eq-kmeans-wss){.textbook-equation-number}
+
+:::
+
+每轮把样品分给最近中心，再用新成员的均值更新中心。对给定划分，取 $\mathbfit{m}_k=\bar{\mathbfit{x}}_k$ 时，[式（4.6）](#eq-kmeans-wss) 达到最小值，记为 $W$。不同起点可能得到不同的局部解。用同一份数据比较候选结果时，可以用较小的 $W$ 选择起点。
 
 下文用样本标准差做 Z 分数标准化。其作用是让每列在同一标准差尺度上参与计算。簇号只是标签，比较两套结果时，需比较哪些样品同簇。例如簇号 $(1,1,2)$ 与 $(2,2,1)$ 表示同一个划分。
 
@@ -93,7 +167,13 @@ ggplot(toy_plot, aes(x, y, colour = cluster)) +
 
 ### 四地区消费的类平均法 {#ch04-r-consumption}
 
-本例使用省级城镇食品人均消费量与城镇常住人口，按官方东部、中部、西部和东北的地区范围重构四行数据。七项食品延续原例，煤炭因新版未提供而换为粮食（原粮），主题收窄为食品消费组合；消费量不等于旧购买量。设省级人均消费量为$c_{ij}$、城镇人口为$U_i$，大区重构值为$\widetilde c_{gj}=\sum_{i\in g}U_i c_{ij}/\sum_{i\in g}U_i$。这属于教学近似汇总，不能冒称住户调查直接发布的大区均值。
+本例使用省级城镇食品人均消费量与城镇常住人口，按官方东部、中部、西部和东北的地区范围重构四行数据。七项食品延续原例，煤炭因新版未提供而换为粮食（原粮），主题收窄为食品消费组合；消费量不等于旧购买量。设省级人均消费量为$c_{ij}$、城镇人口为$U_i$，大区重构值为
+
+$$
+\widetilde c_{gj}=\frac{\sum_{i\in g}U_i c_{ij}}{\sum_{i\in g}U_i}.
+$$
+
+这属于教学近似汇总，不能冒称住户调查直接发布的大区均值。
 
 八项数据均为千克/人，以大区为行。先逐列标准化，再用曼哈顿距离聚类。另一种比较方式是把同一矩阵的每行看成消费剖面，计算两行剖面的 Pearson 相关 $r_{ij}$，以 $\sqrt{1-r_{ij}}$ 表示不相似度。这里需要转置矩阵，因为 R 的 `cor()` 沿列比较。
 

@@ -10,15 +10,15 @@
 
   <meta property="og:title" content="9 对应分析 | 实用多元统计分析案例" />
   <meta property="og:type" content="book" />
-
+  
   <meta property="og:description" content="《实用多元统计分析案例》的 R 与 Python 代码讲义。" />
-
+  
 
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="9 对应分析 | 实用多元统计分析案例" />
-
+  
   <meta name="twitter:description" content="《实用多元统计分析案例》的 R 与 Python 代码讲义。" />
-
+  
 
 <meta name="author" content="王芝皓、刘茜、王建军" />
 
@@ -27,8 +27,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
-
-
+  
+  
 <link rel="prev" href="pls-path-modeling.html"/>
 <link rel="next" href="canonical-correlation.html"/>
 <script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
@@ -61,6 +61,13 @@
 <script src="libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
 <link href="libs/plotly-htmlwidgets-css-2.25.2/plotly-htmlwidgets.css" rel="stylesheet" />
 <script src="libs/plotly-main-2.25.2/plotly-latest.min.js"></script>
+<!-- mvbook-math-start: local TeX/AMS rendering for Pandoc MathML -->
+<script src="mathjax/embedded-fonts.js"></script>
+<script src="mathjax/mvbook-config.js"></script>
+<script defer src="mathjax/tex-mml-chtml.js"></script>
+<!-- mvbook-math-end -->
+
+
 <style type="text/css">
 pre > code.sourceCode { white-space: pre; position: relative; }
 pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
@@ -126,17 +133,11 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 </style>
 
 <style type="text/css">
-
+  
   div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 </style>
 
 <link rel="stylesheet" href="styles.css" type="text/css" />
-<!-- mvbook-math-start: local TeX/AMS rendering for Pandoc MathML -->
-<script src="mathjax/embedded-fonts.js"></script>
-<script src="mathjax/mvbook-config.js"></script>
-<script defer src="mathjax/tex-mml-chtml.js"></script>
-<!-- mvbook-math-end -->
-
 </head>
 
 <body>
@@ -177,6 +178,7 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 <ul>
 <li class="chapter" data-level="2.1.1" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-spectral-intro"><i class="fa fa-check"></i><b>2.1.1</b> 实对称矩阵的谱分解</a></li>
 <li class="chapter" data-level="2.1.2" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-svd-intro"><i class="fa fa-check"></i><b>2.1.2</b> 一般矩阵的奇异值分解</a></li>
+<li class="chapter" data-level="2.1.3" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#样本矩阵的计算"><i class="fa fa-check"></i><b>2.1.3</b> 样本矩阵的计算</a></li>
 </ul></li>
 <li class="chapter" data-level="2.2" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-r"><i class="fa fa-check"></i><b>2.2</b> R 实验</a>
 <ul>
@@ -199,7 +201,11 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 </ul></li>
 <li class="chapter" data-level="3" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html"><i class="fa fa-check"></i><b>3</b> 多元统计的距离与相关</a>
 <ul>
-<li class="chapter" data-level="3.1" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-formulas"><i class="fa fa-check"></i><b>3.1</b> 计算口径</a></li>
+<li class="chapter" data-level="3.1" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-formulas"><i class="fa fa-check"></i><b>3.1</b> 计算口径</a>
+<ul>
+<li class="chapter" data-level="3.1.1" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#均值向量的统计距离"><i class="fa fa-check"></i><b>3.1.1</b> 均值向量的统计距离</a></li>
+<li class="chapter" data-level="3.1.2" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#变量之间的相关"><i class="fa fa-check"></i><b>3.1.2</b> 变量之间的相关</a></li>
+</ul></li>
 <li class="chapter" data-level="3.2" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r"><i class="fa fa-check"></i><b>3.2</b> R 实验</a>
 <ul>
 <li class="chapter" data-level="3.2.1" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r-municipal"><i class="fa fa-check"></i><b>3.2.1</b> 直辖市距离与产业相似性</a></li>
@@ -219,7 +225,11 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 </ul></li>
 <li class="chapter" data-level="4" data-path="cluster-analysis.html"><a href="cluster-analysis.html"><i class="fa fa-check"></i><b>4</b> 聚类分析</a>
 <ul>
-<li class="chapter" data-level="4.1" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-formulas"><i class="fa fa-check"></i><b>4.1</b> 计算口径</a></li>
+<li class="chapter" data-level="4.1" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-formulas"><i class="fa fa-check"></i><b>4.1</b> 计算口径</a>
+<ul>
+<li class="chapter" data-level="4.1.1" data-path="cluster-analysis.html"><a href="cluster-analysis.html#层次聚类"><i class="fa fa-check"></i><b>4.1.1</b> 层次聚类</a></li>
+<li class="chapter" data-level="4.1.2" data-path="cluster-analysis.html"><a href="cluster-analysis.html#k-means-的目标函数"><i class="fa fa-check"></i><b>4.1.2</b> K-means 的目标函数</a></li>
+</ul></li>
 <li class="chapter" data-level="4.2" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-r"><i class="fa fa-check"></i><b>4.2</b> R 实验</a>
 <ul>
 <li class="chapter" data-level="4.2.1" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-r-toy"><i class="fa fa-check"></i><b>4.2.1</b> 六点 K-means 的两轮迭代</a></li>
@@ -258,6 +268,7 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 <li class="chapter" data-level="6.1" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-formulas"><i class="fa fa-check"></i><b>6.1</b> 计算口径</a>
 <ul>
 <li class="chapter" data-level="6.1.1" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-spectrum-truncation"><i class="fa fa-check"></i><b>6.1.1</b> 协方差矩阵的谱截断</a></li>
+<li class="chapter" data-level="6.1.2" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#载荷与原数据重构"><i class="fa fa-check"></i><b>6.1.2</b> 载荷与原数据重构</a></li>
 </ul></li>
 <li class="chapter" data-level="6.2" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-r"><i class="fa fa-check"></i><b>6.2</b> R 实验</a>
 <ul>
@@ -297,30 +308,37 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 <li class="chapter" data-level="7.3.5" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-py-extension2024"><i class="fa fa-check"></i><b>7.3.5</b> 命名边界：合法解仍需多个指标支持</a></li>
 </ul></li>
 </ul></li>
-<li class="chapter" data-level="8" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html"><i class="fa fa-check"></i><b>8</b> 偏最小二乘路径建模</a>
+<li class="chapter" data-level="8" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html"><i class="fa fa-check"></i><b>8</b> 验证性因子分析</a>
 <ul>
-<li class="chapter" data-level="8.1" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#ch08-pls-r"><i class="fa fa-check"></i><b>8.1</b> R 实验</a>
+<li class="chapter" data-level="8.1" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#计算口径与书稿公式"><i class="fa fa-check"></i><b>8.1</b> 计算口径与书稿公式</a></li>
+<li class="chapter" data-level="8.2" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#ch08-pls-r"><i class="fa fa-check"></i><b>8.2</b> R 实验</a>
 <ul>
-<li class="chapter" data-level="8.1.1" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#八人例题从六道题得到三个得分"><i class="fa fa-check"></i><b>8.1.1</b> 八人例题：从六道题得到三个得分</a></li>
-<li class="chapter" data-level="8.1.2" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#信度与效度从题间相关和载荷计算"><i class="fa fa-check"></i><b>8.1.2</b> 信度与效度：从题间相关和载荷计算</a></li>
-<li class="chapter" data-level="8.1.3" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#银行客户形象满意度与忠诚度"><i class="fa fa-check"></i><b>8.1.3</b> 银行客户：形象、满意度与忠诚度</a></li>
-<li class="chapter" data-level="8.1.4" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#分别查看内部路径与外部载荷"><i class="fa fa-check"></i><b>8.1.4</b> 分别查看内部路径与外部载荷</a></li>
-<li class="chapter" data-level="8.1.5" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#西甲球队反向编码与战绩方程"><i class="fa fa-check"></i><b>8.1.5</b> 西甲球队：反向编码与战绩方程</a></li>
-<li class="chapter" data-level="8.1.6" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#用-ggplot2-合画载荷路径系数和解释率"><i class="fa fa-check"></i><b>8.1.6</b> 用 ggplot2 合画载荷、路径系数和解释率</a></li>
-<li class="chapter" data-level="8.1.7" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#分解银行客户的直接间接与总关联"><i class="fa fa-check"></i><b>8.1.7</b> 分解银行客户的直接、间接与总关联</a></li>
+<li class="chapter" data-level="8.2.1" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#八人例题从六道题得到三个得分"><i class="fa fa-check"></i><b>8.2.1</b> 八人例题：从六道题得到三个得分</a></li>
+<li class="chapter" data-level="8.2.2" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#信度与效度从题间相关和载荷计算"><i class="fa fa-check"></i><b>8.2.2</b> 信度与效度：从题间相关和载荷计算</a></li>
+<li class="chapter" data-level="8.2.3" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#银行客户形象满意度与忠诚度"><i class="fa fa-check"></i><b>8.2.3</b> 银行客户：形象、满意度与忠诚度</a></li>
+<li class="chapter" data-level="8.2.4" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#分别查看内部路径与外部载荷"><i class="fa fa-check"></i><b>8.2.4</b> 分别查看内部路径与外部载荷</a></li>
+<li class="chapter" data-level="8.2.5" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#西甲球队反向编码与战绩方程"><i class="fa fa-check"></i><b>8.2.5</b> 西甲球队：反向编码与战绩方程</a></li>
+<li class="chapter" data-level="8.2.6" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#用-ggplot2-合画载荷路径系数和解释率"><i class="fa fa-check"></i><b>8.2.6</b> 用 ggplot2 合画载荷、路径系数和解释率</a></li>
+<li class="chapter" data-level="8.2.7" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#分解银行客户的直接间接与总关联"><i class="fa fa-check"></i><b>8.2.7</b> 分解银行客户的直接、间接与总关联</a></li>
 </ul></li>
-<li class="chapter" data-level="8.2" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-python"><i class="fa fa-check"></i><b>8.2</b> Python 实验</a>
+<li class="chapter" data-level="8.3" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-python"><i class="fa fa-check"></i><b>8.3</b> Python 实验</a>
 <ul>
-<li class="chapter" data-level="8.2.1" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-python-scores"><i class="fa fa-check"></i><b>8.2.1</b> 从题项计算构念得分</a></li>
-<li class="chapter" data-level="8.2.2" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-python-quality"><i class="fa fa-check"></i><b>8.2.2</b> 路径与信效度</a></li>
-<li class="chapter" data-level="8.2.3" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-python-bank"><i class="fa fa-check"></i><b>8.2.3</b> 银行客户的形象、满意度与忠诚度</a></li>
-<li class="chapter" data-level="8.2.4" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-python-football"><i class="fa fa-check"></i><b>8.2.4</b> 西甲球队的进攻、防守与战绩</a></li>
+<li class="chapter" data-level="8.3.1" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-python-scores"><i class="fa fa-check"></i><b>8.3.1</b> 从题项计算构念得分</a></li>
+<li class="chapter" data-level="8.3.2" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-python-quality"><i class="fa fa-check"></i><b>8.3.2</b> 路径与信效度</a></li>
+<li class="chapter" data-level="8.3.3" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-python-bank"><i class="fa fa-check"></i><b>8.3.3</b> 银行客户的形象、满意度与忠诚度</a></li>
+<li class="chapter" data-level="8.3.4" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-python-football"><i class="fa fa-check"></i><b>8.3.4</b> 西甲球队的进攻、防守与战绩</a></li>
 </ul></li>
-<li class="chapter" data-level="8.3" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-measurement"><i class="fa fa-check"></i><b>8.3</b> R 绘图补充：从探索到预设测量模型</a></li>
+<li class="chapter" data-level="8.4" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-measurement"><i class="fa fa-check"></i><b>8.4</b> R 绘图补充：从探索到预设测量模型</a></li>
 </ul></li>
 <li class="chapter" data-level="9" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html"><i class="fa fa-check"></i><b>9</b> 对应分析</a>
 <ul>
-<li class="chapter" data-level="9.1" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-formulas"><i class="fa fa-check"></i><b>9.1</b> 计算口径</a></li>
+<li class="chapter" data-level="9.1" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-formulas"><i class="fa fa-check"></i><b>9.1</b> 计算口径</a>
+<ul>
+<li class="chapter" data-level="9.1.1" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#从卡方残差到奇异值"><i class="fa fa-check"></i><b>9.1.1</b> 从卡方残差到奇异值</a></li>
+<li class="chapter" data-level="9.1.2" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#行列主坐标与轮廓距离"><i class="fa fa-check"></i><b>9.1.2</b> 行列主坐标与轮廓距离</a></li>
+<li class="chapter" data-level="9.1.3" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#轴贡献与表示质量"><i class="fa fa-check"></i><b>9.1.3</b> 轴贡献与表示质量</a></li>
+<li class="chapter" data-level="9.1.4" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#电影表的两轴代入与距离核对"><i class="fa fa-check"></i><b>9.1.4</b> 电影表的两轴代入与距离核对</a></li>
+</ul></li>
 <li class="chapter" data-level="9.2" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-r"><i class="fa fa-check"></i><b>9.2</b> R 实验</a>
 <ul>
 <li class="chapter" data-level="9.2.1" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-r-movies"><i class="fa fa-check"></i><b>9.2.1</b> 从电影小表走一遍计算</a></li>
@@ -451,21 +469,164 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 <p>本章先用固定电影教学表学习矩阵计算，再用匿名频数、历史行业学历轮廓和学历收入表练习读图，最后用2019—2024年官方食品数据分析所选九类食品的实物数量构成。各案例的来源身份与使用边界见<a href="data/chapter08-sources.md">数据来源</a>。R和Python各自从相对路径读取同源数据，独立显示计算、数值表和图形。</p>
 <div id="ch08-formulas" class="section level2 hasAnchor" number="9.1">
 <h2><span class="header-section-number">9.1</span> 计算口径<a href="correspondence-analysis.html#ch08-formulas" class="anchor-section" aria-label="Anchor link to header"></a></h2>
-<p>令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝑵</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{N}</annotation></semantics></math> 为有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>I</mi><annotation encoding="application/x-tex">I</annotation></semantics></math> 行、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math> 列的非负表，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 是全部单元格之和。用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="bold-italic"><mi>𝑷</mi></mstyle><mo>=</mo><mstyle mathvariant="bold-italic"><mi>𝑵</mi></mstyle><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">\mathbfit{P}=\mathbfit{N}/n</annotation></semantics></math> 表示联合比例表，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝒓</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{r}</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝒄</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{c}</annotation></semantics></math> 分别为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝑷</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{P}</annotation></semantics></math> 的行和及列和，也称行质量和列质量。它们各自合计为 1。若行、列独立，则联合比例的期望为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="bold-italic"><mi>𝒓</mi></mstyle><msup><mstyle mathvariant="bold-italic"><mi>𝒄</mi></mstyle><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup></mrow><annotation encoding="application/x-tex">\mathbfit{r}\mathbfit{c}^{\mathsf T}</annotation></semantics></math>。取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mstyle mathvariant="bold-italic"><mi>𝑫</mi></mstyle><mi>r</mi></msub><mo>=</mo><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><mstyle mathvariant="bold-italic"><mi>𝒓</mi></mstyle><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbfit{D}_r=\operatorname{diag}(\mathbfit{r})</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mstyle mathvariant="bold-italic"><mi>𝑫</mi></mstyle><mi>c</mi></msub><mo>=</mo><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><mstyle mathvariant="bold-italic"><mi>𝒄</mi></mstyle><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbfit{D}_c=\operatorname{diag}(\mathbfit{c})</annotation></semantics></math>，先中心化并按边际质量加权，再做奇异值分解。</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="bold-italic"><mi>𝒁</mi></mstyle><mo>=</mo><msubsup><mstyle mathvariant="bold-italic"><mi>𝑫</mi></mstyle><mi>r</mi><mrow><mo>−</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><mstyle mathvariant="bold-italic"><mi>𝑷</mi></mstyle><mo>−</mo><mstyle mathvariant="bold-italic"><mi>𝒓</mi></mstyle><msup><mstyle mathvariant="bold-italic"><mi>𝒄</mi></mstyle><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup><mo stretchy="true" form="postfix">)</mo></mrow><msubsup><mstyle mathvariant="bold-italic"><mi>𝑫</mi></mstyle><mi>c</mi><mrow><mo>−</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msubsup><mo>=</mo><mstyle mathvariant="bold-italic"><mi>𝑼</mi></mstyle><msub><mstyle mathvariant="bold-italic"><mi>𝑫</mi></mstyle><mi>σ</mi></msub><msup><mstyle mathvariant="bold-italic"><mi>𝑽</mi></mstyle><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
-\mathbfit{Z}=\mathbfit{D}_r^{-1/2}
-(\mathbfit{P}-\mathbfit{r}\mathbfit{c}^{\mathsf T})
-\mathbfit{D}_c^{-1/2}
-=\mathbfit{U}\mathbfit{D}_{\sigma}\mathbfit{V}^{\mathsf T}.
+<p>令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="bold-italic"><mi>𝑵</mi></mstyle><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>n</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbfit N=(n_{ij})</annotation></semantics></math> 为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>I</mi><annotation encoding="application/x-tex">I</annotation></semantics></math> 行、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math> 列的非负表，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 为全部单元格之和。联合比例表 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝑷</mi></mstyle><annotation encoding="application/x-tex">\mathbfit P</annotation></semantics></math> 的行和、列和分别称为行质量和列质量。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><msub><mi>n</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>n</mi></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>r</mi><mi>i</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>J</mi></munderover><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>c</mi><mi>j</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>I</mi></munderover><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+ p_{ij}=\frac{n_{ij}}n,
+ \qquad r_i=\sum_{j=1}^J p_{ij},
+ \qquad c_j=\sum_{i=1}^I p_{ij}.
 </annotation></semantics></math></p>
-<p>其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mstyle mathvariant="bold-italic"><mi>𝑫</mi></mstyle><mi>σ</mi></msub><annotation encoding="application/x-tex">\mathbfit{D}_{\sigma}</annotation></semantics></math> 的对角线为奇异值 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>α</mi></msub><annotation encoding="application/x-tex">\sigma_\alpha</annotation></semantics></math>，各轴的惯量是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mi>α</mi></msub><mo>=</mo><msubsup><mi>σ</mi><mi>α</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\lambda_\alpha=\sigma_\alpha^2</annotation></semantics></math>。行、列标准坐标分别为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mstyle mathvariant="bold-italic"><mi>𝑫</mi></mstyle><mi>r</mi><mrow><mo>−</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msubsup><mstyle mathvariant="bold-italic"><mi>𝑼</mi></mstyle></mrow><annotation encoding="application/x-tex">\mathbfit{D}_r^{-1/2}\mathbfit{U}</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mstyle mathvariant="bold-italic"><mi>𝑫</mi></mstyle><mi>c</mi><mrow><mo>−</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msubsup><mstyle mathvariant="bold-italic"><mi>𝑽</mi></mstyle></mrow><annotation encoding="application/x-tex">\mathbfit{D}_c^{-1/2}\mathbfit{V}</annotation></semantics></math>。各列再乘对应的奇异值，得到行主坐标 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝑭</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{F}</annotation></semantics></math> 及列主坐标 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝑮</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{G}</annotation></semantics></math>。本章联合图用主坐标表示两类点，即对称图。完整主坐标中，同类点的距离反映对应轮廓的卡方距离。二维图保留前两轴，跨类关系宜结合原表、期望比例或观察量与期望量的比值核对。</p>
-<p>轴贡献回答“某一轴主要由哪些点形成”。以行为例，第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 行对第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> 轴的贡献是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>i</mi></msub><msubsup><mi>f</mi><mrow><mi>i</mi><mi>α</mi></mrow><mn>2</mn></msubsup><mi>/</mi><msub><mi>λ</mi><mi>α</mi></msub></mrow><annotation encoding="application/x-tex">r_i f_{i\alpha}^2/\lambda_\alpha</annotation></semantics></math>，同一轴所有行贡献之和为 1。坐标余弦平方回答“某个点在这条轴上显示得怎样”，公式是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>f</mi><mrow><mi>i</mi><mi>α</mi></mrow><mn>2</mn></msubsup><mi>/</mi><msubsup><mo>∑</mo><mrow><mi>β</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></msubsup><msubsup><mi>f</mi><mrow><mi>i</mi><mi>β</mi></mrow><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">f_{i\alpha}^2/\sum_{\beta=1}^{d}f_{i\beta}^2</annotation></semantics></math>，其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> 为非零轴数。二维图的显示质量可把前两轴的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mo>cos</mo><mn>2</mn></msup><annotation encoding="application/x-tex">\cos^2</annotation></semantics></math> 相加。位于原点的轮廓与平均轮廓相同，余弦平方缺少方向定义。</p>
-<p>列点使用同样的口径：食品<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>对第<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>轴的贡献为<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>j</mi></msub><msubsup><mi>g</mi><mrow><mi>j</mi><mi>α</mi></mrow><mn>2</mn></msubsup><mi>/</mi><msub><mi>λ</mi><mi>α</mi></msub></mrow><annotation encoding="application/x-tex">c_jg_{j\alpha}^2/\lambda_\alpha</annotation></semantics></math>，其中<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mi>j</mi></msub><annotation encoding="application/x-tex">c_j</annotation></semantics></math>是列质量、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mrow><mi>j</mi><mi>α</mi></mrow></msub><annotation encoding="application/x-tex">g_{j\alpha}</annotation></semantics></math>是列主坐标。它在前两轴上的表示质量为</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>cos</mo><mrow><mi>j</mi><mo>,</mo><mn>12</mn></mrow><mn>2</mn></msubsup><mo>=</mo><mfrac><mrow><msubsup><mi>g</mi><mrow><mi>j</mi><mn>1</mn></mrow><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>g</mi><mrow><mi>j</mi><mn>2</mn></mrow><mn>2</mn></msubsup></mrow><mrow><munderover><mo>∑</mo><mrow><mi>β</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><msubsup><mi>g</mi><mrow><mi>j</mi><mi>β</mi></mrow><mn>2</mn></msubsup></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
-\cos^2_{j,12}=\frac{g_{j1}^2+g_{j2}^2}{\sum_{\beta=1}^{d}g_{j\beta}^2}.
+<p>两组质量各自合计为 1。分解时要求行质量和列质量均为正。独立性基准下，第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(i,j)</annotation></semantics></math> 格的期望频数为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mi>n</mi><msub><mi>r</mi><mi>i</mi></msub><msub><mi>c</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">e_{ij}=nr_i c_j</annotation></semantics></math>，Pearson 残差为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>n</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>e</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><msqrt><msub><mi>e</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></msqrt></mrow><annotation encoding="application/x-tex">a_{ij}=(n_{ij}-e_{ij})/\sqrt{e_{ij}}</annotation></semantics></math>。把各格残差平方相加得到</p>
+<div id="eq-ca-pearson" class="textbook-equation">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>χ</mi><mn>2</mn></msup><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>I</mi></munderover><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>J</mi></munderover><msubsup><mi>a</mi><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>I</mi></munderover><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>J</mi></munderover><mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>n</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>e</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><msub><mi>e</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\chi^2=\sum_{i=1}^{I}\sum_{j=1}^{J}a_{ij}^2
+       =\sum_{i=1}^{I}\sum_{j=1}^{J}\frac{(n_{ij}-e_{ij})^2}{e_{ij}}.
 </annotation></semantics></math></p>
-<p>贡献百分比在同一轴各食品间合计为100%，二维表示质量则逐个食品计算。前者说明轴主要由谁形成，后者说明这个点能否由二维图充分表示。全表前两轴惯量比例很高，也不保证每个食品的二维表示质量都高。</p>
-<p>对于独立个体构成的常规列联频数表，Pearson 卡方统计量等于 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 乘总惯量，自由度为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>I</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>J</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(I-1)(J-1)</annotation></semantics></math>，解释时还需检查期望频数和抽样设计。同一批记录的重复汇总、比例或实物量也可描述其轮廓差异，频数检验需另有适用的计数与独立性依据。</p>
+<p><a href="correspondence-analysis.html#eq-ca-pearson" class="textbook-equation-number">(9.1)</a></p>
+</div>
+<div id="从卡方残差到奇异值" class="section level3 hasAnchor" number="9.1.1">
+<h3><span class="header-section-number">9.1.1</span> 从卡方残差到奇异值<a href="correspondence-analysis.html#从卡方残差到奇异值" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mstyle mathvariant="bold-italic"><mi>𝑫</mi></mstyle><mi>r</mi></msub><mo>=</mo><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>r</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>r</mi><mi>I</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbfit{D}_r=\operatorname{diag}(r_1,\ldots,r_I)</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mstyle mathvariant="bold-italic"><mi>𝑫</mi></mstyle><mi>c</mi></msub><mo>=</mo><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>c</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>c</mi><mi>J</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbfit{D}_c=\operatorname{diag}(c_1,\ldots,c_J)</annotation></semantics></math>。联合比例减去独立性基准后，按边际质量标准化。</p>
+<div id="eq-ca-standard-residual" class="textbook-equation">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="bold-italic"><mi>𝒁</mi></mstyle><mo>=</mo><msubsup><mstyle mathvariant="bold-italic"><mi>𝑫</mi></mstyle><mi>r</mi><mrow><mo>−</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><mstyle mathvariant="bold-italic"><mi>𝑷</mi></mstyle><mo>−</mo><mstyle mathvariant="bold-italic"><mi>𝒓</mi></mstyle><msup><mstyle mathvariant="bold-italic"><mi>𝒄</mi></mstyle><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup><mo stretchy="true" form="postfix">)</mo></mrow><msubsup><mstyle mathvariant="bold-italic"><mi>𝑫</mi></mstyle><mi>c</mi><mrow><mo>−</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msubsup><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>z</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>r</mi><mi>i</mi></msub><msub><mi>c</mi><mi>j</mi></msub></mrow><msqrt><mrow><msub><mi>r</mi><mi>i</mi></msub><msub><mi>c</mi><mi>j</mi></msub></mrow></msqrt></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbfit{Z}=\mathbfit{D}_r^{-1/2}(\mathbfit{P}-\mathbfit{r}\mathbfit{c}^{\mathsf T})\mathbfit{D}_c^{-1/2},
+ \qquad z_{ij}=\frac{p_{ij}-r_i c_j}{\sqrt{r_i c_j}}.
+</annotation></semantics></math></p>
+<p><a href="correspondence-analysis.html#eq-ca-standard-residual" class="textbook-equation-number">(9.2)</a></p>
+</div>
+<p>用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>n</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">p_{ij}=n_{ij}/n</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>i</mi></msub><msub><mi>c</mi><mi>j</mi></msub><mo>=</mo><msub><mi>e</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">r_ic_j=e_{ij}/n</annotation></semantics></math> 代入 <a href="correspondence-analysis.html#eq-ca-standard-residual">式（9.2）</a>，可直接得到两种残差的换算关系。</p>
+<div id="eq-ca-residual-scale" class="textbook-equation">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>n</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>e</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>n</mi></mrow><msqrt><mrow><msub><mi>e</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>/</mi><mi>n</mi></mrow></msqrt></mfrac><mo>=</mo><mfrac><mrow><msub><mi>n</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>e</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><msqrt><mrow><mi>n</mi><msub><mi>e</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow></msqrt></mfrac><mo>=</mo><mfrac><msub><mi>a</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msqrt><mi>n</mi></msqrt></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+z_{ij}=\frac{(n_{ij}-e_{ij})/n}{\sqrt{e_{ij}/n}}
+       =\frac{n_{ij}-e_{ij}}{\sqrt{ne_{ij}}}
+       =\frac{a_{ij}}{\sqrt n}.
+</annotation></semantics></math></p>
+<p><a href="correspondence-analysis.html#eq-ca-residual-scale" class="textbook-equation-number">(9.3)</a></p>
+</div>
+<p>按<a href="multivariate-matrices.html#eq-matrix-svd">第二章式（2.5）</a> 对 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝒁</mi></mstyle><annotation encoding="application/x-tex">\mathbfit Z</annotation></semantics></math> 作奇异值分解，只保留 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> 个正奇异值。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mstyle mathvariant="bold-italic"><mi>𝑫</mi></mstyle><mi>σ</mi></msub><annotation encoding="application/x-tex">\mathbfit D_{\sigma}</annotation></semantics></math> 以这些奇异值为对角元，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝑼</mi></mstyle><annotation encoding="application/x-tex">\mathbfit U</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝑽</mi></mstyle><annotation encoding="application/x-tex">\mathbfit V</annotation></semantics></math> 的列分别为左右奇异向量。</p>
+<div id="eq-ca-svd" class="textbook-equation">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="bold-italic"><mi>𝒁</mi></mstyle><mo>=</mo><mstyle mathvariant="bold-italic"><mi>𝑼</mi></mstyle><msub><mstyle mathvariant="bold-italic"><mi>𝑫</mi></mstyle><mi>σ</mi></msub><msup><mstyle mathvariant="bold-italic"><mi>𝑽</mi></mstyle><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup><mo>=</mo><munderover><mo>∑</mo><mrow><mi>α</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><msub><mi>σ</mi><mi>α</mi></msub><msub><mstyle mathvariant="bold-italic"><mi>𝒖</mi></mstyle><mi>α</mi></msub><msubsup><mstyle mathvariant="bold-italic"><mi>𝒗</mi></mstyle><mi>α</mi><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msubsup><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>σ</mi><mn>1</mn></msub><mo>≥</mo><mi>⋯</mi><mo>≥</mo><msub><mi>σ</mi><mi>d</mi></msub><mo>&gt;</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbfit{Z}=\mathbfit{U}\mathbfit{D}_{\sigma}\mathbfit{V}^{\mathsf T}
+     =\sum_{\alpha=1}^{d}\sigma_{\alpha}\mathbfit{u}_{\alpha}\mathbfit{v}_{\alpha}^{\mathsf T},
+ \qquad
+ \sigma_1\ge\cdots\ge\sigma_d&gt;0 .
+</annotation></semantics></math></p>
+<p><a href="correspondence-analysis.html#eq-ca-svd" class="textbook-equation-number">(9.4)</a></p>
+</div>
+<p>第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> 轴的惯量为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mi>α</mi></msub><mo>=</mo><msubsup><mi>σ</mi><mi>α</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\lambda_\alpha=\sigma_\alpha^2</annotation></semantics></math>。由 <a href="correspondence-analysis.html#eq-ca-residual-scale">式（9.3）</a> 的尺度换算和 <a href="correspondence-analysis.html#eq-ca-svd">式（9.4）</a> 的奇异值分解，得到总惯量及原卡方尺度的按轴分解。</p>
+<div id="eq-ca-inertia" class="textbook-equation">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="script"><mi>ℐ</mi></mstyle><mo>=</mo><mo stretchy="false" form="prefix">∥</mo><mstyle mathvariant="bold-italic"><mi>𝒁</mi></mstyle><msubsup><mo stretchy="false" form="postfix">∥</mo><mstyle mathvariant="normal"><mi>F</mi></mstyle><mn>2</mn></msubsup><mo>=</mo><munderover><mo>∑</mo><mrow><mi>α</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><msub><mi>λ</mi><mi>α</mi></msub><mo>=</mo><mfrac><msup><mi>χ</mi><mn>2</mn></msup><mi>n</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathcal I=\lVert\mathbfit{Z}\rVert_{\mathrm F}^2
+     =\sum_{\alpha=1}^{d}\lambda_\alpha=\frac{\chi^2}{n}.
+</annotation></semantics></math></p>
+<p><a href="correspondence-analysis.html#eq-ca-inertia" class="textbook-equation-number">(9.5)</a></p>
+</div>
+<div id="eq-ca-chi-decomposition" class="textbook-equation">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>χ</mi><mn>2</mn></msup><mo>=</mo><munder><munder><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>I</mi></munderover><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>J</mi></munderover><msubsup><mi>a</mi><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">各单元格的贡献</mtext></munder><mo>=</mo><munder><munder><mrow><munderover><mo>∑</mo><mrow><mi>α</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><mi>n</mi><msub><mi>λ</mi><mi>α</mi></msub></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">各对应轴的贡献</mtext></munder><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\chi^2
+   =\underbrace{\sum_{i=1}^{I}\sum_{j=1}^{J}a_{ij}^2}_{\text{各单元格的贡献}}
+   =\underbrace{\sum_{\alpha=1}^{d}n\lambda_\alpha}_{\text{各对应轴的贡献}}.
+</annotation></semantics></math></p>
+<p><a href="correspondence-analysis.html#eq-ca-chi-decomposition" class="textbook-equation-number">(9.6)</a></p>
+</div>
+<p>对于独立个体构成的常规列联频数表，卡方检验的参考自由度为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>I</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>J</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(I-1)(J-1)</annotation></semantics></math>。解释前还需检查期望频数和抽样设计。同一批记录的重复汇总、比例或实物量可以用来描述轮廓差异。频数检验需要适用的计数与独立性依据。</p>
+</div>
+<div id="行列主坐标与轮廓距离" class="section level3 hasAnchor" number="9.1.2">
+<h3><span class="header-section-number">9.1.2</span> 行列主坐标与轮廓距离<a href="correspondence-analysis.html#行列主坐标与轮廓距离" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>行、列标准坐标分别为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mstyle mathvariant="bold-italic"><mi>𝑫</mi></mstyle><mi>r</mi><mrow><mo>−</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msubsup><mstyle mathvariant="bold-italic"><mi>𝑼</mi></mstyle></mrow><annotation encoding="application/x-tex">\mathbfit{D}_r^{-1/2}\mathbfit U</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mstyle mathvariant="bold-italic"><mi>𝑫</mi></mstyle><mi>c</mi><mrow><mo>−</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msubsup><mstyle mathvariant="bold-italic"><mi>𝑽</mi></mstyle></mrow><annotation encoding="application/x-tex">\mathbfit{D}_c^{-1/2}\mathbfit V</annotation></semantics></math>。各列再乘相应的奇异值，得到行主坐标矩阵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝑭</mi></mstyle><annotation encoding="application/x-tex">\mathbfit F</annotation></semantics></math> 和列主坐标矩阵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝑮</mi></mstyle><annotation encoding="application/x-tex">\mathbfit G</annotation></semantics></math>。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="bold-italic"><mi>𝑭</mi></mstyle><mo>=</mo><msubsup><mstyle mathvariant="bold-italic"><mi>𝑫</mi></mstyle><mi>r</mi><mrow><mo>−</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msubsup><mstyle mathvariant="bold-italic"><mi>𝑼</mi></mstyle><msub><mstyle mathvariant="bold-italic"><mi>𝑫</mi></mstyle><mi>σ</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mstyle mathvariant="bold-italic"><mi>𝑮</mi></mstyle><mo>=</mo><msubsup><mstyle mathvariant="bold-italic"><mi>𝑫</mi></mstyle><mi>c</mi><mrow><mo>−</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msubsup><mstyle mathvariant="bold-italic"><mi>𝑽</mi></mstyle><msub><mstyle mathvariant="bold-italic"><mi>𝑫</mi></mstyle><mi>σ</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbfit F=\mathbfit D_r^{-1/2}\mathbfit U\mathbfit D_\sigma,
+\qquad
+\mathbfit G=\mathbfit D_c^{-1/2}\mathbfit V\mathbfit D_\sigma.
+</annotation></semantics></math></p>
+<p>当至少有两条非零轴时，第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 行和第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 列在前两轴上的主坐标分别为</p>
+<div id="eq-ca-row-coord-pair" class="textbook-equation">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>f</mi><mrow><mi>i</mi><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>f</mi><mrow><mi>i</mi><mn>2</mn></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><msub><mi>σ</mi><mn>1</mn></msub><msub><mi>u</mi><mrow><mi>i</mi><mn>1</mn></mrow></msub></mrow><msqrt><msub><mi>r</mi><mi>i</mi></msub></msqrt></mfrac><mo>,</mo><mfrac><mrow><msub><mi>σ</mi><mn>2</mn></msub><msub><mi>u</mi><mrow><mi>i</mi><mn>2</mn></mrow></msub></mrow><msqrt><msub><mi>r</mi><mi>i</mi></msub></msqrt></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">
+(f_{i1},f_{i2})=\left(\frac{\sigma_1 u_{i1}}{\sqrt{r_i}},\frac{\sigma_2 u_{i2}}{\sqrt{r_i}}\right),
+</annotation></semantics></math></p>
+<p><a href="correspondence-analysis.html#eq-ca-row-coord-pair" class="textbook-equation-number">(9.7)</a></p>
+</div>
+<div id="eq-ca-col-coord-pair" class="textbook-equation">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>g</mi><mrow><mi>j</mi><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>g</mi><mrow><mi>j</mi><mn>2</mn></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><msub><mi>σ</mi><mn>1</mn></msub><msub><mi>v</mi><mrow><mi>j</mi><mn>1</mn></mrow></msub></mrow><msqrt><msub><mi>c</mi><mi>j</mi></msub></msqrt></mfrac><mo>,</mo><mfrac><mrow><msub><mi>σ</mi><mn>2</mn></msub><msub><mi>v</mi><mrow><mi>j</mi><mn>2</mn></mrow></msub></mrow><msqrt><msub><mi>c</mi><mi>j</mi></msub></msqrt></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+(g_{j1},g_{j2})=\left(\frac{\sigma_1 v_{j1}}{\sqrt{c_j}},\frac{\sigma_2 v_{j2}}{\sqrt{c_j}}\right).
+</annotation></semantics></math></p>
+<p><a href="correspondence-analysis.html#eq-ca-col-coord-pair" class="textbook-equation-number">(9.8)</a></p>
+</div>
+<p>把两个行轮廓相减时，共同的基准 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mi>j</mi></msub><annotation encoding="application/x-tex">c_j</annotation></semantics></math> 抵消。设 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><msub><mi>f</mi><mi>α</mi></msub><mo>=</mo><msub><mi>f</mi><mrow><mi>i</mi><mi>α</mi></mrow></msub><mo>−</mo><msub><mi>f</mi><mrow><mi>i</mi><mi>′</mi><mi>α</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\Delta f_\alpha=f_{i\alpha}-f_{i&#39;\alpha}</annotation></semantics></math>。由 <a href="correspondence-analysis.html#eq-ca-standard-residual">式（9.2）</a> 和 <a href="correspondence-analysis.html#eq-ca-svd">式（9.4）</a> 得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mstyle mathvariant="bold-italic"><mi>𝑫</mi></mstyle><mi>r</mi><mrow><mo>−</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msubsup><mstyle mathvariant="bold-italic"><mi>𝒁</mi></mstyle><mo>=</mo><mstyle mathvariant="bold-italic"><mi>𝑭</mi></mstyle><msup><mstyle mathvariant="bold-italic"><mi>𝑽</mi></mstyle><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup></mrow><annotation encoding="application/x-tex">\mathbfit D_r^{-1/2}\mathbfit Z=\mathbfit F\mathbfit V^{\mathsf T}</annotation></semantics></math>，所以</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>/</mi><msub><mi>r</mi><mi>i</mi></msub><mo>−</mo><msub><mi>p</mi><mrow><mi>i</mi><mi>′</mi><mi>j</mi></mrow></msub><mi>/</mi><msub><mi>r</mi><mrow><mi>i</mi><mi>′</mi></mrow></msub></mrow><msqrt><msub><mi>c</mi><mi>j</mi></msub></msqrt></mfrac><mo>=</mo><munderover><mo>∑</mo><mrow><mi>α</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><mi>Δ</mi><msub><mi>f</mi><mi>α</mi></msub><msub><mi>v</mi><mrow><mi>j</mi><mi>α</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\frac{p_{ij}/r_i-p_{i&#39;j}/r_{i&#39;}}{\sqrt{c_j}}
+=\sum_{\alpha=1}^d \Delta f_\alpha v_{j\alpha}.
+</annotation></semantics></math></p>
+<p>逐列平方再求和，就能看到为什么按 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math> 个列类别算出的距离等于按 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> 条轴算出的距离。</p>
+<div id="eq-ca-row-distance" class="textbook-equation">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right"><msubsup><mi>d</mi><mi>r</mi><mn>2</mn></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>i</mi><mi>′</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left"><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>J</mi></munderover><mfrac><mn>1</mn><msub><mi>c</mi><mi>j</mi></msub></mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>r</mi><mi>i</mi></msub></mfrac><mo>−</mo><mfrac><msub><mi>p</mi><mrow><mi>i</mi><mi>′</mi><mi>j</mi></mrow></msub><msub><mi>r</mi><mrow><mi>i</mi><mi>′</mi></mrow></msub></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mtd></mtr><mtr><mtd columnalign="right"></mtd><mtd columnalign="left"><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>J</mi></munderover><msup><mrow><mo stretchy="true" form="prefix">(</mo><munderover><mo>∑</mo><mrow><mi>α</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><mi>Δ</mi><msub><mi>f</mi><mi>α</mi></msub><msub><mi>v</mi><mrow><mi>j</mi><mi>α</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mtd></mtr><mtr><mtd columnalign="right"></mtd><mtd columnalign="left"><mo>=</mo><munderover><mo>∑</mo><mrow><mi>α</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><munderover><mo>∑</mo><mrow><mi>β</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><mi>Δ</mi><msub><mi>f</mi><mi>α</mi></msub><mi>Δ</mi><msub><mi>f</mi><mi>β</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>J</mi></munderover><msub><mi>v</mi><mrow><mi>j</mi><mi>α</mi></mrow></msub><msub><mi>v</mi><mrow><mi>j</mi><mi>β</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="right"></mtd><mtd columnalign="left"><mo>=</mo><munderover><mo>∑</mo><mrow><mi>α</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>Δ</mi><msub><mi>f</mi><mi>α</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+ d_r^2(i,i&#39;)
+ &amp;=\sum_{j=1}^{J}\frac{1}{c_j}
+     \left(\frac{p_{ij}}{r_i}-\frac{p_{i&#39;j}}{r_{i&#39;}}\right)^2\\
+ &amp;=\sum_{j=1}^{J}\left(\sum_{\alpha=1}^{d}\Delta f_\alpha v_{j\alpha}\right)^2\\
+ &amp;=\sum_{\alpha=1}^{d}\sum_{\beta=1}^{d}\Delta f_\alpha\Delta f_\beta
+     \left(\sum_{j=1}^{J}v_{j\alpha}v_{j\beta}\right)\\
+ &amp;=\sum_{\alpha=1}^{d}(\Delta f_\alpha)^2.
+\end{aligned}
+</annotation></semantics></math></p>
+<p><a href="correspondence-analysis.html#eq-ca-row-distance" class="textbook-equation-number">(9.9)</a></p>
+</div>
+<p>倒数第二行的列向量内积在同轴时为 1，异轴时为 0。因此交叉项全部消失。对称对应图用行主坐标和列主坐标绘制。同类点的完整主坐标距离等于轮廓卡方距离，二维图只保留其中前两轴。</p>
+<p>如要解释一个具体的行列组合，可把行主坐标和列标准坐标配对。记 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>γ</mi><mrow><mi>j</mi><mi>α</mi></mrow></msub><mo>=</mo><msub><mi>v</mi><mrow><mi>j</mi><mi>α</mi></mrow></msub><mi>/</mi><msqrt><msub><mi>c</mi><mi>j</mi></msub></msqrt></mrow><annotation encoding="application/x-tex">\gamma_{j\alpha}=v_{j\alpha}/\sqrt{c_j}</annotation></semantics></math>，则</p>
+<div id="eq-ca-ratio" class="textbook-equation">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mrow><msub><mi>r</mi><mi>i</mi></msub><msub><mi>c</mi><mi>j</mi></msub></mrow></mfrac><mo>−</mo><mn>1</mn><mo>=</mo><munderover><mo>∑</mo><mrow><mi>α</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><msub><mi>f</mi><mrow><mi>i</mi><mi>α</mi></mrow></msub><msub><mi>γ</mi><mrow><mi>j</mi><mi>α</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\frac{p_{ij}}{r_i c_j}-1
+   =\sum_{\alpha=1}^{d}f_{i\alpha}\gamma_{j\alpha}.
+</annotation></semantics></math></p>
+<p><a href="correspondence-analysis.html#eq-ca-ratio" class="textbook-equation-number">(9.10)</a></p>
+</div>
+<p>左边是观察量与期望量之比减 1。对称图中的列点采用列<strong>主</strong>坐标，解释某一个行列组合时可直接用该比值、残差或原表中的轮廓。</p>
+</div>
+<div id="轴贡献与表示质量" class="section level3 hasAnchor" number="9.1.3">
+<h3><span class="header-section-number">9.1.3</span> 轴贡献与表示质量<a href="correspondence-analysis.html#轴贡献与表示质量" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>轴贡献回答某一轴主要由哪些点形成。坐标余弦平方回答某个点在一条轴上显示得怎样。对行点 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>，分别计算</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>Ctr</mo><mrow><mi>i</mi><mi>α</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mi>r</mi><mi>i</mi></msub><msubsup><mi>f</mi><mrow><mi>i</mi><mi>α</mi></mrow><mn>2</mn></msubsup></mrow><msub><mi>λ</mi><mi>α</mi></msub></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msubsup><mo>cos</mo><mrow><mi>i</mi><mi>α</mi></mrow><mn>2</mn></msubsup><mo>=</mo><mfrac><msubsup><mi>f</mi><mrow><mi>i</mi><mi>α</mi></mrow><mn>2</mn></msubsup><mrow><munderover><mo>∑</mo><mrow><mi>β</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><msubsup><mi>f</mi><mrow><mi>i</mi><mi>β</mi></mrow><mn>2</mn></msubsup></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{Ctr}_{i\alpha}=\frac{r_i f_{i\alpha}^2}{\lambda_\alpha},
+\qquad
+\cos^2_{i\alpha}=\frac{f_{i\alpha}^2}{\sum_{\beta=1}^d f_{i\beta}^2}.
+</annotation></semantics></math></p>
+<p>同一轴的行贡献之和为 1。二维表示质量则按单个点把前两轴的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mo>cos</mo><mn>2</mn></msup><annotation encoding="application/x-tex">\cos^2</annotation></semantics></math> 相加。与平均轮廓相同的点位于原点，余弦平方缺少方向定义。列点使用相同的步骤，把行质量、行主坐标换成列质量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mi>j</mi></msub><annotation encoding="application/x-tex">c_j</annotation></semantics></math> 和列主坐标 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mrow><mi>j</mi><mi>α</mi></mrow></msub><annotation encoding="application/x-tex">g_{j\alpha}</annotation></semantics></math>。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>Ctr</mo><mrow><mi>j</mi><mi>α</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mi>c</mi><mi>j</mi></msub><msubsup><mi>g</mi><mrow><mi>j</mi><mi>α</mi></mrow><mn>2</mn></msubsup></mrow><msub><mi>λ</mi><mi>α</mi></msub></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msubsup><mo>cos</mo><mrow><mi>j</mi><mo>,</mo><mn>12</mn></mrow><mn>2</mn></msubsup><mo>=</mo><mfrac><mrow><msubsup><mi>g</mi><mrow><mi>j</mi><mn>1</mn></mrow><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>g</mi><mrow><mi>j</mi><mn>2</mn></mrow><mn>2</mn></msubsup></mrow><mrow><munderover><mo>∑</mo><mrow><mi>β</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><msubsup><mi>g</mi><mrow><mi>j</mi><mi>β</mi></mrow><mn>2</mn></msubsup></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{Ctr}_{j\alpha}=\frac{c_jg_{j\alpha}^2}{\lambda_\alpha},
+\qquad
+\cos^2_{j,12}=\frac{g_{j1}^2+g_{j2}^2}{\sum_{\beta=1}^d g_{j\beta}^2}.
+</annotation></semantics></math></p>
+<p>全表前两轴惯量比例反映整体表示程度。要判断某个食品在图上是否表示充分，还需查看该食品自己的二维表示质量。</p>
+</div>
+<div id="电影表的两轴代入与距离核对" class="section level3 hasAnchor" number="9.1.4">
+<h3><span class="header-section-number">9.1.4</span> 电影表的两轴代入与距离核对<a href="correspondence-analysis.html#电影表的两轴代入与距离核对" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>电影表总数为 1069。第 1 行（18–29 岁）合计 340，第 1 列（动作片）合计 299，前两个奇异值约为 0.292795 和 0.181202。将分解所得的奇异向量系数分别代入 <a href="correspondence-analysis.html#eq-ca-row-coord-pair">式（9.7）</a> 和 <a href="correspondence-analysis.html#eq-ca-col-coord-pair">式（9.8）</a>，得到四个坐标。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right"><msub><mi>f</mi><mn>11</mn></msub></mtd><mtd columnalign="left"><mo>≈</mo><mfrac><mrow><mn>0.292795</mn><mrow><mo stretchy="true" form="prefix">(</mo><mo>−</mo><mn>0.381843</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><msqrt><mrow><mn>340</mn><mi>/</mi><mn>1069</mn></mrow></msqrt></mfrac><mo>≈</mo><mo>−</mo><mn>0.198243</mn><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right"><msub><mi>f</mi><mn>12</mn></msub></mtd><mtd columnalign="left"><mo>≈</mo><mfrac><mrow><mn>0.181202</mn><mrow><mo stretchy="true" form="prefix">(</mo><mo>−</mo><mn>0.627777</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><msqrt><mrow><mn>340</mn><mi>/</mi><mn>1069</mn></mrow></msqrt></mfrac><mo>≈</mo><mo>−</mo><mn>0.201705</mn><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right"><msub><mi>g</mi><mn>11</mn></msub></mtd><mtd columnalign="left"><mo>≈</mo><mfrac><mrow><mn>0.292795</mn><mrow><mo stretchy="true" form="prefix">(</mo><mo>−</mo><mn>0.376245</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><msqrt><mrow><mn>299</mn><mi>/</mi><mn>1069</mn></mrow></msqrt></mfrac><mo>≈</mo><mo>−</mo><mn>0.208300</mn><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right"><msub><mi>g</mi><mn>12</mn></msub></mtd><mtd columnalign="left"><mo>≈</mo><mfrac><mrow><mn>0.181202</mn><mrow><mo stretchy="true" form="prefix">(</mo><mo>−</mo><mn>0.219404</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><msqrt><mrow><mn>299</mn><mi>/</mi><mn>1069</mn></mrow></msqrt></mfrac><mo>≈</mo><mo>−</mo><mn>0.075173</mn><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+ f_{11}&amp;\approx\frac{0.292795(-0.381843)}{\sqrt{340/1069}}\approx-0.198243,\\
+ f_{12}&amp;\approx\frac{0.181202(-0.627777)}{\sqrt{340/1069}}\approx-0.201705,\\
+ g_{11}&amp;\approx\frac{0.292795(-0.376245)}{\sqrt{299/1069}}\approx-0.208300,\\
+ g_{12}&amp;\approx\frac{0.181202(-0.219404)}{\sqrt{299/1069}}\approx-0.075173.
+\end{aligned}
+</annotation></semantics></math></p>
+<p>再比较第 1 行（18–29 岁）和第 2 行（30–39 岁）。按 <a href="correspondence-analysis.html#eq-ca-row-distance">式（9.9）</a> 从六个电影类别求和，动作片一列的贡献为</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>124</mn><mi>/</mi><mn>340</mn><mo>−</mo><mn>67</mn><mi>/</mi><mn>252</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mrow><mn>299</mn><mi>/</mi><mn>1069</mn></mrow></mfrac><mo>≈</mo><mn>0.0349228</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\frac{(124/340-67/252)^2}{299/1069}\approx 0.0349228.
+</annotation></semantics></math></p>
+<p>其余五列按同样步骤逐项计算，得到轮廓卡方距离的平方。也可直接用三个非零轴的主坐标差计算。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right"><msubsup><mi>d</mi><mi>r</mi><mn>2</mn></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left"><mo>≈</mo><mn>0.0349228</mn><mo>+</mo><mn>0.0023199</mn><mo>+</mo><mn>0.0000342</mn></mtd></mtr><mtr><mtd columnalign="right"></mtd><mtd columnalign="left"><mspace width="1.0em"></mspace><mo>+</mo><mn>0.0000018</mn><mo>+</mo><mn>0.0970625</mn><mo>+</mo><mn>0.0102345</mn><mo>≈</mo><mn>0.144576</mn><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right"><munderover><mo>∑</mo><mrow><mi>α</mi><mo>=</mo><mn>1</mn></mrow><mn>3</mn></munderover><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>f</mi><mrow><mn>1</mn><mi>α</mi></mrow></msub><mo>−</mo><msub><mi>f</mi><mrow><mn>2</mn><mi>α</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mtd><mtd columnalign="left"><mo>≈</mo><mn>0.001448</mn><mo>+</mo><mn>0.081668</mn><mo>+</mo><mn>0.061460</mn><mo>≈</mo><mn>0.144576</mn><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+d_r^2(1,2)
+ &amp;\approx 0.0349228+0.0023199+0.0000342\\
+ &amp;\quad+0.0000018+0.0970625+0.0102345
+ \approx 0.144576,\\
+\sum_{\alpha=1}^3 (f_{1\alpha}-f_{2\alpha})^2
+ &amp;\approx 0.001448+0.081668+0.061460
+ \approx 0.144576.
+\end{aligned}
+</annotation></semantics></math></p>
+<p>计算使用未舍入的结果。只看二维图时，前两轴给出的平方距离约为 0.083116。省去的第三轴约占这两个年龄组全维平方距离的 42.5%。</p>
+</div>
 </div>
 <div id="ch08-r" class="section level2 hasAnchor" number="9.2">
 <h2><span class="header-section-number">9.2</span> R 实验<a href="correspondence-analysis.html#ch08-r" class="anchor-section" aria-label="Anchor link to header"></a></h2>
@@ -531,12 +692,12 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb1044"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1044-1"><a href="correspondence-analysis.html#cb1044-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(movie<span class="sc">$</span>r, <span class="dv">4</span>)                         <span class="co"># 各年龄行占表中总量的比例</span></span></code></pre></div>
 </details>
-<pre><code>#&gt;  18-29岁  30-39岁  40-49岁 50岁以上
+<pre><code>#&gt;  18-29岁  30-39岁  40-49岁 50岁以上 
 #&gt;   0.3181   0.2357   0.2395   0.2067</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb1046"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1046-1"><a href="correspondence-analysis.html#cb1046-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(movie<span class="sc">$</span>c, <span class="dv">4</span>)                         <span class="co"># 各电影类型列占表中总量的比例</span></span></code></pre></div>
 </details>
-<pre><code>#&gt;  action  comedy romance  horror mystery   scifi
+<pre><code>#&gt;  action  comedy romance  horror mystery   scifi 
 #&gt;  0.2797  0.1197  0.1123  0.1469  0.2245  0.1169</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb1048"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1048-1"><a href="correspondence-analysis.html#cb1048-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(movie<span class="sc">$</span>expected <span class="sc">*</span> movie<span class="sc">$</span>total, <span class="dv">2</span>)    <span class="co"># 乘回总量才是原频数尺度的期望</span></span></code></pre></div>
@@ -622,7 +783,7 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 <span id="cb1055-6"><a href="correspondence-analysis.html#cb1055-6" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">c</span>(总量 <span class="ot">=</span> anon<span class="sc">$</span>total, 总惯量 <span class="ot">=</span> <span class="fu">sum</span>(anon<span class="sc">$</span>lambda),</span>
 <span id="cb1055-7"><a href="correspondence-analysis.html#cb1055-7" aria-hidden="true" tabindex="-1"></a>        加权矩阵平方和 <span class="ot">=</span> <span class="fu">sum</span>(anon<span class="sc">$</span>S<span class="sc">^</span><span class="dv">2</span>)))</span></code></pre></div>
 </details>
-<pre><code>#&gt;           总量         总惯量 加权矩阵平方和
+<pre><code>#&gt;           总量         总惯量 加权矩阵平方和 
 #&gt;   5.223800e+04   1.651796e-01   1.651796e-01</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb1057"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1057-1"><a href="correspondence-analysis.html#cb1057-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">inertia_table</span>(anon), <span class="at">digits =</span> <span class="dv">5</span>)</span></code></pre></div>
@@ -1116,13 +1277,13 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb1070"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1070-1"><a href="correspondence-analysis.html#cb1070-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">c</span>(卡方 <span class="ot">=</span> <span class="fu">unname</span>(test<span class="sc">$</span>statistic), 自由度 <span class="ot">=</span> <span class="fu">unname</span>(test<span class="sc">$</span>parameter), p值 <span class="ot">=</span> test<span class="sc">$</span>p.value))</span></code></pre></div>
 </details>
-<pre><code>#&gt;          卡方        自由度           p值
+<pre><code>#&gt;          卡方        自由度           p值 
 #&gt;  9.920296e+02  4.000000e+00 1.904954e-213</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb1072"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1072-1"><a href="correspondence-analysis.html#cb1072-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">c</span>(总惯量乘总数 <span class="ot">=</span> edu_ca<span class="sc">$</span>total <span class="sc">*</span> <span class="fu">sum</span>(edu_ca<span class="sc">$</span>lambda),</span>
 <span id="cb1072-2"><a href="correspondence-analysis.html#cb1072-2" aria-hidden="true" tabindex="-1"></a>        最小期望频数 <span class="ot">=</span> <span class="fu">min</span>(test<span class="sc">$</span>expected)))</span></code></pre></div>
 </details>
-<pre><code>#&gt; 总惯量乘总数 最小期望频数
+<pre><code>#&gt; 总惯量乘总数 最小期望频数 
 #&gt;    992.02957     40.58449</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb1074"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1074-1"><a href="correspondence-analysis.html#cb1074-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">round</span>(edu_ca<span class="sc">$</span>P <span class="sc">/</span> edu_ca<span class="sc">$</span>expected, <span class="dv">3</span>))</span></code></pre></div>
@@ -1667,7 +1828,7 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb1086"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1086-1"><a href="correspondence-analysis.html#cb1086-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(统一千克 <span class="ot">=</span> goods<span class="sc">$</span>c[<span class="st">&quot;sugar&quot;</span>], 混用单位 <span class="ot">=</span> mixed_fit<span class="sc">$</span>c[<span class="st">&quot;sugar&quot;</span>]), <span class="dv">6</span>)</span></code></pre></div>
 </details>
-<pre><code>#&gt; 统一千克.sugar 混用单位.sugar
+<pre><code>#&gt; 统一千克.sugar 混用单位.sugar 
 #&gt;       0.002876       0.000003</code></pre>
 <p>整表同乘一个单位换算因子时，联合比例不变；只改一列会重新分配质量。正式分析采用统一千克的结果，质量总和不作为独立个体样本数，也不据它给出卡方显著性结论。</p>
 </div>
@@ -1930,7 +2091,7 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 <span id="cb1116-3"><a href="correspondence-analysis.html#cb1116-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(industry_ratio[[<span class="st">&quot;小学&quot;</span>, <span class="st">&quot;本科及以上&quot;</span>]].<span class="bu">round</span>(<span class="dv">3</span>))</span></code></pre></div>
 </details>
 <pre><code>#&gt;              小学  本科及以上
-#&gt; industry
+#&gt; industry              
 #&gt; 农林牧渔业     3.192  0.013
 #&gt; 制造业       1.045  0.148
 #&gt; 金融业       0.042  1.980
@@ -1951,7 +2112,7 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 <span id="cb1118-6"><a href="correspondence-analysis.html#cb1118-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(income.groupby(<span class="st">&quot;block&quot;</span>)[income_cols].<span class="bu">sum</span>())</span></code></pre></div>
 </details>
 <pre><code>#&gt;            low  middle  high
-#&gt; block
+#&gt; block                       
 #&gt; age        694    1580   241
 #&gt; education  862    1307   346
 #&gt; sex        728    1560   227</code></pre>
@@ -2026,7 +2187,7 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 <div class="sourceCode" id="cb1135"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1135-1"><a href="correspondence-analysis.html#cb1135-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(raw_table.<span class="bu">round</span>(<span class="dv">1</span>).to_string())</span></code></pre></div>
 </details>
 <pre><code>#&gt;          粮食     鲜菜  食用植物油    肉类    禽类    蛋类    奶类   鲜瓜果   食糖
-#&gt; year
+#&gt; year                                                        
 #&gt; 2019  110.6  101.5    8.7  28.7  11.4  11.5  16.7  60.9  1.2
 #&gt; 2020  120.2  105.4    9.5  27.4  13.0  13.5  17.3  60.1  1.2
 #&gt; 2021  124.8  107.7    9.6  34.4  12.3  13.4  18.2  61.6  1.1
@@ -2043,7 +2204,7 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 <div class="sourceCode" id="cb1139"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1139-1"><a href="correspondence-analysis.html#cb1139-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(profile_table.<span class="bu">round</span>(<span class="dv">2</span>).to_string())</span></code></pre></div>
 </details>
 <pre><code>#&gt;          粮食     鲜菜  食用植物油     肉类    禽类    蛋类    奶类    鲜瓜果    食糖
-#&gt; year
+#&gt; year                                                           
 #&gt; 2019  31.49  28.90   2.48   8.17  3.25  3.27  4.76  17.34  0.34
 #&gt; 2020  32.70  28.67   2.58   7.45  3.54  3.67  4.71  16.35  0.33
 #&gt; 2021  32.58  28.11   2.51   8.98  3.21  3.50  4.75  16.08  0.29

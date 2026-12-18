@@ -10,15 +10,15 @@
 
   <meta property="og:title" content="7 探索性因子分析 | 实用多元统计分析案例" />
   <meta property="og:type" content="book" />
-
+  
   <meta property="og:description" content="《实用多元统计分析案例》的 R 与 Python 代码讲义。" />
-
+  
 
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="7 探索性因子分析 | 实用多元统计分析案例" />
-
+  
   <meta name="twitter:description" content="《实用多元统计分析案例》的 R 与 Python 代码讲义。" />
-
+  
 
 <meta name="author" content="王芝皓、刘茜、王建军" />
 
@@ -27,8 +27,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
-
-
+  
+  
 <link rel="prev" href="principal-component-analysis.html"/>
 <link rel="next" href="pls-path-modeling.html"/>
 <script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
@@ -61,6 +61,13 @@
 <script src="libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
 <link href="libs/plotly-htmlwidgets-css-2.25.2/plotly-htmlwidgets.css" rel="stylesheet" />
 <script src="libs/plotly-main-2.25.2/plotly-latest.min.js"></script>
+<!-- mvbook-math-start: local TeX/AMS rendering for Pandoc MathML -->
+<script src="mathjax/embedded-fonts.js"></script>
+<script src="mathjax/mvbook-config.js"></script>
+<script defer src="mathjax/tex-mml-chtml.js"></script>
+<!-- mvbook-math-end -->
+
+
 <style type="text/css">
 pre > code.sourceCode { white-space: pre; position: relative; }
 pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
@@ -126,17 +133,11 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 </style>
 
 <style type="text/css">
-
+  
   div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 </style>
 
 <link rel="stylesheet" href="styles.css" type="text/css" />
-<!-- mvbook-math-start: local TeX/AMS rendering for Pandoc MathML -->
-<script src="mathjax/embedded-fonts.js"></script>
-<script src="mathjax/mvbook-config.js"></script>
-<script defer src="mathjax/tex-mml-chtml.js"></script>
-<!-- mvbook-math-end -->
-
 </head>
 
 <body>
@@ -177,6 +178,7 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 <ul>
 <li class="chapter" data-level="2.1.1" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-spectral-intro"><i class="fa fa-check"></i><b>2.1.1</b> 实对称矩阵的谱分解</a></li>
 <li class="chapter" data-level="2.1.2" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-svd-intro"><i class="fa fa-check"></i><b>2.1.2</b> 一般矩阵的奇异值分解</a></li>
+<li class="chapter" data-level="2.1.3" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#样本矩阵的计算"><i class="fa fa-check"></i><b>2.1.3</b> 样本矩阵的计算</a></li>
 </ul></li>
 <li class="chapter" data-level="2.2" data-path="multivariate-matrices.html"><a href="multivariate-matrices.html#ch02-r"><i class="fa fa-check"></i><b>2.2</b> R 实验</a>
 <ul>
@@ -199,7 +201,11 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 </ul></li>
 <li class="chapter" data-level="3" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html"><i class="fa fa-check"></i><b>3</b> 多元统计的距离与相关</a>
 <ul>
-<li class="chapter" data-level="3.1" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-formulas"><i class="fa fa-check"></i><b>3.1</b> 计算口径</a></li>
+<li class="chapter" data-level="3.1" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-formulas"><i class="fa fa-check"></i><b>3.1</b> 计算口径</a>
+<ul>
+<li class="chapter" data-level="3.1.1" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#均值向量的统计距离"><i class="fa fa-check"></i><b>3.1.1</b> 均值向量的统计距离</a></li>
+<li class="chapter" data-level="3.1.2" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#变量之间的相关"><i class="fa fa-check"></i><b>3.1.2</b> 变量之间的相关</a></li>
+</ul></li>
 <li class="chapter" data-level="3.2" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r"><i class="fa fa-check"></i><b>3.2</b> R 实验</a>
 <ul>
 <li class="chapter" data-level="3.2.1" data-path="distance-and-correlation.html"><a href="distance-and-correlation.html#ch03-r-municipal"><i class="fa fa-check"></i><b>3.2.1</b> 直辖市距离与产业相似性</a></li>
@@ -219,7 +225,11 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 </ul></li>
 <li class="chapter" data-level="4" data-path="cluster-analysis.html"><a href="cluster-analysis.html"><i class="fa fa-check"></i><b>4</b> 聚类分析</a>
 <ul>
-<li class="chapter" data-level="4.1" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-formulas"><i class="fa fa-check"></i><b>4.1</b> 计算口径</a></li>
+<li class="chapter" data-level="4.1" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-formulas"><i class="fa fa-check"></i><b>4.1</b> 计算口径</a>
+<ul>
+<li class="chapter" data-level="4.1.1" data-path="cluster-analysis.html"><a href="cluster-analysis.html#层次聚类"><i class="fa fa-check"></i><b>4.1.1</b> 层次聚类</a></li>
+<li class="chapter" data-level="4.1.2" data-path="cluster-analysis.html"><a href="cluster-analysis.html#k-means-的目标函数"><i class="fa fa-check"></i><b>4.1.2</b> K-means 的目标函数</a></li>
+</ul></li>
 <li class="chapter" data-level="4.2" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-r"><i class="fa fa-check"></i><b>4.2</b> R 实验</a>
 <ul>
 <li class="chapter" data-level="4.2.1" data-path="cluster-analysis.html"><a href="cluster-analysis.html#ch04-r-toy"><i class="fa fa-check"></i><b>4.2.1</b> 六点 K-means 的两轮迭代</a></li>
@@ -258,6 +268,7 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 <li class="chapter" data-level="6.1" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-formulas"><i class="fa fa-check"></i><b>6.1</b> 计算口径</a>
 <ul>
 <li class="chapter" data-level="6.1.1" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-spectrum-truncation"><i class="fa fa-check"></i><b>6.1.1</b> 协方差矩阵的谱截断</a></li>
+<li class="chapter" data-level="6.1.2" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#载荷与原数据重构"><i class="fa fa-check"></i><b>6.1.2</b> 载荷与原数据重构</a></li>
 </ul></li>
 <li class="chapter" data-level="6.2" data-path="principal-component-analysis.html"><a href="principal-component-analysis.html#ch06-r"><i class="fa fa-check"></i><b>6.2</b> R 实验</a>
 <ul>
@@ -297,30 +308,37 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 <li class="chapter" data-level="7.3.5" data-path="factor-analysis.html"><a href="factor-analysis.html#ch07-py-extension2024"><i class="fa fa-check"></i><b>7.3.5</b> 命名边界：合法解仍需多个指标支持</a></li>
 </ul></li>
 </ul></li>
-<li class="chapter" data-level="8" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html"><i class="fa fa-check"></i><b>8</b> 偏最小二乘路径建模</a>
+<li class="chapter" data-level="8" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html"><i class="fa fa-check"></i><b>8</b> 验证性因子分析</a>
 <ul>
-<li class="chapter" data-level="8.1" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#ch08-pls-r"><i class="fa fa-check"></i><b>8.1</b> R 实验</a>
+<li class="chapter" data-level="8.1" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#计算口径与书稿公式"><i class="fa fa-check"></i><b>8.1</b> 计算口径与书稿公式</a></li>
+<li class="chapter" data-level="8.2" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#ch08-pls-r"><i class="fa fa-check"></i><b>8.2</b> R 实验</a>
 <ul>
-<li class="chapter" data-level="8.1.1" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#八人例题从六道题得到三个得分"><i class="fa fa-check"></i><b>8.1.1</b> 八人例题：从六道题得到三个得分</a></li>
-<li class="chapter" data-level="8.1.2" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#信度与效度从题间相关和载荷计算"><i class="fa fa-check"></i><b>8.1.2</b> 信度与效度：从题间相关和载荷计算</a></li>
-<li class="chapter" data-level="8.1.3" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#银行客户形象满意度与忠诚度"><i class="fa fa-check"></i><b>8.1.3</b> 银行客户：形象、满意度与忠诚度</a></li>
-<li class="chapter" data-level="8.1.4" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#分别查看内部路径与外部载荷"><i class="fa fa-check"></i><b>8.1.4</b> 分别查看内部路径与外部载荷</a></li>
-<li class="chapter" data-level="8.1.5" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#西甲球队反向编码与战绩方程"><i class="fa fa-check"></i><b>8.1.5</b> 西甲球队：反向编码与战绩方程</a></li>
-<li class="chapter" data-level="8.1.6" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#用-ggplot2-合画载荷路径系数和解释率"><i class="fa fa-check"></i><b>8.1.6</b> 用 ggplot2 合画载荷、路径系数和解释率</a></li>
-<li class="chapter" data-level="8.1.7" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#分解银行客户的直接间接与总关联"><i class="fa fa-check"></i><b>8.1.7</b> 分解银行客户的直接、间接与总关联</a></li>
+<li class="chapter" data-level="8.2.1" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#八人例题从六道题得到三个得分"><i class="fa fa-check"></i><b>8.2.1</b> 八人例题：从六道题得到三个得分</a></li>
+<li class="chapter" data-level="8.2.2" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#信度与效度从题间相关和载荷计算"><i class="fa fa-check"></i><b>8.2.2</b> 信度与效度：从题间相关和载荷计算</a></li>
+<li class="chapter" data-level="8.2.3" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#银行客户形象满意度与忠诚度"><i class="fa fa-check"></i><b>8.2.3</b> 银行客户：形象、满意度与忠诚度</a></li>
+<li class="chapter" data-level="8.2.4" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#分别查看内部路径与外部载荷"><i class="fa fa-check"></i><b>8.2.4</b> 分别查看内部路径与外部载荷</a></li>
+<li class="chapter" data-level="8.2.5" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#西甲球队反向编码与战绩方程"><i class="fa fa-check"></i><b>8.2.5</b> 西甲球队：反向编码与战绩方程</a></li>
+<li class="chapter" data-level="8.2.6" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#用-ggplot2-合画载荷路径系数和解释率"><i class="fa fa-check"></i><b>8.2.6</b> 用 ggplot2 合画载荷、路径系数和解释率</a></li>
+<li class="chapter" data-level="8.2.7" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#分解银行客户的直接间接与总关联"><i class="fa fa-check"></i><b>8.2.7</b> 分解银行客户的直接、间接与总关联</a></li>
 </ul></li>
-<li class="chapter" data-level="8.2" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-python"><i class="fa fa-check"></i><b>8.2</b> Python 实验</a>
+<li class="chapter" data-level="8.3" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-python"><i class="fa fa-check"></i><b>8.3</b> Python 实验</a>
 <ul>
-<li class="chapter" data-level="8.2.1" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-python-scores"><i class="fa fa-check"></i><b>8.2.1</b> 从题项计算构念得分</a></li>
-<li class="chapter" data-level="8.2.2" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-python-quality"><i class="fa fa-check"></i><b>8.2.2</b> 路径与信效度</a></li>
-<li class="chapter" data-level="8.2.3" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-python-bank"><i class="fa fa-check"></i><b>8.2.3</b> 银行客户的形象、满意度与忠诚度</a></li>
-<li class="chapter" data-level="8.2.4" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-python-football"><i class="fa fa-check"></i><b>8.2.4</b> 西甲球队的进攻、防守与战绩</a></li>
+<li class="chapter" data-level="8.3.1" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-python-scores"><i class="fa fa-check"></i><b>8.3.1</b> 从题项计算构念得分</a></li>
+<li class="chapter" data-level="8.3.2" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-python-quality"><i class="fa fa-check"></i><b>8.3.2</b> 路径与信效度</a></li>
+<li class="chapter" data-level="8.3.3" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-python-bank"><i class="fa fa-check"></i><b>8.3.3</b> 银行客户的形象、满意度与忠诚度</a></li>
+<li class="chapter" data-level="8.3.4" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-python-football"><i class="fa fa-check"></i><b>8.3.4</b> 西甲球队的进攻、防守与战绩</a></li>
 </ul></li>
-<li class="chapter" data-level="8.3" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-measurement"><i class="fa fa-check"></i><b>8.3</b> R 绘图补充：从探索到预设测量模型</a></li>
+<li class="chapter" data-level="8.4" data-path="pls-path-modeling.html"><a href="pls-path-modeling.html#pls-measurement"><i class="fa fa-check"></i><b>8.4</b> R 绘图补充：从探索到预设测量模型</a></li>
 </ul></li>
 <li class="chapter" data-level="9" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html"><i class="fa fa-check"></i><b>9</b> 对应分析</a>
 <ul>
-<li class="chapter" data-level="9.1" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-formulas"><i class="fa fa-check"></i><b>9.1</b> 计算口径</a></li>
+<li class="chapter" data-level="9.1" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-formulas"><i class="fa fa-check"></i><b>9.1</b> 计算口径</a>
+<ul>
+<li class="chapter" data-level="9.1.1" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#从卡方残差到奇异值"><i class="fa fa-check"></i><b>9.1.1</b> 从卡方残差到奇异值</a></li>
+<li class="chapter" data-level="9.1.2" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#行列主坐标与轮廓距离"><i class="fa fa-check"></i><b>9.1.2</b> 行列主坐标与轮廓距离</a></li>
+<li class="chapter" data-level="9.1.3" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#轴贡献与表示质量"><i class="fa fa-check"></i><b>9.1.3</b> 轴贡献与表示质量</a></li>
+<li class="chapter" data-level="9.1.4" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#电影表的两轴代入与距离核对"><i class="fa fa-check"></i><b>9.1.4</b> 电影表的两轴代入与距离核对</a></li>
+</ul></li>
 <li class="chapter" data-level="9.2" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-r"><i class="fa fa-check"></i><b>9.2</b> R 实验</a>
 <ul>
 <li class="chapter" data-level="9.2.1" data-path="correspondence-analysis.html"><a href="correspondence-analysis.html#ch08-r-movies"><i class="fa fa-check"></i><b>9.2.1</b> 从电影小表走一遍计算</a></li>
@@ -493,27 +511,53 @@ code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warni
 </table>
 <div id="ch07-formulas" class="section level2 hasAnchor" number="7.1">
 <h2><span class="header-section-number">7.1</span> 计算口径<a href="factor-analysis.html#ch07-formulas" class="anchor-section" aria-label="Anchor link to header"></a></h2>
-<p>设 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝒛</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{z}</annotation></semantics></math> 为标准化观测向量，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝒇</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{f}</annotation></semantics></math> 为共同因子，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝑳</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{L}</annotation></semantics></math> 为载荷矩阵，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝜺</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{\varepsilon}</annotation></semantics></math> 为独特成分。正交共同因子模型令因子协方差为单位矩阵、独特方差矩阵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝜳</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{\Psi}</annotation></semantics></math> 为对角矩阵，并假设两部分不相关。</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="bold-italic"><mi>𝒛</mi></mstyle><mo>=</mo><mstyle mathvariant="bold-italic"><mi>𝑳</mi></mstyle><mstyle mathvariant="bold-italic"><mi>𝒇</mi></mstyle><mo>+</mo><mstyle mathvariant="bold-italic"><mi>𝜺</mi></mstyle><mo>,</mo><mspace width="2.0em"></mspace><msub><mstyle mathvariant="bold-italic"><mi>𝑹</mi></mstyle><mstyle mathvariant="normal"><mi>m</mi><mi>o</mi><mi>d</mi><mi>e</mi><mi>l</mi></mstyle></msub><mo>=</mo><mstyle mathvariant="bold-italic"><mi>𝑳</mi></mstyle><msup><mstyle mathvariant="bold-italic"><mi>𝑳</mi></mstyle><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup><mo>+</mo><mstyle mathvariant="bold-italic"><mi>𝜳</mi></mstyle><mo>,</mo><mspace width="2.0em"></mspace><msubsup><mi>h</mi><mi>j</mi><mn>2</mn></msubsup><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>q</mi></munderover><msubsup><mi>l</mi><mrow><mi>j</mi><mi>k</mi></mrow><mn>2</mn></msubsup><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>ψ</mi><mi>j</mi></msub><mo>=</mo><mn>1</mn><mo>−</mo><msubsup><mi>h</mi><mi>j</mi><mn>2</mn></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">
-\mathbfit{z}=\mathbfit{L}\mathbfit{f}+\mathbfit{\varepsilon},
-\qquad
-\mathbfit{R}_{\mathrm{model}}=\mathbfit{L}\mathbfit{L}^{\mathsf T}+\mathbfit{\Psi},
-\qquad
-h_j^2=\sum_{k=1}^{q}l_{jk}^2,\quad \psi_j=1-h_j^2.
+<p>设 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝒁</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{Z}</annotation></semantics></math> 为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> 维标准化随机向量，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝑭</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{F}</annotation></semantics></math> 为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> 维共同因子，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝑳</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{L}</annotation></semantics></math> 为载荷矩阵，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝜺</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{\varepsilon}</annotation></semantics></math> 为独特成分。共同因子模型及其逐变量形式与书稿一致。</p>
+<div id="eq-fa-model" class="textbook-equation">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right"><mstyle mathvariant="bold-italic"><mi>𝒁</mi></mstyle></mtd><mtd columnalign="left"><mo>=</mo><mstyle mathvariant="bold-italic"><mi>𝑳</mi></mstyle><mstyle mathvariant="bold-italic"><mi>𝑭</mi></mstyle><mo>+</mo><mstyle mathvariant="bold-italic"><mi>𝜺</mi></mstyle><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right"><msub><mi>Z</mi><mi>i</mi></msub></mtd><mtd columnalign="left"><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>q</mi></munderover><msub><mi>l</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>F</mi><mi>j</mi></msub><mo>+</mo><msub><mi>ε</mi><mi>i</mi></msub><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\mathbfit{Z} &amp;= \mathbfit{L}\mathbfit{F}+\mathbfit{\varepsilon},\\
+Z_i &amp;= \sum_{j=1}^{q}l_{ij}F_j+\varepsilon_i.
+\end{aligned}
 </annotation></semantics></math></p>
-<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝑳</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{L}</annotation></semantics></math> 的行对应变量，列对应因子，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>h</mi><mi>j</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">h_j^2</annotation></semantics></math> 是第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 个变量的共同度。主轴因子提取先估计相关矩阵对角线上的共同度，再迭代更新载荷和共同度，以拟合共同方差结构。认知测验主例使用三因子主轴解。地区诊断例另列主成分提取作对照：取相关矩阵的前两个单位特征向量，分别乘以特征值平方根，得到标准化总方差的低维近似。旋转成分与共同因子是不同的解释对象。</p>
+<p><a href="factor-analysis.html#eq-fa-model" class="textbook-equation-number">(7.1)</a></p>
+</div>
+<p>正交模型假定两部分不相关，共同因子的协方差为单位矩阵，独特成分的协方差为对角矩阵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="bold-italic"><mi>𝑫</mi></mstyle><mo>=</mo><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>ψ</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>ψ</mi><mi>p</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbfit{D}=\operatorname{diag}(\psi_1,\ldots,\psi_p)</annotation></semantics></math>。由模型得到</p>
+<div id="eq-fa-covariance" class="textbook-equation">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Cov</mo><mrow><mo stretchy="true" form="prefix">(</mo><mstyle mathvariant="bold-italic"><mi>𝒁</mi></mstyle><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mstyle mathvariant="bold-italic"><mi>𝑳</mi></mstyle><msup><mstyle mathvariant="bold-italic"><mi>𝑳</mi></mstyle><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup><mo>+</mo><mstyle mathvariant="bold-italic"><mi>𝑫</mi></mstyle><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{Cov}(\mathbfit{Z})=\mathbfit{L}\mathbfit{L}^{\mathsf T}+\mathbfit{D}.
+</annotation></semantics></math></p>
+<p><a href="factor-analysis.html#eq-fa-covariance" class="textbook-equation-number">(7.2)</a></p>
+</div>
+<p>代码用样本相关矩阵估计上述相关结构。每个变量的共同度与特殊方差满足</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>h</mi><mi>i</mi><mn>2</mn></msubsup><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>q</mi></munderover><msubsup><mi>l</mi><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>ψ</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mo>−</mo><msubsup><mi>h</mi><mi>i</mi><mn>2</mn></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+h_i^2=\sum_{j=1}^{q}l_{ij}^2,
+\qquad \psi_i=1-h_i^2.
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝑳</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{L}</annotation></semantics></math> 的行对应变量，列对应因子，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>h</mi><mi>i</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">h_i^2</annotation></semantics></math> 是第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 个变量的共同度。主轴因子提取先估计相关矩阵对角线上的共同度，再迭代更新载荷和共同度，以拟合共同方差结构。认知测验主例使用三因子主轴解。地区诊断例另列主成分提取作对照：取相关矩阵的前两个单位特征向量，分别乘以特征值平方根，得到标准化总方差的低维近似。旋转成分与共同因子是不同的解释对象。</p>
 <p>对载荷右乘正交矩阵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝑸</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{Q}</annotation></semantics></math> 得到旋转载荷 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="bold-italic"><mi>𝑳</mi></mstyle><mstyle mathvariant="bold-italic"><mi>𝑸</mi></mstyle></mrow><annotation encoding="application/x-tex">\mathbfit{L}\mathbfit{Q}</annotation></semantics></math>。<code>Varimax</code> 在 Kaiser 行归一化后旋转，使每列的大、小载荷分得更清楚。旋转不改变共同度以及 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="bold-italic"><mi>𝑳</mi></mstyle><msup><mstyle mathvariant="bold-italic"><mi>𝑳</mi></mstyle><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup></mrow><annotation encoding="application/x-tex">\mathbfit{L}\mathbfit{L}^{\mathsf T}</annotation></semantics></math>。为便于两种语言对照，输出按旋转后各列平方和降序排列，每列绝对值最大的载荷取正。旋转后列平方和一般会重新分配，原相关矩阵的特征值保持原样。</p>
 <p>用第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow><annotation encoding="application/x-tex">i,j</annotation></semantics></math> 对变量的相关 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">r_{ij}</annotation></semantics></math> 和控制其余变量的偏相关 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">p_{ij}</annotation></semantics></math> 计算 KMO。逐变量只汇总与某个变量有关的项，即得 MSA。Bartlett 球形检验考察总体相关矩阵是否为单位矩阵，常用卡方近似。</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="normal"><mi>K</mi><mi>M</mi><mi>O</mi></mstyle><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>&lt;</mo><mi>j</mi></mrow></munder><msubsup><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup></mrow><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>&lt;</mo><mi>j</mi></mrow></munder><msubsup><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup><mo>+</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>&lt;</mo><mi>j</mi></mrow></munder><msubsup><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msup><mi>χ</mi><mn>2</mn></msup><mo>=</mo><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mn>2</mn><mi>p</mi><mo>+</mo><mn>5</mn></mrow><mn>6</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>log</mo><mo>det</mo><mrow><mo stretchy="true" form="prefix">(</mo><mstyle mathvariant="bold-italic"><mi>𝑹</mi></mstyle><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mstyle mathvariant="normal"><mi>d</mi><mi>f</mi></mstyle><mo>=</mo><mfrac><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mn>2</mn></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
-\mathrm{KMO}=
-\frac{\sum_{i&lt;j}r_{ij}^2}{\sum_{i&lt;j}r_{ij}^2+\sum_{i&lt;j}p_{ij}^2},
-\qquad
-\chi^2=-\left(n-1-\frac{2p+5}{6}\right)\log\det(\mathbfit{R}),
-\qquad
-\mathrm{df}=\frac{p(p-1)}2.
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right"><mstyle mathvariant="normal"><mi>K</mi><mi>M</mi><mi>O</mi></mstyle></mtd><mtd columnalign="left"><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>&lt;</mo><mi>j</mi></mrow></munder><msubsup><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup></mrow><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>&lt;</mo><mi>j</mi></mrow></munder><msubsup><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup><mo>+</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>&lt;</mo><mi>j</mi></mrow></munder><msubsup><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup></mrow></mfrac><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right"><msup><mi>χ</mi><mn>2</mn></msup></mtd><mtd columnalign="left"><mo>=</mo><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mn>2</mn><mi>p</mi><mo>+</mo><mn>5</mn></mrow><mn>6</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>log</mo><mo>det</mo><mrow><mo stretchy="true" form="prefix">(</mo><mstyle mathvariant="bold-italic"><mi>𝑹</mi></mstyle><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right"><mstyle mathvariant="normal"><mi>d</mi><mi>f</mi></mstyle></mtd><mtd columnalign="left"><mo>=</mo><mfrac><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mn>2</mn></mfrac><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\mathrm{KMO}&amp;=\frac{\sum_{i&lt;j}r_{ij}^2}{\sum_{i&lt;j}r_{ij}^2+\sum_{i&lt;j}p_{ij}^2},\\
+\chi^2&amp;=-\left(n-1-\frac{2p+5}{6}\right)\log\det(\mathbfit{R}),\\
+\mathrm{df}&amp;=\frac{p(p-1)}2.
+\end{aligned}
 </annotation></semantics></math></p>
 <p>这里 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 是样本量，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> 是变量数。KMO、MSA 和 Bartlett 结果用于诊断相关结构。地区观测的抽样与分布条件需要另行评估。选几个因子还应结合碎石图、共同度、相关残差和载荷解释。</p>
-<p>本章用回归法得分系数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mstyle mathvariant="bold-italic"><mi>𝑹</mi></mstyle><mrow><mo>−</mo><mn>1</mn></mrow></msup><mstyle mathvariant="bold-italic"><mi>𝑳</mi></mstyle></mrow><annotation encoding="application/x-tex">\mathbfit{R}^{-1}\mathbfit{L}</annotation></semantics></math>，将标准化观测矩阵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝒁</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{Z}</annotation></semantics></math> 乘以系数矩阵，得到观测在所选因子上的估计得分。得分依赖提取、旋转和符号约定，用于描述同批样本的位置，不是直接观测到的能力、福利或发展质量。</p>
+<p>书稿的回归因子得分对一个标准化观测列向量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝒛</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{z}</annotation></semantics></math> 计算</p>
+<div id="eq-fa-regression-score" class="textbook-equation">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mstyle mathvariant="bold-italic"><mi>𝒇</mi></mstyle><mo accent="true">̂</mo></mover><mo>=</mo><msup><mstyle mathvariant="bold-italic"><mi>𝑳</mi></mstyle><mstyle mathvariant="sans-serif"><mi>𝖳</mi></mstyle></msup><msubsup><mstyle mathvariant="bold-italic"><mi>𝑹</mi></mstyle><mo>⋆</mo><mrow><mo>−</mo><mn>1</mn></mrow></msubsup><mstyle mathvariant="bold-italic"><mi>𝒛</mi></mstyle><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\widehat{\mathbfit{f}}=\mathbfit{L}^{\mathsf T}\mathbfit{R}_{\star}^{-1}\mathbfit{z}.
+</annotation></semantics></math></p>
+<p><a href="factor-analysis.html#eq-fa-regression-score" class="textbook-equation-number">(7.3)</a></p>
+</div>
+<p>其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mstyle mathvariant="bold-italic"><mi>𝑹</mi></mstyle><mo>⋆</mo></msub><annotation encoding="application/x-tex">\mathbfit{R}_{\star}</annotation></semantics></math> 是评分所用的相关矩阵，本章实现取可逆的样本相关矩阵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle mathvariant="bold-italic"><mi>𝑹</mi></mstyle><annotation encoding="application/x-tex">\mathbfit{R}</annotation></semantics></math>。将 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 个观测按行放进标准化数据矩阵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mstyle mathvariant="bold-italic"><mi>𝒁</mi></mstyle><mstyle mathvariant="normal"><mi>d</mi><mi>a</mi><mi>t</mi><mi>a</mi></mstyle></msub><annotation encoding="application/x-tex">\mathbfit{Z}_{\mathrm{data}}</annotation></semantics></math>，代码使用相同计算的行矩阵形式</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle mathvariant="bold-italic"><mi>𝑩</mi></mstyle><mo>=</mo><msup><mstyle mathvariant="bold-italic"><mi>𝑹</mi></mstyle><mrow><mo>−</mo><mn>1</mn></mrow></msup><mstyle mathvariant="bold-italic"><mi>𝑳</mi></mstyle><mo>,</mo><mspace width="2.0em"></mspace><msub><mover><mstyle mathvariant="bold-italic"><mi>𝑭</mi></mstyle><mo accent="true">̂</mo></mover><mstyle mathvariant="normal"><mi>s</mi><mi>c</mi><mi>o</mi><mi>r</mi><mi>e</mi><mi>s</mi></mstyle></msub><mo>=</mo><msub><mstyle mathvariant="bold-italic"><mi>𝒁</mi></mstyle><mstyle mathvariant="normal"><mi>d</mi><mi>a</mi><mi>t</mi><mi>a</mi></mstyle></msub><mstyle mathvariant="bold-italic"><mi>𝑩</mi></mstyle><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbfit{B}=\mathbfit{R}^{-1}\mathbfit{L},
+\qquad
+\widehat{\mathbfit{F}}_{\mathrm{scores}}=\mathbfit{Z}_{\mathrm{data}}\mathbfit{B}.
+</annotation></semantics></math></p>
+<p>得分依赖提取、旋转和符号约定，用于描述同批样本的位置。</p>
 <div id="ch07-naming" class="section level3 hasAnchor" number="7.1.1">
 <h3><span class="header-section-number">7.1.1</span> 怎样从载荷证据形成名称<a href="factor-analysis.html#ch07-naming" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>命名的对象应先确定：主轴法的适定解可以讨论共同因子；旋转主成分只能先称“方向”或“成分”。共同度超过1的解要先诊断，不能先给名称再忽略负特殊方差。对一个可解释的解，可按下列顺序阅读。</p>
@@ -975,7 +1019,7 @@ h_j^2=\sum_{k=1}^{q}l_{jk}^2,\quad \psi_j=1-h_j^2.
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb761"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb761-1"><a href="factor-analysis.html#cb761-1" aria-hidden="true" tabindex="-1"></a><span class="fu">signif</span>(cognitive_diagnostics<span class="sc">$</span>bartlett, <span class="dv">6</span>)</span></code></pre></div>
 </details>
-<pre><code>#&gt;         卡方       自由度          p值
+<pre><code>#&gt;         卡方       自由度          p值 
 #&gt;  9.04097e+02  3.60000e+01 1.91208e-166</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb763"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb763-1"><a href="factor-analysis.html#cb763-1" aria-hidden="true" tabindex="-1"></a>cognitive_values <span class="ot">&lt;-</span> <span class="fu">eigen</span>(cognitive_diagnostics<span class="sc">$</span>R, <span class="at">symmetric =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>values</span>
@@ -1140,7 +1184,7 @@ h_j^2=\sum_{k=1}^{q}l_{jk}^2,\quad \psi_j=1-h_j^2.
 <div class="sourceCode" id="cb765"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb765-1"><a href="factor-analysis.html#cb765-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">c</span>(迭代次数 <span class="ot">=</span> cognitive_pa<span class="sc">$</span>iterations, 非对角<span class="at">RMS =</span> cognitive_fit<span class="sc">$</span>rms,</span>
 <span id="cb765-2"><a href="factor-analysis.html#cb765-2" aria-hidden="true" tabindex="-1"></a>        最大绝对残差 <span class="ot">=</span> cognitive_fit<span class="sc">$</span>max_residual))</span></code></pre></div>
 </details>
-<pre><code>#&gt;     迭代次数    非对角RMS 最大绝对残差
+<pre><code>#&gt;     迭代次数    非对角RMS 最大绝对残差 
 #&gt;  81.00000000   0.01905318   0.03915617</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb767"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb767-1"><a href="factor-analysis.html#cb767-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 对照少一个因子的结构，看看是否遗漏了限时任务间的共同变化。</span></span>
@@ -1783,7 +1827,7 @@ h_j^2=\sum_{k=1}^{q}l_{jk}^2,\quad \psi_j=1-h_j^2.
 <span id="cb773-5"><a href="factor-analysis.html#cb773-5" aria-hidden="true" tabindex="-1"></a><span class="fu">show_diagnostics</span>(consume_fit)</span></code></pre></div>
 </details>
 <pre><code>#&gt; [1] 0.74281
-#&gt;        卡方      自由度         p值
+#&gt;        卡方      自由度         p值 
 #&gt; 1.42631e+02 2.10000e+01 4.36473e-20</code></pre>
 <table>
 <thead>
@@ -1905,7 +1949,7 @@ h_j^2=\sum_{k=1}^{q}l_{jk}^2,\quad \psi_j=1-h_j^2.
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb786"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb786-1"><a href="factor-analysis.html#cb786-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(consume_fit<span class="sc">$</span>pc<span class="sc">$</span>ss, <span class="dv">5</span>)</span></code></pre></div>
 </details>
-<pre><code>#&gt;      F1      F2
+<pre><code>#&gt;      F1      F2 
 #&gt; 2.96031 2.43797</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb788"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb788-1"><a href="factor-analysis.html#cb788-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(consume_fit<span class="sc">$</span>pc<span class="sc">$</span>coef, <span class="at">digits =</span> <span class="dv">5</span>,</span>
@@ -2482,7 +2526,7 @@ h_j^2=\sum_{k=1}^{q}l_{jk}^2,\quad \psi_j=1-h_j^2.
 <span id="cb792-3"><a href="factor-analysis.html#cb792-3" aria-hidden="true" tabindex="-1"></a><span class="fu">show_diagnostics</span>(economy_fit)</span></code></pre></div>
 </details>
 <pre><code>#&gt; [1] 0.83407
-#&gt;        卡方      自由度         p值
+#&gt;        卡方      自由度         p值 
 #&gt; 4.05057e+02 3.60000e+01 5.49507e-64</code></pre>
 <table>
 <thead>
@@ -2706,7 +2750,7 @@ h_j^2=\sum_{k=1}^{q}l_{jk}^2,\quad \psi_j=1-h_j^2.
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb803"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb803-1"><a href="factor-analysis.html#cb803-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(economy_fit<span class="sc">$</span>pc<span class="sc">$</span>ss, <span class="dv">5</span>)</span></code></pre></div>
 </details>
-<pre><code>#&gt;      F1      F2
+<pre><code>#&gt;      F1      F2 
 #&gt; 5.62560 2.17745</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb805"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb805-1"><a href="factor-analysis.html#cb805-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(economy_fit<span class="sc">$</span>pc<span class="sc">$</span>coef, <span class="at">digits =</span> <span class="dv">5</span>,</span>
@@ -3211,14 +3255,14 @@ h_j^2=\sum_{k=1}^{q}l_{jk}^2,\quad \psi_j=1-h_j^2.
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb811"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb811-1"><a href="factor-analysis.html#cb811-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(d2024<span class="sc">$</span>msa, <span class="dv">6</span>)</span></code></pre></div>
 </details>
-<pre><code>#&gt;       x1       x2       x3       x4       x5       x6       x7       x8
-#&gt; 0.921773 0.730043 0.832508 0.811739 0.892349 0.807542 0.731428 0.882107
-#&gt;       x9      x10
+<pre><code>#&gt;       x1       x2       x3       x4       x5       x6       x7       x8 
+#&gt; 0.921773 0.730043 0.832508 0.811739 0.892349 0.807542 0.731428 0.882107 
+#&gt;       x9      x10 
 #&gt; 0.389588 0.839729</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb813"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb813-1"><a href="factor-analysis.html#cb813-1" aria-hidden="true" tabindex="-1"></a><span class="fu">signif</span>(d2024<span class="sc">$</span>bartlett, <span class="dv">6</span>)</span></code></pre></div>
 </details>
-<pre><code>#&gt;        卡方      自由度         p值
+<pre><code>#&gt;        卡方      自由度         p值 
 #&gt; 4.40005e+02 4.50000e+01 3.04580e-66</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb815"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb815-1"><a href="factor-analysis.html#cb815-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(e2024[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>], <span class="dv">6</span>)</span></code></pre></div>
@@ -3315,7 +3359,11 @@ h_j^2=\sum_{k=1}^{q}l_{jk}^2,\quad \psi_j=1-h_j^2.
 图 7.5: 2024 年十项指标的旋转载荷热图
 </p>
 </div>
-<p>与前两例不同，本表两因子主轴解合法；共同度不是简单的成分保留方差。166轮达到共同度收敛，下面独立显示载荷、特殊方差、残差及各地区回归因子得分。得分使用样本相关矩阵，即 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mstyle mathvariant="bold-italic"><mi>𝑭</mi></mstyle><mo accent="true">̂</mo></mover><mo>=</mo><mstyle mathvariant="bold-italic"><mi>𝒁</mi></mstyle><msup><mstyle mathvariant="bold-italic"><mi>𝑹</mi></mstyle><mrow><mo>−</mo><mn>1</mn></mrow></msup><mstyle mathvariant="bold-italic"><mi>𝑳</mi></mstyle></mrow><annotation encoding="application/x-tex">\widehat{\mathbfit{F}}=\mathbfit{Z}\mathbfit{R}^{-1}\mathbfit{L}</annotation></semantics></math>，不是直接用载荷乘原始数据。</p>
+<p>与前两例不同，本表两因子主轴解合法；共同度不是简单的成分保留方差。166轮达到共同度收敛，下面独立显示载荷、特殊方差、残差及各地区回归因子得分。得分使用样本相关矩阵，即</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mstyle mathvariant="bold-italic"><mi>𝑭</mi></mstyle><mo accent="true">̂</mo></mover><mstyle mathvariant="normal"><mi>s</mi><mi>c</mi><mi>o</mi><mi>r</mi><mi>e</mi><mi>s</mi></mstyle></msub><mo>=</mo><msub><mstyle mathvariant="bold-italic"><mi>𝒁</mi></mstyle><mstyle mathvariant="normal"><mi>d</mi><mi>a</mi><mi>t</mi><mi>a</mi></mstyle></msub><msup><mstyle mathvariant="bold-italic"><mi>𝑹</mi></mstyle><mrow><mo>−</mo><mn>1</mn></mrow></msup><mstyle mathvariant="bold-italic"><mi>𝑳</mi></mstyle><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\widehat{\mathbfit{F}}_{\mathrm{scores}}=\mathbfit{Z}_{\mathrm{data}}\mathbfit{R}^{-1}\mathbfit{L}.
+</annotation></semantics></math></p>
+<p>输入是标准化观测，系数需要结合相关矩阵。</p>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb821"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb821-1"><a href="factor-analysis.html#cb821-1" aria-hidden="true" tabindex="-1"></a>extension_fit <span class="ot">&lt;-</span> <span class="fu">fit_case</span>(<span class="fu">as.matrix</span>(extension2024[cols2024]))</span>
 <span id="cb821-2"><a href="factor-analysis.html#cb821-2" aria-hidden="true" tabindex="-1"></a><span class="fu">show_loadings</span>(extension_fit)</span></code></pre></div>
@@ -4116,7 +4164,7 @@ h_j^2=\sum_{k=1}^{q}l_{jk}^2,\quad \psi_j=1-h_j^2.
 <span id="cb859-14"><a href="factor-analysis.html#cb859-14" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xticks<span class="op">=</span>np.arange(<span class="dv">3</span>), xticklabels<span class="op">=</span>x_labels,</span>
 <span id="cb859-15"><a href="factor-analysis.html#cb859-15" aria-hidden="true" tabindex="-1"></a>       yticks<span class="op">=</span>np.arange(<span class="dv">9</span>), yticklabels<span class="op">=</span>y_labels)</span></code></pre></div>
 </details>
-<pre><code>#&gt; [[&lt;matplotlib.axis.XTick object at 0x147e8d510&gt;, &lt;matplotlib.axis.XTick object at 0x13f622850&gt;, &lt;matplotlib.axis.XTick object at 0x147ec1e50&gt;], [Text(0, 0, &#39;F1\n言语理解&#39;), Text(1, 0, &#39;F2\n视觉空间&#39;), Text(2, 0, &#39;F3\n限时加工速度&#39;)], [&lt;matplotlib.axis.YTick object at 0x147e9cf10&gt;, &lt;matplotlib.axis.YTick object at 0x147e6a590&gt;, &lt;matplotlib.axis.YTick object at 0x1478e76d0&gt;, &lt;matplotlib.axis.YTick object at 0x147f53710&gt;, &lt;matplotlib.axis.YTick object at 0x147f49a50&gt;, &lt;matplotlib.axis.YTick object at 0x147f4bd50&gt;, &lt;matplotlib.axis.YTick object at 0x147f48d90&gt;, &lt;matplotlib.axis.YTick object at 0x147f62a50&gt;, &lt;matplotlib.axis.YTick object at 0x147f64c10&gt;], [Text(0, 0, &#39;x1 视觉知觉&#39;), Text(0, 1, &#39;x2 立方体&#39;), Text(0, 2, &#39;x3 菱形图形&#39;), Text(0, 3, &#39;x4 段落理解&#39;), Text(0, 4, &#39;x5 句子补全&#39;), Text(0, 5, &#39;x6 词义&#39;), Text(0, 6, &#39;x7 限时加法&#39;), Text(0, 7, &#39;x8 限时数点&#39;), Text(0, 8, &#39;x9 限时字母区分&#39;)]]</code></pre>
+<pre><code>#&gt; [[&lt;matplotlib.axis.XTick object at 0x14bdbcd10&gt;, &lt;matplotlib.axis.XTick object at 0x1434e12d0&gt;, &lt;matplotlib.axis.XTick object at 0x14bd62a10&gt;], [Text(0, 0, &#39;F1\n言语理解&#39;), Text(1, 0, &#39;F2\n视觉空间&#39;), Text(2, 0, &#39;F3\n限时加工速度&#39;)], [&lt;matplotlib.axis.YTick object at 0x14bd62e90&gt;, &lt;matplotlib.axis.YTick object at 0x14bd31510&gt;, &lt;matplotlib.axis.YTick object at 0x14351d7d0&gt;, &lt;matplotlib.axis.YTick object at 0x14be06690&gt;, &lt;matplotlib.axis.YTick object at 0x14be14a10&gt;, &lt;matplotlib.axis.YTick object at 0x14be16990&gt;, &lt;matplotlib.axis.YTick object at 0x14be15150&gt;, &lt;matplotlib.axis.YTick object at 0x14be1d690&gt;, &lt;matplotlib.axis.YTick object at 0x14be1f590&gt;], [Text(0, 0, &#39;x1 视觉知觉&#39;), Text(0, 1, &#39;x2 立方体&#39;), Text(0, 2, &#39;x3 菱形图形&#39;), Text(0, 3, &#39;x4 段落理解&#39;), Text(0, 4, &#39;x5 句子补全&#39;), Text(0, 5, &#39;x6 词义&#39;), Text(0, 6, &#39;x7 限时加法&#39;), Text(0, 7, &#39;x8 限时数点&#39;), Text(0, 8, &#39;x9 限时字母区分&#39;)]]</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb861"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb861-1"><a href="factor-analysis.html#cb861-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, row <span class="kw">in</span> <span class="bu">enumerate</span>(L_cognitive):</span>
 <span id="cb861-2"><a href="factor-analysis.html#cb861-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> j, value <span class="kw">in</span> <span class="bu">enumerate</span>(row):</span>
@@ -4153,7 +4201,7 @@ h_j^2=\sum_{k=1}^{q}l_{jk}^2,\quad \psi_j=1-h_j^2.
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb863"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb863-1"><a href="factor-analysis.html#cb863-1" aria-hidden="true" tabindex="-1"></a>fig.colorbar(tiles, ax<span class="op">=</span>ax, label<span class="op">=</span>plot_label(<span class="st">&quot;载荷&quot;</span>, <span class="st">&quot;Loading&quot;</span>))</span></code></pre></div>
 </details>
-<pre><code>#&gt; &lt;matplotlib.colorbar.Colorbar object at 0x13f447a50&gt;</code></pre>
+<pre><code>#&gt; &lt;matplotlib.colorbar.Colorbar object at 0x1437a2ed0&gt;</code></pre>
 <details class=chunk-details open><summary class=chunk-summary><span class=chunk-summary-text>Code</span></summary>
 <div class="sourceCode" id="cb865"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb865-1"><a href="factor-analysis.html#cb865-1" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div>
 </details>
@@ -4190,7 +4238,7 @@ h_j^2=\sum_{k=1}^{q}l_{jk}^2,\quad \psi_j=1-h_j^2.
 #&gt;           3 -1.7661 -0.2724 -1.0696
 #&gt;           4 -0.0524  0.7795 -0.7894
 #&gt;           5 -0.0790 -0.4967  0.3120</code></pre>
-<p>得分按 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mstyle mathvariant="bold-italic"><mi>𝑭</mi></mstyle><mo accent="true">̂</mo></mover><mo>=</mo><mstyle mathvariant="bold-italic"><mi>𝒁</mi></mstyle><msup><mstyle mathvariant="bold-italic"><mi>𝑹</mi></mstyle><mrow><mo>−</mo><mn>1</mn></mrow></msup><mstyle mathvariant="bold-italic"><mi>𝑳</mi></mstyle></mrow><annotation encoding="application/x-tex">\widehat{\mathbfit{F}}=\mathbfit{Z}\mathbfit{R}^{-1}\mathbfit{L}</annotation></semantics></math> 计算，可描述同批学生三个侧面的表现轮廓。回归得分不是直接观测的能力，不能据此作临床诊断、教育分流或固定能力标签；历史学生样本也不代表其他年代、年龄或语言环境。函数文档 <a href="https://numpy.org/doc/stable/reference/generated/numpy.std.html">样本标准差</a> · <a href="https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.imshow.html">imshow()</a> · <a href="https://matplotlib.org/stable/api/_as_gen/matplotlib.figure.Figure.colorbar.html">色条</a></p>
+<p>按<a href="factor-analysis.html#eq-fa-regression-score">式（7.3）</a>的行矩阵形式计算得分，可描述同批学生三个侧面的表现轮廓。回归得分不是直接观测的能力，不能据此作临床诊断、教育分流或固定能力标签；历史学生样本也不代表其他年代、年龄或语言环境。函数文档 <a href="https://numpy.org/doc/stable/reference/generated/numpy.std.html">样本标准差</a> · <a href="https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.imshow.html">imshow()</a> · <a href="https://matplotlib.org/stable/api/_as_gen/matplotlib.figure.Figure.colorbar.html">色条</a></p>
 </div>
 <div id="ch07-py-consumption" class="section level3 hasAnchor" number="7.3.3">
 <h3><span class="header-section-number">7.3.3</span> 诊断例一：2024 年城镇居民消费组合<a href="factor-analysis.html#ch07-py-consumption" class="anchor-section" aria-label="Anchor link to header"></a></h3>

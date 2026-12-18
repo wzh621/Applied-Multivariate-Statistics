@@ -6,29 +6,55 @@
 
 标量用细斜体，观测向量用粗斜体小写，随机向量和矩阵用粗斜体大写。转置标记与运算名称用直立体。
 
-将第 $i$ 个观测写成列向量 $\mathbfit{x}_i=(x_{i1},\ldots,x_{ip})^{\mathsf T}$，并将 $\mathbfit{x}_i^{\mathsf T}$ 作为观测矩阵 $\mathbfit{X}$ 的第 $i$ 行。$\mathbfit{X}$ 的每一列对应一个数值变量。设 $\mathbf{1}_n$ 为 $n$ 维全 1 列向量，则
+将第 $i$ 个观测写成列向量 $\mathbfit{x}_i=(x_{i1},\ldots,x_{ip})^{\mathsf T}$，把转置后的观测按行排列，得到
+
+::: {#eq-matrix-data .textbook-equation}
 
 $$
-\bar{\mathbfit{x}}=\frac{1}{n}\mathbfit{X}^{\mathsf T}\mathbf{1}_n,
-\qquad
-\mathbfit{X}_c=\mathbfit{X}-\mathbf{1}_n\bar{\mathbfit{x}}^{\mathsf T},
-\qquad
-\mathbfit{S}=\frac{\mathbfit{X}_c^{\mathsf T}\mathbfit{X}_c}{n-1}.
+\mathbfit{X}_{n\times p}=(x_{ij})_{n\times p}
+=\begin{pmatrix}
+\mathbfit{x}_1^{\mathsf T}\\ \vdots\\ \mathbfit{x}_n^{\mathsf T}
+\end{pmatrix}.
 $$
 
-$\mathbfit{S}$ 是样本协方差矩阵。总体协方差矩阵记作 $\mathbfit{\Sigma}=\operatorname{Cov}(\mathbfit{X})$，其中 $\mathbfit{X}$ 为 $p$ 维总体随机向量。它与 $n\times p$ 观测矩阵使用同一字母，按语境和维数区分。设 $s_j=\sqrt{s_{jj}}$ 为第 $j$ 列的样本标准差。各 $s_j>0$ 时，令 $\mathbfit{D}_s=\operatorname{diag}(s_1,\ldots,s_p)$，则
+[(2.1)](#eq-matrix-data){.textbook-equation-number}
+
+:::
+
+每列对应一个数值变量。总体随机向量也习惯用 $\mathbfit{X}$ 表示，需按语境及维数与观测矩阵区分。假设各分量都有有限二阶矩，总体均值为
+
+::: {#eq-matrix-pop-mean .textbook-equation}
 
 $$
-\mathbfit{R}=\mathbfit{D}_s^{-1}\mathbfit{S}\mathbfit{D}_s^{-1},
-\qquad
-r_{jk}=\frac{s_{jk}}{s_j s_k}.
+\mathbfit{\mu}=\mathbb{E}(\mathbfit{X}).
 $$
+
+[(2.2)](#eq-matrix-pop-mean){.textbook-equation-number}
+
+:::
+
+总体协方差矩阵为
+
+::: {#eq-matrix-pop-cov .textbook-equation}
+
+$$
+\mathbfit{\Sigma}
+=\mathbb{E}\bigl[(\mathbfit{X}-\mathbfit{\mu})(\mathbfit{X}-\mathbfit{\mu})^{\mathsf T}\bigr].
+$$
+
+[(2.3)](#eq-matrix-pop-cov){.textbook-equation-number}
+
+:::
+
+其第 $j,k$ 个元素为 $\sigma_{jk}=\operatorname{Cov}(X_j,X_k)$，对角元素为相应方差。以下先说明矩阵分解，再给出样本中的计算式；公式编号沿用主书。
 
 ### 实对称矩阵的谱分解 {#ch02-spectral-intro}
 
 矩阵乘上一个向量，通常会改变它的方向。如果对某个非零向量 $\mathbfit{q}$ 有 $\mathbfit{A}\mathbfit{q}=\lambda\mathbfit{q}$，结果仍在同一条直线上。这个 $\mathbfit{q}$ 称为特征向量，倍数 $\lambda$ 称为特征值。$\lambda$ 为负时，向量翻到原方向的反向。
 
 **谱分解。** 对于 $p$ 阶实对称矩阵 $\mathbfit{A}$，可取 $p$ 个两两正交的单位特征向量 $\mathbfit{q}_1,\ldots,\mathbfit{q}_p$，把它们按列组成 $\mathbfit{Q}$，再把对应的特征值放进对角矩阵 $\mathbfit{\Lambda}=\operatorname{diag}(\lambda_1,\ldots,\lambda_p)$。于是
+
+::: {#eq-matrix-spectral .textbook-equation}
 
 $$
 \mathbfit{Q}^{\mathsf T}\mathbfit{Q}=\mathbfit{I}_p,
@@ -37,6 +63,10 @@ $$
 =\mathbfit{Q}\mathbfit{\Lambda}\mathbfit{Q}^{\mathsf T}
 =\sum_{j=1}^p\lambda_j\mathbfit{q}_j\mathbfit{q}_j^{\mathsf T}.
 $$
+
+[(2.4)](#eq-matrix-spectral){.textbook-equation-number}
+
+:::
 
 把分解从右向左读。$\mathbfit{Q}^{\mathsf T}$ 先求向量在各方向上的坐标，$\mathbfit{\Lambda}$ 把每个坐标乘上相应倍数，$\mathbfit{Q}$ 再把结果换回原坐标。
 
@@ -68,12 +98,18 @@ $$
 
 **奇异值分解（SVD）。** 设 $q=\min(m,p)$。对任意实 $m\times p$ 矩阵 $\mathbfit{B}$，薄 SVD（也称经济型 SVD）写成
 
+::: {#eq-matrix-svd .textbook-equation}
+
 $$
 \mathbfit{B}=\mathbfit{U}\mathbfit{D}\mathbfit{V}^{\mathsf T}
 =\sum_{j=1}^q\sigma_j\mathbfit{u}_j\mathbfit{v}_j^{\mathsf T},
 \qquad
 \mathbfit{D}=\operatorname{diag}(\sigma_1,\ldots,\sigma_q).
 $$
+
+[(2.5)](#eq-matrix-svd){.textbook-equation-number}
+
+:::
 
 矩阵 $\mathbfit{U}$ 为 $m\times q$，其列 $\mathbfit{u}_j$ 是输出侧的左奇异向量。矩阵 $\mathbfit{V}$ 为 $p\times q$，其列 $\mathbfit{v}_j$ 是输入侧的右奇异向量。两组各自的列都是两两正交的单位向量。$\sigma_1\geq\cdots\geq\sigma_q\geq0$ 称为奇异值。对一对相应的方向，有 $\mathbfit{B}\mathbfit{v}_j=\sigma_j\mathbfit{u}_j$。$\sigma_j$ 表示输入单位向量 $\mathbfit{v}_j$ 经过矩阵作用后，所得输出向量的长度。
 
@@ -92,9 +128,96 @@ $$
 =\mathbfit{B}.
 $$
 
-只保留第一项就是一个秩一近似 $\mathbfit{B}_1$。它保留了前两行，第三行变为零。把差矩阵的元素逐个平方、求和、开方，得到 Frobenius 误差 $\lVert\mathbfit{B}-\mathbfit{B}_1\rVert_{\mathrm F}=\sqrt{1^2+(-1)^2}=\sqrt 2$。第六章会继续讨论保留分解前几项的做法。
+只保留第一项就是一个秩一近似 $\mathbfit{B}_1$。它保留了前两行，第三行变为零。把差矩阵的元素逐个平方、求和、开方，得到 Frobenius 误差为
+
+$$
+\lVert\mathbfit{B}-\mathbfit{B}_1\rVert_{\mathrm F}
+=\sqrt{1^2+(-1)^2}=\sqrt 2.
+$$
+
+第六章会继续讨论保留分解前几项的做法。
 
 **两种分解的关系。** 若实对称矩阵半正定，特征值皆非负，可在 SVD 中取 $\mathbfit{U}=\mathbfit{V}=\mathbfit{Q}$ 和 $\mathbfit{D}=\mathbfit{\Lambda}$。这时谱分解也是一组 SVD。例如，前面 $\mathbfit{A}$ 的特征值与奇异值都是 $3$ 和 $1$。
+
+### 样本矩阵的计算
+
+设 $\mathbf{1}_n$ 是 $n$ 维全1列向量。按列求均值得到
+
+::: {#eq-matrix-sample-mean .textbook-equation}
+
+$$
+\bar{\mathbfit{x}}=\frac{1}{n}\mathbfit{X}^{\mathsf T}\mathbf{1}_n
+=\frac{1}{n}\sum_{i=1}^n\mathbfit{x}_i.
+$$
+
+[(2.6)](#eq-matrix-sample-mean){.textbook-equation-number}
+
+:::
+
+中心化让每列减去其均值：
+
+::: {#eq-matrix-centering .textbook-equation}
+
+$$
+\begin{aligned}
+\mathbfit{H}&=\mathbfit{I}_n-\frac{1}{n}\mathbf{1}_n\mathbf{1}_n^{\mathsf T},\\
+\mathbfit{X}_c&=\mathbfit{X}-\mathbf{1}_n\bar{\mathbfit{x}}^{\mathsf T}=\mathbfit{H}\mathbfit{X}.
+\end{aligned}
+$$
+
+[(2.7)](#eq-matrix-centering){.textbook-equation-number}
+
+:::
+
+样本协方差矩阵把各中心化观测的外积求和，再除以自由度：
+
+::: {#eq-matrix-sample-cov .textbook-equation}
+
+$$
+\begin{aligned}
+\mathbfit{S}&=\frac{1}{n-1}\sum_{i=1}^n
+(\mathbfit{x}_i-\bar{\mathbfit{x}})(\mathbfit{x}_i-\bar{\mathbfit{x}})^{\mathsf T}\\
+&=\frac{1}{n-1}\mathbfit{X}_c^{\mathsf T}\mathbfit{X}_c.
+\end{aligned}
+$$
+
+[(2.8)](#eq-matrix-sample-cov){.textbook-equation-number}
+
+:::
+
+当总体各变量的方差均为正，令 $\mathbfit{D}_{\sigma}$ 为总体标准差组成的对角矩阵，总体相关矩阵满足
+
+::: {#eq-matrix-pop-correlation .textbook-equation}
+
+$$
+\begin{aligned}
+\mathbfit{P}&=\mathbfit{D}_{\sigma}^{-1}\mathbfit{\Sigma}\mathbfit{D}_{\sigma}^{-1},\\
+\mathbfit{\Sigma}&=\mathbfit{D}_{\sigma}\mathbfit{P}\mathbfit{D}_{\sigma}.
+\end{aligned}
+$$
+
+[(2.9)](#eq-matrix-pop-correlation){.textbook-equation-number}
+
+:::
+
+样本中令 $s_j=\sqrt{s_{jj}}>0$，以及 $\mathbfit{D}_s=\operatorname{diag}(s_1,\ldots,s_p)$。按列标准化得到 $\mathbfit{Z}=\mathbfit{X}_c\mathbfit{D}_s^{-1}$，从而
+
+::: {#eq-matrix-sample-correlation .textbook-equation}
+
+$$
+\mathbfit{R}=\mathbfit{D}_s^{-1}\mathbfit{S}\mathbfit{D}_s^{-1}
+=\frac{1}{n-1}\mathbfit{Z}^{\mathsf T}\mathbfit{Z}.
+$$
+
+[(2.10)](#eq-matrix-sample-correlation){.textbook-equation-number}
+
+:::
+
+逐元素计算时即为
+
+$$
+r_{jk}=\frac{s_{jk}}{s_js_k}.
+$$
 
 ## R 实验 {#ch02-r}
 
@@ -314,11 +437,31 @@ max(abs(A_rect - rebuilt))
 
 设粮食产量 $G_i$ 单位为万吨，小型拖拉机数 $T_i$ 单位为万台，耕地灌溉面积 $A_i$ 单位为千公顷，年末乡村常住人口 $N_i$ 单位为万人，则
 
+::: {#eq-matrix-agri-relative .textbook-equation}
+
 $$
-x_{i1}=1000G_i/N_i,\qquad x_{i2}=100T_i/N_i,\qquad x_{i3}=0.1A_i/N_i.
+\begin{aligned}
+x_{i1}&=\frac{1000G_i}{N_i},\\
+x_{i2}&=\frac{100T_i}{N_i},\\
+x_{i3}&=\frac{0.1A_i}{N_i}.
+\end{aligned}
 $$
 
-原表数值保存在 `chapter02_agriculture_inputs.csv`，分析矩阵只使用构造后的相对量。表2-7直接公布乡村人口，无需以户均人数假设推算农户数。黑龙江的三个构造值依次为 $1000\times8001.7/968\approx8266.22$ 千克/人、$100\times79.78/968\approx8.242$ 台/百人、$0.1\times6250.8/968\approx0.6457$ 公顷/人。完整取数依据见[数据来源说明](data/chapter02-sources.md)。
+[(2.11)](#eq-matrix-agri-relative){.textbook-equation-number}
+
+:::
+
+原表数值保存在 `chapter02_agriculture_inputs.csv`，分析矩阵只使用构造后的相对量。表2-7直接公布乡村人口，无需以户均人数假设推算农户数。黑龙江的三个构造值为
+
+$$
+\begin{aligned}
+x_{i1}&=\frac{1000\times8001.7}{968}\approx8266.22\quad\text{（千克/人）},\\
+x_{i2}&=\frac{100\times79.78}{968}\approx8.242\quad\text{（台/百人）},\\
+x_{i3}&=\frac{0.1\times6250.8}{968}\approx0.6457\quad\text{（公顷/人）}.
+\end{aligned}
+$$
+
+完整取数依据见[数据来源说明](data/chapter02-sources.md)。
 
 ```{r ch02-r-agriculture}
 # RDA中保留原表分子、分母，让学生能看见相对指标如何构造。
