@@ -2,7 +2,7 @@
 
 本章先用二维数据练习投影与重构，再用讲义中两组各含 31 个地区的农业数据复算主成分。R 与 Python 实验可以独立运行，从项目根目录按节执行。R 与 Python 实验各自给出图形和数值结果。
 
-## 计算口径 {#ch06-formulas}
+## 理论知识 {#ch06-formulas}
 
 把 $n$ 个样本的 $p$ 项观测写为 $\mathbfit{X}=(x_{ij})_{n\times p}$。记第 $j$ 列的样本均值为 $\bar x_j$，样本标准差为 $s_j$。中心化矩阵和标准化矩阵的元素分别为
 
@@ -1278,3 +1278,213 @@ show_gray_panels(gray_image, svd_images, (2, 8, 16), image_errors)
 [ch06-py-imshow]: https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.imshow.html
 [ch06-py-colorbar]: https://matplotlib.org/stable/api/_as_gen/matplotlib.figure.Figure.colorbar.html
 [ch06-py-annotate]: https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.annotate.html
+
+
+## 公式的程序写法 {#ch06-formula-code}
+
+### 中心化矩阵的协方差 {#ch06-pca-covariance}
+
+同一个小输入分别经 R 和 Python 计算；断言核对公式值。 行是观测、列是变量；协方差采用样本分母 $n-1$。
+
+::: {#ch06-pca-covariance-r .formula-code}
+**R 代码**
+
+```{r ch06-pca-covariance-r-run}
+cov_centered <- function(W) {
+  crossprod(W)/(nrow(W)-1)
+}
+
+value <- cov_centered(matrix(c(-1,1)))
+stopifnot(all(abs(as.numeric(value)-(2))<1e-8))
+print(value)
+```
+:::
+
+::: {#ch06-pca-covariance-python .formula-code}
+**Python 代码**
+
+```{python ch06-pca-covariance-python-run}
+import numpy as np
+
+def cov_centered(W):
+    return W.T @ W/(W.shape[0]-1)
+
+value = cov_centered(np.array([[-1],[1]]))
+assert np.allclose(value,2,rtol=0,atol=1e-8)
+print(value)
+```
+:::
+
+
+### 用特征值与轴合成协方差 {#ch06-pca-spectral-decomposition}
+
+同一个小输入分别经 R 和 Python 计算；断言核对公式值。 行是观测、列是变量；协方差采用样本分母 $n-1$。
+
+::: {#ch06-pca-spectral-decomposition-r .formula-code}
+**R 代码**
+
+```{r ch06-pca-spectral-decomposition-r-run}
+cov_spectral <- function(V,l) {
+  sweep(V,2,l,"*") %*% t(V)
+}
+
+value <- cov_spectral(diag(2),c(3,1))[1,1]
+stopifnot(all(abs(as.numeric(value)-(3))<1e-8))
+print(value)
+```
+:::
+
+::: {#ch06-pca-spectral-decomposition-python .formula-code}
+**Python 代码**
+
+```{python ch06-pca-spectral-decomposition-python-run}
+import numpy as np
+
+def cov_spectral(V,l):
+    return (V*l) @ V.T
+
+value = cov_spectral(np.eye(2),np.array([3,1]))[0,0]
+assert np.allclose(value,3,rtol=0,atol=1e-8)
+print(value)
+```
+:::
+
+
+### 主成分得分及其协方差 {#ch06-pca-scores}
+
+同一个小输入分别经 R 和 Python 计算；断言核对公式值。 行是观测、列是变量；协方差采用样本分母 $n-1$。
+
+::: {#ch06-pca-scores-r .formula-code}
+**R 代码**
+
+```{r ch06-pca-scores-r-run}
+pca_scores <- function(W,V) {
+  {T <- W %*% V; list(T=T,C=crossprod(T)/(nrow(T)-1))}
+}
+
+value <- pca_scores(matrix(c(-1,1)),matrix(1))$C
+stopifnot(all(abs(as.numeric(value)-(2))<1e-8))
+print(value)
+```
+:::
+
+::: {#ch06-pca-scores-python .formula-code}
+**Python 代码**
+
+```{python ch06-pca-scores-python-run}
+import numpy as np
+
+def pca_scores(W,V):
+    return (W @ V, (W @ V).T @ (W @ V)/(W.shape[0]-1))
+
+value = pca_scores(np.array([[-1],[1]]),np.eye(1))[1]
+assert np.allclose(value,2,rtol=0,atol=1e-8)
+print(value)
+```
+:::
+
+
+### 谱截断 {#ch06-pca-cov-truncation}
+
+同一个小输入分别经 R 和 Python 计算；断言核对公式值。 行是观测、列是变量；协方差采用样本分母 $n-1$。
+
+::: {#ch06-pca-cov-truncation-r .formula-code}
+**R 代码**
+
+```{r ch06-pca-cov-truncation-r-run}
+cov_rank_k <- function(V,l,k) {
+  {A <- V[,seq_len(k),drop=FALSE]; sweep(A,2,l[seq_len(k)],"*") %*% t(A)}
+}
+
+value <- cov_rank_k(diag(2),c(3,1),1)[2,2]
+stopifnot(all(abs(as.numeric(value)-(0))<1e-8))
+print(value)
+```
+:::
+
+::: {#ch06-pca-cov-truncation-python .formula-code}
+**Python 代码**
+
+```{python ch06-pca-cov-truncation-python-run}
+import numpy as np
+
+def cov_rank_k(V,l,k):
+    return (V[:,:k]*l[:k]) @ V[:,:k].T
+
+value = cov_rank_k(np.eye(2),np.array([3,1]),1)[1,1]
+assert np.allclose(value,0,rtol=0,atol=1e-8)
+print(value)
+```
+:::
+
+
+### 相关载荷矩阵 {#ch06-pca-correlation-loading}
+
+同一个小输入分别经 R 和 Python 计算；断言核对公式值。 行是观测、列是变量；协方差采用样本分母 $n-1$。
+
+::: {#ch06-pca-correlation-loading-r .formula-code}
+**R 代码**
+
+```{r ch06-pca-correlation-loading-r-run}
+pca_loadings <- function(V,l,cdiag) {
+  sweep(sweep(V,2,sqrt(l),"*"),1,sqrt(cdiag),"/")
+}
+
+value <- pca_loadings(diag(2),c(3,1),c(3,1))[1,1]
+stopifnot(all(abs(as.numeric(value)-(1))<1e-8))
+print(value)
+```
+:::
+
+::: {#ch06-pca-correlation-loading-python .formula-code}
+**Python 代码**
+
+```{python ch06-pca-correlation-loading-python-run}
+import numpy as np
+
+def pca_loadings(V,l,cdiag):
+    return V*np.sqrt(l)/np.sqrt(cdiag)[:,None]
+
+value = pca_loadings(np.eye(2),np.array([3,1]),np.array([3,1]))[0,0]
+assert np.allclose(value,1,rtol=0,atol=1e-8)
+print(value)
+```
+:::
+
+
+### 低维数据重构 {#ch06-pca-reconstruction}
+
+同一个小输入分别经 R 和 Python 计算；断言核对公式值。 行是观测、列是变量；协方差采用样本分母 $n-1$。 若需核对重构误差，将残差各元素平方加总后除以 $n-1$。
+
+::: {#ch06-pca-reconstruction-r .formula-code}
+**R 代码**
+
+```{r ch06-pca-reconstruction-r-run}
+pca_rebuild <- function(W,V) {
+  fit <- (W %*% V) %*% t(V)
+  err <- sum((W-fit)^2)/(nrow(W)-1)
+  list(fit=fit, error=err)
+}
+
+value <- pca_rebuild(matrix(c(-1,1)),matrix(1))$error
+stopifnot(all(abs(as.numeric(value)-(0))<1e-8))
+print(value)
+```
+:::
+
+::: {#ch06-pca-reconstruction-python .formula-code}
+**Python 代码**
+
+```{python ch06-pca-reconstruction-python-run}
+import numpy as np
+
+def pca_rebuild(W,V):
+    fit = (W @ V) @ V.T
+    err = np.sum((W-fit)**2)/(W.shape[0]-1)
+    return fit, err
+
+value = pca_rebuild(np.array([[-1],[1]]),np.eye(1))[1]
+assert np.allclose(value,0,rtol=0,atol=1e-8)
+print(value)
+```
+:::

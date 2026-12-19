@@ -1,10 +1,10 @@
 ---
-title: "实用多元统计分析案例"
+title: "实用多元统计分析：方法与案例"
 subtitle: "R 与 Python 配套实验"
 author: "王芝皓、刘茜、王建军"
 lang: zh-CN
 site: bookdown::bookdown_site
-description: "《实用多元统计分析案例》的 R 与 Python 代码讲义。"
+description: "《实用多元统计分析：方法与案例》的 R 与 Python 代码讲义。"
 ---
 
 # 使用说明 {-}

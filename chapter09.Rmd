@@ -2,7 +2,7 @@
 
 典型相关分析把同一批观测的两组变量分别做线性组合，再考察这两个组合能达到多大的相关。本章用一个可手算的例子和三张地区表练习。R 和 Python 实验分别从读取数据开始，可以独立运行。案例中的一行是同一个地区，两组变量按行配对。
 
-## 计算口径 {#ch09-formulas}
+## 理论知识 {#ch09-formulas}
 
 设同一批 $n$ 个观测分别测得 $p$ 项 X 组指标和 $q$ 项 Y 组指标。将两组数据逐列标准化，得到 $\mathbfit{Z}_X$ 和 $\mathbfit{Z}_Y$。用 $n-1$ 作分母，计算两块组内相关矩阵和一块跨组相关矩阵。
 
@@ -252,7 +252,35 @@ tables_cca <- list(工业 = industry, 农业 = agriculture, 行业投资 = inves
 fits_cca <- lapply(tables_cca, fit_cca)
 ```
 
-若组内相关矩阵奇异或接近奇异，函数会在白化阶段停止。应检查常数列、重复指标和样本规模，再决定如何处理。函数文档见 [scale()][ch09-r-scale]、[eigen()][ch09-r-eigen]、[svd()][ch09-r-svd] 和 [cancor()][ch09-r-cancor]。
+若组内相关矩阵奇异或接近奇异，函数会在白化阶段停止。应检查常数列、重复指标和样本规模，再决定如何处理。### 三个案例怎样复算
+
+#### 规模以上工业企业投入与产出 {#ch10-cca-industry-case}
+
+```{r ch10-cca-industry-case-check}
+f <- fits_cca[["工业"]]
+lambda2 <- 1-f$rho[2]^2
+print(c(rho=f$rho, Lambda2=lambda2))
+stopifnot(abs(f$rho[2]-.583729)<1e-5)
+```
+
+#### 农业生产条件与产出收入 {#ch10-cca-agriculture-case}
+
+```{r ch10-cca-agriculture-case-check}
+f <- fits_cca[["农业"]]
+i <- grep("^北京", f$region)[1]
+stopifnot(!is.na(i))
+print(c(u1=f$u[i,1], v1=f$v[i,1]))
+```
+
+#### 行业投资增长与同期增加值结构 {#ch10-cca-investment-case}
+
+```{r ch10-cca-investment-case-check}
+f <- fits_cca[["行业投资"]]
+stopifnot(f$n==26, abs(f$rho[1]-.829990)<1e-5)
+print(c(Lambda1=prod(1-f$rho^2), Lambda2=prod(1-f$rho[-1]^2)))
+```
+
+函数文档见 [scale()][ch09-r-scale]、[eigen()][ch09-r-eigen]、[svd()][ch09-r-svd] 和 [cancor()][ch09-r-cancor]。
 
 ### 原始数据与主要结果 {#ch09-r-results}
 
@@ -587,3 +615,136 @@ print("留出两地的敏感性对照：", fit_cca(sector_check)["rho"].round(6)
 [ch09-py-eigh]: https://numpy.org/doc/stable/reference/generated/numpy.linalg.eigh.html
 [ch09-py-svd]: https://numpy.org/doc/stable/reference/generated/numpy.linalg.svd.html
 [ch09-py-chi]: https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.chi2.html
+
+
+## 公式对应的函数与数值核对
+
+### 组内与跨组相关矩阵 {#ch10-cca-blocks}
+
+ZX、ZY 为行已配对、按样本标准差标准化的矩阵；分母统一用 n−1。
+
+::: {#ch10-cca-blocks-r}
+**R 代码**
+
+```{r ch10-cca-blocks-bridge-r}
+cor_blocks <- function(ZX, ZY) {
+  n <- nrow(ZX)
+  list(XX = crossprod(ZX)/(n-1), YY = crossprod(ZY)/(n-1),
+       XY = crossprod(ZX, ZY)/(n-1))
+}
+
+X <- cbind(c(-1,0,1),c(1,-2,1)/sqrt(3))
+z <- cor_blocks(X,X)
+stopifnot(isTRUE(all.equal(z$XY,diag(2))))
+```
+:::
+
+::: {#ch10-cca-blocks-python}
+**Python 代码**
+
+```{python ch10-cca-blocks-bridge-py}
+import numpy as np
+def cor_blocks(ZX, ZY):
+    n = ZX.shape[0]
+    return (ZX.T @ ZX/(n-1), ZY.T @ ZY/(n-1),
+            ZX.T @ ZY/(n-1))
+
+X = np.column_stack(([-1,0,1], np.array([1,-2,1])/np.sqrt(3)))
+assert np.allclose(cor_blocks(X,X)[2], np.eye(2))
+```
+:::
+
+### 跨组白化矩阵 {#ch10-cca-whitened}
+
+WX、WY 是两组正定相关矩阵的对称逆平方根；不是逐元素开方。
+
+::: {#ch10-cca-whitened-r}
+**R 代码**
+
+```{r ch10-cca-whitened-bridge-r}
+whiten_cross <- function(RXY, WX, WY) {
+  WX %*% RXY %*% WY
+}
+
+K <- whiten_cross(matrix(c(.6,.2,.2,.6),2),diag(2),diag(2))
+stopifnot(isTRUE(all.equal(svd(K)$d,c(.8,.4))))
+```
+:::
+
+::: {#ch10-cca-whitened-python}
+**Python 代码**
+
+```{python ch10-cca-whitened-bridge-py}
+import numpy as np
+def whiten_cross(RXY, WX, WY):
+    return WX @ RXY @ WY
+
+K = whiten_cross(np.array([[.6,.2],[.2,.6]]),np.eye(2),np.eye(2))
+assert np.allclose(np.linalg.svd(K, compute_uv=False), [.8,.4])
+```
+:::
+
+### 典型权重 {#ch10-cca-weights}
+
+Python 的 SVD 最后一项是右奇异向量的转置。权重两侧可同时反号。
+
+::: {#ch10-cca-weights-r}
+**R 代码**
+
+```{r ch10-cca-weights-bridge-r}
+canonical_weights <- function(K, WX, WY) {
+  s <- svd(K)
+  list(a = WX %*% s$u, b = WY %*% s$v, rho = s$d)
+}
+
+K <- matrix(c(.6,.2,.2,.6),2)
+w <- canonical_weights(K,diag(2),diag(2))
+stopifnot(isTRUE(all.equal(t(w$a)%*%K%*%w$b,diag(w$rho))))
+```
+:::
+
+::: {#ch10-cca-weights-python}
+**Python 代码**
+
+```{python ch10-cca-weights-bridge-py}
+import numpy as np
+def canonical_weights(K, WX, WY):
+    U, rho, Vt = np.linalg.svd(K, full_matrices=False)
+    return WX @ U, WY @ Vt.T, rho
+
+K = np.array([[.6,.2],[.2,.6]])
+a,b,rho = canonical_weights(K,np.eye(2),np.eye(2))
+assert np.allclose(a.T @ K @ b, np.diag(rho))
+```
+:::
+
+### 逐根 Wilks 统计量 {#ch10-cca-wilks}
+
+k 从 1 起算，所有待检根小于 1；对数和避免先连乘。
+
+::: {#ch10-cca-wilks-r}
+**R 代码**
+
+```{r ch10-cca-wilks-bridge-r}
+wilks <- function(rho, k, n, p, q) {
+  logL <- sum(log1p(-rho[k:length(rho)]^2))
+  c(Lambda = exp(logL), chi2 = -(n-1-(p+q+1)/2)*logL)
+}
+
+stopifnot(abs(wilks(c(.8,.4),1,30,2,2)[1]-.3024)<1e-12)
+```
+:::
+
+::: {#ch10-cca-wilks-python}
+**Python 代码**
+
+```{python ch10-cca-wilks-bridge-py}
+import numpy as np
+def wilks(rho, k, n, p, q):
+    rho = np.asarray(rho)
+    log_L = np.log1p(-rho[k-1:]**2).sum()
+    return np.exp(log_L), -(n-1-(p+q+1)/2)*log_L
+
+assert np.isclose(wilks([.8,.4],1,30,2,2)[0],.3024)
+```
+:::

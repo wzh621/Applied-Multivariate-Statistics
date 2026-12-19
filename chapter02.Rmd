@@ -2,7 +2,7 @@
 
 本章从录入和转换矩阵开始，先用两个小矩阵学习谱分解与奇异值分解，再计算样本协方差与相关矩阵，并用地区收入和农业生产指标练习。R 与 Python 的两套实验可以独立运行。从项目根目录打开相应环境，按各自的代码顺序执行。
 
-## 计算口径 {#ch02-formulas}
+## 理论知识 {#ch02-formulas}
 
 标量用细斜体，观测向量用粗斜体小写，随机向量和矩阵用粗斜体大写。转置标记与运算名称用直立体。
 
@@ -66,6 +66,8 @@ $$
 
 [(2.4)](#eq-matrix-spectral){.textbook-equation-number}
 
+[查看 R 实现](#ch02-matrix-spectral-r) · [查看 Python 实现](#ch02-matrix-spectral-python)。
+
 :::
 
 把分解从右向左读。$\mathbfit{Q}^{\mathsf T}$ 先求向量在各方向上的坐标，$\mathbfit{\Lambda}$ 把每个坐标乘上相应倍数，$\mathbfit{Q}$ 再把结果换回原坐标。
@@ -108,6 +110,8 @@ $$
 $$
 
 [(2.5)](#eq-matrix-svd){.textbook-equation-number}
+
+[查看 R 实现](#ch02-matrix-svd-r) · [查看 Python 实现](#ch02-matrix-svd-python)。
 
 :::
 
@@ -152,6 +156,8 @@ $$
 
 [(2.6)](#eq-matrix-sample-mean){.textbook-equation-number}
 
+[查看列均值及中心化 R 实现](#ch02-matrix-centering-r) · [Python 实现](#ch02-matrix-centering-python)。
+
 :::
 
 中心化让每列减去其均值：
@@ -166,6 +172,8 @@ $$
 $$
 
 [(2.7)](#eq-matrix-centering){.textbook-equation-number}
+
+[查看 R 实现](#ch02-matrix-centering-r) · [查看 Python 实现](#ch02-matrix-centering-python)。
 
 :::
 
@@ -182,6 +190,8 @@ $$
 $$
 
 [(2.8)](#eq-matrix-sample-cov){.textbook-equation-number}
+
+[查看 R 实现](#ch02-matrix-sample-cov-r) · [查看 Python 实现](#ch02-matrix-sample-cov-python)。
 
 :::
 
@@ -211,6 +221,8 @@ $$
 
 [(2.10)](#eq-matrix-sample-correlation){.textbook-equation-number}
 
+[查看 R 实现](#ch02-matrix-sample-correlation-r) · [查看 Python 实现](#ch02-matrix-sample-correlation-python)。
+
 :::
 
 逐元素计算时即为
@@ -218,6 +230,214 @@ $$
 $$
 r_{jk}=\frac{s_{jk}}{s_js_k}.
 $$
+
+## 公式与代码 {#ch02-formula-code}
+
+先用小输入核对公式，再运行下方保留的完整案例。两种语言给出同一量的不同写法。
+
+### 式（2.4）：对称矩阵的谱分解与重建 {#ch02-matrix-spectral}
+
+A 为实对称矩阵；返回重建矩阵而非排序比较特征向量。R 与 NumPy 对特征值的默认排序可能相反，但同一次分解中向量与特征值对应。
+
+::: {#ch02-matrix-spectral-r}
+**R 代码**
+
+```{r ch02-matrix-spectral-r-code}
+spectral_rebuild <- function(A) {
+  e <- eigen(A, symmetric = TRUE)
+  sweep(e$vectors, 2, e$values, '*') %*% t(e$vectors)
+}
+
+A <- matrix(c(2,1,1,2),2)
+stopifnot(isTRUE(all.equal(spectral_rebuild(A),A)))
+```
+:::
+
+::: {#ch02-matrix-spectral-python}
+**Python 代码**
+
+```{python ch02-matrix-spectral-py-code}
+import numpy as np
+
+def spectral_rebuild(A):
+    vals, Q = np.linalg.eigh(A)
+    return (Q * vals) @ Q.T
+
+A = np.array([[2,1],[1,2]])
+assert np.allclose(spectral_rebuild(A),A)
+```
+:::
+
+重建例 2-2 的 $\bm A$，不会因特征向量整体符号变化而改变。
+
+### 式（2.5）：薄奇异值分解与重建 {#ch02-matrix-svd}
+
+B 是实矩阵；R 返回 V，NumPy 返回 Vt。按列给 U 乘奇异值后再乘右因子，不把 Vt 再转置一次。
+
+::: {#ch02-matrix-svd-r}
+**R 代码**
+
+```{r ch02-matrix-svd-r-code}
+svd_rebuild <- function(B) {
+  s <- svd(B)
+  sweep(s$u, 2, s$d, '*') %*% t(s$v)
+}
+
+B <- rbind(c(1,1),c(1,1),c(1,-1))
+stopifnot(isTRUE(all.equal(svd_rebuild(B),B)))
+```
+:::
+
+::: {#ch02-matrix-svd-python}
+**Python 代码**
+
+```{python ch02-matrix-svd-py-code}
+import numpy as np
+
+def svd_rebuild(B):
+    U, s, Vt = np.linalg.svd(B, full_matrices=False)
+    return (U * s) @ Vt
+
+B = np.array([[1,1],[1,1],[1,-1]])
+assert np.allclose(svd_rebuild(B),B)
+```
+:::
+
+本例 $3\times2$，两个奇异值分别为 2 和 $\sqrt{2}$。
+
+### 式（2.7）：列均值与中心化 {#ch02-matrix-centering}
+
+行是观测、列是变量。把式（2.6）的行均值向量兼作中心化输入，返回列均值及同尺寸的中心化矩阵。
+
+::: {#ch02-matrix-centering-r}
+**R 代码**
+
+```{r ch02-matrix-centering-r-code}
+center_columns <- function(X) {
+  mu <- colMeans(X)
+  list(mean = mu, centered = sweep(X, 2, mu))
+}
+
+X <- cbind(1:3,c(1,4,7)); z <- center_columns(X)
+stopifnot(all(z$mean==c(2,4)),all(colSums(z$centered)==0))
+```
+:::
+
+::: {#ch02-matrix-centering-python}
+**Python 代码**
+
+```{python ch02-matrix-centering-py-code}
+import numpy as np
+
+def center_columns(X):
+    mu = X.mean(axis=0)
+    return mu, X-mu
+
+X = np.array([[1.,1.],[2.,4.],[3.,7.]])
+mu, Xc = center_columns(X)
+assert np.allclose(mu,[2,4]) and np.allclose(Xc.sum(axis=0),0)
+```
+:::
+
+去均值后各列的和为零，中心化不改变观测数与变量数。
+
+### 式（2.8）：样本协方差矩阵 {#ch02-matrix-sample-cov}
+
+列为变量，至少两行，不缺失。矩阵乘法输出 $p\times p$，非对角元素保留单位之间的乘积。
+
+::: {#ch02-matrix-sample-cov-r}
+**R 代码**
+
+```{r ch02-matrix-sample-cov-r-code}
+sample_cov <- function(X) {
+  Xc <- sweep(X, 2, colMeans(X))
+  crossprod(Xc)/(nrow(X)-1)
+}
+
+X <- cbind(1:3,c(1,4,7)); S <- sample_cov(X)
+stopifnot(all(S==matrix(c(1,3,3,9),2)))
+```
+:::
+
+::: {#ch02-matrix-sample-cov-python}
+**Python 代码**
+
+```{python ch02-matrix-sample-cov-py-code}
+import numpy as np
+
+def sample_cov(X):
+    Xc = X-X.mean(axis=0)
+    return (Xc.T @ Xc)/(X.shape[0]-1)
+
+X = np.array([[1.,1.],[2.,4.],[3.,7.]])
+assert np.allclose(sample_cov(X),[[1,3],[3,9]])
+```
+:::
+
+样本协方差的分母为 2，非对角协方差为 3。
+
+### 式（2.10）：协方差标准化为相关矩阵 {#ch02-matrix-sample-correlation}
+
+S 是样本协方差矩阵，所有对角线元素均大于零。有常量列时先处理，否则相关系数无定义。
+
+::: {#ch02-matrix-sample-correlation-r}
+**R 代码**
+
+```{r ch02-matrix-sample-correlation-r-code}
+cov_to_cor <- function(S) cov2cor(S)
+
+S <- matrix(c(4,3,3,9),2)
+stopifnot(all(cov_to_cor(S)==matrix(c(1,.5,.5,1),2)))
+```
+:::
+
+::: {#ch02-matrix-sample-correlation-python}
+**Python 代码**
+
+```{python ch02-matrix-sample-correlation-py-code}
+import numpy as np
+
+def cov_to_cor(S):
+    s = np.sqrt(np.diag(S))
+    return S / np.outer(s, s)
+
+S = np.array([[4.,3.],[3.,9.]])
+assert np.allclose(cov_to_cor(S),[[1,.5],[.5,1]])
+```
+:::
+
+将非对角协方差 3 除以两个标准差的乘积 $2\times3$，得到 0.5。
+
+### 式（2.11）：农业相对指标换算 {#ch02-matrix-agri-relative}
+
+一个地区的输入依次是粮食（万吨）、小型拖拉机（万台）、灌溉面积（千公顷）及乡村人口（万人），N 严格为正。
+
+::: {#ch02-matrix-agri-relative-r}
+**R 代码**
+
+```{r ch02-matrix-agri-relative-r-code}
+relative_agri <- function(G, T, A, N) {
+  c(1000*G/N, 100*T/N, .1*A/N)
+}
+
+stopifnot(all(abs(relative_agri(8001.7,79.78,6250.8,968)-c(8266.22,8.242,.6457)) < c(.01,.001,.0001)))
+```
+:::
+
+::: {#ch02-matrix-agri-relative-python}
+**Python 代码**
+
+```{python ch02-matrix-agri-relative-py-code}
+import numpy as np
+
+def relative_agri(G, T, A, N):
+    return np.array([1000*G/N, 100*T/N, .1*A/N])
+
+assert np.allclose(relative_agri(8001.7,79.78,6250.8,968),[8266.22,8.242,.6457],atol=.001,rtol=.00001)
+```
+:::
+
+同用一个人口分母，三个换算乘数不同；第四项谷物单产不作人口换算。
 
 ## R 实验 {#ch02-r}
 
@@ -448,6 +668,8 @@ x_{i3}&=\frac{0.1A_i}{N_i}.
 $$
 
 [(2.11)](#eq-matrix-agri-relative){.textbook-equation-number}
+
+[查看 R 实现](#ch02-matrix-agri-relative-r) · [查看 Python 实现](#ch02-matrix-agri-relative-python)。
 
 :::
 

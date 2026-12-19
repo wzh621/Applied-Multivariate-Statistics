@@ -2,7 +2,7 @@
 
 本章先用固定电影教学表学习矩阵计算，再用匿名频数、历史行业学历轮廓和学历收入表练习读图，最后用2019—2024年官方食品数据分析所选九类食品的实物数量构成。各案例的来源身份与使用边界见[数据来源](data/chapter08-sources.md)。R和Python各自从相对路径读取同源数据，独立显示计算、数值表和图形。
 
-## 计算口径 {#ch08-formulas}
+## 理论知识 {#ch08-formulas}
 
 令 $\mathbfit N=(n_{ij})$ 为 $I$ 行、$J$ 列的非负表，$n$ 为全部单元格之和。联合比例表 $\mathbfit P$ 的行和、列和分别称为行质量和列质量。
 
@@ -226,6 +226,253 @@ d_r^2(1,2)
 $$
 
 计算使用未舍入的结果。只看二维图时，前两轴给出的平方距离约为 0.083116。省去的第三轴约占这两个年龄组全维平方距离的 42.5%。
+
+
+
+## 公式的 R 与 Python 对照
+
+以下两种语言使用同一输入和运算口径。代码先定义函数，再用小数据运行并断言结果；案例的完整数据分析仍在下方。 注意书中 $Z$ 是对应分析的残差矩阵：后面的案例程序把同一个量命名为 `S`。`Eprob` 表示独立模型下的联合比例，`E` 表示期望频数，两者差一个总频数；Pearson 残差除以总频数的平方根才等于 $Z$。行坐标以 $U,r$ 代入，列坐标以 $V,c$ 代入同一函数。奇异向量允许成对变号，核对惯量或距离不受符号影响。
+
+
+
+### Pearson 残差与卡方
+
+ [对应书稿式（9.1）](#eq-ca-pearson)
+
+::: {#ch09-ca-pearson-r}
+**R 代码**
+
+```{r ch09-ca-pearson-r-test}
+ca_pearson <- function(N) {
+  E <- outer(rowSums(N), colSums(N)) / sum(N)
+  sum((N-E)^2 / E)
+}
+result <- ca_pearson(matrix(c(3,1,1,3),2))
+print(result)
+stopifnot(isTRUE(all.equal(as.numeric(result), 2, tolerance=1e-10)))
+```
+
+:::
+
+::: {#ch09-ca-pearson-python}
+**Python 代码**
+
+```{python ch09-ca-pearson-py-test}
+import numpy as np
+def ca_pearson(N):
+    E = np.outer(N.sum(1), N.sum(0)) / N.sum()
+    return np.sum((N-E)**2 / E)
+result = ca_pearson(np.array([[3,1],[1,3]]))
+print(result)
+assert np.allclose(result, 2)
+```
+
+:::
+
+
+### 对应分析标准化残差
+
+ [对应书稿式（9.2）](#eq-ca-standard-residual)
+
+::: {#ch09-ca-residual-r}
+**R 代码**
+
+```{r ch09-ca-residual-r-test}
+ca_residual <- function(N) {
+  P <- N / sum(N)
+  Eprob <- outer(rowSums(P), colSums(P))
+  (P - Eprob) / sqrt(Eprob)
+}
+result <- ca_residual(matrix(c(3,1,1,3),2))
+print(result)
+stopifnot(isTRUE(all.equal(as.numeric(result[1,1]), 0.25, tolerance=1e-10)))
+```
+
+:::
+
+::: {#ch09-ca-residual-python}
+**Python 代码**
+
+```{python ch09-ca-residual-py-test}
+import numpy as np
+def ca_residual(N):
+    P = N / N.sum()
+    Eprob = np.outer(P.sum(1), P.sum(0))
+    return (P-Eprob) / np.sqrt(Eprob)
+result = ca_residual(np.array([[3,1],[1,3]]))
+print(result)
+assert np.allclose(result[0,0], 0.25)
+```
+
+:::
+
+
+### 残差矩阵的奇异值
+
+ [对应书稿式（9.4）](#eq-ca-svd)
+
+::: {#ch09-ca-svd-r}
+**R 代码**
+
+```{r ch09-ca-svd-r-test}
+ca_svd <- function(Z) {
+  svd(Z)
+}
+result <- ca_svd(matrix(c(.25,-.25,-.25,.25),2))
+print(result)
+stopifnot(isTRUE(all.equal(as.numeric(result$d[1]), 0.5, tolerance=1e-10)))
+```
+
+:::
+
+::: {#ch09-ca-svd-python}
+**Python 代码**
+
+```{python ch09-ca-svd-py-test}
+import numpy as np
+def ca_svd(Z):
+    return np.linalg.svd(Z, full_matrices=False)
+result = ca_svd(np.array([[.25,-.25],[-.25,.25]]))
+print(result)
+assert np.allclose(result[1][0], 0.5)
+```
+
+:::
+
+
+### 总惯量
+
+ [对应书稿式（9.5）](#eq-ca-inertia)
+
+::: {#ch09-ca-inertia-r}
+**R 代码**
+
+```{r ch09-ca-inertia-r-test}
+ca_inertia <- function(Z) {
+  sum(Z^2)
+}
+result <- ca_inertia(matrix(c(.25,-.25,-.25,.25),2))
+print(result)
+stopifnot(isTRUE(all.equal(as.numeric(result), 0.25, tolerance=1e-10)))
+```
+
+:::
+
+::: {#ch09-ca-inertia-python}
+**Python 代码**
+
+```{python ch09-ca-inertia-py-test}
+import numpy as np
+def ca_inertia(Z):
+    return np.sum(Z**2)
+result = ca_inertia(np.array([[.25,-.25],[-.25,.25]]))
+print(result)
+assert np.allclose(result, 0.25)
+```
+
+:::
+
+
+### 行列主坐标（同一缩放规则）
+
+ [对应书稿式（9.7）](#eq-ca-row-coord-pair)
+
+::: {#ch09-ca-coordinate-r}
+**R 代码**
+
+```{r ch09-ca-coordinate-r-test}
+ca_coordinate <- function(U, sigma, mass) {
+  sweep(sweep(U, 2, sigma, '*'), 1, sqrt(mass), '/')
+}
+result <- ca_coordinate(matrix(c(1,-1)/sqrt(2),2), .5, c(.5,.5))
+print(result)
+stopifnot(isTRUE(all.equal(as.numeric(result[1,1]), 0.5, tolerance=1e-10)))
+```
+
+:::
+
+::: {#ch09-ca-coordinate-python}
+**Python 代码**
+
+```{python ch09-ca-coordinate-py-test}
+import numpy as np
+def ca_coordinate(U, sigma, mass):
+    return (U * sigma) / np.sqrt(mass)[:, None]
+result = ca_coordinate(np.array([[1],[-1]])/np.sqrt(2), np.array([.5]), np.array([.5,.5]))
+print(result)
+assert np.allclose(result[0,0], 0.5)
+```
+
+:::
+
+
+### 轮廓卡方距离平方
+
+ [对应书稿式（9.9）](#eq-ca-row-distance)
+
+::: {#ch09-ca-distance-r}
+**R 代码**
+
+```{r ch09-ca-distance-r-test}
+ca_distance <- function(profile_i, profile_j, mass) {
+  sum((profile_i-profile_j)^2 / mass)
+}
+result <- ca_distance(c(.75,.25), c(.25,.75), c(.5,.5))
+print(result)
+stopifnot(isTRUE(all.equal(as.numeric(result), 1, tolerance=1e-10)))
+```
+
+:::
+
+::: {#ch09-ca-distance-python}
+**Python 代码**
+
+```{python ch09-ca-distance-py-test}
+import numpy as np
+def ca_distance(profile_i, profile_j, mass):
+    return np.sum((profile_i-profile_j)**2 / mass)
+result = ca_distance(np.array([.75,.25]), np.array([.25,.75]), np.array([.5,.5]))
+print(result)
+assert np.allclose(result, 1)
+```
+
+:::
+
+
+### 观察数与期望数之比
+
+ [对应书稿式（9.10）](#eq-ca-ratio)
+
+::: {#ch09-ca-ratio-r}
+**R 代码**
+
+```{r ch09-ca-ratio-r-test}
+ca_ratio <- function(N) {
+  E <- outer(rowSums(N), colSums(N)) / sum(N)
+  N / E
+}
+result <- ca_ratio(matrix(c(3,1,1,3),2))
+print(result)
+stopifnot(isTRUE(all.equal(as.numeric(result[1,1]), 1.5, tolerance=1e-10)))
+```
+
+:::
+
+::: {#ch09-ca-ratio-python}
+**Python 代码**
+
+```{python ch09-ca-ratio-py-test}
+import numpy as np
+def ca_ratio(N):
+    E = np.outer(N.sum(1), N.sum(0)) / N.sum()
+    return N / E
+result = ca_ratio(np.array([[3,1],[1,3]]))
+print(result)
+assert np.allclose(result[0,0], 1.5)
+```
+
+:::
+
 
 ## R 实验 {#ch08-r}
 

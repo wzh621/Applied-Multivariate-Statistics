@@ -2,7 +2,7 @@
 
 本章先比较观测之间的距离和变量之间的相似性，再用相关检验和 Hotelling $T^2$ 检验回答两个不同的问题。R 和 Python 的实验可独立运行。从项目根目录开始，按各自小节的顺序执行。
 
-## 计算口径 {#ch03-formulas}
+## 理论知识 {#ch03-formulas}
 
 观测矩阵 $\mathbfit{X}$ 的每行是一个样品，每列是一个变量。比较样品用行，比较变量用列。对两个 $p$ 维样品 $\mathbfit{x}$ 与 $\mathbfit{y}$，记 $\mathbfit{d}=\mathbfit{x}-\mathbfit{y}$。明可夫斯基距离为
 
@@ -14,6 +14,8 @@ d_q(\mathbfit{x},\mathbfit{y})
 $$
 
 [(3.1)](#eq-minkowski-distance){.textbook-equation-number}
+
+[查看对应 R / Python 代码](#ch03-code-minkowski-distance)。
 
 :::
 
@@ -34,22 +36,26 @@ $$
 
 [(3.2)](#eq-canberra-distance){.textbook-equation-number}
 
+[查看对应 R / Python 代码](#ch03-code-canberra-distance)。
+
 :::
 
-两者均为零时通常记该项为零；遇到这种数据还应检查软件的实际约定。马氏距离的平方为
+两者均为零时通常记该项为零；遇到这种数据还应检查软件的实际约定。马氏距离定义为
 
 ::: {#eq-mahalanobis-distance .textbook-equation}
 
 $$
-d_{\mathrm M}^{2}(\mathbfit{x},\mathbfit{y})
-=\mathbfit{d}^{\mathsf T}\mathbfit{S}^{-1}\mathbfit{d}.
+d_{\mathrm M}(\mathbfit{x},\mathbfit{y})
+=\sqrt{\mathbfit{d}^{\mathsf T}\mathbfit{M}^{-1}\mathbfit{d}},\qquad \mathbfit{d}=\mathbfit{x}-\mathbfit{y}.
 $$
 
 [(3.3)](#eq-mahalanobis-distance){.textbook-equation-number}
 
+[查看对应 R / Python 代码](#ch03-code-mahalanobis-distance)。
+
 :::
 
-其中 $\mathbfit{S}$ 为可逆的样本协方差矩阵。实际距离还需开平方。若 $\mathbfit{S}$ 是样本方差组成的对角矩阵，马氏距离等于按样本标准差缩放后的欧氏距离。
+其中 $\mathbfit{M}$ 为正定协方差矩阵，可取正定的样本协方差矩阵 $\mathbfit{S}$。软件若返回距离平方，才需要再开平方。若 $\mathbfit{M}$ 是样本方差组成的对角矩阵，马氏距离等于按样本标准差缩放后的欧氏距离。
 
 多元正态密度也由到中心的马氏距离平方决定。总体协方差 $\mathbfit{\Sigma}$ 正定时，
 
@@ -66,6 +72,8 @@ $$
 
 [(3.4)](#eq-distance-mvn-density){.textbook-equation-number}
 
+[查看对应 R / Python 代码](#ch03-code-mvn-density)。
+
 :::
 
 到均值 $\mathbfit{\mu}$ 的马氏距离相等，密度也相等。因此二维等密度曲线为椭圆，方向由协方差的特征向量确定。
@@ -79,6 +87,8 @@ z_{ij}=\frac{x_{ij}-\bar{x}_j}{s_j},\qquad s_j>0.
 $$
 
 [(3.5)](#eq-distance-z-score){.textbook-equation-number}
+
+[查看对应 R / Python 代码](#ch03-code-z-score)。
 
 :::
 
@@ -99,6 +109,8 @@ $$
 
 [(3.6)](#eq-distance-hotelling-one){.textbook-equation-number}
 
+[查看对应 R / Python 代码](#ch03-code-hotelling-one)。
+
 :::
 
 在原假设及独立多元正态样本条件下，$F$ 的自由度为 $(p,n-p)$，要求 $n>p$ 且 $\mathbfit{S}$ 可逆。
@@ -114,6 +126,8 @@ $$
 
 [(3.7)](#eq-distance-hotelling-pooled){.textbook-equation-number}
 
+[查看对应 R / Python 代码](#ch03-code-hotelling-pooled)。
+
 :::
 
 令 $\mathbfit{d}=\bar{\mathbfit{x}}_1-\bar{\mathbfit{x}}_2$，计算
@@ -128,6 +142,8 @@ F&=\frac{N-p-1}{p(N-2)}T^2.
 $$
 
 [(3.8)](#eq-distance-hotelling-two){.textbook-equation-number}
+
+[查看对应 R / Python 代码](#ch03-code-hotelling-two)。
 
 :::
 
@@ -147,6 +163,8 @@ $$
 
 [(3.9)](#eq-distance-cosine){.textbook-equation-number}
 
+[查看对应 R / Python 代码](#ch03-code-cosine)。
+
 :::
 
 各列中心化得到 $\mathbfit{u}_c$ 和 $\mathbfit{v}_c$ 后，余弦等于 Pearson 相关系数：
@@ -163,6 +181,8 @@ $$
 
 [(3.10)](#eq-distance-pearson){.textbook-equation-number}
 
+[查看对应 R / Python 代码](#ch03-code-pearson)。
+
 :::
 
 两列需非常量。若控制变量 $z$，可分别对 $x$、$y$ 关于 $z$ 作带截距的线性回归，再计算两组残差的 Pearson 相关。等价的三变量公式为
@@ -176,6 +196,8 @@ r_{xy\cdot z}=
 $$
 
 [(3.11)](#eq-distance-partial-correlation){.textbook-equation-number}
+
+[查看对应 R / Python 代码](#ch03-code-partial-correlation)。
 
 :::
 
@@ -191,6 +213,474 @@ t_{\mathrm{partial}}&=r_{xy\cdot z}\sqrt{\frac{n-3}{1-r_{xy\cdot z}^2}},
 $$
 
 两者均按各自自由度的 $t$ 分布计算双侧 $p$ 值；偏相关不能单凭统计控制建立因果关系。
+
+## 公式与代码 {#ch03-formula-code}
+
+<style>
+.ch03-code-box {border:1px solid #a5c7c3;border-left:4px solid #26766f;border-radius:5px;background:#f3faf8;padding:.8rem 1rem;margin:.75rem 0 1.35rem;}
+.ch03-code-box p:first-child {color:#145b55;font-size:1.08em;margin-top:0;}
+.ch03-code-box pre {background:#fff;}
+</style>
+
+
+下列小算例与纸书符号一一对应，先计算公式，再用断言核对。两种语言各自从上到下运行；两样本检验承接上一节的合并协方差。原有完整案例仍在后面的 [R 实验](#ch03-r) 和 [Python 实验](#ch03-python)。
+
+### 式（3.1）：明可夫斯基距离 {#ch03-code-minkowski-distance}
+
+::: {.ch03-code-box}
+**代码实现 · 式（3.1）**
+
+[返回公式](#eq-minkowski-distance)。x、y 为等长数值向量，q ≥ 1；输出标量距离。
+
+<span id="ch03-code-minkowski-distance-r" class="mvbook-code-target"></span>
+
+```{r ch03-code-minkowski-distance-r}
+minkowski_distance <- function(x, y, q = 2) {
+  if (is.infinite(q)) return(max(abs(x-y)))
+  sum(abs(x-y)^q)^(1/q)
+}
+
+# 调用与核对
+x <- c(0, 0); y <- c(3, 4); q <- 2
+d_q <- minkowski_distance(x,y,q)
+d_inf <- minkowski_distance(x,y,Inf)
+stopifnot(d_q == 5, d_inf == 4)
+print(d_q)
+```
+
+<span id="ch03-code-minkowski-distance-python" class="mvbook-code-target"></span>
+
+```{python ch03-code-minkowski-distance-python}
+import numpy as np
+from scipy import stats
+
+def minkowski_distance(x, y, q = 2):
+    if np.isinf(q):
+        return np.max(np.abs(x-y))
+    return np.sum(np.abs(x-y)**q)**(1/q)
+
+# 调用与核对
+x = np.array([0., 0.]); y = np.array([3., 4.]); q = 2
+d_q = minkowski_distance(x,y,q)
+d_inf = minkowski_distance(x,y,np.inf)
+assert np.isclose(d_q, 5) and np.isclose(d_inf, 4)
+print(d_q)
+```
+
+$q=2$ 得 5，切比雪夫距离得 4；两端比较时都以同一对观测为输入。
+:::
+
+### 式（3.2）：兰氏距离 {#ch03-code-canberra-distance}
+
+::: {.ch03-code-box}
+**代码实现 · 式（3.2）**
+
+[返回公式](#eq-canberra-distance)。x、y 为等长数值向量；共同为零的坐标贡献为零，不对剩余坐标重加权。
+
+<span id="ch03-code-canberra-distance-r" class="mvbook-code-target"></span>
+
+```{r ch03-code-canberra-distance-r}
+canberra_distance <- function(x, y) {
+  a <- abs(x) + abs(y)
+  k <- a > 0
+  sum(abs(x[k]-y[k])/a[k])
+}
+
+# 调用与核对
+x <- c(0, 1); y <- c(0, 3)
+d_C <- canberra_distance(x,y)
+stopifnot(d_C == 0.5)
+print(d_C)
+```
+
+<span id="ch03-code-canberra-distance-python" class="mvbook-code-target"></span>
+
+```{python ch03-code-canberra-distance-python}
+def canberra_distance(x, y):
+    a = np.abs(x) + np.abs(y)
+    k = a > 0
+    return np.sum(np.abs(x[k]-y[k])/a[k])
+
+# 调用与核对
+x = np.array([0., 1.]); y = np.array([0., 3.])
+d_C = canberra_distance(x,y)
+assert np.isclose(d_C, 0.5)
+print(d_C)
+```
+
+第一项为零，第二项为 $2/4$。R 的 `dist(method = "canberra")` 可能按有效坐标数补偿，不把它当成此式在存在共同零时的直接实现。
+:::
+
+### 式（3.3）：马氏距离 {#ch03-code-mahalanobis-distance}
+
+::: {.ch03-code-box}
+**代码实现 · 式（3.3）**
+
+[返回公式](#eq-mahalanobis-distance)。x、y 为等长向量，M 为正定协方差矩阵（样本计算时可取 S）；输出距离而非距离平方。
+
+<span id="ch03-code-mahalanobis-distance-r" class="mvbook-code-target"></span>
+
+```{r ch03-code-mahalanobis-distance-r}
+mahalanobis_distance <- function(x, y, M) {
+  d <- x - y
+  sqrt(sum(d * solve(M, d)))
+}
+
+# 调用与核对
+x <- c(3, 4); y <- c(0, 0); M <- diag(c(9, 16))
+d_M <- mahalanobis_distance(x,y,M)
+stopifnot(isTRUE(all.equal(d_M, sqrt(2))),
+          isTRUE(all.equal(mahalanobis(x, y, M), d_M^2)))
+print(d_M)
+```
+
+<span id="ch03-code-mahalanobis-distance-python" class="mvbook-code-target"></span>
+
+```{python ch03-code-mahalanobis-distance-python}
+def mahalanobis_distance(x, y, M):
+    d = x - y
+    return np.sqrt(d @ np.linalg.solve(M,d))
+
+# 调用与核对
+x = np.array([3., 4.]); y = np.array([0., 0.]); M = np.diag([9., 16.])
+d_M = mahalanobis_distance(x,y,M)
+assert np.isclose(d_M, np.sqrt(2))
+print(d_M)
+```
+
+直接解线性方程，不显式求逆。R 的 `mahalanobis()` 返回 2；距离本身是 $\sqrt{2}$，SciPy 的 `pdist(..., metric="mahalanobis")` 返回的是距离。
+:::
+
+### 式（3.4）：多元正态密度 {#ch03-code-mvn-density}
+
+::: {.ch03-code-box}
+**代码实现 · 式（3.4）**
+
+[返回公式](#eq-distance-mvn-density)。x、mu 是 p 维列向量，Sigma 是正定的 p×p 协方差矩阵。先在对数尺度计算。
+
+<span id="ch03-code-mvn-density-r" class="mvbook-code-target"></span>
+
+```{r ch03-code-mvn-density-r}
+mvn_density <- function(x, mu, Sigma) {
+  d <- x - mu
+  Q <- sum(d * solve(Sigma, d))
+  L <- as.numeric(determinant(Sigma, logarithm=TRUE)$modulus)
+  exp(-(length(d)*log(2*pi) + L + Q)/2)
+}
+
+# 调用与核对
+x <- c(0, 0); mu <- c(0, 0); Sigma <- diag(2)
+f <- mvn_density(x,mu,Sigma)
+stopifnot(isTRUE(all.equal(f, 1/(2*pi))))
+print(f)
+```
+
+<span id="ch03-code-mvn-density-python" class="mvbook-code-target"></span>
+
+```{python ch03-code-mvn-density-python}
+def mvn_density(x, mu, Sigma):
+    d = x - mu
+    sign, L = np.linalg.slogdet(Sigma)
+    if sign <= 0:
+        raise ValueError('Sigma must be positive definite')
+    Q = d @ np.linalg.solve(Sigma,d)
+    return np.exp(-(d.size*np.log(2*np.pi) + L + Q)/2)
+
+# 调用与核对
+x = np.zeros(2); mu = np.zeros(2); Sigma = np.eye(2)
+f = mvn_density(x,mu,Sigma)
+assert np.isclose(f, 1/(2*np.pi))
+print(f)
+```
+
+二维标准正态在原点的密度为 $1/(2\pi)$；这是密度，不是点概率。
+:::
+
+### 式（3.5）：按列标准化 {#ch03-code-z-score}
+
+::: {.ch03-code-box}
+**代码实现 · 式（3.5）**
+
+[返回公式](#eq-distance-z-score)。X 的行是观测、列是变量；无缺失且每列样本标准差为正。Z 与 X 同形。
+
+<span id="ch03-code-z-score-r" class="mvbook-code-target"></span>
+
+```{r ch03-code-z-score-r}
+standardize_columns <- function(X) {
+  scale(X, center = TRUE, scale = TRUE)
+}
+
+# 调用与核对
+X <- cbind(c(1, 2, 3), c(2, 4, 6))
+Z <- standardize_columns(X)
+stopifnot(all(abs(colMeans(Z)) < 1e-12), all(abs(apply(Z,2,sd)-1) < 1e-12), Z[3,2] == 1)
+print(Z)
+```
+
+<span id="ch03-code-z-score-python" class="mvbook-code-target"></span>
+
+```{python ch03-code-z-score-python}
+def standardize_columns(X):
+    return (X-X.mean(axis=0))/X.std(axis=0,ddof=1)
+
+# 调用与核对
+X = np.array([[1.,2.],[2.,4.],[3.,6.]])
+Z = standardize_columns(X)
+assert np.allclose(Z.mean(axis=0), 0) and np.allclose(Z.std(axis=0,ddof=1), 1)
+assert np.isclose(Z[2,1], 1)
+print(Z)
+```
+
+两列均为 $(-1,0,1)^{\mathsf T}$；NumPy 显式使用 `ddof=1`，否则不是同一尺度。
+:::
+
+### 式（3.6）：单样本 Hotelling 检验 {#ch03-code-hotelling-one}
+
+::: {.ch03-code-box}
+**代码实现 · 式（3.6）**
+
+[返回公式](#eq-distance-hotelling-one)。n > p，S 可逆，d = 样本均值减原假设均值。返回 T²、F 和右尾概率。
+
+<span id="ch03-code-hotelling-one-r" class="mvbook-code-target"></span>
+
+```{r ch03-code-hotelling-one-r}
+hotelling_one <- function(d, S, n, p) {
+  T2 <- n * sum(d * solve(S, d))
+  F_stat <- (n-p)*T2/(p*(n-1))
+  c(T2=T2, F=F_stat, p=pf(F_stat,p,n-p,lower.tail=FALSE))
+}
+
+# 调用与核对
+X <- rbind(c(0,0),c(2,0),c(0,2),c(2,2))
+n <- nrow(X); p <- ncol(X); d <- colMeans(X); S <- cov(X)
+out <- hotelling_one(d,S,n,p)
+stopifnot(isTRUE(all.equal(unname(out), c(6,2,1/3))))
+print(out)
+```
+
+<span id="ch03-code-hotelling-one-python" class="mvbook-code-target"></span>
+
+```{python ch03-code-hotelling-one-python}
+def hotelling_one(d, S, n, p):
+    T2 = n * (d @ np.linalg.solve(S,d))
+    F_stat = (n-p)*T2/(p*(n-1))
+    return T2, F_stat, stats.f.sf(F_stat,p,n-p)
+
+# 调用与核对
+X = np.array([[0.,0.],[2.,0.],[0.,2.],[2.,2.]])
+n, p = X.shape; d = X.mean(axis=0); S = np.cov(X,rowvar=False,ddof=1)
+T2,F_stat,p_val = hotelling_one(d,S,n,p)
+assert np.allclose([T2,F_stat,p_val],[6,2,1/3])
+print(T2,F_stat,p_val)
+```
+
+对零均值向量作原假设，$T^2=6$，$F=2$，右尾概率 $1/3$。
+:::
+
+### 式（3.7）：两组样本的合并协方差 {#ch03-code-hotelling-pooled}
+
+::: {.ch03-code-box}
+**代码实现 · 式（3.7）**
+
+[返回公式](#eq-distance-hotelling-pooled)。两组变量顺序相同，S1、S2 是按 n₁−1 和 n₂−1 计算的样本协方差；不是简单平均。
+
+<span id="ch03-code-hotelling-pooled-r" class="mvbook-code-target"></span>
+
+```{r ch03-code-hotelling-pooled-r}
+pooled_covariance <- function(S1, S2, n1, n2) {
+  ((n1-1)*S1 + (n2-1)*S2)/(n1+n2-2)
+}
+
+# 调用与核对
+A <- rbind(c(0,0),c(2,0),c(0,2),c(2,2))
+B <- sweep(A, 2, c(1,0), '+')
+n1 <- nrow(A); n2 <- nrow(B); N <- n1 + n2
+S1 <- cov(A); S2 <- cov(B)
+S_p <- pooled_covariance(S1,S2,n1,n2)
+stopifnot(isTRUE(all.equal(unname(S_p),diag(4/3,2))))
+print(S_p)
+```
+
+<span id="ch03-code-hotelling-pooled-python" class="mvbook-code-target"></span>
+
+```{python ch03-code-hotelling-pooled-python}
+def pooled_covariance(S1, S2, n1, n2):
+    return ((n1-1)*S1+(n2-1)*S2)/(n1+n2-2)
+
+# 调用与核对
+A = np.array([[0.,0.],[2.,0.],[0.,2.],[2.,2.]])
+B = A + np.array([1.,0.]); n1,n2 = len(A),len(B); N = n1+n2
+S1,S2 = (np.cov(T,rowvar=False,ddof=1) for T in (A,B))
+S_p = pooled_covariance(S1,S2,n1,n2)
+assert np.allclose(S_p,np.eye(2)*4/3)
+print(S_p)
+```
+
+两组的组内协方差同为 $4I_2/3$，平移不改变组内协方差。这里只是便于手算的输入，并不把确定性构造当作满足独立抽样的实证数据。
+:::
+
+### 式（3.8）：两独立样本 Hotelling 检验 {#ch03-code-hotelling-two}
+
+::: {.ch03-code-box}
+**代码实现 · 式（3.8）**
+
+[返回公式](#eq-distance-hotelling-two)。承接式（3.7），d 是两组均值之差。N−p−1 > 0，且 S_p 可逆。
+
+<span id="ch03-code-hotelling-two-r" class="mvbook-code-target"></span>
+
+```{r ch03-code-hotelling-two-r}
+hotelling_two <- function(d, S_p, n1, n2, p) {
+  N <- n1 + n2
+  T2 <- (n1*n2/N) * sum(d * solve(S_p, d))
+  F_stat <- (N-p-1)*T2/(p*(N-2))
+  c(T2=T2, F=F_stat, p=pf(F_stat,p,N-p-1,lower.tail=FALSE))
+}
+
+# 调用与核对
+p <- ncol(A); d <- colMeans(A)-colMeans(B)
+out <- hotelling_two(d,S_p,n1,n2,p)
+stopifnot(isTRUE(all.equal(unname(out),c(1.5,0.625,(4/5)^(5/2)))))
+print(out)
+```
+
+<span id="ch03-code-hotelling-two-python" class="mvbook-code-target"></span>
+
+```{python ch03-code-hotelling-two-python}
+def hotelling_two(d, S_p, n1, n2, p):
+    N = n1+n2
+    T2 = (n1*n2/N)*(d @ np.linalg.solve(S_p,d))
+    F_stat = (N-p-1)*T2/(p*(N-2))
+    return T2, F_stat, stats.f.sf(F_stat,p,N-p-1)
+
+# 调用与核对
+p = A.shape[1]; d = A.mean(axis=0)-B.mean(axis=0)
+T2,F_stat,p_val = hotelling_two(d,S_p,n1,n2,p)
+assert np.allclose([T2,F_stat,p_val],[1.5,0.625,(4/5)**(5/2)])
+print(T2,F_stat,p_val)
+```
+
+$T^2=1.5$，$F=0.625$，自由度 $(2,5)$；此玩具构造只检验算式和软件返回值。
+:::
+
+### 式（3.9）：向量夹角余弦 {#ch03-code-cosine}
+
+::: {.ch03-code-box}
+**代码实现 · 式（3.9）**
+
+[返回公式](#eq-distance-cosine)。u、v 为等长非零向量；没有中心化。
+
+<span id="ch03-code-cosine-r" class="mvbook-code-target"></span>
+
+```{r ch03-code-cosine-r}
+cosine_similarity <- function(u, v) {
+  sum(u*v)/sqrt(sum(u^2)*sum(v^2))
+}
+
+# 调用与核对
+u <- c(1,0); v <- c(1,1)
+cos_uv <- cosine_similarity(u,v)
+stopifnot(isTRUE(all.equal(cos_uv,1/sqrt(2))))
+print(cos_uv)
+```
+
+<span id="ch03-code-cosine-python" class="mvbook-code-target"></span>
+
+```{python ch03-code-cosine-python}
+def cosine_similarity(u, v):
+    return (u @ v)/(np.linalg.norm(u)*np.linalg.norm(v))
+
+# 调用与核对
+u = np.array([1.,0.]); v = np.array([1.,1.])
+cos_uv = cosine_similarity(u,v)
+assert np.isclose(cos_uv,1/np.sqrt(2))
+print(cos_uv)
+```
+
+余弦为 $1/\sqrt{2}$；它不是 Pearson 相关，且不同于软件常给出的余弦距离 $1-c$。
+:::
+
+### 式（3.10）：Pearson 相关 {#ch03-code-pearson}
+
+::: {.ch03-code-box}
+**代码实现 · 式（3.10）**
+
+[返回公式](#eq-distance-pearson)。u、v 为等长非常量向量；先分别减均值。
+
+<span id="ch03-code-pearson-r" class="mvbook-code-target"></span>
+
+```{r ch03-code-pearson-r}
+pearson_correlation <- function(u, v) {
+  u_c <- u - mean(u); v_c <- v - mean(v)
+  sum(u_c*v_c)/sqrt(sum(u_c^2)*sum(v_c^2))
+}
+
+# 调用与核对
+u <- c(1,2,3); v <- c(1,3,2)
+r_uv <- pearson_correlation(u,v)
+stopifnot(isTRUE(all.equal(r_uv,0.5)),isTRUE(all.equal(r_uv,cor(u,v))))
+print(r_uv)
+```
+
+<span id="ch03-code-pearson-python" class="mvbook-code-target"></span>
+
+```{python ch03-code-pearson-python}
+def pearson_correlation(u, v):
+    u_c = u-u.mean(); v_c = v-v.mean()
+    return (u_c @ v_c)/(np.linalg.norm(u_c)*np.linalg.norm(v_c))
+
+# 调用与核对
+u = np.array([1.,2.,3.]); v = np.array([1.,3.,2.])
+r_uv = pearson_correlation(u,v)
+assert np.isclose(r_uv,0.5) and np.isclose(r_uv,np.corrcoef(u,v)[0,1])
+print(r_uv)
+```
+
+这次相关系数为 $0.5$；在原向量上直接求余弦不会得到同一结果。
+:::
+
+### 式（3.11）：控制一个变量的偏相关 {#ch03-code-partial-correlation}
+
+::: {.ch03-code-box}
+**代码实现 · 式（3.11）**
+
+[返回公式](#eq-distance-partial-correlation)。三个 r 均为同一完整样本上的 Pearson 相关；要求分母为正。
+
+<span id="ch03-code-partial-correlation-r" class="mvbook-code-target"></span>
+
+```{r ch03-code-partial-correlation-r}
+partial_correlation <- function(r_xy, r_xz, r_yz) {
+  (r_xy-r_xz*r_yz)/sqrt((1-r_xz^2)*(1-r_yz^2))
+}
+
+# 调用与核对
+z <- c(-1,-1,1,1,0,0); a <- c(1,-1,1,-1,0,0); b <- c(0,0,0,0,1,-1)
+x <- z+a; y <- 2*z+a+b
+r_xy <- cor(x,y); r_xz <- cor(x,z); r_yz <- cor(y,z)
+r_partial <- partial_correlation(r_xy,r_xz,r_yz)
+check <- cor(resid(lm(x~z)),resid(lm(y~z)))
+stopifnot(isTRUE(all.equal(r_partial,sqrt(2/3))),isTRUE(all.equal(r_partial,check)))
+print(r_partial)
+```
+
+<span id="ch03-code-partial-correlation-python" class="mvbook-code-target"></span>
+
+```{python ch03-code-partial-correlation-python}
+def partial_correlation(r_xy, r_xz, r_yz):
+    return (r_xy-r_xz*r_yz)/np.sqrt((1-r_xz**2)*(1-r_yz**2))
+
+# 调用与核对
+z = np.array([-1.,-1.,1.,1.,0.,0.]); a = np.array([1.,-1.,1.,-1.,0.,0.]); b = np.array([0.,0.,0.,0.,1.,-1.])
+x,y = z+a,2*z+a+b
+C = np.corrcoef([x,y,z]); r_xy,r_xz,r_yz = C[0,1],C[0,2],C[1,2]
+r_partial = partial_correlation(r_xy,r_xz,r_yz)
+D = np.column_stack((np.ones(z.size),z))
+resid = lambda w: w - D @ np.linalg.lstsq(D,w,rcond=None)[0]
+assert np.isclose(r_partial,np.sqrt(2/3)) and np.isclose(r_partial,np.corrcoef(resid(x),resid(y))[0,1])
+print(r_partial)
+```
+
+结果为 $\sqrt{2/3}$，与两次含截距回归的残差相关相同。不能据此解释因果。
+:::
 
 ## R 实验 {#ch03-r}
 
@@ -403,6 +893,8 @@ hotelling_two <- function(A, B) {
 
 东部与西部的例题中，三次产业占比之和按定义为 100%。表中舍入使合计略有偏离。保留人均 GDP、第一产业占比和第二产业占比作三维比较，第三产业占比由前两个比例决定。在这里 $n_1=7$，$n_2=5$，分母自由度为 $12-3-1=8$。
 
+<span id="ch03-r-east-west-case" class="mvbook-code-target"></span>
+
 ```{r ch03-r-east-west}
 econ_cols <- c("gdp", "primary", "secondary")
 east <- as.matrix(east_west[east_west$region == "east", econ_cols])
@@ -411,6 +903,8 @@ signif(hotelling_two(east, west), 8)
 ```
 
 农村居民消费案例按原数据中的分组代码分别取样。十项指标为2024年农村人均可支配收入和九类食品消费量（酒类改为奶类，猪牛羊肉为三项之和）。联合检验的零假设是两组的十维均值向量相等。
+
+<span id="ch03-r-food-case" class="mvbook-code-target"></span>
 
 ```{r ch03-r-food}
 food_cols <- paste0("x", 1:10)

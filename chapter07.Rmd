@@ -9,7 +9,7 @@
 | 避免用单个指标命名稳定因子 | 人均经济指标中的农业结构对比 | [经济指标](#ch07-r-economy) | [经济指标](#ch07-py-economy) |
 | 区分解合法与解释充分 | 十项居民收支的单指标主导现象 | [收支拓展](#ch07-r-extension2024) | [收支拓展](#ch07-py-extension2024) |
 
-## 计算口径 {#ch07-formulas}
+## 理论知识 {#ch07-formulas}
 
 设 $\mathbfit{Z}$ 为 $p$ 维标准化随机向量，$\mathbfit{F}$ 为 $q$ 维共同因子，$\mathbfit{L}$ 为载荷矩阵，$\mathbfit{\varepsilon}$ 为独特成分。共同因子模型及其逐变量形式与书稿一致。
 
@@ -96,6 +96,84 @@ $$
 5. **回到案例目的使用得分。** 如果目的是比较能力侧面，就逐因子看同一学生的位置；如果目的是发现地区支出组合，就讨论组合与交叉信息。不能仅凭因子名称就把得分变成诊断、优劣或因果结论。
 
 下文将绝对载荷约0.50、最大与次大绝对载荷差约0.20作为**阅读提示**，而不是显著性检验或固定删项标准。接近0.50的中等载荷仍须结合内容与共同度解释；两个载荷都较高时也应保留其跨任务意义。代码中的阈值只帮助定位需要讨论的行，名称仍由研究问题与内容证据决定。“主列较突出”只评价一行的数值对比，不能替代每一列需要多个内容相关指标支持的判断。
+
+
+
+## 公式的 R 与 Python 对照
+
+以下两种语言使用同一输入和运算口径。代码先定义函数，再用小数据运行并断言结果；案例的完整数据分析仍在下方。 正交模型下只有对角元加入特殊方差；回归因子得分要求评分相关矩阵可逆。
+
+::: {#ch07-fa-toy}
+例 7-1 的载荷为 $(0.8,0.6,0.3)$，第一、二项的乘积 $0.8(0.6)=0.48$。下方同一输入的协方差实现可逐格核对。
+:::
+
+
+
+### 正交模型协方差
+
+ [对应书稿式（7.2）](#eq-fa-covariance)
+
+::: {#ch07-fa-cov-r}
+**R 代码**
+
+```{r ch07-fa-cov-r-test}
+fa_cov <- function(L, psi) {
+  tcrossprod(L) + diag(psi, nrow(L))
+}
+result <- fa_cov(matrix(c(.8,.6,.3),3), c(.36,.64,.91))
+print(result)
+stopifnot(isTRUE(all.equal(as.numeric(result[1,2]), 0.48, tolerance=1e-10)))
+```
+
+:::
+
+::: {#ch07-fa-cov-python}
+**Python 代码**
+
+```{python ch07-fa-cov-py-test}
+import numpy as np
+def fa_cov(L, psi):
+    return L @ L.T + np.diag(psi)
+result = fa_cov(np.array([[.8],[.6],[.3]]), [.36,.64,.91])
+print(result)
+assert np.allclose(result[0,1], 0.48)
+```
+
+:::
+
+
+### 回归因子得分
+
+ [对应书稿式（7.3）](#eq-fa-regression-score)
+
+::: {#ch07-fa-score-r}
+**R 代码**
+
+```{r ch07-fa-score-r-test}
+fa_score <- function(L, Rstar, z) {
+  drop(crossprod(L, solve(Rstar, z)))
+}
+result <- fa_score(matrix(c(.8,.6),2), diag(2), c(1,2))
+print(result)
+stopifnot(isTRUE(all.equal(as.numeric(result[1]), 2, tolerance=1e-10)))
+```
+
+:::
+
+::: {#ch07-fa-score-python}
+**Python 代码**
+
+```{python ch07-fa-score-py-test}
+import numpy as np
+def fa_score(L, Rstar, z):
+    return L.T @ np.linalg.solve(Rstar, z)
+result = fa_score(np.array([[.8],[.6]]), np.eye(2), np.array([1,2]))
+print(result)
+assert np.allclose(result[0], 2)
+```
+
+:::
+
 
 ## R 实验 {#ch07-r}
 

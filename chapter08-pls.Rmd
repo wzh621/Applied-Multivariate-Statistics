@@ -6,7 +6,7 @@
 
 配套数据可下载后放在项目的 `data/` 目录：`r xfun::embed_file("data/pls_data.rda", text = "R 数据集")`、`r xfun::embed_file("data/pls_bank.csv", text = "银行客户 CSV")`、`r xfun::embed_file("data/pls_football.csv", text = "西甲球队 CSV")`。八人例题直接在两种语言的代码中给出。
 
-## 计算口径与书稿公式
+## 理论知识 {#计算口径与书稿公式}
 
 第 $j$ 个指标块有 $p_j$ 道题，同一批 $n$ 名受访者按相同顺序排成行。先把各题减去列均值。对中心化列向量 $\mathbfit{a}$，标准差采用分母 $n$。
 
@@ -126,9 +126,324 @@ $$
 
 以下代码按这些公式依次拟合、核对得分和分解路径。信度与效度公式放在相应实验之前。
 
+
+
+## 公式的 R 与 Python 对照
+
+以下两种语言使用同一输入和运算口径。代码先定义函数，再用小数据运行并断言结果；案例的完整数据分析仍在下方。 标准化使用分母 $n$；得分非恒定、前因得分矩阵满列秩。载荷向量用已中心化且按本章口径标准化的指标和得分计算。
+
+
+
+### 分母为 n 的尺度
+
+ [对应书稿式（8.1）](#eq-pls-sd)
+
+::: {#ch08-pls-sd-r}
+**R 代码**
+
+```{r ch08-pls-sd-r-test}
+pls_sd <- function(a) {
+  sqrt(mean(a^2))
+}
+result <- pls_sd(c(-1,1))
+print(result)
+stopifnot(isTRUE(all.equal(as.numeric(result), 1, tolerance=1e-10)))
+```
+
+:::
+
+::: {#ch08-pls-sd-python}
+**Python 代码**
+
+```{python ch08-pls-sd-py-test}
+import numpy as np
+def pls_sd(a):
+    return np.sqrt(np.mean(a**2))
+result = pls_sd(np.array([-1,1]))
+print(result)
+assert np.allclose(result, 1)
+```
+
+:::
+
+
+### 单位方差得分
+
+ [对应书稿式（8.2）](#eq-pls-iterative-score)
+
+::: {#ch08-pls-iter-score-r}
+**R 代码**
+
+```{r ch08-pls-iter-score-r-test}
+pls_iter_score <- function(X, w) {
+  y <- drop(X %*% w)
+  y / sqrt(mean(y^2))
+}
+result <- pls_iter_score(matrix(c(-2,2),2), 1)
+print(result)
+stopifnot(isTRUE(all.equal(as.numeric(result[2]), 1, tolerance=1e-10)))
+```
+
+:::
+
+::: {#ch08-pls-iter-score-python}
+**Python 代码**
+
+```{python ch08-pls-iter-score-py-test}
+import numpy as np
+def pls_iter_score(X, w):
+    y = X @ w
+    return y / np.sqrt(np.mean(y**2))
+result = pls_iter_score(np.array([[-2],[2]]), np.array([1]))
+print(result)
+assert np.allclose(result[1], 1)
+```
+
+:::
+
+
+### 重心内权重
+
+ [对应书稿式（8.3）](#eq-pls-centroid)
+
+::: {#ch08-pls-centroid-r}
+**R 代码**
+
+```{r ch08-pls-centroid-r-test}
+pls_centroid <- function(y_h, y_j) {
+  sign(cor(y_h, y_j))
+}
+result <- pls_centroid(c(-1,1), c(1,-1))
+print(result)
+stopifnot(isTRUE(all.equal(as.numeric(result), -1, tolerance=1e-10)))
+```
+
+:::
+
+::: {#ch08-pls-centroid-python}
+**Python 代码**
+
+```{python ch08-pls-centroid-py-test}
+import numpy as np
+def pls_centroid(y_h, y_j):
+    return np.sign(np.corrcoef(y_h, y_j)[0, 1])
+result = pls_centroid([-1,1], [1,-1])
+print(result)
+assert np.allclose(result, -1)
+```
+
+:::
+
+
+### Mode A 外权重更新
+
+ [对应书稿式（8.4）](#eq-pls-weight-update)
+
+::: {#ch08-pls-weight-r}
+**R 代码**
+
+```{r ch08-pls-weight-r-test}
+pls_weight <- function(X, z) {
+  w <- drop(crossprod(X,z)) / nrow(X)
+  w / sqrt(mean((X %*% w)^2))
+}
+result <- pls_weight(matrix(c(-1,1),2), c(-1,1))
+print(result)
+stopifnot(isTRUE(all.equal(as.numeric(result[1]), 1, tolerance=1e-10)))
+```
+
+:::
+
+::: {#ch08-pls-weight-python}
+**Python 代码**
+
+```{python ch08-pls-weight-py-test}
+import numpy as np
+def pls_weight(X, z):
+    w = X.T @ z / len(X)
+    return w / np.sqrt(np.mean((X @ w)**2))
+result = pls_weight(np.array([[-1],[1]]), np.array([-1,1]))
+print(result)
+assert np.allclose(result[0], 1)
+```
+
+:::
+
+
+### 标准化外载荷
+
+ [对应书稿式（8.6）](#eq-pls-loading-matrix)
+
+::: {#ch08-pls-loading-r}
+**R 代码**
+
+```{r ch08-pls-loading-r-test}
+pls_loading <- function(X, y) {
+  drop(crossprod(X, y)) / nrow(X)
+}
+result <- pls_loading(matrix(c(-1,1),2), c(-1,1))
+print(result)
+stopifnot(isTRUE(all.equal(as.numeric(result[1]), 1, tolerance=1e-10)))
+```
+
+:::
+
+::: {#ch08-pls-loading-python}
+**Python 代码**
+
+```{python ch08-pls-loading-py-test}
+import numpy as np
+def pls_loading(X, y):
+    return X.T @ y / len(X)
+result = pls_loading(np.array([[-1],[1]]), np.array([-1,1]))
+print(result)
+assert np.allclose(result[0], 1)
+```
+
+:::
+
+
+### 最终构念得分
+
+ [对应书稿式（8.7）](#eq-pls-score)
+
+::: {#ch08-pls-score-r}
+**R 代码**
+
+```{r ch08-pls-score-r-test}
+pls_score <- function(X, w) {
+  drop(X %*% w)
+}
+result <- pls_score(matrix(c(-1,1),2), 1)
+print(result)
+stopifnot(isTRUE(all.equal(as.numeric(result[2]), 1, tolerance=1e-10)))
+```
+
+:::
+
+::: {#ch08-pls-score-python}
+**Python 代码**
+
+```{python ch08-pls-score-py-test}
+import numpy as np
+def pls_score(X, w):
+    return X @ w
+result = pls_score(np.array([[-1],[1]]), np.array([1]))
+print(result)
+assert np.allclose(result[1], 1)
+```
+
+:::
+
+
+### 得分路径回归
+
+ [对应书稿式（8.8）](#eq-pls-path-regression)
+
+::: {#ch08-pls-path-r}
+**R 代码**
+
+```{r ch08-pls-path-r-test}
+pls_path <- function(H, y) {
+  drop(qr.solve(H, y))
+}
+result <- pls_path(matrix(c(-1,1),2), c(-2,2))
+print(result)
+stopifnot(isTRUE(all.equal(as.numeric(result[1]), 2, tolerance=1e-10)))
+```
+
+:::
+
+::: {#ch08-pls-path-python}
+**Python 代码**
+
+```{python ch08-pls-path-py-test}
+import numpy as np
+def pls_path(H, y):
+    return np.linalg.lstsq(H, y, rcond=None)[0]
+result = pls_path(np.array([[-1],[1]]), np.array([-2,2]))
+print(result)
+assert np.allclose(result[0], 2)
+```
+
+:::
+
+
+### 标准化信度
+
+ [对应书稿式（8.9）](#eq-pls-reliability)
+
+::: {#ch08-pls-reliability-r}
+**R 代码**
+
+```{r ch08-pls-reliability-r-test}
+pls_reliability <- function(p, rbar, lambda) {
+  a <- p * rbar / (1 + (p-1)*rbar)
+  s <- sum(lambda)^2
+  c(a, s / (s + sum(1-lambda^2)))
+}
+result <- pls_reliability(2, .6, rep(2/sqrt(5),2))
+print(result)
+stopifnot(isTRUE(all.equal(as.numeric(result[2]), 0.8888888888888888, tolerance=1e-10)))
+```
+
+:::
+
+::: {#ch08-pls-reliability-python}
+**Python 代码**
+
+```{python ch08-pls-reliability-py-test}
+import numpy as np
+def pls_reliability(p, rbar, lam):
+    a = p * rbar / (1 + (p-1)*rbar)
+    s = np.sum(lam)**2
+    return a, s / (s + np.sum(1-lam**2))
+result = pls_reliability(2, .6, np.repeat(2/np.sqrt(5),2))
+print(result)
+assert np.allclose(result[1], 0.8888888888888888)
+```
+
+:::
+
+
+### 区分效度 HTMT+
+
+ [对应书稿式（8.10）](#eq-pls-htmt)
+
+::: {#ch08-pls-htmt-r}
+**R 代码**
+
+```{r ch08-pls-htmt-r-test}
+pls_htmt <- function(m_hj, m_hh, m_jj) {
+  m_hj / sqrt(m_hh*m_jj)
+}
+result <- pls_htmt(.48,.6,.6)
+print(result)
+stopifnot(isTRUE(all.equal(as.numeric(result), 0.8, tolerance=1e-10)))
+```
+
+:::
+
+::: {#ch08-pls-htmt-python}
+**Python 代码**
+
+```{python ch08-pls-htmt-py-test}
+import numpy as np
+def pls_htmt(m_hj, m_hh, m_jj):
+    return m_hj / np.sqrt(m_hh*m_jj)
+result = pls_htmt(.48,.6,.6)
+print(result)
+assert np.allclose(result, 0.8)
+```
+
+:::
+
+
 ## R 实验 {#ch08-pls-r}
 
-### 八人例题：从六道题得到三个得分
+### 八人例题：从六道题得到三个得分 {#ch08-pls-hand-worked}
+
+<span id="八人例题从六道题得到三个得分" class="mvbook-code-target"></span>
 
 每行是一名受访者，六道题依次测量构念 $A,B,C$，每个构念两题。设有三条路径 $A\to B$、$A\to C$、$B\to C$。先输入完整数据，再用第一名受访者检查软件给出的得分。
 
@@ -280,7 +595,9 @@ $$
 
 三对 HTMT 分别约为 0.800、0.889、0.889。这八人是为手算构造的数据，适合核对公式。
 
-### 银行客户：形象、满意度与忠诚度
+### 银行客户：形象、满意度与忠诚度 {#ch08-pls-bank-worked}
+
+<span id="银行客户形象满意度与忠诚度" class="mvbook-code-target"></span>
 
 250 位客户分别评价机构形象（imag）、满意度（sat）与忠诚度（loy）。从每组取三题，先看前三名客户的原始作答及全样本各题的尺度，再换用相同的三条路径拟合模型。[satisfaction 数据说明](https://search.r-project.org/CRAN/refmans/plspm/html/satisfaction.html)
 

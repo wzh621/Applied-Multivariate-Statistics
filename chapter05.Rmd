@@ -2,7 +2,7 @@
 
 本章用企业重心算例说明最近距离规则，再用学生成绩和地区农业数据练习判别函数、后验概率和留一交叉验证。R 与 Python 实验可独立运行。从项目根目录开始，按各自小节顺序执行。
 
-## 计算口径 {#ch05-formulas}
+## 理论知识 {#ch05-formulas}
 
 记待判观测为 $\mathbfit{x}$，第 $g$ 组的样本均值向量和样本协方差分别为 $\bar{\mathbfit{x}}_g$ 和 $\mathbfit{S}_g$。用正定矩阵 $\mathbfit{M}_g$ 度量组内变异时，马氏距离平方为
 
@@ -606,3 +606,247 @@ print(predictions.round(4).to_string(index=False))
 [ch05-r-anova]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/anova.lm.html
 [ch05-py-lstsq]: https://numpy.org/doc/stable/reference/generated/numpy.linalg.lstsq.html
 [ch05-py-f]: https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.f.html
+
+
+## 公式的程序写法 {#ch05-formula-code}
+
+### 类内马氏平方距离 {#ch05-discr-mahalanobis}
+
+同一个小输入分别经 R 和 Python 计算；断言核对公式值。
+
+::: {#ch05-discr-mahalanobis-r .formula-code}
+**R 代码**
+
+```{r ch05-discr-mahalanobis-r-run}
+class_d2 <- function(x,m,S) {
+  sum((x-m)*solve(S,x-m))
+}
+
+value <- class_d2(c(2,1),c(0,0),diag(c(2,1)))
+stopifnot(all(abs(as.numeric(value)-(3))<1e-8))
+print(value)
+```
+:::
+
+::: {#ch05-discr-mahalanobis-python .formula-code}
+**Python 代码**
+
+```{python ch05-discr-mahalanobis-python-run}
+import numpy as np
+
+def class_d2(x,m,S):
+    return (x-m) @ np.linalg.solve(S,x-m)
+
+value = class_d2(np.array([2,1]),np.zeros(2),np.diag([2,1]))
+assert np.allclose(value,3,rtol=0,atol=1e-8)
+print(value)
+```
+:::
+
+
+### 合并组内协方差 {#ch05-discr-pooled}
+
+同一个小输入分别经 R 和 Python 计算；断言核对公式值。
+
+::: {#ch05-discr-pooled-r .formula-code}
+**R 代码**
+
+```{r ch05-discr-pooled-r-run}
+pool_cov <- function(S,n) {
+  Reduce(function(A,B) A+B, Map(function(A,w) A*w,S,(n-1)/sum(n-1)))
+}
+
+value <- pool_cov(list(matrix(2),matrix(5)),c(3,5))
+stopifnot(all(abs(as.numeric(value)-(4))<1e-8))
+print(value)
+```
+:::
+
+::: {#ch05-discr-pooled-python .formula-code}
+**Python 代码**
+
+```{python ch05-discr-pooled-python-run}
+import numpy as np
+
+def pool_cov(S,n):
+    return np.average(S,axis=0,weights=n-1)
+
+value = pool_cov(np.array([[[2]],[[5]]]),np.array([3,5]))
+assert np.allclose(value,4,rtol=0,atol=1e-8)
+print(value)
+```
+:::
+
+
+### Fisher 方向 {#ch05-discr-fisher-direction}
+
+同一个小输入分别经 R 和 Python 计算；断言核对公式值。
+
+::: {#ch05-discr-fisher-direction-r .formula-code}
+**R 代码**
+
+```{r ch05-discr-fisher-direction-r-run}
+fisher_direction <- function(Sp,m1,m2) {
+  solve(Sp,m1-m2)
+}
+
+value <- fisher_direction(diag(c(2,1)),c(2,0),c(0,0))[1]
+stopifnot(all(abs(as.numeric(value)-(1))<1e-8))
+print(value)
+```
+:::
+
+::: {#ch05-discr-fisher-direction-python .formula-code}
+**Python 代码**
+
+```{python ch05-discr-fisher-direction-python-run}
+import numpy as np
+
+def fisher_direction(Sp,m1,m2):
+    return np.linalg.solve(Sp,m1-m2)
+
+value = fisher_direction(np.diag([2,1]),np.array([2,0]),np.zeros(2))[0]
+assert np.allclose(value,1,rtol=0,atol=1e-8)
+print(value)
+```
+:::
+
+
+### Fisher 中点判别 {#ch05-discr-fisher-cut}
+
+同一个小输入分别经 R 和 Python 计算；断言核对公式值。
+
+::: {#ch05-discr-fisher-cut-r .formula-code}
+**R 代码**
+
+```{r ch05-discr-fisher-cut-r-run}
+fisher_cut <- function(x,a,m1,m2) {
+  sum(a*(x-(m1+m2)/2))>0
+}
+
+value <- as.numeric(fisher_cut(2,1,2,0))
+stopifnot(all(abs(as.numeric(value)-(1))<1e-8))
+print(value)
+```
+:::
+
+::: {#ch05-discr-fisher-cut-python .formula-code}
+**Python 代码**
+
+```{python ch05-discr-fisher-cut-python-run}
+import numpy as np
+
+def fisher_cut(x,a,m1,m2):
+    return a @ (x-(m1+m2)/2)>0
+
+value = float(fisher_cut(np.array([2]),np.array([1]),np.array([2]),np.array([0])))
+assert np.allclose(value,1,rtol=0,atol=1e-8)
+print(value)
+```
+:::
+
+
+### 后验概率归一化 {#ch05-discr-posterior}
+
+同一个小输入分别经 R 和 Python 计算；断言核对公式值。 至少一项权重严格为正；极小密度的实际问题应用对数得分减同一常数后再归一化。
+
+::: {#ch05-discr-posterior-r .formula-code}
+**R 代码**
+
+```{r ch05-discr-posterior-r-run}
+post_prob <- function(prior,density) {
+  (prior*density)/sum(prior*density)
+}
+
+value <- post_prob(c(.5,.5),c(.1,.3))[2]
+stopifnot(all(abs(as.numeric(value)-(.75))<1e-8))
+print(value)
+```
+:::
+
+::: {#ch05-discr-posterior-python .formula-code}
+**Python 代码**
+
+```{python ch05-discr-posterior-python-run}
+import numpy as np
+
+def post_prob(prior,density):
+    return (prior*density)/np.sum(prior*density)
+
+value = post_prob(np.array([.5,.5]),np.array([.1,.3]))[1]
+assert np.allclose(value,.75,rtol=0,atol=1e-8)
+print(value)
+```
+:::
+
+
+### QDA 类别得分 {#ch05-discr-qda}
+
+同一个小输入分别经 R 和 Python 计算；断言核对公式值。 输入正定组内协方差矩阵、正先验；为避免显式求逆，计算时解线性方程。
+
+::: {#ch05-discr-qda-r .formula-code}
+**R 代码**
+
+```{r ch05-discr-qda-r-run}
+qda_score <- function(x,m,S,prior) {
+  d <- x-m
+  logdet <- as.numeric(determinant(S)$modulus)
+  log(prior) - logdet/2 - sum(d*solve(S,d))/2
+}
+
+value <- qda_score(2,0,matrix(2),1)
+stopifnot(all(abs(as.numeric(value)-(-1.34657359028))<1e-8))
+print(value)
+```
+:::
+
+::: {#ch05-discr-qda-python .formula-code}
+**Python 代码**
+
+```{python ch05-discr-qda-python-run}
+import numpy as np
+
+def qda_score(x,m,S,prior):
+    d = x-m
+    logdet = np.linalg.slogdet(S)[1]
+    return np.log(prior) - logdet/2 - d@np.linalg.solve(S,d)/2
+
+value = qda_score(np.array([2]),np.zeros(1),np.array([[2]]),1)
+assert np.allclose(value,-1.34657359028,rtol=0,atol=1e-8)
+print(value)
+```
+:::
+
+
+### LDA 类别得分 {#ch05-discr-lda}
+
+同一个小输入分别经 R 和 Python 计算；断言核对公式值。
+
+::: {#ch05-discr-lda-r .formula-code}
+**R 代码**
+
+```{r ch05-discr-lda-r-run}
+lda_score <- function(x,m,S,prior) {
+  sum((x-m/2)*solve(S,m))+log(prior)
+}
+
+value <- lda_score(3,2,matrix(2),1)
+stopifnot(all(abs(as.numeric(value)-(2))<1e-8))
+print(value)
+```
+:::
+
+::: {#ch05-discr-lda-python .formula-code}
+**Python 代码**
+
+```{python ch05-discr-lda-python-run}
+import numpy as np
+
+def lda_score(x,m,S,prior):
+    return (x-m/2)@np.linalg.solve(S,m)+np.log(prior)
+
+value = lda_score(np.array([3]),np.array([2]),np.array([[2]]),1)
+assert np.allclose(value,2,rtol=0,atol=1e-8)
+print(value)
+```
+:::

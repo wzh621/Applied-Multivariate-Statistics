@@ -432,6 +432,19 @@ L(y,F)&=\log(1+e^F)-yF,\\
 \end{aligned}
 $$
 
+第 $m$ 轮的伪响应按上一轮的对数优势计算。
+
+::: {#eq-boost-logistic-response .textbook-equation}
+
+$$
+u_{im}=y_i-p_{i,m-1},\qquad
+p_{i,m-1}=\frac1{1+\exp[-F_{m-1}(\mathbfit{x}_i)]}.
+$$
+
+[(11.1)](#eq-boost-logistic-response){.textbook-equation-number}
+
+:::
+
 每叶从零出发的一次 Newton 更新为
 $$
 \gamma=\frac{\sum(y-p)}{\sum p(1-p)}.
@@ -1211,6 +1224,262 @@ print(importance_results.round(4).to_string(index=False))
 双分裂浅树的测试 MSE 为0.0970、分类交叉熵为0.5872，低于这次数据中的树桩结果。无关变量的置换增量接近零。
 
 函数文档 [gbm() 参数文档](https://search.r-project.org/CRAN/refmans/gbm/html/gbm.html) · [梯度提升回归器](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.GradientBoostingRegressor.html) · [梯度提升分类器](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.GradientBoostingClassifier.html) · [置换重要性文档](https://scikit-learn.org/stable/modules/permutation_importance.html)
+
+
+
+## 公式对应的函数与数值核对
+
+### 二分类伪响应 {#ch11-boost-logistic-response}
+
+F 是上一轮的全对数优势，y 是 0/1 标签向量；所得伪响应在概率尺度。
+
+::: {#ch11-boost-logistic-response-r}
+**R 代码**
+
+```{r ch11-boost-logistic-response-bridge-r}
+logistic_response <- function(y, F) {
+  y - plogis(F)
+}
+
+stopifnot(all(logistic_response(c(0,1),c(0,0))==c(-.5,.5)))
+```
+:::
+
+::: {#ch11-boost-logistic-response-python}
+**Python 代码**
+
+```{python ch11-boost-logistic-response-bridge-py}
+from scipy.special import expit
+def logistic_response(y, F):
+    return y - expit(F)
+
+import numpy as np
+assert np.allclose(logistic_response(np.array([0,1]),np.zeros(2)),[-.5,.5])
+```
+:::
+
+### 二分类 Newton 叶更新 {#ch11-boost-newton-leaf}
+
+仅传入同一叶节点、同一轮更新前的标签与概率。返回未乘学习率的一步近似更新。
+
+::: {#ch11-boost-newton-leaf-r}
+**R 代码**
+
+```{r ch11-boost-newton-leaf-bridge-r}
+newton_leaf <- function(y, p) {
+  h <- sum(p*(1-p))
+  stopifnot(h > 0)
+  sum(y-p)/h
+}
+
+stopifnot(newton_leaf(rep(0,3),rep(.5,3))==-2)
+a <- plogis(-1)
+f2 <- 1 + .5*newton_leaf(rep(1,3),rep(1-a,3))
+stopifnot(abs(6*log1p(exp(-f2))-1.0217021450064374)<1e-12)
+```
+:::
+
+::: {#ch11-boost-newton-leaf-python}
+**Python 代码**
+
+```{python ch11-boost-newton-leaf-bridge-py}
+import numpy as np
+def newton_leaf(y, p):
+    h = np.sum(p*(1-p))
+    if h <= 0:
+        raise ValueError('zero leaf curvature')
+    return np.sum(y-p)/h
+
+assert newton_leaf(np.zeros(3),np.full(3,.5)) == -2
+a = 1/(1+np.exp(1))
+f2 = 1 + .5*newton_leaf(np.ones(3),np.full(3,1-a))
+assert abs(6*np.logaddexp(0,-f2)-1.0217021450064374)<1e-12
+```
+:::
+
+### Softmax 概率 {#ch11-boost-softmax}
+
+输入单个对象的各类得分，减最大值不改变概率并防止指数溢出。
+
+::: {#ch11-boost-softmax-r}
+**R 代码**
+
+```{r ch11-boost-softmax-bridge-r}
+softmax_one <- function(F) {
+  e <- exp(F - max(F))
+  e/sum(e)
+}
+
+p <- softmax_one(c(1,-.5,-.5))
+stopifnot(abs(sum(p)-1)<1e-12,abs(p[1]-.6914385)<1e-7)
+```
+:::
+
+::: {#ch11-boost-softmax-python}
+**Python 代码**
+
+```{python ch11-boost-softmax-bridge-py}
+import numpy as np
+def softmax_one(F):
+    e = np.exp(F - np.max(F))
+    return e/e.sum()
+
+p = softmax_one(np.array([1,-.5,-.5]))
+assert np.isclose(p.sum(),1) and np.isclose(p[0],.6914385)
+```
+:::
+
+### 多分类 Newton 叶更新 {#ch11-boost-multiclass-leaf}
+
+y 是固定类别的指示向量；各类别输入均来自同一轮更新前的概率。
+
+::: {#ch11-boost-multiclass-leaf-r}
+**R 代码**
+
+```{r ch11-boost-multiclass-leaf-bridge-r}
+multi_leaf <- function(y, p, K) {
+  h <- sum(p*(1-p))
+  stopifnot(K>=2, h>0)
+  (K-1)/K * sum(y-p)/h
+}
+
+stopifnot(abs(multi_leaf(1,1/3,3)-2)<1e-12,
+          abs(multi_leaf(0,1/3,3)+1)<1e-12)
+```
+:::
+
+::: {#ch11-boost-multiclass-leaf-python}
+**Python 代码**
+
+```{python ch11-boost-multiclass-leaf-bridge-py}
+import numpy as np
+def multi_leaf(y, p, K):
+    h = np.sum(p*(1-p))
+    if K < 2 or h <= 0:
+        raise ValueError('invalid class count or curvature')
+    return (K-1)/K * np.sum(y-p)/h
+
+assert np.isclose(multi_leaf(1,1/3,3),2)
+assert np.isclose(multi_leaf(0,1/3,3),-1)
+```
+:::
+
+### 沿基学习器更新得分 {#ch11-boost-update-score}
+
+平方损失的树叶均值若已含最优尺度，令 rho=1。预测新对象时 h 用训练所得规则计算。
+
+::: {#ch11-boost-update-score-r}
+**R 代码**
+
+```{r ch11-boost-update-score-bridge-r}
+update_score <- function(F, h, nu, rho=1) {
+  F + nu*rho*h
+}
+
+stopifnot(all(update_score(rep(3,4),c(-2,-2,2,2),1)==c(1,1,5,5)))
+```
+:::
+
+::: {#ch11-boost-update-score-python}
+**Python 代码**
+
+```{python ch11-boost-update-score-bridge-py}
+import numpy as np
+def update_score(F, h, nu, rho=1):
+    return F + nu*rho*h
+
+assert np.allclose(update_score(np.full(4,3),np.array([-2,-2,2,2]),1),[1,1,5,5])
+```
+:::
+
+### 固定切分的树桩 {#ch11-boost-stump}
+
+切分必须使两侧非空；此处计算固定切分的叶均值，不代替比较候选切分。
+
+::: {#ch11-boost-stump-r}
+**R 代码**
+
+```{r ch11-boost-stump-bridge-r}
+stump_leaves <- function(x, y, split) {
+  left <- x <= split
+  c(mean(y[left]), mean(y[!left]))
+}
+
+stopifnot(all(stump_leaves(1:4,c(0,2,4,6),2.5)==c(1,5)))
+```
+:::
+
+::: {#ch11-boost-stump-python}
+**Python 代码**
+
+```{python ch11-boost-stump-bridge-py}
+import numpy as np
+def stump_leaves(x, y, split):
+    left = x <= split
+    return np.array([y[left].mean(),y[~left].mean()])
+
+assert np.allclose(stump_leaves(np.arange(1,5),np.arange(0,8,2),2.5),[1,5])
+```
+:::
+
+### 绝对损失的叶更新 {#ch11-boost-lad-leaf}
+
+输入同一叶非空残差；偶数个观测时取两个中央值的平均作为最优解之一。
+
+::: {#ch11-boost-lad-leaf-r}
+**R 代码**
+
+```{r ch11-boost-lad-leaf-bridge-r}
+lad_leaf <- function(y, F) {
+  median(y-F)
+}
+
+stopifnot(lad_leaf(c(4,5,40),rep(0,3))==5)
+```
+:::
+
+::: {#ch11-boost-lad-leaf-python}
+**Python 代码**
+
+```{python ch11-boost-lad-leaf-bridge-py}
+import numpy as np
+def lad_leaf(y, F):
+    return np.median(y-F)
+
+assert lad_leaf(np.array([4,5,40]),np.zeros(3)) == 5
+```
+:::
+
+### 二分类交叉熵 {#ch11-boost-logloss}
+
+返回逐个观测的交叉熵。求和是经验风险，取均值才是常用验证损失。
+
+::: {#ch11-boost-logloss-r}
+**R 代码**
+
+```{r ch11-boost-logloss-bridge-r}
+binary_loss <- function(y, F) {
+  z <- (1-2*y)*F
+  pmax(z,0) + log1p(exp(-abs(z)))
+}
+
+stopifnot(abs(sum(binary_loss(c(0,1),c(-1,1)))-2*log1p(exp(-1)))<1e-12)
+```
+:::
+
+::: {#ch11-boost-logloss-python}
+**Python 代码**
+
+```{python ch11-boost-logloss-bridge-py}
+import numpy as np
+def binary_loss(y, F):
+    z = (1-2*y)*F
+    return np.logaddexp(0,z)
+
+assert np.isclose(binary_loss(np.array([0,1]),np.array([-1,1])).sum(),2*np.log1p(np.exp(-1)))
+```
+:::
+
 
 ## 本章小结 {-}
 

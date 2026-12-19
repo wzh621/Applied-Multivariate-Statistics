@@ -11,7 +11,7 @@ knitr::opts_chunk$set(
 )
 ```
 
-## 计算口径
+## 理论知识 {#计算口径}
 
 对大小为 $n$ 的一列观测，先计算样本均值：
 
@@ -29,6 +29,8 @@ $$
 
 [(1.1)](#eq-frequency-mean){.textbook-equation-number}
 
+[查看 R 实现](#ch01-frequency-mean-r) · [查看 Python 实现](#ch01-frequency-mean-python)。
+
 :::
 
 将排序样本写为 $x_{(1)}\le\cdots\le x_{(n)}$，分位点 $\tau$ 对应的经验分位数记为 $q_\tau$。本书采用 R 的 type 2 约定，令 $h=n\tau$：
@@ -45,6 +47,8 @@ x_{(n)},&\tau=1.
 $$
 
 [(1.2)](#eq-sample-quantile){.textbook-equation-number}
+
+[查看 R 实现](#ch01-sample-quantile-r) · [查看 Python 实现](#ch01-sample-quantile-python)。
 
 :::
 
@@ -89,6 +93,8 @@ $$
 
 [(1.4)](#eq-sample-sd){.textbook-equation-number}
 
+[查看 R 实现](#ch01-sample-sd-r) · [查看 Python 实现](#ch01-sample-sd-python)。
+
 :::
 
 当均值为正且比例比较有实际意义时，变异系数为
@@ -125,9 +131,176 @@ $$
 
 [(1.5)](#eq-mean-ci){.textbook-equation-number}
 
+[查看 R 实现](#ch01-mean-ci-r) · [查看 Python 实现](#ch01-mean-ci-python)。
+
 :::
 
 这里 $t_{\nu,q}$ 表示自由度为 $\nu$ 的 $t$ 分布的 $q$ 分位数。表中95%区间取 $\alpha=0.05$，使用 $t_{n-1,0.975}$。独立同分布正态样本下该区间具有精确覆盖率；用于其他资料时需说明近似或模型条件。Shapiro–Wilk 检验用于考察一列变量的正态性，可结合直方图和正态 Q–Q 图解读。
+
+## 公式与代码 {#ch01-formula-code}
+
+先用小输入核对公式，再运行下方保留的完整案例。两种语言给出同一量的不同写法。
+
+### 式（1.1）：频数加权均值 {#ch01-frequency-mean}
+
+u 和 f 分别是取值和对应频数；频数非负且总和为正。
+
+::: {#ch01-frequency-mean-r}
+**R 代码**
+
+```{r ch01-frequency-mean-r-code}
+freq_mean <- function(u, f) sum(u*f)/sum(f)
+
+stopifnot(freq_mean(c(10,20),c(1,3))==17.5)
+```
+:::
+
+::: {#ch01-frequency-mean-python}
+**Python 代码**
+
+```{python ch01-frequency-mean-py-code}
+import numpy as np
+
+def freq_mean(u, f):
+    return np.dot(u, f)/np.sum(f)
+
+assert np.isclose(freq_mean([10,20],[1,3]),17.5)
+```
+:::
+
+未把记录逐条展开，仍可得到加权均值 17.5。
+
+### 式（1.2）：第二型经验分位数 {#ch01-sample-quantile}
+
+x 是完整数值样本，prob 是概率。$n\tau$ 为整数时取相邻两秩的平均；边界直接返回最小值或最大值。
+
+::: {#ch01-sample-quantile-r}
+**R 代码**
+
+```{r ch01-sample-quantile-r-code}
+type2_quantile <- function(x, prob) {
+  quantile(x, prob, type = 2, names = FALSE)
+}
+
+stopifnot(all(type2_quantile(1:6,c(0,.25,.5,.75,1))==c(1,2,3.5,5,6)))
+```
+:::
+
+::: {#ch01-sample-quantile-python}
+**Python 代码**
+
+```{python ch01-sample-quantile-py-code}
+import numpy as np
+
+def type2_quantile(x, prob):
+    return np.quantile(x, prob, method="averaged_inverted_cdf")
+
+assert np.allclose(type2_quantile([1,2,3,4,5,6],[0,.25,.5,.75,1]),[1,2,3.5,5,6])
+```
+:::
+
+默认分位数算法通常不同，代码显式选择书中口径。
+
+### 式（1.3）：极差、四分位距与 MAD {#ch01-sample-robust-scale}
+
+分位数使用第二型，MAD 指未乘正态校正常数的原始中位数绝对偏差。
+
+::: {#ch01-sample-robust-scale-r}
+**R 代码**
+
+```{r ch01-sample-robust-scale-r-code}
+robust_scale <- function(x) {
+  q <- quantile(x, c(.25,.5,.75), type=2, names=FALSE)
+  c(range=diff(range(x)), IQR=q[3]-q[1], MAD=median(abs(x-q[2])))
+}
+
+stopifnot(all(unname(robust_scale(1:6))==c(5,3,1.5)))
+```
+:::
+
+::: {#ch01-sample-robust-scale-python}
+**Python 代码**
+
+```{python ch01-sample-robust-scale-py-code}
+import numpy as np
+
+def robust_scale(x):
+    x = np.asarray(x)
+    q1, med, q3 = np.quantile(x, [.25,.5,.75], method="averaged_inverted_cdf")
+    return np.ptp(x), q3-q1, np.median(np.abs(x-med))
+
+assert np.allclose(robust_scale([1,2,3,4,5,6]),[5,3,1.5])
+```
+:::
+
+先取中位数 3.5，再求绝对偏差的中位数 1.5。
+
+### 式（1.4）：样本标准差 {#ch01-sample-sd}
+
+x 至少两个完整观测；自由度修正对应 $n-1$。
+
+::: {#ch01-sample-sd-r}
+**R 代码**
+
+```{r ch01-sample-sd-r-code}
+sample_sd <- function(x) {
+  sqrt(sum((x - mean(x))^2)/(length(x)-1))
+}
+
+stopifnot(sample_sd(c(1,3,5))==2)
+```
+:::
+
+::: {#ch01-sample-sd-python}
+**Python 代码**
+
+```{python ch01-sample-sd-py-code}
+import numpy as np
+
+def sample_sd(x):
+    return np.std(x, ddof=1)
+
+assert np.isclose(sample_sd([1,3,5]),2)
+```
+:::
+
+$\bar x=3$、离差平方和为 8，样本标准差为 2。
+
+### 式（1.5）：均值的 t 置信区间 {#ch01-mean-ci}
+
+x 至少两个完整观测；独立正态样本时是精确 t 区间，输入为置信水平而不是显著性水平。
+
+::: {#ch01-mean-ci-r}
+**R 代码**
+
+```{r ch01-mean-ci-r-code}
+mean_t_ci <- function(x, level = .95) {
+  n <- length(x)
+  h <- qt((1+level)/2, n-1)*sd(x)/sqrt(n)
+  mean(x) + c(-h, h)
+}
+
+stopifnot(isTRUE(all.equal(mean_t_ci(c(1,3,5),.9),c(-.3717089217,6.3717089217),tol=1e-8)))
+```
+:::
+
+::: {#ch01-mean-ci-python}
+**Python 代码**
+
+```{python ch01-mean-ci-py-code}
+import numpy as np
+from scipy import stats
+
+def mean_t_ci(x, level=.95):
+    n = len(x)
+    h = stats.t.ppf((1+level)/2,n-1)*np.std(x,ddof=1)/np.sqrt(n)
+    return np.mean(x) + np.array([-h,h])
+
+assert np.allclose(mean_t_ci([1,3,5],.9),[-.3717089217,6.3717089217])
+```
+:::
+
+$n=3$ 时用 $t_{2,0.95}$；区间是约 $[-0.3717,6.3717]$。
 
 ## R 实验
 
@@ -162,7 +335,9 @@ stopifnot(isTRUE(all.equal(country_check$gdp_100m_usd, countries$gdp_100m_usd)))
 knitr::kable(countries, digits = c(0, 0, 1, 1, 1, 2))
 ```
 
-### 学生身高与体重
+### 学生身高与体重 {#ch01-r-students-case}
+
+<span id="学生身高与体重" class="mvbook-code-target"></span>
 
 #### 描述统计和正态性检验
 
@@ -353,7 +528,9 @@ ggplot(students_plot, aes(x = sex_group, y = height, fill = sex_group)) +
 
 函数文档 [cov() 和 cor()][r-cor] · [geom_point()][r-point]
 
-### 各地区家庭计算机拥有量
+### 各地区家庭计算机拥有量 {#ch01-r-computers-case}
+
+<span id="各地区家庭计算机拥有量" class="mvbook-code-target"></span>
 
 #### 描述统计与分布
 
@@ -488,7 +665,7 @@ print(pd.DataFrame({"country": country_inputs["country"],
 print(countries.round(2).to_string(index=False))
 ```
 
-### 学生身高与体重
+### 学生身高与体重 {#学生身高与体重-1}
 
 先写一个接收单列数据的函数。按本章约定，样本标准差使用 `ddof=1`，即方差以 $n-1$ 为分母。NumPy 的 `method="averaged_inverted_cdf"` 对应 R 的 `quantile(..., type = 2)`。这里的数据均已核对，无缺失值。
 
@@ -605,7 +782,7 @@ print(measurements.corr(method="pearson").round(3))
 
 身高与体重的样本相关系数约为 0.939。[分组操作](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.groupby.html) · [协方差矩阵](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.cov.html) · [相关矩阵](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.corr.html)
 
-### 各地区家庭计算机拥有量
+### 各地区家庭计算机拥有量 {#各地区家庭计算机拥有量-1}
 
 用相同的函数计算 31 个地区每百户家庭计算机拥有量的描述统计。对计算机拥有量计算标准分数，再把每个地区的值放回原数据框，按 $|z|>2.5$ 筛查。
 

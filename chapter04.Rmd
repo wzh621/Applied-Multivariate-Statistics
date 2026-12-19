@@ -2,7 +2,7 @@
 
 本章从六个点的 K-means 手算例出发，比较不同的初始中心、变量尺度、样品不相似度和聚类方法对结果的影响。R 与 Python 实验可以独立运行，从项目根目录按节执行。主书图形由 R 生成；Python 实验独立展示数值和树状图。本章三个年鉴案例均更新至2025版年鉴的2024年数据，构造方法与原表见[本章数据来源说明](data/chapter04-sources.md)。
 
-## 计算口径 {#ch04-formulas}
+## 理论知识 {#ch04-formulas}
 
 ### 层次聚类
 
@@ -656,3 +656,143 @@ plt.show()
 [ch04-py-groupby]: https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.groupby.html
 [ch04-py-crosstab]: https://pandas.pydata.org/docs/reference/api/pandas.crosstab.html
 [ch04-py-outer]: https://numpy.org/doc/stable/reference/generated/numpy.ufunc.outer.html
+
+
+## 公式的程序写法 {#ch04-formula-code}
+
+### 三种点间距离连接规则 {#ch04-cluster-average-linkage}
+
+同一个小输入分别经 R 和 Python 计算；断言核对公式值。 R 的索引从 1 起，Python 从 0 起。
+
+::: {#ch04-cluster-average-linkage-r .formula-code}
+**R 代码**
+
+```{r ch04-cluster-average-linkage-r-run}
+link_dist <- function(D,a,b) {
+  d <- D[a,b,drop=FALSE]
+  c(shortest=min(d),longest=max(d),average=mean(d))
+}
+
+value <- link_dist(matrix(1:4,2),1:2,1:2)[["average"]]
+stopifnot(all(abs(as.numeric(value)-(2.5))<1e-8))
+print(value)
+```
+:::
+
+::: {#ch04-cluster-average-linkage-python .formula-code}
+**Python 代码**
+
+```{python ch04-cluster-average-linkage-python-run}
+import numpy as np
+
+def link_dist(D,a,b):
+    d = D[np.ix_(a,b)]
+    return d.min(), d.max(), d.mean()
+
+value = link_dist(np.array([[1,2],[3,4]]),[0,1],[0,1])[2]
+assert np.allclose(value,2.5,rtol=0,atol=1e-8)
+print(value)
+```
+:::
+
+
+### 更新代表点平方距离 {#ch04-centroid-update}
+
+同一个小输入分别经 R 和 Python 计算；断言核对公式值。
+
+::: {#ch04-centroid-update-r .formula-code}
+**R 代码**
+
+```{r ch04-centroid-update-r-run}
+center_update <- function(ac,bc,ab,w) {
+  w*ac+(1-w)*bc-w*(1-w)*ab
+}
+
+value <- center_update(1,1,1,.5)
+stopifnot(all(abs(as.numeric(value)-(.75))<1e-8))
+print(value)
+```
+:::
+
+::: {#ch04-centroid-update-python .formula-code}
+**Python 代码**
+
+```{python ch04-centroid-update-python-run}
+import numpy as np
+
+def center_update(ac,bc,ab,w):
+    return w*ac+(1-w)*bc-w*(1-w)*ab
+
+value = center_update(1,1,1,.5)
+assert np.allclose(value,.75,rtol=0,atol=1e-8)
+print(value)
+```
+:::
+
+
+### 合并的平方和增量 {#ch04-ward-increment}
+
+同一个小输入分别经 R 和 Python 计算；断言核对公式值。 返回平方和增量，不是软件默认画出的树高。
+
+::: {#ch04-ward-increment-r .formula-code}
+**R 代码**
+
+```{r ch04-ward-increment-r-run}
+ward_delta <- function(ma,mb,na,nb) {
+  na*nb/(na+nb)*sum((ma-mb)^2)
+}
+
+value <- ward_delta(c(0,0),c(2,0),1,1)
+stopifnot(all(abs(as.numeric(value)-(2))<1e-8))
+print(value)
+```
+:::
+
+::: {#ch04-ward-increment-python .formula-code}
+**Python 代码**
+
+```{python ch04-ward-increment-python-run}
+import numpy as np
+
+def ward_delta(ma,mb,na,nb):
+    return na*nb/(na+nb)*np.sum((ma-mb)**2)
+
+value = ward_delta(np.array([0,0]),np.array([2,0]),1,1)
+assert np.allclose(value,2,rtol=0,atol=1e-8)
+print(value)
+```
+:::
+
+
+### 组内离差平方和 {#ch04-kmeans-wss}
+
+同一个小输入分别经 R 和 Python 计算；断言核对公式值。 R 的索引从 1 起，Python 从 0 起。
+
+::: {#ch04-kmeans-wss-r .formula-code}
+**R 代码**
+
+```{r ch04-kmeans-wss-r-run}
+within_ss <- function(X,M,g) {
+  sum((X-M[g,,drop=FALSE])^2)
+}
+
+value <- within_ss(matrix(c(0,2)),matrix(1),c(1,1))
+stopifnot(all(abs(as.numeric(value)-(2))<1e-8))
+print(value)
+```
+:::
+
+::: {#ch04-kmeans-wss-python .formula-code}
+**Python 代码**
+
+```{python ch04-kmeans-wss-python-run}
+import numpy as np
+
+def within_ss(X,M,g):
+    return np.sum((X-M[g])**2)
+
+value = within_ss(np.array([[0],[2]]),np.array([[1]]),np.array([0,0]))
+assert np.allclose(value,2,rtol=0,atol=1e-8)
+print(value)
+```
+:::
